@@ -2,7 +2,7 @@
 
 Kaynak: kod (`www/`, `assets/android/`), `docs/privacy-policy.md`, `docs/play-permission-declarations.md`. Sayılar 7 Ekim 2026 koduna göre: 818 besin kaydı (`www/modules/nutrition/foods.js`; metinde güvenli alt sınır "700'den fazla" yazılı, kayıt eklendikçe metin bozulmaz), 324 egzersiz (`www/modules/gym/exlib.js`), 5 hazır program. Sayı değişirse bu dosya ve README güncellenir.
 
-Yazım kuralı: tedavi, tanı ya da hekim yerine geçme iddiası yok. "Tedavi", "tanı", "hekim yerine" gibi sözcükler yalnız olumsuz ya da sınırlayıcı kullanımda ("tanı koymaz", "tedavi önermez", "hekim yerine geçmez") serbest; "teşhis", "iyileştirir", "garanti", "kilo verdirir" hiç geçmez (aynı kural: `docs/play-data-safety.md`), "çevrimdışı" yalnız çekirdek özellikler için, Rehber ve barkod internet ister.
+Yazım kuralı: tedavi, tanı ya da hekim yerine geçme iddiası yok. "Tedavi", "tanı", "hekim yerine" gibi sözcükler yalnız olumsuz ya da sınırlayıcı kullanımda ("tanı koymaz", "tedavi önermez", "hekim yerine geçmez") serbest; "teşhis", "iyileştirir", "garanti", "kilo verdirir" hiç geçmez (aynı kural: `docs/play-data-safety.md`), "çevrimdışı" yalnız çekirdek özellikler için; barkod araması, sesli yemek araması ve Ramazan modundaki ezan vakti doğrulaması internet ister.
 
 ## Türkçe
 
@@ -11,7 +11,7 @@ Yazım kuralı: tedavi, tanı ya da hekim yerine geçme iddiası yok. "Tedavi", 
 **Kısa açıklama (80):**
 Hesapsız, reklamsız diyet, su, spor ve sağlık günlüğü. Kayıtlar telefonda.
 
-> "Verilerin telefonunda kalır" gibi mutlak bir cümle kullanılmadı: Rehber (açık rızayla) ve barkod araması veri gönderir.
+> "Verilerin telefonunda kalır" gibi mutlak bir cümle kullanılmadı: barkod araması, sesli yemek araması ve Ramazan modundaki doğrulama veri gönderir; çekirdek özellikler internetsiz çalışır.
 
 **Uzun açıklama:**
 
@@ -24,6 +24,7 @@ BESİN VE KALORİ
 - Barkod okut: ürün Open Food Facts veritabanında aranır (internet ister; yalnız barkod numarası gider)
 - Ramazan modu (isteğe bağlı, kapalı başlar): imsak ve iftar saatlerini bulunduğun yerden telefonda hesaplar (internet istemez) ve dokununca Diyanet tablosuyla karşılaştırıp doğrulandığını söyler (yalnız en yakın il merkezinin ilçe numarası gider; konumun telefonda kalır); oruç tutmayı önermez
 - Paket etiketinin fotoğrafından değer okuma (yazı tanıma telefonda yapılır, fotoğraf saklanmaz)
+- Sesli yemek araması: mikrofon düğmesiyle besin adını söyle (konuşma Android konuşma tanıma ile işlenir; ham ses Google'ın bulutuna gidebilir, mikrofon izni ve internet ister)
 - Günlük kalori ve protein aralığı; değerler yaklaşıktır
 
 SU, KİLO VE VÜCUT
@@ -45,11 +46,6 @@ SAĞLIK KAYITLARI
 - İlaç saatleri, alım kaydı ve stok takibi; ilaç alarmı dozda telefon kilitliyken ekranı birkaç saniye yakar
 - Hatırlatmalar: su, tartı, ilaç, oruç ve yedek
 Bu bölümler kayıt ve görüntüleme içindir. NeoWell bu değerleri yorumlamaz, hedef ya da eşik karşılaştırması yapmaz; raporlarını hekimine götürebilirsin.
-
-REHBER (İSTEĞE BAĞLI, YAPAY ZEKÂ)
-- Kendi API anahtarını girersen sohbet ve kayıt önerileri alırsın; konuları ayrı sohbetlerde tutarsın. İnternet ister.
-- Rehber yalnız sen açık rıza verirsen çalışır. Rıza verirsen, yalnız sen bir düğmeye bastığında (mesaj, menü ya da program isteği) yazdıkların ve istersen profilin (boy, yaş aralığı, cinsiyet, hareket düzeyi, kalori hedefi) seçtiğin sağlayıcıya (Groq, OpenRouter, Google Gemini, OpenAI, Anthropic Claude ya da kendi eklediğin servis; OpenAI ve Anthropic ücretlidir) gider; kendiliğinden ya da arka planda hiçbir şey gönderilmez. Sunucuları yurt dışındadır. Rızayı istediğin an geri alırsın; vermezsen uygulama tam çalışır. Rehber yalnız menü ve egzersiz programı önerir, yemek ve egzersiz kalorisini tahmin eder; sağlık verini yorumlamaz, tıbbi tavsiye vermez.
-- NeoWell 18 yaş ve üzeri içindir; kurulumda 18 yaş altı kabul edilmez, yaş girilmeden Rehber açılmaz.
 
 GİZLİLİK
 - Hesap, kendi sunucumuz, reklam ve analitik yok.
@@ -75,6 +71,7 @@ FOOD AND CALORIES
 - Add your own foods, recipes, favourites and meal templates
 - Scan a barcode: the product is looked up in Open Food Facts (needs internet; only the barcode number is sent)
 - Read values from a nutrition label photo (text recognition runs on the phone; the photo is not stored)
+- Voice food search: say the food name with the microphone button (speech is processed by Android speech recognition; raw audio may go to Google's cloud; microphone permission and internet needed)
 - Daily calorie and protein range; values are approximate
 
 WATER, WEIGHT AND BODY
@@ -96,11 +93,6 @@ HEALTH RECORDS
 - Medication times, intake log and stock; the medication alarm briefly lights up the screen when the phone is locked
 - Reminders: water, weigh-in, medication, fasting and backup
 These sections are for logging and viewing. NeoWell does not interpret these values or compare them with targets or thresholds; you can take the reports to your doctor.
-
-COACH (OPTIONAL, AI)
-- Add your own API key to get chat and logging suggestions; keep topics in separate chats. Needs internet.
-- The Coach works only with your explicit consent. If you consent, only when you tap a button (send a message, ask for a comment, menu or program) your chat, profile and recent entries are sent to the provider you picked (Groq, OpenRouter, Google Gemini, OpenAI, Anthropic Claude or a service you add; OpenAI and Anthropic are paid); nothing is sent automatically or in the background. Their servers are outside Turkey. You can withdraw consent at any time; without it the app works fully.
-- NeoWell is for adults (18+); setup does not accept ages under 18, and the Coach stays off until an age is entered.
 
 PRIVACY
 - No account, no servers of our own, no ads, no analytics.

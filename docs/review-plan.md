@@ -24,12 +24,12 @@ Boyut: web tarafı 64 JS dosyası + index.html (~10 bin uzun satır), Java 26 do
 ### Faz 2. Güvenlik
 - WebView: izinli köprüler, dışarıdan gelen intent'ler, `exported` bileşenler, düz metin trafik, dosya erişimi.
 - İçerik enjeksiyonu: `innerHTML` kullanan her yer kaçışlı mı (`esc`), kullanıcı verisi, Koç yanıtı, içe aktarılan dosya, barkod/OFF verisi.
-- Sırlar: API anahtar kasası, yedek parolası, uygulama kilidi, günlükler, CI sırları, imza anahtarı.
+- Sırlar: yedek parolası, uygulama kilidi, günlükler, CI sırları, imza anahtarı.
 - Bağımlılıklar: npm ve Gradle sürümleri, bilinen açıklar, CDN/dış istek var mı (olmamalı).
 - Yöntem: satır satır okuma (`innerHTML`, `Intent`, `exported`, `eval`, `fetch` taraması) + `npm audit`.
 
 ### Faz 3. Gizlilik, KVKK ve yasal
-- Veri akış haritası: hangi veri nereye çıkıyor (Koç sağlayıcıları, OFF barkod, yedek). Her çıkış onay metni ve politikayla birebir mi.
+- Veri akış haritası: hangi veri nereye çıkıyor (OFF barkod, ezan vakti ilçe kodu, sesli arama, yedek). Her çıkış politika ve Play formuyla birebir mi.
 - Maskeleme (PII) testi: gerçekten ad/telefon/adres gidiyor mu.
 - Politika, onay metni, Play veri güvenliği formu, izin beyanları birbiriyle tutarlı mı (`docs/`).
 - Sağlık verisi sınıflaması, silme hakkı, açık rıza, çocuk kullanıcı, hekim raporu (PDF) dili.
@@ -51,7 +51,6 @@ Boyut: web tarafı 64 JS dosyası + index.html (~10 bin uzun satır), Java 26 do
 
 ### Faz 6. Koç (yapay zekâ)
 - İstem güvenliği: sistem metni, bağlam seçimi, enjeksiyon (kullanıcı/yanıt içindeki talimat), tıbbi tavsiye sınırı.
-- Sağlayıcı zinciri: hata türleri, bekleme, zaman aşımı, kota, boş yanıt, yarım JSON.
 - Eylem kartları (kayıt ekleme): yanlış kaydı geri alma, çift kayıt, onaysız yazma yok mu.
 - Maliyet: istek boyutu, önbellek, gereksiz çağrı.
 

@@ -29,12 +29,12 @@ Kapsam: `oncelik.md` Dalga 1'in 7 maddesi. Yöntem: ilgili kod gerçekten okundu
 
 ## 1. Telefondan çıkanlar defteri — UYGULA
 
-**1. İddia doğrulaması.** Doğru. `fetch(` yalnız `04-sheets.js:167` (Open Food Facts), `coach.js:246` (sohbet) ve `coach.js:261` (model listesi); `index.html:130` yerel dosya okur (aynı kaynak). `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `EventSource`, `new Image(src=https)`, `window.open`, `https://` bağlantısı için ayrı arama yaptım: uygulama kodunda yok (`coach.js:898` yalnız bir placeholder). CSP `connect-src 'self' https:` (`index.html:10`). Java tarafında `HttpURLConnection/OkHttp/openConnection` yok. Ancak ağ trafiği olabilecek ama WebView'den görünmeyenler var: Google barkod modülü indirmesi ve ML Kit/Play hizmetleri (`patch-android.js:33-34`, `play-data-safety.md:30` "doğrulanmadı"). Bu yüzden başlık "Telefondan çıkan her şey" olamaz; "NeoWell'in kendi gönderdikleri".
-Raporun iki ek önerisi için not: Rehber isteklerinin sayısı zaten tutuluyor (`nw_state_usage`, `coach.js:228-237`, gösterim `privacyui.js:30`) ama zaman damgası, hedef ve OFF aramaları yok; yeni değer budur.
+**1. İddia doğrulaması.** Doğru. `fetch(` yalnız `04-sheets.js` (Open Food Facts); `index.html:130` yerel dosya okur (aynı kaynak). `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `EventSource`, `new Image(src=https)`, `window.open`, `https://` bağlantısı için ayrı arama yaptım: uygulama kodunda yok. CSP `connect-src 'self' https:` (`index.html:10`). Java tarafında `HttpURLConnection/OkHttp/openConnection` yok. Ancak ağ trafiği olabilecek ama WebView'den görünmeyenler var: Google barkod modülü indirmesi ve ML Kit/Play hizmetleri (`patch-android.js:33-34`, `play-data-safety.md:30` "doğrulanmadı"). Bu yüzden başlık "Telefondan çıkan her şey" olamaz; "NeoWell'in kendi gönderdikleri".
+Raporun iki ek önerisi için not: Ağ isteklerinin sayısı tutuluyor (`nw_netlog`, gösterim `privacyui.js`) ama zaman damgası, hedef ve OFF aramaları yok; yeni değer budur.
 
 **2. Dosyalar ve sınır.**
 - Yeni `www/kernel/netlog.js` (çekirdek, modül bilmez): `NetLog.fetch(kind,url,init)`. İçeride `window.fetch(...)` **çağrı anında** aranmalı; yüklenirken bir değişkene alınırsa tüm testler (`w.fetch=` ile değiştirir) kırılır.
-- Değişen çağrı noktaları: `main/04-sheets.js:167`, `modules/coach/coach.js:246,261` (3 satır).
+- Değişen çağrı noktaları: `main/04-sheets.js`.
 - Gösterim: `modules/data/privacyui.js:22-30` "İnternete çıkanlar" açılırının altına bölüm.
 - `main/07-actions.js:50` sabit silme listesine yeni anahtar (şu an `nw_state_usage` orada elle yazılı).
 - `index.html` betik satırı (kernel bölümü); `paths.test.js` zorlar. Belgeler: `docs/privacy-policy.md`, `docs/play-data-safety.md:5` ("ağ çağrıları... başka yok" cümlesi sarmalayıcıya atıf alır).
@@ -45,21 +45,21 @@ Raporun iki ek önerisi için not: Rehber isteklerinin sayısı zaten tutuluyor 
 
 **4. Kullanıcı akışı ve metin.** Ayarlar > Veri > Gizlilik ve veri > "İnternete çıkanlar" açılırı. Üstte tek cümle:
 - Satır yoksa: "Son 30 günde NeoWell kendi başına internete hiçbir şey göndermedi."
-- Varsa: "Son 30 günde NeoWell kendi başına 7 istek gönderdi." + "Ayrıntı" açılırı. Satırlar: "12 Eki 14:32 · world.openfoodfacts.org · barkod numarası" ; "12 Eki 14:40 · api.groq.com · Rehber mesajı (onayladığın metin), 2 340 bayt" ; "12 Eki 14:41 · api.groq.com · model listesi (anahtarın istek başlığında gider)". Başarısız satır: "ulaşılamadı".
+- Varsa: "Son 30 günde NeoWell kendi başına 7 istek gönderdi." + "Ayrıntı" açılırı. Satırlar: "12 Eki 14:32 · world.openfoodfacts.org · barkod numarası" ; "12 Eki 14:40 · ezanvakti.emushaf.net · ilçe numarası, 42 bayt". Başarısız satır: "ulaşılamadı".
 - Alt not: "Google barkod okuyucu ve metin tanıma (Play hizmetleri) burada görünmez." + "Defteri temizle" düğmesi.
 60 yaş: yalnız tek cümle görünür, ayrıntı katlı; yeni düğme sayısı 1 (açılır) + 1 (temizle).
 
-**5. Kenar durumlar.** (a) Bir gönderim iki istek olabilir: `callProvider` uzunluk kesilince üç katı limitle kendini yeniden çağırır (`coach.js:252`) ve kurulum yoklaması da istek sayılır; her `fetch` bir satır, sarmalayıcı bunu doğal sayar. (b) Çevrimdışı/iptal edilen istek: `try/finally` ile `ok:false` yazılır, çıkmamış isteği "gitti" diye göstermemek için başlıkta "gönderildi/denendi" ayrımı yap. (c) Gövde baytı `TextEncoder` ile UTF-8; başlık baytları sayılmaz (nota yaz). (d) localStorage dolu/yazılamaz: sessizce geç, uygulama akışını bozma. (e) Özel sağlayıcı adresi: host olduğu gibi gösterilir. (f) Defterin kendisi barkod tarama zamanlarını tutar; hassas ama yerel ve silinebilir.
+**5. Kenar durumlar.** (a) Her `fetch` bir satır, sarmalayıcı bunu doğal sayar. (b) Çevrimdışı/iptal edilen istek: `try/finally` ile `ok:false` yazılır, çıkmamış isteği "gitti" diye göstermemek için başlıkta "gönderildi/denendi" ayrımı yap. (c) Gövde baytı `TextEncoder` ile UTF-8; başlık baytları sayılmaz (nota yaz). (d) localStorage dolu/yazılamaz: sessizce geç, uygulama akışını bozma. (f) Defterin kendisi barkod tarama zamanlarını tutar; hassas ama yerel ve silinebilir.
 
 **6. Testler (kabul koşulu = test).**
 | Koşul | Dosya |
 |---|---|
 | `barcodeFind` bir satır ekler, ikinci tarama (yerel eşleşme) eklemez | `scripts/app.test.js` (~2040 bloğu) |
-| Rehber gönderimi: onay/izin yoksa satır yok; gönderimde satır; uzunluk yeniden çağrısı 2 satır | `scripts/app.test.js` (~1620-1700) |
+| Sesli arama: mikrofon düğmesine basılmadıysa satır yok; gönderimde satır | `scripts/app.test.js` (~1620-1700) |
 | Kaynak taraması: `fetch(`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `EventSource` yalnız `kernel/netlog.js` ve `index.html:130`'da | yeni `scripts/netlog.test.js` |
 | Budama (100 satır, 30 gün), bozuk JSON, yazma hatası | `scripts/netlog.test.js` |
 | Tüm verileri sil defteri temizler; yedek metni defteri içermez | `scripts/data.test.js` / `backup.test.js` |
-| Gizlilik sayfası: sıfır istekte "hiçbir şey göndermedi"; axe, 44 px, %200 yazı | `e2e/access.spec.js` (SHEETS'e gizlilik), `e2e/coach.spec.js` (sohbet sonrası host görünür) |
+| Gizlilik sayfası: sıfır istekte "hiçbir şey göndermedi"; axe, 44 px, %200 yazı | `e2e/access.spec.js` (SHEETS'e gizlilik) |
 
 **7. Büyüklük.** Küçük: ~35 satır kernel, 3 çağrı değişikliği, ~30 satır arayüz, ~80 satır test. Belirsizlik: Android'de WebView isteği "ulaşılamadı" durumlarının ayrımı telefonda doğrulanmadı.
 
@@ -77,14 +77,14 @@ Bu madde iki ayrı iş; karar farklı.
 
 **2. Dosyalar ve sınır.** `main/04-sheets.js` (`goRestore` ayrıştırma), `modules/data/onboardui.js` (düğme + yeni sayfa), `main/06-events.js` (yeni dosya girişi), `e2e/onboarding.spec.js:17` (`.btn` listesi ["Başla"] bekliyor; "Yedeğim var" `btn ghost` ise güncellenmeli). Sınır: onboardui yalnız `S.settings` ve global `goRestore/buildState` çağırır; ihlal yok.
 
-**3. Şema / yedek.** Yeni alan yok. Geri yüklemede davranış (`04-sheets.js:251`): `noticeOk`, paylaşım anahtarları, `consent*`, `autoBk/lastAutoBk` mevcut (boş) telefondan kalır. Sonuçlar: (i) `noticeOk=false` kalır, bir sonraki açılışta "Önemli uyarı" sayfası çıkar (`06-events.js:108`); karşılama zaten `NOTICE`'i gösterdiği için restore yolunda `noticeOk=true` ve `obDone=true` açıkça yazılmalı; (ii) Rehber rızası yeniden verilir; (iii) otomatik klasör yedeği kapalı gelir; (iv) fotoğraflar yedekte yok (`privacyui.js:20`). Bunlar ekranda söylenmeli. `clean*` zinciri aynı (`buildState`), ek doğrulayıcı gerekmez; eski sürüm yedeğindeki bilinmeyen alanlar sessizce düşer, `b.lost`/`drop` toast'ta zaten bildirilir (`:267`).
+**3. Şema / yedek.** Yeni alan yok. Geri yüklemede davranış (`04-sheets.js:251`): `noticeOk`, `autoBk/lastAutoBk` mevcut (boş) telefondan kalır. Sonuçlar: (i) `noticeOk=false` kalır, bir sonraki açılışta "Önemli uyarı" sayfası çıkar (`06-events.js:108`); karşılama zaten `NOTICE`'i gösterdiği için restore yolunda `noticeOk=true` ve `obDone=true` açıkça yazılmalı; (iii) otomatik klasör yedeği kapalı gelir; (iv) fotoğraflar yedekte yok (`privacyui.js:20`). Bunlar ekranda söylenmeli. `clean*` zinciri aynı (`buildState`), ek doğrulayıcı gerekmez; eski sürüm yedeğindeki bilinmeyen alanlar sessizce düşer, `b.lost`/`drop` toast'ta zaten bildirilir (`:267`).
 
 **4. Akış ve metin.**
 Karşılama: [Başla] [Yedeğim var] ["Şimdilik geç" bağlantısı]. "Yedeğim var" sayfası:
 - Başlık "Yedeğini geri yükle"; metin "Daha önce aldığın NeoWell yedek dosyasını seç ve yedek parolanı yaz."
 - [Yedek dosyasını seç] (`input[type=file]` etiketi) → seçilince "Seçilen: neowell-yedek-2026-10-01.json".
 - Parola alanı "Yedek parolası"; [Geri yükle]; [Vazgeç].
-- Alt not: "Parolayı unuttuysan yedek açılamaz. Fotoğraflar yedeğe girmez. Rehber izni ve otomatik yedek bu telefonda yeniden ayarlanır."
+- Alt not: "Parolayı unuttuysan yedek açılamaz. Fotoğraflar yedeğe girmez. Otomatik yedek bu telefonda yeniden ayarlanır."
 - Onay (boş telefonda): "Yedekte 1 240 günlük kayıt, 38 antrenman, 3 ilaç, 120 ölçüm var. Yüklensin mi?" (mevcut metin "Mevcut veriler değişecek" boş telefonda yanlış ve ürkütücü; `04-sheets.js:247`). Sayımlar `buildState` çıktısından (`entries/workouts/meds/vitals`) alınır; mevcut "N kayıt" yalnız `entries`'i sayıyor, yalnız ilaç/antrenman taşıyan yedekte yanıltıcı.
 - Başarı: Bugün ekranı + toast "Yedek yüklendi". 
 Dokunma sayısı: raporun "3 dokunuş" kabulü gerçekçi değil: Yedeğim var, dosya seç (sistem seçicide ≥2 dokunuş), parolayı yaz, Geri yükle, onay = en az 6. Kabulü "karşılama ekranından, hiçbir Ayarlar ekranına gitmeden" diye yeniden yaz.
@@ -97,7 +97,7 @@ Dokunma sayısı: raporun "3 dokunuş" kabulü gerçekçi değil: Yedeğim var, 
 | Karşılamada iki düğme (Başla, Yedeğim var); yedek yüklenince Bugün açılır, kayıtlar gelir | `e2e/onboarding.spec.js` (+ `e2e/backup.spec.js` mevcut yedek üretimi yeniden kullanılır) |
 | Yanlış parolada veri/karşılama değişmez; yüklemeden sonra `noticeOk` ve `obDone` true, uyarı sayfası çıkmaz | aynı |
 | `restoreFrom(text,pw)` DOM'suz çağrılır; `goRestore()` eski davranışı korur | `scripts/app.test.js` (~821,876), `data.test.js:83` |
-| Boş telefonda onay metni "değişecek" içermez, kopya alınmaz | `scripts/app.test.js` |
+| Boş telefonda önceki ayarlar korunur, kopya alınmaz | `scripts/app.test.js` |
 | Karşılama sayfası axe/hedef/%200 | `e2e/access.spec.js` |
 
 **7. Büyüklük.** Küçük-orta: çekirdek ayrıştırma ~25 satır, sayfa ~40 satır, test ~80 satır. Belirsizlik: sistem dosya seçicisinden Drive dosyası seçmek ve `f.text()` telefonda denenmedi (mevcut "Dosyadan oku" aynı yolu kullanıyor).
@@ -125,7 +125,7 @@ Testler: `scripts/app.test.js` (yanlış parola/bozuk dosya "Doğrulanamadı", d
 "Tarif farkına göre bugün ~1 020–1 350 kcal olabilir."
 Koşul önerisi: aralığı bilinen yemekler toplam kcal'in en az %50'sini oluşturuyor ve (hi−lo)/toplam ≥ 0,10. Yöntem: uç toplamı (aralığı olan yemekte `lo/hi`, olmayanda `v`); karekök-toplam gibi bağımsızlık varsayan hesap kullanma, çünkü `lo/hi` istatistik değil senaryo (örnek 8 yemeklik gün: uç toplamı ±%14, karekök yöntemi ±%8; fark yöntem seçiminin sonucu etkilediğini gösterir, hangisi "doğru" diye kanıt yok). Satır halkaya ek kontrol getirmez (60 yaş için sade).
 
-**5. Kenar durumlar.** Hiç aralıklı yemek yok: satır yok. Elle yazılan kalori ("Ne yedin?") aralıksız=kesin sayılır: bu yüzden %50 kapsam koşulu şart. Rehber kartından gelen yemekler (`portion:true`) aralık taşımaz. Aynı gün birden çok kayıt silinirse yeniden hesap (saf fonksiyon). Hedef yokken (`kgl=0`) satır yine görünebilir. Aralık düşük ucu negatif olamaz.
+**5. Kenar durumlar.** Hiç aralıklı yemek yok: satır yok. Elle yazılan kalori ("Ne yedin?") aralıksız=kesin sayılır: bu yüzden %50 kapsam koşulu şart. Barkodla eklenen yemekler aralık taşımaz. Aynı gün birden çok kayıt silinirse yeniden hesap (saf fonksiyon). Hedef yokken (`kgl=0`) satır yine görünebilir. Aralık düşük ucu negatif olamaz.
 
 **6. Testler.**
 | Koşul | Dosya |
@@ -144,7 +144,7 @@ Koşul önerisi: aralığı bilinen yemekler toplam kcal'in en az %50'sini oluş
 
 ## 4. Trend: aralıklı hedef tarihi — DEĞİŞTİR
 
-**1. İddia doğrulaması.** Kısmen yanlış. (a) "`se` zaten hesaplanıyor": `se` yalnız `InsightLib.fit` içinde (`coach/insightlib.js:20-27`); ETA yolu `Algo.ols` kullanır ve `se` döndürmez (`algo.js:27-31`). Çekirdek (`kernel/`) `coach/` altındaki dosyayı kullanamaz, yani `se` kernel'de yeniden yazılmalı (~8 satır). (b) "Hafta-hizalı pencere" önerisi gereksiz: ETA zaten 21 gün = 3 tam hafta (`algo.js:97`) ve Bugün/Trend'deki "Kilo hızı" da aynı pencereyi kullanıyor (`03-screens.js:41,105`); pencereyi değiştirmek iki ekranı birbiriyle çelişir. Pencere 21 gün kalmalı. (c) Mevcut gösterim tek sayı: "Son 3 haftanın eğimi sürerse ~N hafta" (`03-screens.js:109`), `etaWeeks` 104 hafta üstünde null (`algo.js:171`), yön uyuşmazlığı/eğim ~0 null (`:170`).
+**1. İddia doğrulaması.** Kısmen yanlış. (a) "`se` zaten hesaplanıyor": `se` ETA yolunda hesaplanmaz; `Algo.ols` kullanılır ve `se` döndürmez (`algo.js:27-31`). `se` kernel'de yeniden yazılmalı (~8 satır). (b) "Hafta-hizalı pencere" önerisi gereksiz: ETA zaten 21 gün = 3 tam hafta (`algo.js:97`) ve Bugün/Trend'deki "Kilo hızı" da aynı pencereyi kullanıyor (`03-screens.js:41,105`); pencereyi değiştirmek iki ekranı birbiriyle çelişir. Pencere 21 gün kalmalı. (c) Mevcut gösterim tek sayı: "Son 3 haftanın eğimi sürerse ~N hafta" (`03-screens.js:109`), `etaWeeks` 104 hafta üstünde null (`algo.js:171`), yön uyuşmazlığı/eğim ~0 null (`:170`).
 
 **2. Simülasyonla gerçekçilik (kendi hesabım; varsayımlar: normal gürültü, %80 iki yönlü t aralığı, 21 gün pencere, gerçek eğim −0,4 kg/hf, hedefe 10 kg; 4000 deneme).** "Kestirilemiyor" oranı ve aralığın genişliği (yavaş uç/hızlı uç):
 | Günlük dalgalanma SD | günlük tartı (22 nokta) | haftada 2-3 (8) | haftalık (4) |
@@ -284,7 +284,7 @@ Uzun ara: `gSuggest` tarihe bakmıyor (`gym.js:141-149`); son seans günü `h.w.
 1. **Madde 2b:** `kullanilabilirlik-gizlilik.md` Ö5 "yedek doğrulanmıyor" der; otomatik yedek zaten bayt bayt doğrulanıyor (`BackupFolderPlugin.java:135-215`). `dogrulama.md` bunu KABUL etmiş.
 2. **Madde 2a:** "mantık hazır" ve "3 dokunuş" kabulü yanlış: `goRestore` DOM'a bağlı; dokunuş ≥6; "Mevcut veriler değişecek" metni boş telefonda yanlış.
 3. **Madde 3:** `beslenme.md` Ö3 "veri hazır, gösterim eksik" der; veri tekrar/favori/şablon yolunda kaybolur (`loglib.js:6,9-14`, `04-sheets.js:82`). "Az yağlı/Orta/Yağlı" düğmeleri `foods.js:3-7`'deki `lo/hi` anlamlarıyla çelişir.
-4. **Madde 4:** `rehber-analiz.md` Ö3 "`se` zaten hesaplanıyor" ve "hafta-hizalı pencere": `se` kernel'de yok (`coach/` altında), pencere zaten 3 hafta ve "Kilo hızı" ile aynı olmak zorunda.
+4. **Madde 4:** Önceki analizin Ö3 "`se` zaten hesaplanıyor" ve "hafta-hizalı pencere": `se` kernel'de yok, pencere zaten 3 hafta ve "Kilo hızı" ile aynı olmak zorunda.
 5. **Madde 5:** `beslenme.md:86` "orta" ile Dalga 1 "küçük" çelişir.
 6. **Madde 6:** `hareket-spor.md` Ö1 "artır" ve "yalnız tut" iki yönde tutarsız; `03-screens.js:207` "önerileri değiştirmez" sözü ile çelişir; `rpeOn` varsayılan kapalı.
 7. **Madde 7:** `kullanilabilirlik-gizlilik.md` Ö7 "küçük" ve "hiçbir hedef 55,5 px altında olmasın" ölçütü ızgara düzeniyle bağdaşmaz; Ö8 "hemen" seçeneği paylaşım/seçici/tarayıcı akışlarını bozar.

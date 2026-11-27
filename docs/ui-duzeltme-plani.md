@@ -26,7 +26,7 @@ Kaynak: `docs/ui-denetim-2026-10.md` (bölüm 1-5 = rol uzmanları, bölüm 6 = 
 - **P1.3 Hata metni sızıntısı:** barkod, hareket, salon içe aktarma, CSV `e.message` yerine sabit Türkçe. Kapatır: #6.
 - **P1.4 Hedef güvenliği (K1):** boy yoksa BMI kontrolü için boy iste; bloklu hedef kaydedilmez ve "hedefe kalan"/hedef çizgisi gizlenir; alt kcal sınırı belirsiz cinsiyette 1500; haftalık hızlı kayıpta hekim uyarısı; çok düşük alım günü nötr not; seri gizle; sayıları gizle modu; tartı önerisi haftada bir; oruç açarken ED/kısıtlama açık sorusu.
 - **P1.5 Hamilelik/emzirme/ED ayrımı (K1):** üç ayrı alan, ayrı not metni, "artık hamile değilim" kaldırma yolu, yedekten geri gelmez; emzirmede döngü tahmini gizlenmez; hamilelikte tartı/hareket hatırlatması ve hedef kilo satırı kapanır; harcama kartı "hekiminle belirle".
-- **P1.6 Önizleme ve Rehber gizliliği (K4):** FLAG_SECURE ayrı seçenek; Rehber önizleme ilk rızada açık; API anahtarını yedekten hariç tutma anahtarı; arşivlere parola seçeneği; galeri fotoğrafı notu.
+- **P1.6 Önizleme ve gizlilik (K4):** FLAG_SECURE ayrı seçenek; arşivlere parola seçeneği; galeri fotoğrafı notu.
 
 ## Faz 2: İlaç
 - **P2.1 Doz modeli:** saat başına doz/adet, "her N günde bir", aç/tok/yemekle, ara verme bitiş tarihi, stok için "kalan gün" eşiği ve bildirim, "+kutu ekle", 60 karakter ad. Kapatır: ilaç 4-6,8-10,13,15. **Migrasyon: eski ilaçlar bozulmaz, test şart.**
@@ -38,11 +38,11 @@ Kaynak: `docs/ui-denetim-2026-10.md` (bölüm 1-5 = rol uzmanları, bölüm 6 = 
 ## Faz 3: Alarm ve bildirim güvenilirliği
 - **P3.1 Saat dilimi:** dilim ofseti değişince yeniden kur (6 saat şartı atlanır); native alıcı slot saatini duvar saatinden yeniden hesaplar; elle saat değişimi aynı yoldan. **Java; emülatörde TZ değiştirme testi.** Kapatır: gezgin 1,2,7.
 - **P3.2 Gerçek durum:** pil kısıtı `st.bo` ve son alarm kaydından türetilir; kaçan alarm Bugün'de uyarı satırı; yeniden başlatma sonrası kurulum bilgisi; otomatik başlatma ekranı açılmadıysa yol metni. Kapatır: Xiaomi 1,2,4,5.
-- **P3.3 Sihirbaz ve metin:** "son uygulamalarda kilitle" ilk sıraya; tek metin kaynağı (3 yer); Rahatsız Etme notu; "Rehber" yerine uygulama adı; "denied" Türkçe; Xiaomi iki girişi tek. Kapatır: Xiaomi 3,6-10.
+- **P3.3 Sihirbaz ve metin:** "son uygulamalarda kilitle" ilk sıraya; tek metin kaynağı (3 yer); Rahatsız Etme notu; uygulama adı tutarlı; "denied" Türkçe; Xiaomi iki girişi tek. Kapatır: Xiaomi 3,6-10.
 - **P3.4 Bildirim eylemleri:** kilo bildirimi kilo sayfasını açar; dinlenme bildirimi Salon'a götürür ve doğru hareketi söyler. Kapatır: sabırsız 11, salon 7-8.
 
 ## Faz 4: Yedek ve taşıma
-- **P4.1 Yedek ekranları:** "Fotoğraflar yedeğe girmez" iki sayfada ve onayda; paylaşım sonrası "Yalnız denetle" yönlendirmesi, manuel yola toast; geri yükleme onayında yedek tarihi + mevcut kayıt sayısı; format/sürüm hatası ayrı mesaj; 5 MB metni; ayrı Geri yükle sayfası; geri yükleme sonrası "Rehber izni ve otomatik yedek yeniden kurulur"; parola saklama önerisi; "Parolayı unut" onayı; Drive ekranında API anahtarı notu.
+- **P4.1 Yedek ekranları:** "Fotoğraflar yedeğe girmez" iki sayfada ve onayda; paylaşım sonrası "Yalnız denetle" yönlendirmesi, manuel yola toast; geri yükleme onayında yedek tarihi + mevcut kayıt sayısı; format/sürüm hatası ayrı mesaj; 5 MB metni; ayrı Geri yükle sayfası; geri yükleme sonrası "Otomatik yedek yeniden kurulur"; parola saklama önerisi; "Parolayı unut" onayı.
 - **P4.2 Atomik geri yükleme:** güvenlik kopyası önce, anahtar yazımı başarısızsa kalıcı uyarı; yarım kalma testi.
 - **P4.3 Silme güvenliği:** "Tüm verileri sil"de son yedek tarihi ve "önce yedek al"; uygulama silinirse her şey gider uyarısı Yedek sayfasının başında kalıcı.
 - **P4.4 Fotoğraf:** meşgul bayrağı (çift seçim yarışı).
@@ -53,7 +53,7 @@ Kaynak: `docs/ui-denetim-2026-10.md` (bölüm 1-5 = rol uzmanları, bölüm 6 = 
 - **P5.3 Gün sınırı:** "gün başlangıcı" ayarı ve 00:00-04:00 kaydında "Dün gibi say"; gün anahtarı öne gelişte güncellenir; geçmiş gün görünümü atılmaz.
 
 ## Faz 6: Akış ve hız
-- **P6.1 Bugün:** Tansiyon/Şeker çipi (modül açıksa); onboarding sonrası "ilk suyunu ekle"; "Şimdilik geç" sonrası "Hedefini hesapla" satırı; ilaç ve ölçüm satırları her zaman ilk; Rehber ipucu ve lif notları Trend/ⓘ'ye.
+- **P6.1 Bugün:** Tansiyon/Şeker çipi (modül açıksa); onboarding sonrası "ilk suyunu ekle"; "Şimdilik geç" sonrası "Hedefini hesapla" satırı; ilaç ve ölçüm satırları her zaman ilk; lif notları Trend/ⓘ'ye.
 - **P6.2 Girişler:** tansiyon tek ölçümle açılır (2. ölçüm katlı); şeker bağlamı son kullanılan; besin "+" varsayılan porsiyonla ekler; spor son tür/süre; gün seçici "Başka güne" katlı; kilo uyarısı 14 günden eski kayıtta çıkmaz; su etiketi bardak ayarından; yarım yazılmış sayfa kapatmada sor; su listesinde kaydırma konumu korunur; yürüyüş Başlat çift basma; yürüyüş hızlı çubukta.
 - **P6.3 Onboarding kısaltma:** hedef adımı tek ekrana, modül seçimi ilk haftaya.
 - **P6.4 Eksik özellik:** makro gram hedefi (K3 benzeri "öneri" etiketi), öğün/gün kopyalama, kafein ve yağ oranı, Health Connect bağımsız ayar + antrenman oturumu okuma, widget'a yemek/kilo, launcher kısayolları (4), tarif içe aktarma (metin yapıştır), hafta karşılaştırması, kcal formülü açıklaması (Mifflin-St Jeor, çarpan, 7700), yemek satırında makro dökümü.
@@ -72,7 +72,7 @@ Kaynak: `docs/ui-denetim-2026-10.md` (bölüm 1-5 = rol uzmanları, bölüm 6 = 
 - **P9.4 Grafik:** balonda saat; "tüm noktalar" tablosu; ekran okuyucu değeri.
 
 ## Kapsam dışı kalanlar (ikinci tur denetim)
-Rehber sohbeti gövdesi, barkod/OCR derin akış, Health Connect akışı, TalkBack sırası, yaz saati geçişi (23/25 saatlik gün), adım sayacı gün sınırı, modül ekranlarında `aria-label`, native bildirim kanalları, FHIR çıktısı, tahlil grafiği. Faz 9 sonunda bu alanlar için yeni tur profil/uzman çalıştırılır.
+barkod/OCR derin akış, Health Connect akışı, TalkBack sırası, yaz saati geçişi (23/25 saatlik gün), adım sayacı gün sınırı, modül ekranlarında `aria-label`, native bildirim kanalları, FHIR çıktısı, tahlil grafiği. Faz 9 sonunda bu alanlar için yeni tur profil/uzman çalıştırılır.
 
 ## Doğrulama
 1. Her pakette jsdom testi (kabul koşulu başına bir), sinir testi.

@@ -18,8 +18,7 @@ function netLogHtml(){
   const list=rows.map(r=>`<div class="row"><span class="grow">${when(r)} · ${esc(r.host)}<small class="db mut sm">${NET_KIND[r.kind]||r.kind}${r.out?`, ${fint(r.out)} bayt`:""}${r.ok?"":", başarısız"}</small></span></div>`).join("");
   return `<p class="m0"><b>${head}</b></p>${rows.length?`<details class="acc"><summary>Ayrıntı</summary>${list}<button class="chip" data-pv="netclear">Defteri temizle</button></details>`:""}<p class="mut sm">Google barkod okuyucu ve metin tanıma (Play hizmetleri) bu listede görünmez.</p>`;
 }
-/* Privacy and data: where the data lives, which services reach the internet, and the Coach consent. It is a sheet, so onboarding can open it too. */
-const coachVoiceKey="coach"+"VoiceConsent";
+/* Privacy and data: where the data lives and which services reach the internet. It is a sheet, so onboarding can open it too. */
 function sheetPrivacy(){
   const st=S.settings;
   const pt=(ic,t,s)=>`<div class="row"><div class="aic">${Icons.svg(ic)}</div><span class="grow"><b>${t}</b><small class="db mut sm">${s}</small></span></div>`;
@@ -73,7 +72,7 @@ document.addEventListener("click",ev=>{
   if(a==="open")sheetPrivacy();
   else if(a==="close")closeSheet();
   else if(a==="del")pvDelete(+arg);
-  else if(a==="prev"){S.settings.piiPrev=el.checked;S.settings.piiPrevOwn=true;save()}
+
   else if(a==="netclear"){NetLog.clear();sheetPrivacy()}
   else if(a==="export"){pvSplit=pvIntl=false;sheetExport()}
   else if(a==="seal"){S.settings.sealOut=el.checked;save();sheetExport()}

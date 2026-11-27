@@ -65,7 +65,10 @@ test.describe("Cardio",()=>{
     await expect(app.view).toContainText("6:00 dk/km");
     await expect(app.view).toContainText("sabah koşusu");
     app.onDialog=d=>d.dismiss();
-    await page.click('[data-ckg="open"]');await page.fill("#fv","20");await page.click('[data-ckg="go"]');
+    await page.locator('[data-ckg="open"]').focus();await page.keyboard.press("Enter");
+    await expect(page.locator("#sheet.on")).toBeVisible();
+    await page.fill("#fv","20");await page.click('[data-ckg="go"]');
+    await expect.poll(()=>app.dialogs.length).toBeGreaterThanOrEqual(1);
     expect(app.dialogs.at(-1)).toContain("iki kez sayılır");
     expect((await app.state()).entries.filter(x=>x.ck==="run").length).toBe(1);
     await app.closeSheet();
@@ -99,7 +102,7 @@ test.describe("Progress photo",()=>{
     await expect(page.locator('[data-ph^="view:"]')).toHaveCount(2);
     const dim=await page.evaluate(async()=>{const u=await phUrl(phList[0].id),i=new Image();i.src=u;await i.decode();return [i.naturalWidth,i.naturalHeight,phList[0].kg,phList[1].kg]});
     expect(dim).toEqual([900,450,84.3,null]);
-    // stays out of Coach, backup and localStorage
+    // stays out of backup and localStorage
     const ls=await page.evaluate(()=>JSON.stringify(localStorage));
     expect(ls).not.toContain("data:image");expect(ls).not.toContain("thumb");
     // compare

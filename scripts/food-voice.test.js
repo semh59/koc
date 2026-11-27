@@ -32,7 +32,7 @@ boot(w=>{
   const beforeReplace=w.eval("Capacitor.Plugins.Speech.stopCalls");
   w.eval("openSheet('<h3>Başka pencere</h3>')");
   ok("replacing the food sheet stops active recognition",w.eval("Capacitor.Plugins.Speech.stopCalls")>beforeReplace);
-  w.eval("tab='coach';render();");
-  ok("Coach no longer offers voice food recording",w.document.querySelector('[data-c="entryvoice"]')===null&&!w.document.body.textContent.includes("Sesle yemek kaydı"));
+  w.eval("tab='today';render();");
+  ok("no AI voice entry remains",w.document.querySelector('[data-c="entryvoice"]')===null&&!w.document.body.textContent.includes("Sesle yemek kaydı"));
   finish();
 }).catch(e=>{console.error(e);process.exit(1)});

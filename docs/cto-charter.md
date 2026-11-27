@@ -19,7 +19,7 @@ Bu tüzük; NeoWell CTO Ofisi liderliğinde, projenin "hesapsız, reklamsız, su
 ### 📱 3. Mobil Çekirdek & Cihaz-İçi Zeka Departmanı
 - **Lider:** Kıdemli Capacitor & Android Platform Mimarı
 - **Yetki & Sorumluluk:** Android 14+ (API 36) uyumluluğu, 16 KB bellek hizalaması, ML Kit barkod okuma, yerel OCR ve Health Connect entegrasyonu.
-- **Veto Yetkisi:** Pil tüketimini artıran agresif arka plan servisleri veya Android Keystore şifrelemesini ihlal eden kodlar **veto edilir**.
+- **Veto Yetkisi:** Pil tüketimini artıran agresif arka plan servisleri veya yedek parolasının Keystore ile korunmasını ihlal eden kodlar **veto edilir**.
 
 ### 🎨 4. Arayüz, Hız & Yaşlı/Erişilebilirlik Departmanı
 - **Lider:** Sadelik, Hız & WCAG AAA Erişilebilirlik Mimarı

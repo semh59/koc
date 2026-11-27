@@ -101,13 +101,6 @@ test("welcome screen shows the fixed notice",async({app,page})=>{
   await expect(page.locator(".banner")).toContainText("112");
 });
 
-test("Coach data choices: a switch stores the choice",async({app,page})=>{
-  await app.open({seed:state({})});
-  await app.go("settings-coach");
-  await page.locator('[data-csh="Profile"]').locator("xpath=..").click();
-  expect(await page.evaluate(()=>S.settings.shareProfile)).toBe(false);
-});
-
 test("what leaves the phone: the privacy sheet lists NeoWell's own requests and can clear them",async({app,page})=>{
   await app.open({seed:state({})});
   await page.evaluate(()=>sheetPrivacy());
@@ -124,7 +117,7 @@ test("what leaves the phone: the privacy sheet lists NeoWell's own requests and 
 
 test("welcome screen: restore a backup from the welcome screen without opening Settings",async({app,page})=>{
   await app.open();
-  const file=await page.evaluate(async()=>JSON.stringify(await BackupLib.encrypt({S:{entries:[{id:1,day:dayKey(),time:"08:00",type:"food",v:300,text:"Mercimek çorbası"},{id:2,day:dayKey(),time:"09:00",type:"water",v:250,text:""}],settings:{heightCm:170,age:40}},keys:{}},"Mavi-Bulut-2026")));
+  const file=await page.evaluate(async()=>JSON.stringify(await BackupLib.encrypt({S:{entries:[{id:1,day:dayKey(),time:"08:00",type:"food",v:300,text:"Mercimek çorbası"},{id:2,day:dayKey(),time:"09:00",type:"water",v:250,text:""}],settings:{heightCm:170,age:40}}},"Mavi-Bulut-2026")));
   await page.click('[data-obr="open"]');
   await expect(app.sheet).toContainText("Yedekten geri yükle");
   await page.setInputFiles("#obf",{name:"neowell-yedek.json",mimeType:"application/json",buffer:Buffer.from(file)});

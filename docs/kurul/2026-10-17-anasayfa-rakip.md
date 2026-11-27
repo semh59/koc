@@ -25,7 +25,7 @@ Yaşlı dostu ilke: hiçbir uygulamanın kendi sayfasında açık yaşlı ilkesi
 2. **Ana ekranı kullanıcı sadeleştirebiliyor.** Fitbit "Customize", Samsung "Edit home", Apple "Düzenle", MyFitnessPal "edit", Google Health 5.02 ve sonrası. Beş uygulamada aynı kalıp. Varsayılan ekran sade değil: Samsung'da öneri kalabalığı, Google Health'te Koç metni şikâyet konusu ve Google 5.06'da "Koç içgörüsü yok" seçeneğini ekledi (Droid Life, Android Authority 2026).
 3. **Sık eylem ana ekranın ikinci dokunuşu değil.** Fitbit FAB paneli, Lifesum "+", Medisafe "+". Cronometer forumu tersini gösteriyor: panoyu açılışa koymak günlüğe girmeyi uzattı ve kullanıcılar başlangıç sekmesini seçmek istedi.
 4. **İlaç uygulamalarında günün dozları ana ekranın merkezi.** Medisafe (2021) ve gelen hatırlatmanın açılışta öne çıkması; Samsung ise ilacı bir izleyici kutusuna indiriyor. İlaç ana ekranı olan uygulamada "yapılacaklar" özetlenmiyor, liste kalıyor (Medisafe). Samsung/Fitbit için ilaç satırının davranışı bulunamadı.
-5. **Büyük yazı ve etiket desteği uygulama düzeyinde zayıf** (Medisafe örneği). Genel yaşlı rehberi kaynakları:
+5. **Büyük yazı ve etiket desteği uygulama düzeyinde zayıf** (Medisafe örneği). Genel erişilebilirlik kaynakları:
    - Doğrulandı: WCAG 2.5.8, AA, hedef en az 24x24 CSS px (W3C).
    - Doğrulandı: PMC10557006 (2023 sistematik inceleme, 60+ kullanıcı testleri): "Simplify the navigation, reduce the number of alternative paths", "Maintain focus on the current action", "Reduce the number of available elements and options in the screen", "Every element placed on a screen needs to have a clear purpose and be relevant to most users".
    - NN/g yaşlı sayfası (açıldı) yalnız küçük hedef, hata mesajı sadeliği, giriş esnekliği söylüyor; gezinme ve kaydırma hakkında bir şey demiyor, "özet + yönlendirme" kalıbı NN/g'ye atfedilmiyor.
@@ -67,7 +67,7 @@ Ekran sayıları tahmindir, ölçülmedi. Kaynak: Kurul ölçümleri ve sizin 3,
 Değişenler (A):
 - Yapılacaklar kartı yalnız vakti gelen/gecikmiş doz, çalışan yürüyüş/oruç, kayıt-hata uyarılarını gösterir; geri kalan satırlar (kurulum, izin, yedek, ileri saatli dozlar) tek "N iş daha" `details.acc` satırında. Kod: `vis` hesabı (03-screens.js:127) ve medui.js `medTodo`; sonraki dozun tek satırı yeni.
 - Günün kayıt listesi ana ekrandan çıkar, "Bugün: N kayıt ›" navRow ile gün ekranına gider (veya son 3 kayıt kalır). Bugün'ün kayıt silme/geri alma/düzenleme işi gün ekranında da çalışmalı: kontrol edilmedi.
-- Alışkanlık, Rehber (`gTodayCard`) ve ölçüm kartları tek "Diğer" satırlarına iner.
+- Alışkanlık ve ölçüm kartları tek "Diğer" satırlarına iner.
 - Yatayda (800x360) iki sütun düzeni korunur: sol halkalar, sağ yapılacaklar (access.spec.js:179-184).
 
 Çakışan kasıtlı testler (arama sonucu; gerçek koşu yapılmadı):
@@ -95,7 +95,7 @@ Maliyet (A): 03-screens.js, medui.js (sonraki doz özeti), app.css (özet satır
 │ │ son 3 kayıt              │
 │ │ ▸ Tümü (N)               │   <- details.acc, aynı kayıt satırları
 │ └──────────────────────────┘
-│ ▸ Diğer (alışkanlık, Rehber)   <- tek acc, kapalı
+│ ▸ Diğer (alışkanlık, ölçüm)   <- tek acc, kapalı
 │ Geçmiş ve takvim ›
 ```
 

@@ -9,7 +9,7 @@ Durum: aşama 1-4 uygulandı (çekirdek, arayüz, hatırlatmalar, doktor raporu)
 ## Amaç ve sınır
 Kullanıcının evde kendi cihazıyla ölçtüğü tansiyon ve kan şekerini kaydetmek, ortalama ve eğilimi göstermek, doktora PDF vermek. Uygulama **kayıt ve grafik** tutar. Teşhis, yorum, ilaç/insülin dozu, "hastasınız / sağlıklısınız" demek yok.
 
-Neden bu sınır: FDA'nın 6 Ocak 2026 genel sağlık (wellness) rehberi, elle girilen tansiyon ve şeker kaydı yapan yazılımı şu şartlarla düşük riskli sayıyor: teşhis/tedavi amacı yok, belirli klinik eylemi yönlendirmiyor, klinik eşikleri taklit eden etiketler üretmiyor. Türkiye'de de aynı mantıkla (tıbbi cihaz sınıflaması) ilerlemek güvenli. Sağlık verisi KVKK'da özel nitelikli veridir: veri yalnızca telefonda kalır (mevcut vaat), sağlayıcıya (Koç) gönderilmez.
+Neden bu sınır: FDA'nın 6 Ocak 2026 genel sağlık (wellness) rehberi, elle girilen tansiyon ve şeker kaydı yapan yazılımı şu şartlarla düşük riskli sayıyor: teşhis/tedavi amacı yok, belirli klinik eylemi yönlendirmiyor, klinik eşikleri taklit eden etiketler üretmiyor. Türkiye'de de aynı mantıkla (tıbbi cihaz sınıflaması) ilerlemek güvenli. Sağlık verisi KVKK'da özel nitelikli veridir: veri yalnızca telefonda kalır (mevcut vaat), hiçbir yere gönderilmez.
 
 ## Araştırma özeti (kaynaklar sonda)
 - **Ev tansiyonu protokolü (ESC 2024):** Oturur, dinlenmiş, kol kalp hizasında. Her seansta 1-2 dk arayla **2 ölçüm**. Günde 2 seans (sabah, akşam), **en az 3 gün, tercihen 7 gün**, sonunda hepsinin ortalaması. Sabah ölçümü kahvaltıdan ve ilaçtan önce, uyanır uyanmaz değil. Ev ortalaması: <120/70 yükselmemiş, 120/70-<135/85 yüksek, ≥135/85 hipertansiyon eşiği.
@@ -31,7 +31,7 @@ Neden bu sınır: FDA'nın 6 Ocak 2026 genel sağlık (wellness) rehberi, elle g
 9. **Grafikler (SVG, uygulamada):** Tansiyon: sistolik ve diyastolik çizgi, bant, sabah/akşam işaretleri. Şeker: bağlama göre renkli noktalar, günlük ortalama çizgisi, bant. Mevcut Trend altyapısı ve tahlil grafik koduyla aynı geometri.
 10. **Hatırlatma:** Mevcut hatırlatma sistemine "Tansiyon ölç" (sabah, akşam) ve "Şeker ölç" eklenir, varsayılan kapalı, özellik açılınca önerilir. **Alarm bütçesi:** her hatırlatma 30 tek seferlik alarm tutar (şu an 6 hatırlatma = 180, +3 yeni = 270, + adım alarmı). Android'de uygulama başına eşzamanlı alarm sınırı vardır (500 civarı, doğrulanacak). İlaç hatırlatıcısı da eklenince bu şemanın sınırı aşılır: o zaman gün sayısı 30'dan 14'e indirilir ya da kurulum "sonraki N alarm" ile sınırlanır. Uygulanmadan önce ölçülecek.
 11. **Doktor raporu PDF:** 7/14/30/90 gün seçilir. İçerik: ortalamalar, grafik, tüm ölçümlerin tablosu (tarih, saat, bağlam, değer). Tahlil PDF'indeki tuval → JPEG → PDF hattı yeniden kullanılır. Alt bilgi: "Kullanıcının girdiği ölçümlerdir, tıbbi yorum içermez."
-12. **Koç'a gitmez.** Bu veriler yapay zekâ sağlayıcısına gönderilmez (Koç'un bağlam metnine eklenmez). İleride istenirse ayrı açık onayla.
+12. **Cihazda kalır.** Bu veriler hiçbir yere gönderilmez; yalnız kullanıcının ekranında ve parolalı yedekte durur.
 13. **Tahlille ilişki:** Tahlil kayıtlarındaki HbA1c ve açlık glukozu şeker ekranında "Tahlil sonuçların" satırı olarak bilgi amaçlı gösterilir, ölçümlerle karıştırılmaz.
 
 ## Kapsam dışı (ilk sürüm)

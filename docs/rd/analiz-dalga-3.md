@@ -14,7 +14,7 @@ Tarih: 2026-10-10. Kapsam: `oncelik.md` "Dalga 3" beş maddesi ve "Belge düzelt
 | 5 | Denge ve işlevsel güç içeriği | UYGULA küçük sürüm (6 hareket + 1 akış), "düşmeyi önler" iddiası yasak |
 | 6 | Belge düzeltmeleri | UYGULA (iki düzeltme, tam metin en altta) |
 
-Çelişkiler (ayrıntı ilgili bölümlerde): (a) `roadmap.md:76` ile acil kutusu; (b) Play AI içerik politikası "yalnız sohbet botu" değil, "yapay zekâyla içerik üreten uygulamalar" diyor, `rehber-analiz.md` daraltmıştı; (c) HC'den gelen tansiyon sessizce `riskFlags` yumuşak freni açar (`01-core.js:301`); (d) `play-data-safety.md:53` acil kutusunu anıyor, `roadmap.md:76` anmıyor: aynı belge setinde iki farklı anlatım; (e) `b-food-nutrition.md:8` ile `:13` ve `algo.js:71`.
+Çelişkiler (ayrıntı ilgili bölümlerde): (a) `roadmap.md:76` ile acil kutusu; (b) Play'in içerik politikası farklı yorumlanabilir; (c) HC'den gelen tansiyon sessizce `riskFlags` yumuşak freni açar (`01-core.js:301`); (d) `play-data-safety.md:53` acil kutusunu anıyor, `roadmap.md:76` anmıyor: aynı belge setinde iki farklı anlatım; (e) `b-food-nutrition.md:8` ile `:13` ve `algo.js:71`.
 
 ---
 
@@ -36,7 +36,7 @@ Tarih: 2026-10-10. Kapsam: `oncelik.md` "Dalga 3" beş maddesi ve "Belge düzelt
 
 **En küçük güvenli ilk sürüm.** Yalnız `READ_BLOOD_PRESSURE` (şeker yok: `BloodGlucoseRecord` mealType/specimen eşlemesi ctx listesine uymuyor, `vitalslib.js:5`); varsayılan kapalı, mevcut "Saat verilerini al" kartında ayrı anahtar; son 30 gün; kayıt başına sistolik/diastolik/zaman, `src:"hc"`, `hid`=Metadata id (okuma tarafı alanı DOĞRULANAMADI: metadata sayfası yalnız yazma tarafını anlatıyor); silinen satır `hid` mezarlığına; nabız alanı yok. Aynı anda değişen sıra: önce Play ilk onay, sonra bu izin (izin eklemek mevcut sürümün beyanını değiştirir, "include both new and existing").
 
-**Hukuki/tıbbi.** `legal-questions.md:22` (madde 5) tıbbi cihaz sorusunu "kullanıcı kaydı, yorum yok" üzerine kurmuş; cihazdan otomatik gelen tansiyon, kaynağı "cihaz" yapar ve "klinik izleme" izlenimini güçlendirir (Play: "clinical monitoring may qualify as SaMD"). Çelişki sayılmaz ama soru 5'e eklenmeli: "başka uygulamanın yazdığı ölçümü okuyup gösteriyoruz". KVKK: veri yine cihazda; Coach'a gitmez (`play-data-safety.md:21` tansiyon Rehber'e gitmez; içe aktarılan satır aynı `S.vitals` olduğundan aynı kapıdan geçer).
+**Hukuki/tıbbi.** `legal-questions.md:22` (madde 5) tıbbi cihaz sorusunu "kullanıcı kaydı, yorum yok" üzerine kurmuş; cihazdan otomatik gelen tansiyon, kaynağı "cihaz" yapar ve "klinik izleme" izlenimini güçlendirir (Play: "clinical monitoring may qualify as SaMD"). Çelişki sayılmaz ama soru 5'e eklenmeli: "başka uygulamanın yazdığı ölçümü okuyup gösteriyoruz". KVKK: veri yine cihazda; hiçbir yere gönderilmez (`play-data-safety.md`).
 
 **Kabul/test.** Aynı kayıt iki kez eşzamanlanınca tek satır; silinen `hid` geri gelmez; izin yokken ekran izin satırı gösterir, elle giriş çalışır; eski yedek açılır; APK izin listesi tam 2 yeni izin; `riskFlags` etkisi metinle bildirilmiş; ilk kullanımda kaynak etiketi görünür.
 
@@ -54,7 +54,7 @@ Tarih: 2026-10-10. Kapsam: `oncelik.md` "Dalga 3" beş maddesi ve "Belge düzelt
 - Android: Health Connect Medical Records sayfası (.../medical-records): FHIR tanımı var, ama "Play Policy for Medical Records access is still being developed" ve API `ExperimentalPersonalHealthRecordApi`. Bu madde HC'ye yazmıyor; sayfa yalnız FHIR'in ekosistemle ilişkisini gösteriyor. "R4/R4B" ifadesi sayfada yok (`kullanilabilirlik-gizlilik.md`'deki iddia bu sayfadan doğrulanamadı: **DOĞRULANAMADI**).
 - Rakip "FHIR yok" iddiası 8 yardım sayfasına dayanıyor; "yenilik" diye sunulmaz.
 
-**Değişecek dosyalar.** JSON arşiv: yeni `www/modules/data/archivelib.js` (saf, `Data.csv` benzeri `Data.archive` kaydı) + `privacyui.js` bir satır + `index.html` script. Her modül kendi alanını `Data.archive.push` ile verir (sınır kuralı `boundary.test.js`; `S.<alan>` yalnız sahibi). İzin yok, Play etkisi yok, manifest değişmez. Yedek/şema: arşiv ayrı bir dışa aktarım; `neowell:1` yedek biçimine dokunmaz; arşivde `schema:1`, tarih, modül başına sayı. Fotoğraf ve API anahtarı girmez (`backupui.js:7` anahtar yedekte var; arşivde yok olmalı). Data Safety: yeni satır gerekmez (kullanıcının seçtiği yere yazılan dosya, `play-data-safety.md:31`); `privacy-policy.md`'ye "şifresiz dışa aktarma" cümlesi.
+**Değişecek dosyalar.** JSON arşiv: yeni `www/modules/data/archivelib.js` (saf, `Data.csv` benzeri `Data.archive` kaydı) + `privacyui.js` bir satır + `index.html` script. Her modül kendi alanını `Data.archive.push` ile verir (sınır kuralı `boundary.test.js`; `S.<alan>` yalnız sahibi). İzin yok, Play etkisi yok, manifest değişmez. Yedek/şema: arşiv ayrı bir dışa aktarım; `neowell:1` yedek biçimine dokunmaz; arşivde `schema:1`, tarih, modül başına sayı. Fotoğraf arşive girmez. Data Safety: yeni satır gerekmez (kullanıcının seçtiği yere yazılan dosya, `play-data-safety.md:31`); `privacy-policy.md`'ye "şifresiz dışa aktarma" cümlesi.
 
 **Ilk sürüm.** "Veri ve yedek" altında "Tüm verimi dosya olarak ver (şifresiz)": tek JSON, modül başına dizi, kayıt sayıları ekranda, şifresizlik uyarısı. FHIR yok. Ardından (ikinci adım) yalnız tansiyon (`85354-9`) ve kilo (`29463-7`) Bundle'ı, "Gelişmiş" altında.
 
@@ -66,30 +66,11 @@ Tarih: 2026-10-10. Kapsam: `oncelik.md` "Dalga 3" beş maddesi ve "Belge düzelt
 
 ---
 
-## 3. "Yanıtı bildir"
-
-**Güncel kod.** Düğme yok: `grep bildir` yalnız `coach.js:377` (istem metni). Mesaj temizleyici `cleanChat` (`coach.js:115-137`) bilinmeyen alanı atar: yeni `flag` alanı eklenirse burada da whitelisted olmalı, yoksa yedek/yeniden yüklemede kaybolur. `S.chat` yedeğe giriyor; işaretli metin zaten sohbette (PII maskeli gönderilir, yerelde geri açılır, `piilib.js:119`).
-
-**Dış koşul (birincil).** support.google.com/googleplay/android-developer/answer/13985936 (2026-10-10): "Apps that generate content using AI must contain in-app user reporting or flagging features that allow users to report or flag offensive content to developers without needing to exit the app." ve "Developers should utilize user reports to inform content filtering and moderation in their apps." Sayfa, kapsamı iki örnekle tanımlıyor: merkezi özelliği sohbet olan metinden-metne sohbet botları ve metin/görsel/ses isteminden üretilen görüntü-video. Rehber (kullanıcının anahtarıyla LLM) birinci tanıma uyuyor: merkezi özellik. Çelişki: `rehber-analiz.md` kapsamı "sohbet botu merkezli" diye daraltıyordu; sayfa özeti kapsamı "AI ile içerik üreten uygulamalar" diye veriyor, yani sınırlama olabilir ya da olmayabilir. Hangisinin doğru olduğu: **DOĞRULANAMADI**; güvenli kabul: kapsam içinde.
-- "developers'a bildirme" sunucusuz mimaride nasıl karşılanır: sayfada kanal tarifi yok, arama bir SSS veya `mailto:` kuralı bulmadı. **DOĞRULANAMADI**. `mailto:`/paylaşım ekranı uygulamayı terk eder ("without needing to exit the app" ile çelişir olabilir); yerel işaret geliştiriciye ulaşmaz. Sunucu/hesap kısıtla (`rd-brief`) bağdaşmayan tek yol uygulama içi form + ağ çağrısı; yeni uç nokta kısıtı bozar (yalnız açık, anahtarsız, ücretsiz kaynak).
-
-**Değişecek dosyalar.** `coach/coach.js` (`cCard`, olay işleyici, `cleanChat` whitelist), `coachlib.js` (etiket listesi), `privacy-policy.md`, `store-listing.md`/Play beyan notu; ağ çağrısı eklenmez; `play-data-safety.md` değişmez (yerel). Yedek: `fl` benzeri küçük alan, eski yedekte yok = işaretsiz.
-
-**İlk sürüm.** Her `coach` mesajında "Yanıt sorunlu mu?" bağlantısı; 3 seçenek (yanlış / tehlikeli / uygunsuz); mesaj yerelde işaretlenir, "İşaretli yanıtlar" listesinde görünür, bildirimin kullanıcıya hiçbir yere gönderilmediği açıkça yazılır ("Bu işaret yalnız telefonunda kalır"). Sonra `mailto:` yedek seçeneği isteğe bağlı: kullanıcı kendisi gönderir, ilaç/sağlık metni içerebileceği için önizleme ve uyarı. Store notunda "uyumlu" demeyin; Play incelemesine/geliştirici desteğine soru: "Hesapsız, sunucusuz uygulamada uygulama içi işaret + kullanıcı onaylı e-posta kabul mü?"
-
-**Hukuki.** `legal-questions.md`'de bu soru yok; ekle (madde 6). Tıbbi/yasal: bildirilen metin sağlık verisi içerebilir (gönderim onayı şart).
-
-**Kabul.** Her `coach` mesajında erişilebilir bağlantı (TalkBack etiketi); işaret yedeğe dayanır (`cleanChat` testi); ağ çağrısı sayısı değişmez (kaynak taraması 3 nokta); metin "geliştiriciye gitmedi" der.
-
-**YAPILMALI MI: UYGULA (yerel işaret) ve Play'e sor.** Gerekçe: Rehber açık olarak AI içerik üreten özellik; politikayı hiç karşılamamak reddedilme nedeni olabilir, yerel işaret tek başına yeterli sayılabilir ya da sayılmayabilir (DOĞRULANAMADI). Mağaza notlarında uyum iddiası yok.
-
----
-
 ## 4. N-of-1 deneme ("Kendi deneyin")
 
 **Güncel kod.** Dayanak veri günlük uyku/ruh hali/adım (`linkslib.js:17-28`); hatırlatma `main/05-notifications.js`. Ağrı/yaşam tarzı karar kuralı yok; `linkslib.js:2` "Makes no claim of causation". Deney durum makinesi, randomizasyon, ekran yok (grep `n-of-1|deney` yok).
 
-**Dış koşul.** CENT 2015 (BMJ, PMID 25976398) N-of-1 raporlama standardı: `rehber-analiz.md` Europe PMC kaydından okundu; ben yeniden açmadım: **DOĞRULANAMADI** (kullanılabilir ama dayanak olarak ikinci elden). Play sağlık içeriği: tanı/tedavi dili yasak (`16679511` disclaimer cümlesi `saglik.md` üzerinden, ben açmadım; `12991134` "diagnosis, treatment recommendations, clinical monitoring may qualify as SaMD" okundu).
+**Dış koşul.** CENT 2015 (BMJ, PMID 25976398) N-of-1 raporlama standardı: Önceki analizin Europe PMC kaydından okundu; ben yeniden açmadım: **DOĞRULANAMADI** (kullanılabilir ama dayanak olarak ikinci elden). Play sağlık içeriği: tanı/tedavi dili yasak (`16679511` disclaimer cümlesi `saglik.md` üzerinden, ben açmadım; `12991134` "diagnosis, treatment recommendations, clinical monitoring may qualify as SaMD" okundu).
 
 **Risk.** Sonuç cümlesi ("uykuyu düzeltir") tıbbi iddiaya yaklaşır; 2 haftalık, 3-4 günlük bloklarda istatistiksel güç yok (14 çift altı bile `linkslib.js:10`'da yetersiz sayılıyor). Sabit kaldıraç listesi dışında kullanıcı kendi "deneyini" yazarsa ilaç/diyet/oruç riski (`roadmap.md:72` oruç freni).
 

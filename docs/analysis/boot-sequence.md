@@ -5,8 +5,7 @@
 `www/index.html` uygulama kabuğunu kuruyor:
 
 - `#app` altında header ve `#view`
-- `nav` altında `today`, `gym`, `trend`, `coach`, `more` tab düğmeleri
-- `#composer` adlı rehber giriş bölgesi
+- `nav` altında `today`, `gym`, `trend`, `more` tab düğmeleri
 - `app.css` stil dosyası
 - CSP: `default-src 'self'`, `connect-src 'self' https:`, `object-src 'none'`, `form-action 'none'` (`www/index.html:4-12`)
 
@@ -40,7 +39,6 @@ Ana modül kategorileri ve HTML'deki script kaynak sayıları:
 | `motion` | 5 |
 | `log` | 5 |
 | `pulse` | 4 |
-| `coach` | 4 |
 | `labs` | 3 |
 | `vitals` | 3 |
 | `cycle` | 3 |

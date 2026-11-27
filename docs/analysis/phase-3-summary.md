@@ -14,7 +14,7 @@
 1. `S` alan bazında tüm yazıcı/okuyucu matrisi
 2. `Log` veri katmanı ve `save()` çağrı zinciri
 3. Native plugin JS çağrıları ↔ Java method eşleşmesi
-4. Network endpoint ve provider veri akışı
+4. Ağ uç noktaları ve veri akışı
 5. Privacy temizleme ile store/network/native verilerinin gerçek kapsamı
 6. Registry callback hata izolasyonu
 7. Event selector'larının handler coverage testi

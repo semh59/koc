@@ -4,7 +4,7 @@
 
 - CI API 36 emulator smoke: `smoke.sh` + `smoke-release.sh`.
 - CI API 31 emulator smoke exists but is informational; `release.needs` includes only `smoke` (API 36).
-- Browser E2E uses fake Capacitor/provider plugins and is not device coverage.
+- Browser E2E uses fake Capacitor plugins and is not device coverage.
 - Host `hc.test.js` uses a fake Health plugin.
 - Only default Android instrumentation test exists; it now asserts the actual package `com.neowell.app`.
 
@@ -19,9 +19,6 @@ No physical-device lane exists for Health Connect, biometric prompt, real sensor
 
 ## Faz 5 result
 
-- `callProvider()` now rejects non-probe direct calls when Coach consent/provider consent is absent; this closes the bypass found by review.
-- `scripts/coach2.test.js` verifies direct provider calls do not send a request without consent.
-- `e2e/coach.spec.js` captures the actual fake-provider POST body and verifies protected health fields and raw identity are absent while PII tags remain.
 - API 36/31 E2E targeted test passed on both phone projects.
 
 

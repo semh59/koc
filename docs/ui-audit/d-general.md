@@ -15,7 +15,6 @@ Yöntem: Playwright/Chrome 155, 360x800 ve 412x915, açık/koyu, ~350 görüntü
 2. Alt menü | "Daha fazla" adı ve "···" ikonu belirsiz; Ayarlar 2 dokunuş derinde | nav | Etiket "Menü" ya da "Ben", ikon profil; Ayarlar ilk satır | O
 3. Ayarlar > Modüller | 2235 px; 5 özelliğin ayarı + Salon antrenman ayarları (modül değil) tek sayfada, hepsi paragraflı | s-ayar-modul | Modül başına tek satır: ad + anahtar + 1 satır açıklama; ayrıntı alt ekrana; Salon ayarları Salon'a | Y
 4. Ayarlar > Profil | 1677 px; hedefler, birimler, 6 satırlık "hareket kalorisi" paragrafı | s-ayar-profil | Birimler ayrı satır, paragraflar "i" yardım sheet'ine; alan etiketi + alt metin tek stil | O
-5. Ayarlar > Koç | 6 eşit sağlayıcı satırı, model kimlikleri görünür ("nvidia/nemotron-3-super-120b-a12b", "Henüz denenmedi"), "Sırayla denenir ... parolalı yedek" teknik dil (design-language.md'ye aykırı) | s-ayar-koc | Tek durum kartı ("Koç hazır / Anahtar ekle"); sağlayıcılar "Gelişmiş" altında; model adı yalnız ayrıntıda | Y
 6. Ayarlar hub ve Hatırlatmalar | Tema seçici hub'ın altında yetim; 10 özdeş anahtar satırı | s-ayar, s-ayar-hatir | Tema "Görünüm" satırı; hatırlatmalar gruplu (Su, İlaç, Ölçüm, Özet) başlıklarla | D
 7. Veri ve yedek | Birincil düğme "Drive'a gönder" (en sık eylem değil); "Alan yeterli." kartı boş üst boşluklu; "Antrenman geçmişini içe aktar" 3 satıra kırılıyor | s-ayar-veri | Durum kartı üstte (son yedek, alan), birincil "Yedekle"; başlıklar kısa | O
 8. Gizlilik sheet'i / Hakkında | 13 px, ~900 px duvar; tıbbi uyarı iki yerde aynen tekrar | sheet-gizlilik, s-ayar-hak | Akordeon (Verin nerede / İnternete çıkanlar / Sil); uyarı tek yerde; hukuki metin değişmez, yalnız kabuk | O
@@ -24,9 +23,9 @@ Yöntem: Playwright/Chrome 155, 360x800 ve 412x915, açık/koyu, ~350 görüntü
 11. Bugün | Yoğun: 5 hızlı eylem, 3 halka, koç satırı, "Daha fazla" çipi (nav ile yinelenen), yapılacaklar, tartı, koç, günlük; "Henüz ilaç eklemedin / ölçüm yok" satırları ısrarcı görev gibi; başlık "6 Eki, Salı" kısaltma | bugun-full | Tek hero (kalori) + 2 ikincil; çip kalksın; yapılacaklar yalnız vakti gelen; başlık "Bugün", alt satır "6 Ekim, Salı" | Y
 12. Bugün halkaları | 3 halka boyutu, merkez sayı 18 px, alt etiket 11 px; %200'de sayı halkadan taşar | x200-bugun | Merkez sayı clamp + overflow gizli; etiket min 12 px; --ring-w token (şu an 7 literal) | O
 13. Toast | Alt menünün üstünde içerik ve sheet'e biniyor; konum 150/112/84/58 px literal | toast-su, index.html:149,291,303 | Tek --toast-bottom (nav + 12); 4 sn; "Geri al" ≥48 px; sheet açıkken sheet üstünde | O
-14. Onay pencereleri | 22 yerde yerel confirm() (silme, hepsini sil, antrenman bitir): tarayıcı kromu, marka dışı, uzun metin kesiliyor | privacyui.js:21, coach.js x4, gym.js x3 | Ortak confirmSheet(başlık, sonuç, İptal/Sil); yıkıcı = .btn.danger, odak İptal'de | Y
+14. Onay pencereleri | 22 yerde yerel confirm() (silme, hepsini sil, antrenman bitir): tarayıcı kromu, marka dışı, uzun metin kesiliyor | privacyui.js:21, gym.js x3 | Ortak confirmSheet(başlık, sonuç, İptal/Sil); yıkıcı = .btn.danger, odak İptal'de | Y
 15. Sheet | Tutamaç var, kapat düğmesi yok; yemek sheet'inde 10 öğe tek kaydırmada; açılış hareketi yok | sheet-kilo-err, sheet-yemek | Sağ üst ✕ 44 px; giriş 240 ms --ease; başlık 18/700 | O
-16. Boş durumlar | Yalnız metin; Trend boşta 3 ardışık "ekle" kartı; Koç ilk açılış 15 satır duvar | E-trend-l, E-koc-l, E-tahlil-l | .empty: 48 px çizgi ikon (--mut) + başlık + 1 satır + 1 düğme; Koç'ta 3 maddelik "Neler yapar" + tek düğme, ayrıntı akordeonda | O
+16. Boş durumlar | Yalnız metin; Trend boşta 3 ardışık "ekle" kartı | E-trend-l, E-tahlil-l | .empty: 48 px çizgi ikon (--mut) + başlık + 1 satır + 1 düğme | O
 17. Koç sohbeti | İlk ekranda 3 ayrı çip bölgesi (öneri, hızlı eylem, "Haftalık menü öner") | s-koc | Tek öneri bölgesi; hızlı eylem çipleri klavye kapalıyken tek satır | D
 18. Trend/Salon | Çok sayıda h2 + 13 px kart açıklaması; grafik etiketleri 11 px | s-trend, s-salon | Etiket min 12 px; kart başlığı ve eylem aynı satırda | D
 19. %200 yazı | Alt menü "Bugü/n", "Daha/fazla" harf ortasından kırılır; liste ikonları (20 px) metinle büyümez | x200-bugun/daha/ayar | Etiket overflow-wrap:normal, uzun etiket kısaltma (Menü); ikon em tabanlı; nav sabit 56 yerine min-height | Y
@@ -56,5 +55,4 @@ Yöntem: Playwright/Chrome 155, 360x800 ve 412x915, açık/koyu, ~350 görüntü
 2. Bugün (11-12) ve %200 yazı düzeltmeleri (19).
 3. Onboarding (9, 10).
 4. Ortak bileşenler: confirmSheet, .empty, .row birleştirme, tip/yarıçap/inline temizliği (14, 21-24).
-5. Koç ilk kullanım ve sağlayıcı ayarı (5, 16).
 6. Gizlilik/Hakkında akordeonları (8).

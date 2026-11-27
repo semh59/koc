@@ -4,7 +4,6 @@ Kaynaklar: `docs/rd/oncelik.md`, `docs/rd/analiz-dalga-1.md`, `-2a`, `-2b`, `-3`
 
 ## A. Bitti, yayına girmedi
 1. Dalga 1 (m1, m2, m3 gösterim, m6 uzun ara, kilit bekleme).
-2. Rehber daraltması: yalnız menü, program, yemek ve egzersiz kalorisi; veri yalnız profil ve kalori hedefi (`a8a653d`).
 3. Sınır sıkılaştırma: `main/` modül API'si üzerinden, modüller arası açık `api` listesi, test (`15a6764`, `e5dc3dc`).
 4. Samsung ilaç alarmı düzeltmesi (`43345bf`): tam ekran bildirim önce, ekran kilidi 1,2 sn sonra; tanıya "alarm ekranı açıldı/kapandı" kaydı. Telefonda doğrulanması gerek.
 
@@ -13,11 +12,10 @@ Kaynaklar: `docs/rd/oncelik.md`, `docs/rd/analiz-dalga-1.md`, `-2a`, `-2b`, `-3`
 ### Faz 1: Yayın
 - 1.1 Tam e2e, sürüm 1.0.N (public, CI, private). Çıktı: Samsung'ta test edilecek APK.
 
-### Faz 2: Rehber ve hukuk artıkları (kullanıcı hukuki süreç istemiyor: kaldır, daralt, açıkla)
+### Faz 2: Hukuk artıkları (kullanıcı hukuki süreç istemiyor: kaldır, daralt, açıkla)
 - 2.1 `03-screens.js` içindeki yanlış cümle kontrolü (kayıt görünümü metni).
 - 2.2 "Tüm verileri sil" yedek parolası kaydını da silsin.
 - 2.3 Rıza geri alınırken sohbeti de silme seçeneği.
-- 2.4 Gemini ücretsiz katman uyarısı (ücretsiz katmanda veri sağlayıcı tarafından model eğitiminde kullanılabilir).
 - 2.5 "Yanıtı bildir": yerel işaret ve e-posta taslağı (sunucusuz); "Play uyumlu" iddiası yok.
 - 2.6 targetSdk 36 (`android/variables.gradle`), CI derleme ve smoke ile.
 - 2.7 Politika yer tutucuları (ad, adres, e-posta, yayın tarihi): kullanıcı bilgisi gerekir.
@@ -41,7 +39,7 @@ Kaynaklar: `docs/rd/oncelik.md`, `docs/rd/analiz-dalga-1.md`, `-2a`, `-2b`, `-3`
 - 4.8 Birleşik hekim raporu (8): 30/90 gün sayfa düzeni; tahlil oku ile "yorum yok" çelişkisi çözülür (öneri: okları kaldır, yalnız değer ve tarih).
 - 4.9 Ramazan modu (11): imsak/iftar saatleri: GPS konumuyla cihazda hesap, Diyanet tablosuyla dokunuşla doğrulama, başlangıç tarihi elle, sert bayrakta kapalı, ilaç saatine dokunmaz.
 - 4.10 Haftalık hareket kılavuzu kartı (12): mevcut spor dakikası + kuvvet günü ile sınırlı.
-- Yapılmayanlar: 9 (Rehber rakam doğrulama; Rehber artık sayı hesaplamıyor), 10 ("Rehber'e ne gitti" defteri; Dalga 1 çıkış defteri bunu kapsıyor).
+- Yapılmayanlar: 9 ve 10 (Dalga 1 çıkış defteri veri çıkışlarını kapsıyor).
 
 ### Faz 5: Dalga 3
 - 5.1 Tam arşiv JSON dışa aktarma.

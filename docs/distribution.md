@@ -15,8 +15,8 @@ Release anahtarı kaybolursa bu paket adına güncelleme çıkarılamaz (Play Ap
 ## GitHub gizli değişkenleri (semh59/koc)
 `RELEASE_KEYSTORE_B64` (jks'in base64'ü), `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` (`neowell-upload`), `RELEASE_KEY_PASSWORD`. Yeniden kurmak için (Git Bash, anahtar dizininde):
 ```
-base64 -w0 neowell-upload.jks | gh secret set RELEASE_KEYSTORE_B64 -R semh59/koc
-gh secret set RELEASE_KEYSTORE_PASSWORD -R semh59/koc   # parolayı yapıştır
+base64 -w0 neowell-upload.jks | gh secret set RELEASE_KEYSTORE_B64 -R semh59/neowell
+gh secret set RELEASE_KEYSTORE_PASSWORD -R semh59/neowell   # parolayı yapıştır
 gh secret set RELEASE_KEY_PASSWORD -R semh59/koc        # aynı parola
 printf neowell-upload | gh secret set RELEASE_KEY_ALIAS -R semh59/koc
 ```

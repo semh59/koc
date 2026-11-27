@@ -43,7 +43,7 @@ plugin(name) → window.Capacitor.Plugins[name]
 | `Health` | `status`, `request`, `manage`, `steps`, `daily` | `www/modules/pulse/hcui.js` | Health Connect adım/uyku/nabız |
 | `MedWake` | `set`, `fsi`, `fsiSettings`, `settings`, `test`, `log`, `wipe`, `clearLog`, `snooze` | `www/main/05-notifications.js`, `modules/meds/*` | ilaç alarmı, fullscreen, alarm logu |
 | `AppLock` | `status`, `authenticate`, `setSecure` | `modules/data/lockui.js` | biyometrik uygulama kilidi |
-| `KeyVault` | plugin kayıtlı; encrypt/decrypt/wipe çağrıları | `www/kernel/ls.js`, `modules/coach/coach.js`, `backupui.js` | API anahtarları/yedek parolası |
+| `KeyVault` | plugin kayıtlı; encrypt/decrypt/wipe çağrıları | `www/kernel/ls.js`, `backupui.js` | Yedek parolası |
 | `DeviceHelp` | `info`, `openDetails`, `sms`, `openAutostart`, `openBattery`, `keepAwake`, `secure` | bildirim, ilaç, gym, fotoğraf UI | cihaz/üretici ayarları |
 | `StepCounter` | `status`, `requestAccess`, `start`, `read` | `modules/motion/stepsui.js`, `main/05-permissions.js` | cihaz adım sensörü |
 | `Ocr` | `scan`/native OCR yüzeyi ayrıca doğrulanmalı | `modules/nutrition/ocrui.js`, `main/04-sheets.js` | besin etiketi OCR |
@@ -95,15 +95,15 @@ motionui
 → S.walk / S.moves
 ```
 
-### Coach anahtar kasası
+### Yedek parolası kasası
 
 ```text
-coach key state
+backup password
 → KeyVault.encrypt/decrypt/wipe
 → localStorage encrypted payload
 ```
 
-`www/modules/coach/coach.js:17-42` KeyVault varsa anahtarları şifreleyerek localStorage'a koyuyor; native vault yoksa fallback davranışı ayrıca güvenlik incelemesi gerektiriyor.
+`backupui.js` hatırlanan yedek parolasını Keystore/KeyVault ile şifreleyerek saklar; kasa yoksa parola hatırlanmaz.
 
 ### Export/share
 

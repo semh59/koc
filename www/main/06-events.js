@@ -10,7 +10,7 @@ document.addEventListener("click",ev=>{
   const d=el.dataset;
   if(d.fvoice){if(d.fvoice==="start")return foodVoiceStart();if(d.fvoice==="consent")return foodVoiceAccept();if(d.fvoice==="stop"){foodVoiceStop();foodVoiceSetStatus("Durduruldu. Yazıyla aramaya devam edebilirsin.");return}if(d.fvoice==="cancel")return closeSheet();}
   if(d.tab){via=!PARENT[tab]&&!PARENT[d.tab]?null:!PARENT[tab]&&PARENT[d.tab]?{t:d.tab,p:tab}:null;tab=d.tab;render();window.scrollTo(0,0);return}
-  if(d.c){cClick(d.c,el);return}
+
   if(d.g){gClick(d.g,el);return}
   if(d.sex!==undefined){S.settings.sex=d.sex;save();render();return}
   if(d.actl!==undefined){S.settings.act=+d.actl;save();render();return}
@@ -70,7 +70,7 @@ document.addEventListener("change",ev=>{
     if(isNaN(v)||v<lo||v>hi){t.value=show(st[k]);toast(wk&&wlab()==="lb"?`${SETLBL[k]} ${dw(lo,0)} ile ${dw(hi,0)} ${wlab()} arasında olmalı`:`${SETLBL[k]} ${String(lo).replace(".",",")} ile ${String(hi).replace(".",",")} arasında${int?" tam sayı":""} olmalı`);return}
     const why=k==="kcal"?kcalWhy(v):k==="goalKg"?Algo.goalWhy(v,st.heightCm,weightNow()):k==="macroP"&&Algo.protein(riskInput(weightNow())).doc?"Protein hedefini hekiminle belirle":"";
     if(why){t.value=show(st[k]);toast(why);return}
-    st[k]=v;if(k==="age")cAgeGuard();save();t.value=show(v);if(k==="dayStart")dayRoll();return;
+    st[k]=v;save();t.value=show(v);if(k==="dayStart")dayRoll();return;
   }
   if(t.dataset.rt||t.dataset.ro){
     const r=S.settings.reminders.find(x=>x.id===+(t.dataset.rt||t.dataset.ro));
@@ -121,6 +121,8 @@ setInterval(stepsTick,STEP_POLL);
 if(DH())DH().info().then(r=>{oem=String(r.manufacturer||"");render()},()=>{});
 if(isNative())pmRefresh();
 try{const P=window.Capacitor?.Plugins||{};console.log("NW-DIAG "+["LocalNotifications","Share","Filesystem","App","KeyVault","DeviceHelp","BarcodeScanner","StepCounter","Ocr","Motion","Speech","Widget","BackupFolder","MedWake","Health"].map(n=>n+"="+typeof P[n]).join(" "))}catch{}
+/* Native key-vault self-test: the backup password is stored through this same plugin. */
+try{const kv=KV();if(!kv)console.log("NW-VAULT fail");else kv.encrypt({text:"nw-vault-test"}).then(r=>kv.decrypt({data:r.data})).then(r=>console.log("NW-VAULT "+(r.text==="nw-vault-test"?"ok":"fail"))).catch(()=>console.log("NW-VAULT fail"))}catch{console.log("NW-VAULT fail")}
 /* Once a minute Today redraws when the dose or measurement rows changed (a dose time came, or a row was cleared elsewhere). The screen is not touched while a sheet is open or the user is typing. */
 let todoSig="";
 function todoTick(){

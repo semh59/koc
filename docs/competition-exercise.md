@@ -27,9 +27,8 @@ Salon tarafının tamamı telefonda denenmedi. `docs/todo.md` içinde salonla il
 | Dinlenme sayacı (ağırlık) | Sabit 90 sn, ±15 sn ve Atla. **Yalnız Salon sekmesi açıkken** sayar ve titreşir; set ✓ olunca bildirim kurulmaz. Egzersiz başına süre ayarı yok. Ekranı açık tutma yok. | `gym.js:14, 209-219, 347` |
 | Şablonlar | Yalnız bitmiş antrenmandan "Şablon olarak kaydet". Şablon yalnız egzersiz listesi tutar (set/tekrar hedefi yok). Düzenleme yok, yalnız silme. Sayı sınırı yok. | `gym.js:363-367` |
 | Kendi egzersizi | Ad + eski 6 gruptan biri. Hep ağırlık×tekrar; süreli tür, bölge, ekipman, görsel yok. | `gym.js:322-329` |
-| Analitik | Egzersiz başına son 12 seansın 1TM çizgisi, en iyi set, son 6 seans tablosu. Haftalık kas grubu başına set çubukları (6 grup). 16 bölgelik haftalık set verisi var ama yalnız Koç'a gidiyor, vücut haritası yok. | `gym.js:123-136, 254-266` |
+| Analitik | Egzersiz başına son 12 seansın 1TM çizgisi, en iyi set, son 6 seans tablosu. Haftalık kas grubu başına set çubukları (6 grup). 16 bölgelik haftalık set verisi var, vücut haritası yok. | `gym.js:123-136, 254-266` |
 | Antrenman geçmişi | Ay başlıklı liste, 20'şer "Daha fazla göster", özet ekranı, Bugün'de "Devam et" ve biten antrenman kartı. İşaretsiz setler Bitir'de sorulur, veri kaybolmaz. **D** | `gym.js:151-181`, commit `dc738b2`, `9953416` |
-| Koç'tan program | Gün, ekipman, süre, seviye seçilir; dil modeli yalnız kütüphaneden seçer; her gün şablon olarak eklenir. **İnternet, kullanıcının kendi Groq/OpenRouter/Gemini anahtarı ve veri paylaşım onayı gerekir.** Çevrimdışı değil. **D** | `coach.js:31-35, 251-275` |
 | Hareket algılama | Etkinlik tanıma ile otomatik yürüyüş/koşu, kısa GPS penceresiyle adım uzunluğu öğrenme, tempoya göre kalori. **D** (`[~]`) | `motionlib.js`, commit `d705170`, `369ad1d` |
 | Antrenman kalorisi | Yok. Bitirilen antrenman yalnız dakika olarak "spor" kaydı olur. Kalori yalnız algılanan yürüyüş/koşuda. | `gym.js:300` |
 | Süperset, drop set, RPE/RIR | Yok. Set türü olarak yalnız ısınma var. Not egzersiz başına (set başına değil). | `gym.js:59-63` |
@@ -107,7 +106,6 @@ Apple Fitness+, Caliverse ve Mynet için güvenilir veri bulunamadı, tabloya al
 3. **324 animasyonlu egzersiz, Türkçe, ev/salon/ağırlıksız süzgeciyle**: Leap ve Fitify ev tarafında, Hevy ve Strong salon tarafında. İkisini Türkçe ve ücretsiz birleştiren, incelenenler arasında tek rakip MAC+.
 4. **Otomatik yürüyüş/koşu algılama**: İncelenen salon uygulamalarının hiçbirinde yok. Strava ve adidas elle başlatma istiyor.
 5. **Salon, beslenme ve sağlık tek uygulamada**: Antrenman günü kaloriyle, kilo trendiyle ve Koç'la aynı yerde.
-6. **Koç'tan program**: Ücretsiz sağlayıcıyla yapay zekâ programı. **Uyarı:** internet, kullanıcının kendi API anahtarı ve veri paylaşım onayı gerekir; "çevrimdışı Koç" denemez.
 
 Hepsi telefonda denenmedi. Pazarlamadan önce `todo.md` 39, 40, 46, 55, 56 ve kütüphane/zamanlayıcı testleri yapılmalı.
 
@@ -170,7 +168,7 @@ Değer 1-5, emek S/M/L.
 
 1. **Dinlenme bildirimi + ekranı açık tut + egzersiz başına süre** (S). En büyük günlük sorun; kod yolu hazır.
 2. **Şablon editörü** (M). Hazır programların ön koşulu.
-3. **Çevrimdışı hazır programlar** (M). Koç'a ve API anahtarına bağımlılığı kaldırır. Ev ekipmansız program TR'de Leap kitlesine hitap eder.
+3. **Çevrimdışı hazır programlar** (M). İnternet bağımlılığından çıkarır. Ev ekipmansız program TR'de Leap kitlesine hitap eder.
 4. **CSV dışa aktarma + Strong/Hevy içe aktarma** (S+M). Rakipten geçişin kapısı.
 5. **Akıllı ilerleme + tüm geçmiş grafikleri** (S+S).
 
@@ -178,13 +176,12 @@ Değer 1-5, emek S/M/L.
 
 ## 9. g) Sağlık ve hukuk riski
 
-- **Ağrı/sakatlık tavsiyesi verme.** Egzersiz notu yer tutucusu "ağrı" örneği veriyor (`gym.js:242`); egzersiz notları Koç'a gitmiyor, yalnız günlük notlar ve sağlık notu gidiyor (`coach.js:97-98`). Bu metinlerde ağrı geçerse Koç tanı ya da "şu hareketi yap" dememeli. Koç kuralı baş dönmesi, göğüs ağrısı gibi belirtilerde hekime yönlendiriyor (`coachlib.js:109`); kas-eklem ağrısı için de "hareketi bırak, sürerse hekime ya da fizyoterapiste" kuralı eklenmeli.
+- **Ağrı/sakatlık tavsiyesi verme.** Egzersiz notu yer tutucusu "ağrı" örneği veriyor (`gym.js:242`); egzersiz notları yalnız cihazda tutulur. Bu metinlerde ağrı geçerse uygulama tanı koymaz; kas-eklem ağrısı için "hareketi bırak, sürerse hekime ya da fizyoterapiste" notu eklenmeli.
 - **Form iddiası.** İpuçları genel ve şablona özel. "Doğru formu garanti eder" ya da "sakatlığı önler" denmemeli. Kütüphanedeki uyarı (`exui.js:34`) korunmalı, rehberli moda da konmalı.
 - **Otomatik ağırlık artışı.** Öneri dili korunmalı. Deload ve düşürme eklenince "zorlanıyorsan düşür" dili güvenliği artırır.
 - **Hazır programlar.** Başlangıçta "Sağlık sorunun, gebeliğin ya da yakın zamanda ameliyatın varsa önce hekimine danış" uyarısı olmalı. Program adlarında marka (StrongLifts, Nike vb.) kullanılmamalı.
 - **Kalori (MET).** "Tahmini" etiketi taşımalı.
 - **Fotoğraflar.** free-exercise-db kamu malı (Unlicense); kaynak notu kalmalı.
-- **Koç'tan program ve KVKK.** İstek, profil ve kayıtlarla birlikte yurt dışındaki dil modeli sağlayıcısına (Groq, OpenRouter, Gemini) gider (`coach.js:257`); sağlıkla ilgili verinin yurt dışına aktarımıdır. Veri paylaşım onayına (`settings.consent`) bağlı; onay metni bunu açık yazmalı.
 - **Hareket algılama.** Konum izni istiyor; verinin cihazda kaldığı açıkça yazılmalı (KVKK açısından olumlu).
 
 ## 10. h) Pazarlama cümlesi

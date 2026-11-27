@@ -31,11 +31,10 @@ Test kapsamı gerçek kullanıcı akışları ve ağın önemli bölümlerini i�
 - Accessibility/axe WCAG 2.1 AA
 - 320 px ve %200 yazı
 - Landscape
-- Coach provider, PII masking, rıza, retry ve custom provider
 - Backup/restore ve şifreli yedek
 - Storage shard/IndexedDB/localStorage fallback
 - Recovery ve yazma hatası
-- Beslenme/barkod/Open Food Facts fake provider
+- Beslenme/barkod/Open Food Facts sahte ağ yanıtı
 - Gym, history, measurements, meds, cycle, onboarding
 - Native plugin mock akışları
 - App lock ve privacy
@@ -44,7 +43,6 @@ Test kapsamı gerçek kullanıcı akışları ve ağın önemli bölümlerini i�
 
 - Boundary kuralları test edildi ve geçti.
 - Storage shard geçişi, recovery ve başarısız yazma uyarısı E2E ile test edildi.
-- Coach veri paylaşım kapıları ve kimlik maskeleme akışları test edildi.
 - Şifreli backup yanlış parola, silme ve doğru restore ile test edildi.
 - UI erişilebilirlik ve dar ekran akışları test edildi.
 
@@ -53,10 +51,10 @@ Test kapsamı gerçek kullanıcı akışları ve ağın önemli bölümlerini i�
 - Gerçek Android cihazda Health Connect.
 - Gerçek Android alarm/receiver process-death.
 - Gerçek KeyVault/biometric/Storage Access Framework.
-- Gerçek dış provider endpointleri.
-- Gerçek Open Food Facts network yanıtı; E2E fake provider kullanıyor.
+- Gerçek dış servis uç noktaları.
+- Gerçek Open Food Facts ağ yanıtı; E2E sahte ağ yanıtı kullanıyor.
 - Java native unit testleri: bu makinede `javac` bulunmadığı için çalıştırılamadı.
 
 ## Runtime notu
 
-E2E suite'in fake provider ve browser mock kullandığı test başlıklarından doğrulanıyor. Bu, UI/data sözleşmesini güçlü biçimde test ediyor; fakat cihaz ve üçüncü taraf servis sınırlarını ayrıca doğrulama gereksinimini kaldırmıyor.
+E2E suite'in browser mock kullandığı test başlıklarından doğrulanıyor. Bu, UI/data sözleşmesini güçlü biçimde test ediyor; fakat cihaz ve üçüncü taraf servis sınırlarını ayrıca doğrulama gereksinimini kaldırmıyor.

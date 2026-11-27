@@ -13,8 +13,6 @@ Kaynak: `docs/rd/` altındaki 5 takım raporu ve bağımsız denetim (`dogrulama
 
 ## Dalga 2: orta kapsam
 8. Birleşik hekim raporu (saglik Ö1 ile kullanilabilirlik Ö3 tek iş).
-9. Rehber rakam doğrulama (izinli kümeye modelin tahmin edebildiği yemek değerleri eklenmeli).
-10. "Rehber'e ne gitti" defteri.
 11. Ramazan modu (sert risk bayrağında sayaç ve bildirim kurulmaz; `roadmap.md:72`).
 12. Haftalık hareket kılavuzu kartı (WHO sayıları doğrulandı).
 13. Lif ve sodyum çubukları; tarifte pişirme verimi; bulunamayan barkodu etiketle bağlama.

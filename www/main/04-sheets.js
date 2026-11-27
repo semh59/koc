@@ -2,7 +2,7 @@
 /* While a top layer (sheet or guide) is open the background is inert: Tab, touch and the screen reader do not reach behind it. */
 const topLayer=()=>$("#alarm")&&!$("#alarm").hidden?$("#alarm"):!$("#cfm").hidden?$("#cfm"):$("#sheet").classList.contains("on")?$("#sheet"):$("#guide").hidden?null:$("#guide");
 function trap(){const o=topLayer();for(const e of document.body.children)if(e.tagName!=="SCRIPT")e.inert=!!o&&e!==o&&!e.matches("#scrim,#toast")}
-/* sheetEnd: called when a sheet that waits for a choice closes or is replaced by another sheet (a Coach preview then counts as Cancel). */
+/* sheetEnd: called when a sheet that waits for a choice closes or is replaced by another sheet (a closed preview then counts as Cancel). */
 let sheetFrom=null,sheetEnd=null;
 const sheetDone=ok=>{const e=sheetEnd;sheetEnd=null;if(e)e(ok)};
 function openSheet(html){
@@ -252,7 +252,7 @@ function sheetPortion(i,food){
   openSheet(`<h3>${esc(curFood.n)}</h3><div class="lbl">Porsiyon</div><div class="chips" id="fpc">${curFood.u.map((u,j)=>`<button class="chip" data-fp="${j}" aria-pressed="${j===0}">${esc(u[0])}</button>`).join("")}</div>
   <label class="lbl" for="fqty">Kaç porsiyon</label><input class="in num" id="fqty" inputmode="decimal" value="1" autocomplete="off"><div class="ferr" id="berr" role="alert"></div>
   <div class="my-2"><div class="lbl">Tahmini değer</div><div id="fprev" aria-live="polite"></div></div>
-  <details class="acc mb-2"><summary>Kaynak ve hesap</summary><p class="m0 mut sm">${curFood.hint||(curFood.src==="off"?"Kaynak: Open Food Facts (topluluk verisi, ODbL).":curFood.my?"Yapay zekâ ya da senin girdiğin tahmin.":curFood.o?"Öğün: bileşenlerin USDA ve tarif değerlerinden hesaplandı; porsiyon boyutu ve yağ miktarı yere göre değişir.":curFood.s?"Kaynak: USDA FoodData Central. Pişirme ve markaya göre değişebilir.":"Tahmini değer. Tarife ve markaya göre belirgin değişir.")}${curFood.v?" "+curFood.v:""}${curFood.lo!=null?RNOTE:""}</p></details>${mealChips()}${dayOptions()}<button class="btn" data-go="nutrition">Ekle</button>${curFood.rec?`<button class="lnk" data-rp="edit:${curFood.rec}">Tarifi düzenle</button>`:""}${curFood.my&&!curFood.hint?`<button class="lnk dng" data-go="mydel">Bu besini listemden sil</button>`:""}`);
+  <details class="acc mb-2"><summary>Kaynak ve hesap</summary><p class="m0 mut sm">${curFood.hint||(curFood.src==="off"?"Kaynak: Open Food Facts (topluluk verisi, ODbL).":curFood.my?"Senin girdiğin tahmin.":curFood.o?"Öğün: bileşenlerin USDA ve tarif değerlerinden hesaplandı; porsiyon boyutu ve yağ miktarı yere göre değişir.":curFood.s?"Kaynak: USDA FoodData Central. Pişirme ve markaya göre değişebilir.":"Tahmini değer. Tarife ve markaya göre belirgin değişir.")}${curFood.v?" "+curFood.v:""}${curFood.lo!=null?RNOTE:""}</p></details>${mealChips()}${dayOptions()}<button class="btn" data-go="nutrition">Ekle</button>${curFood.rec?`<button class="lnk" data-rp="edit:${curFood.rec}">Tarifi düzenle</button>`:""}${curFood.my&&!curFood.hint?`<button class="lnk dng" data-go="mydel">Bu besini listemden sil</button>`:""}`);
   foodPreview();
 }
 /* Nutrition value block (food detail and recipe): big calories, a protein/carbohydrate/fat grid, the rest as a small line. A missing value is not written. */
@@ -389,16 +389,16 @@ async function exportBackup(){
 /* Decrypts and validates a backup without touching the app state; null (after a toast) when it cannot be used. */
 async function openBackup(text,pw){
   const bad=m=>{toast(m);return null};
-  let r,keysIn=null;try{r=JSON.parse(text)}catch{return bad("Yedek metni okunamadı")}
+  let r;try{r=JSON.parse(text)}catch{return bad("Yedek metni okunamadı")}
   if(!(r&&(r.enc||r.neowell>1)))return bad("Yalnız parolalı yedek geri yüklenir");
   if(!pw)return bad("Şifreli yedek: önce parolayı yaz");
   let at="",app="",shared=false;
-  try{const p=await BackupLib.decrypt(r,pw);shared=!!p.file;r=p.S;keysIn=p.keys;at=/^\d{4}-\d{2}-\d{2}$/.test(p.at)?p.at:"";app=typeof p.app==="string"?p.app.slice(0,20):""}
+  try{const p=await BackupLib.decrypt(r,pw);shared=!!p.file;r=p.S;at=/^\d{4}-\d{2}-\d{2}$/.test(p.at)?p.at:"";app=typeof p.app==="string"?p.app.slice(0,20):""}
   catch(e){return bad(e.message==="version"?"Bu yedek NeoWell'in daha yeni bir sürümüyle alınmış. Önce uygulamayı güncelle":e.message==="format"?"Yedek biçimi tanınmıyor. Dosya bozuk ya da başka bir uygulamadan olabilir":"Parola yanlış ya da yedek bozuk")}
   if(!r||!Array.isArray(r.entries))return bad(shared?"Bu paylaşılan bir dosya, yedek değil. Ayarlar > Veri ve yedek > Şifreli dosyayı aç ile aç":"Bu bir NeoWell yedeği değil");
   const b=buildState(r);
   if(!b.S.entries.length&&r.entries.length)return bad("Yedekte geçerli kayıt yok");
-  return {b,keysIn,at,app};
+  return {b,at,app};
 }
 const backupCounts=s=>[[s.entries,"kayıt"],[s.workouts,"antrenman"],[s.meds,"ilaç"],[s.vitals,"ölçüm"]].filter(([a])=>a.length).map(([a,n])=>`${fint(a.length)} ${n}`).join(", ");
 /* "Yalnız denetle": proves the file and password work and shows what is inside, loads nothing. */
@@ -410,15 +410,15 @@ async function checkBackup(text,pw){
 /* Returns whether the backup was loaded. */
 async function goRestore(text=$("#bk").value,pw=$("#bkpw").value){
   const o=await openBackup(text,pw);if(!o)return;
-  const {b,keysIn,at,app}=o,drop=b.drop,out=b.S.entries,hasData=Log.all().length>0||Gym.workouts().length>0||Meds.count()>0,fresh=obNeeded();
+  const {b,at,app}=o,drop=b.drop,out=b.S.entries,hasData=Log.all().length>0||Gym.workouts().length>0||Meds.count()>0,fresh=obNeeded();
   const pj=JSON.stringify(S),canCopy=otherBytes+JSON.stringify(b.S).length*2+pj.length*2<=STORE_WARN;
   if(!await confirmSheet({title:"Yedek yüklensin mi?",ok:"Yükle",danger:true,body:`Yedekten ${backupCounts(b.S)||"0 kayıt"} yüklenecek${drop?`; ${drop} geçersiz kayıt atlanacak`:""}. Yedek tarihi: ${at?fd(at):"bilinmiyor"}${app?`, sürüm ${app}`:""}.${hasData?` Bu telefondaki ${backupCounts(S)||"veriler"} değişecek.`:""} ${BK_PHOTOS}${canCopy||!hasData?"":" Depolama dolu olduğundan eski verin için güvenlik kopyası ALINAMAYACAK; geri dönüş olmaz, önce yedek al."} Devam edilsin mi?`}))return;
   /* The safety copy is taken before anything is overwritten; if the new data then does not fit, save() drops the copy and retries. */
   const copyIn=hasData&&canCopy&&Store.set("nw_state_previous",pj),prevS=S;
   S=b.S;
   const lostRecents=S.settings.hideRecents===true&&!prevS.settings.hideRecents;
-  /* A backup must not change where the key goes, the consent setting or the data-sharing permission. The automatic backup folder belongs to this phone. */
-  Object.assign(S.settings,Object.fromEntries(["noticeOk","hideRecents",...SHARE_KEYS].map(k=>[k,prevS.settings[k]])),{consent:prevS.settings.consent,consentV:prevS.settings.consentV,consentAt:prevS.settings.consentAt,consentP:prevS.settings.consentP,consentU:prevS.settings.consentU,lastBackup:dayKey(),autoBk:prevS.settings.autoBk,lastAutoBk:prevS.settings.lastAutoBk});cAgeGuard();
+  /* The automatic backup folder belongs to this phone; the backup must not change it. */
+  Object.assign(S.settings,Object.fromEntries(["noticeOk","hideRecents"].map(k=>[k,prevS.settings[k]])),{lastBackup:dayKey(),autoBk:prevS.settings.autoBk,lastAutoBk:prevS.settings.lastAutoBk});
   /* A brake on this phone stays and a backup brings its own, but a sign lifted on this phone or in the backup is not brought back by the other. */
   {const a=S.settings,p=prevS.settings,off=[...new Set((a.riskOff+","+p.riskOff).split(",").filter(Boolean))],on=k=>!off.includes(k);
     /* The side whose pregnancy flag changed last decides it, so a sign set on this phone after the backup is not dropped. */

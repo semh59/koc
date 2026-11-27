@@ -33,16 +33,16 @@ Yöntem notu: Google Play sayfaları ve istatistik siteleri (chrome-stats, AppBr
 ## 3. Tarif, haftalık menü ve alışveriş listesi
 - **Kalite olarak en iyi:** Mealime (en akıcı alışveriş listesi), Eat This Much (en otomatik plan) ([Nutrola derlemesi](https://nutrola.app/tr/blog/best-recipe-apps-meal-prep-grocery-lists-2026), rakip yayını). Hepsi ağırlıklı ücretli. Bağımsız uzman karşılaştırması bulunamadı.
 - **En çok tercih edilen:** Doğrulanamadı. Türkçe tarif yönünde Yemek.com, Nefis Yemek Tarifleri ve Tariflerim (menü + alışveriş listesi; [kaynak](https://mwm.ai/apps/tariflerim/6760238613)) bilinir; indirme sayıları doğrulanamadı.
-- **NeoWell:** Kendi tarifim (gram, porsiyon başı makro, www/modules/nutrition/recipeui.js). Koç'tan 7 günlük menü (yapay zekâ, yalnız kullanıcının besinlerinden, hamilelik/yeme bozukluğu işaretinde reddeder) ve menüden alışveriş listesi (telefonda hesaplanır, paylaşılır) (www/modules/coach/coach.js:475-540, www/modules/coach/coachlib.js:164). Koç için kullanıcının kendi API anahtarı ve onay gerekir. Hazır tarif kitabı yok.
+- **NeoWell:** Kendi tarifim (gram, porsiyon başı makro, www/modules/nutrition/recipeui.js). Öğün şablonlarıyla elle menü kurulumu. Hazır tarif kitabı yok.
 
 | Özellik | En iyi | En çok tercih edilen | NeoWell |
 |---|---|---|---|
 | Hazır tarif kütüphanesi | Mealime / Yemek.com | Doğrulanamadı | Yok |
 | Kendi tarifini makroyla kaydetme | Cronometer, MFP | MFP | Var |
-| Otomatik haftalık menü | Eat This Much | Doğrulanamadı | Var (cihazda kurallı, anahtarsız; Koç menüsü ayrıca) |
-| Alışveriş listesi | Mealime | Doğrulanamadı | Var (menüden) |
+| Otomatik haftalık menü | Eat This Much | Doğrulanamadı | Yok (kaldırıldı) |
+| Alışveriş listesi | Mealime | Doğrulanamadı | Yok (menüyle birlikte kaldırıldı) |
 
-- **Eksikler ve öneri:** (a) Koçsuz menü: yapıldı (www/modules/nutrition/menulocal.js; kullanıcının şablonlarından değil, yerleşik hazır öğünlerden). (b) Elle yazılan tarife kendi alışveriş listesi eklemek, Düşük, S. Yapılmamalı: telifli tarif metni kopyalamak; yüzlerce tarif içeriği (kapsam dışı, içerik şirketi işi).
+- **Eksikler ve öneri:** (a) Otomatik menü: kaldırıldı; yerine elle yemek ekleme ve öğün şablonları var. (b) Elle yazılan tarife kendi alışveriş listesi eklemek, Düşük, S. Yapılmamalı: telifli tarif metni kopyalamak; yüzlerce tarif içeriği (kapsam dışı, içerik şirketi işi).
 
 ## 4. Aralıklı oruç takibi
 - **Kalite olarak en iyi:** Zero (en iyi ücretsiz katman, araştırma ilişkisi) ve Simple (davranış koçluğu, beslenme günlüğü); Fastic Avrupa'da güçlü ([Fortune](https://fortune.com/article/best-intermittent-fasting-apps), [Nutrola karşılaştırma](https://nutrola.app/en/blog/simple-vs-zero-vs-fastic-fasting-apps-2026)). Zero, Simple, Fastic ücretsiz katmanlı, gelişmiş içerik abonelik.

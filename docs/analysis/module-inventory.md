@@ -6,7 +6,6 @@
 
 | Modül | Görülen sorumluluk sinyali |
 |---|---|
-| `coach` | Rehber sohbeti, provider/chat gizlilik kaydı, coach state erişimi |
 | `cycle` | Döngü kayıtları, rapor üretimi, gizlilik temizliği |
 | `gym` | Antrenman, CSV, history, gün özeti, egzersiz UI ve import |
 | `habits` | Alışkanlık/Ramazan akışları |
@@ -97,7 +96,7 @@ flowchart LR
 
 1. **Script sırası bağımlılığı:** Klasik global script yükleme, modül tanımlarının sırasını önemli kılıyor.
 2. **Registry sözleşmesi:** `Data` listelerine farklı modüller farklı callback biçimleri ekliyor; callback sözleşmeleri ayrıca belgelenmeli.
-3. **Geniş ana dosyalar:** `gym.js` ve `coach.js` gibi dosyalar yüksek davranış yoğunluğu taşıyor.
+3. **Geniş ana dosyalar:** `gym.js` gibi dosyalar yüksek davranış yoğunluğu taşıyor.
 4. **Action kanalının sınırlı görünmesi:** Gerçek iletişimin çoğu henüz haritalanmamış global/event/storage yollarında olabilir.
 5. **Native sınırı:** `ls.js`, `netlog.js` ve çeşitli UI modülleri storage/network/native sınırlarına bağlanıyor; veri akışı Faz 4-6'da izlenmeli.
 

@@ -11,7 +11,6 @@ NeoWell; global script yükleme, ortak kernel registry'leri, merkezi `S` state'i
 3. State shard modeli büyük veride tek localStorage metnine bağımlılığı azaltıyor.
 4. Recovery bozuk state'i doğrudan silmek yerine kopyalayıp kullanıcıya kurtarma sunuyor.
 5. Backup AES-GCM authenticated encryption kullanıyor.
-6. Coach için PII masking, provider allowlist ve rıza kontrolleri var.
 7. E2E kapsamı geniş: 330 test geçti.
 8. Erişilebilirlik ve dar ekran davranışı otomatik denetleniyor.
 
@@ -25,9 +24,9 @@ NeoWell; global script yükleme, ortak kernel registry'leri, merkezi `S` state'i
 
 Health Connect, alarm receiver, foreground motion service, KeyVault, biometric, widget ve BackupFolder gerçek Android cihazda test edilmemiş. Java testleri bu ortamda `javac` yokluğu nedeniyle çalışmadı.
 
-### P1 — provider veri sınırı
+### P1 — ağ veri sınırı
 
-Coach istekleri PII gate ve rıza kullanıyor; yine de release öncesi gerçek request body fixture'ı ile şu doğrulanmalı: sağlık notu, ilaç, ölçüm, cycle, konum ve kimlik verileri rıza kapalıyken gönderilmiyor.
+Barkod, ezan vakti ve sesli arama istekleri release öncesi gerçek istek gövdesiyle doğrulanmalı: sağlık notu, ilaç, ölçüm, döngü, konum ve kimlik verileri hiçbir isteğe girmiyor.
 
 ### P2 — network log gizliliği
 
@@ -46,7 +45,7 @@ Coach istekleri PII gate ve rıza kullanıyor; yine de release öncesi gerçek r
 1. `patch-android.js` sonrası manifest assertion testi ekle.
 2. `android/app/src` için generated/source olduğu konusunda README ve CI guard ekle.
 3. Gerçek cihaz smoke test matrisi oluştur: alarm, boot, Health, motion, vault, backup.
-4. Coach outgoing request body için redaction contract testini release gate yap.
+4. Ağ istekleri için redaction contract testini release gate yap.
 5. Privacy wipe sırasında `nw_netlog`, state shards, safety copies ve native vault/logların tamamını doğrula.
 6. HTML sink taramasını ESLint/custom static check ile otomatikleştir.
 7. Native plugin method adı ve JS çağrı adı eşleşmesini scriptle kontrol et.
@@ -75,5 +74,5 @@ npm run test:e2e                → 330 passed
 ```text
 javac native tests               → araç yok: javac not found
 gerçek Android cihaz akışları   → cihaz/runtime yok
-gerçek dış servis yanıtları     → E2E fake provider kullanıyor
+gerçek dış servis yanıtları     → E2E mock kullanıyor
 ```

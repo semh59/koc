@@ -19,7 +19,7 @@ Rakiplerde **sayfası doğrudan okunanlar** (WebFetch ile içerik alındı):
 | Google Fit | support.google.com/fit/answer/3024190 | Takeout |
 | Samsung Health | samsung.com/us/support/answer/ANS10001379/ | yalnız kısmen (aşağıda) |
 
-Standart/rehber kaynakları (doğrudan okundu): W3C WCAG 2.2 Understanding 2.5.8; Android Erişilebilirlik Yardımı "Touch target size"; Android Health Connect Medical Records (2 sayfa); HL7 FHIR R4 Blood Pressure profili; Play Console "Data safety" tanım sayfası; GDPR m.20.
+Standart kaynaklar (doğrudan okundu): W3C WCAG 2.2 Understanding 2.5.8; Android Erişilebilirlik Yardımı "Touch target size"; Android Health Connect Medical Records (2 sayfa); HL7 FHIR R4 Blood Pressure profili; Play Console "Data safety" tanım sayfası; GDPR m.20.
 
 Doğrudan okunamayanlar (MyFitnessPal ve Yazio yardım sayfaları 403 verdi; Apple Health sayfasının gövdesi gelmedi) 6. bölümde. "Hiçbir rakipte yok" diyebilmek için 6 uygulama yeter; bu rapor yalnızca **yardım/gizlilik sayfalarına** baktı, uygulamanın kendisini kurup denemedi. Bu yüzden aşağıda "incelenen sayfalarda rastlanmadı" ifadesi kullanılır, "hiçbirinde yok" denmez.
 
@@ -46,7 +46,6 @@ Doğrudan okunamayanlar (MyFitnessPal ve Yazio yardım sayfaları 403 verdi; App
 | Ekran | Kontrol sayısı | En küçük yazı | Kaydırma (ekran) |
 |---|---|---|---|
 | Bugün | 22 | 14 px | 2,2 |
-| Rehber | 3 | 14 px | 1,2 |
 | Salon | 37 | 14 px | 1,7 |
 | Trend | 14 | 14 px | 2,3 |
 | Daha fazla | 16 | 14 px | 2,4 |
@@ -58,13 +57,13 @@ Dokunma sayısı: su 1, kilo 2, yemek 3, uyku sayfasını açma 2 (`e2e/senior.s
 
 **Onboarding** (`www/modules/data/onboardui.js`): hoş geldin + 3 adım, "Şimdilik geç" her yerde (`:53,:78`), 18 yaş altı durdurulur (`:23,:55`). Karşılama ekranında **yedekten geri yükleme yolu yok** (`:52-53` yalnız Başla / Şimdilik geç); yeni telefonda kullanıcı atlayıp Ayarlar > Veri ve yedek'e gitmek zorunda. Arama: `grep "restore|geri yükle" onboardui.js` sonuç yok.
 
-**Yedek (üç ayrı giriş, farklı parola akışı):** (a) Ayarlar > Veri: "Yedeği Drive'a gönder" (`www/main/03-screens.js:216`, `backupui.js:22-46`); (b) "Yedekle veya geri yükle" sayfası: yedek metni için büyük metin alanı, iki parola alanı, Kopyala / Paylaş / Dosyadan oku / Bu metinden geri yükle birlikte (`www/main/04-sheets.js:220-226`; ikinci parola alanı yalnız yedek içindir ama geri yüklemede de görünür); (c) Otomatik klasör yedeği (`backupui.js:59-121`). Şifreleme sağlam: PBKDF2 600 000 yineleme + AES-GCM, parola kuralı 10 karakter (`backupui.js` ve `backuplib.js:4,32-35`). Yedek, Rehber API anahtarlarını da içerir (`backupui.js:7`) ve bu sayfada belirtilir (`04-sheets.js:222`). Fotoğraflar yedeğe girmez (`www/modules/data/photolib.js:2`, `privacyui.js:20`). Yedeğin açılabildiğini doğrulayan adım yok: gönderim sonrası "Drive'da dosyanın göründüğünü kontrol et" (`backupui.js:45`), otomatik yedek yazılınca yalnız tarih güncellenir (`:104-107`). Geri yüklemede önizleme var ("N kayıt yüklenecek", `04-sheets.js:247`).
+**Yedek (üç ayrı giriş, farklı parola akışı):** (a) Ayarlar > Veri: "Yedeği Drive'a gönder" (`www/main/03-screens.js:216`, `backupui.js:22-46`); (b) "Yedekle veya geri yükle" sayfası: yedek metni için büyük metin alanı, iki parola alanı, Kopyala / Paylaş / Dosyadan oku / Bu metinden geri yükle birlikte (`www/main/04-sheets.js:220-226`; ikinci parola alanı yalnız yedek içindir ama geri yüklemede de görünür); (c) Otomatik klasör yedeği (`backupui.js:59-121`). Şifreleme sağlam: PBKDF2 600 000 yineleme + AES-GCM, parola kuralı 10 karakter (`backupui.js` ve `backuplib.js:4,32-35`). Fotoğraflar yedeğe girmez (`www/modules/data/photolib.js:2`, `privacyui.js:20`). Yedeğin açılabildiğini doğrulayan adım yok: gönderim sonrası "Drive'da dosyanın göründüğünü kontrol et" (`backupui.js:45`), otomatik yedek yazılınca yalnız tarih güncellenir (`:104-107`). Geri yüklemede önizleme var ("N kayıt yüklenecek", `04-sheets.js:247`).
 
 **CSV:** 9 ayrı tablo (`grep -c "Data.csv.push" www/modules` = 9), her biri tek tek paylaşılır ("zincirleme paylaşım ekranı açılmayabilir", `privacyui.js:41-46`); `;` ayırıcı, ondalık virgül, UTF-8 BOM (Türkçe Excel için, `csvlib.js:2`). Tek dosyada tam dışa aktarma ve genel (şemalı) JSON yok; `fhir|openmhealth` araması www ve docs'ta yalnız Health Connect'le ilgisiz eşleşmeler verdi (kodda FHIR/Open mHealth yok). İçe aktarma yalnız Strong/Hevy antrenman CSV'si (`www/modules/gym/importui.js:2`); kilo/tansiyon/şeker içe aktarma yok. Health Connect yalnız **okur**: adım, uyku, nabız (`www/modules/pulse/hcui.js:2`, `docs/play-permission-declarations.md:26`).
 
 **Hekim raporu:** dört ayrı giriş: Son 7 gün (`weeklyui.js:3`), Tansiyon, Şeker (dönem seç, `vitalsui.js:166-192`), Tahlil (`www/main/03-screens.js:96`). Birleşik tek rapor yok; ilaç uyumu yalnız haftalık rapora girer (`docs/roadmap.md:34`). PDF sayfaları canvas'tan JPEG olarak üretilir (`www/modules/data/shareui.js:5-11`, `lablib.js:273`): metin seçilemez/aranamaz, ekran okuyucu içeriği okuyamaz (kod okumasından çıkarım, PDF'i açıp denemedim).
 
-**Gizlilik:** tek uzun sayfa: 3 özet satır + tıbbi uyarı + 3 açılır bölüm + rıza metni + önizleme anahtarı + rıza durumu + 12 kategori silme satırı (`www/modules/data/privacyui.js:13-39`). "İnternete çıkanlar" **yazıyla** anlatılır (`:22-30`); kullanıcının gerçekte ne zaman ne gönderildiğini gösteren kayıt yok. Tek sayaç Rehber jeton kullanımıdır (`coach.js:234-237`). Kodda ağ çağrısı yeri üç tane: Open Food Facts (`www/main/04-sheets.js:167`), Rehber sohbeti (`coach.js:246`), Rehber model listesi (`coach.js:261`); `index.html:130` yerel dosya okur. Android yedeği kapalı: `scripts/patch-android.js:42-44`, test `scripts/android.test.js:36`; arka plan konumu derlemede çıkarılır (`patch-android.js:8`, `android.test.js:44`). Çekilen ham şablon manifesti (`AndroidManifest.xml:5,54`) bunlardan önceki halidir; hata sayılmadı.
+**Gizlilik:** tek uzun sayfa: 3 özet satır + tıbbi uyarı + 3 açılır bölüm + rıza metni + önizleme anahtarı + rıza durumu + 12 kategori silme satırı (`www/modules/data/privacyui.js:13-39`). "İnternete çıkanlar" **yazıyla** anlatılır (`:22-30`); kullanıcının gerçekte ne zaman ne gönderildiğini gösteren kayıt yok. Kodda ağ çağrısı yeri bir tane: Open Food Facts (`www/main/04-sheets.js`); `index.html` yerel dosya okur. Android yedeği kapalı: `scripts/patch-android.js:42-44`, test `scripts/android.test.js:36`; arka plan konumu derlemede çıkarılır (`patch-android.js:8`, `android.test.js:44`). Çekilen ham şablon manifesti (`AndroidManifest.xml:5,54`) bunlardan önceki halidir; hata sayılmadı.
 
 **Kilit** (`www/modules/data/lockui.js`): telefonun ekran kilidi, parola saklanmaz; 30 sn sabit bekleme (`:4`), ayarlanamaz; telefonda kilit kalmazsa uygulama kilidi kendiliğinden kapanır (`:35-36`), kullanıcı kilitli kalmaz. **Bildirim:** ilaç adı bildirimde varsayılan kapalı (`01-core.js` `medShowName:false`, `medui.js:14`). **Widget:** su, kalan kcal, adım (`03-screens.js:263-266`). Bildirim kanalı `nw_med` kilit ekranında görünür (`MainActivity.java:38`), ama içerik adı gizlidir.
 
@@ -84,12 +83,12 @@ Dokunma sayısı: su 1, kilo 2, yemek 3, uyku sayfasını açma 2 (`e2e/senior.s
 ## 4. Öneriler (öncelik sırasıyla)
 
 ### 1. "Telefondan çıkanlar" çıkış defteri (denetlenebilir yerel-öncelikli kanıt)
-- **Ne yapar:** Gizlilik'te "Son 30 gün: telefondan N istek çıktı" listesi. Her satır: zaman, hedef (Open Food Facts / Rehber sağlayıcı adı), ne tür veri (barkod numarası / kullanıcı onaylı metin), boyut (bayt). Sıfır istekte "Hiçbir şey çıkmadı" yazar.
+- **Ne yapar:** Gizlilik'te "Son 30 gün: telefondan N istek çıktı" listesi. Her satır: zaman, hedef (Open Food Facts / ezanvakti.emushaf.net), ne tür veri (barkod numarası / ilçe kodu), boyut (bayt). Sıfır istekte "Hiçbir şey çıkmadı" yazar.
 - **Neden ileride:** İncelenen 8 sayfada kullanıcıya gösterilen ağ kaydı rastlanmadı; Simple veriyi yerelde tutar ama Firebase analitiği toplar (simple.org). Play "collect"u cihaz dışına gönderim sayar (support.google.com/googleplay/android-developer/answer/10787469); defter bu tanımın uygulama içi kanıtıdır.
-- **Dayanak:** üç ağ noktası `04-sheets.js:167`, `coach.js:246`, `coach.js:261`; Rehber gidenin önizlemesi zaten var (`privacyui.js:32`), sayaç `coach.js:229-237`; kayıt `Data` kaydı gibi çekirdekte ortak yardımcı olmalı (`www/kernel/kernel.js:12`; sınır kuralı: çekirdek modülü tanımaz, modüller çekirdeği çağırır, `docs/boundary-map.md`). Defter `localStorage` benzeri küçük halka tampon; içerik değil yalnız üst veri.
+- **Dayanak:** ağ noktası `04-sheets.js`; sayaç `netlog.js`; kayıt `Data` kaydı gibi çekirdekte ortak yardımcı olmalı (`www/kernel/kernel.js:12`; sınır kuralı: çekirdek modülü tanımaz, modüller çekirdeği çağırır, `docs/boundary-map.md`). Defter `localStorage` benzeri küçük halka tampon; içerik değil yalnız üst veri.
 - **Kapsam:** küçük-orta. 3 çağrı noktası + bir kernel sarmalayıcı + gizlilik sayfasında bir bölüm.
 - **Risk:** (1) Ekran "telefondan çıkan her şey" iddia edemez: ML Kit/Play hizmetleri trafiği WebView'den görünmez, `docs/play-data-safety.md` bunu zaten "doğrulanmadı" diye işaretliyor; başlık "Uygulamanın kendi gönderdikleri" olmalı. (2) 60 yaş: ham liste yerine tek cümlelik özet ve "Ayrıntı" açılır bölümü. Yeni izin yok.
-- **Kabul:** barkod okutunca defterde bir satır çıkar; Rehber gönderimi onaysız satır eklemez; yeni `fetch(` ekleyen kod defter sarmalayıcısını kullanmazsa birim testi (kaynak taraması) kırılır; axe ve 44 px testi geçer.
+- **Kabul:** barkod okutunca defterde bir satır çıkar; yeni `fetch(` ekleyen kod defter sarmalayıcısını kullanmazsa birim testi (kaynak taraması) kırılır; axe ve 44 px testi geçer.
 
 ### 2. Tek dosyada tam arşiv + FHIR R4 tansiyon Bundle (şifresiz, okunabilir)
 - **Ne yapar:** "Tüm verimi dışa aktar" tek düğme: açık şemalı JSON (tüm modüller) tek dosya olarak paylaşılır; parolalı yedeğin yerine geçmez, dosya şifresizdir ve ekranda bu söylenir. Tansiyon için ayrıca FHIR R4 Observation (LOINC 85354-9, sistolik/diyastolik bileşen) içeren Bundle seçeneği.
@@ -97,7 +96,7 @@ Dokunma sayısı: su 1, kilo 2, yemek 3, uyku sayfasını açma 2 (`e2e/senior.s
 - **Dayanak:** modüller `Data.csv` satırlarıyla dışa veri veriyor (`csvlib.js:13-19`, `kernel.js:12`); aynı kayıt kalıbıyla `Data.archive` eklenir (modül sınırı korunur, her modül kendi alanını yazar). Tansiyon kaydı `S.vitals` (`vitalsui.js`, `vitalslib.js`), birim dönüşümü `unitlib.js`.
 - **Kapsam:** orta. JSON arşiv küçük; her modülün satırını eklemek ve birim/şema sürümü yazmak işin çoğu. FHIR yalnız tansiyon için başlar.
 - **Risk:** Doğruluk: FHIR için yalnız LOINC 85354-9 doğrulandı; kilo ve şeker kodları uygulama sırasında HL7 vital-signs profilinden okunup teyit edilmeden eklenmez (DOĞRULANAMADI listesinde). Hukuk: tıbbi cihaz iddiası yok, yalnız kullanıcının girdiği değerin biçim dönüşümü ("Observation" ölçüm kaydı, yorum yok). Gizlilik: şifresiz dosya paylaşım yerine gider (CSV ile aynı uyarı, `privacyui.js:44`). İzin yok. 60 yaş: yalnız "Veri ve yedek" altında tek satır; FHIR "Hekim/uzman için" altında gelişmiş bölümde.
-- **Kabul:** arşiv dosyası JSON.parse ile okunur, kayıt sayıları ekrandaki sayılarla eşit; FHIR Bundle resmi HL7 doğrulayıcısından (ya da şema kontrolünden) geçer; fotoğraf ve API anahtarı arşive girmez; şifresizlik uyarısı sayfada.
+- **Kabul:** arşiv dosyası JSON.parse ile okunur, kayıt sayıları ekrandaki sayılarla eşit; FHIR Bundle resmi HL7 doğrulayıcısından (ya da şema kontrolünden) geçer; fotoğraf arşive girmez; şifresizlik uyarısı sayfada.
 
 ### 3. Hekim için tek rapor (birleşik, dönem seçmeli)
 - **Ne yapar:** Tek "Hekim raporu" girişi: son 30/90 gün seçilir; kilo, tansiyon, şeker, ilaç uyumu, varsa tahlil tek PDF'te yorumsuz tablo olarak çıkar. İsteğe bağlı büyük punto (yazdırma için).
@@ -112,7 +111,7 @@ Dokunma sayısı: su 1, kilo 2, yemek 3, uyku sayfasını açma 2 (`e2e/senior.s
 - **Neden ileride:** Daylio'da yedek dosyası elle içe aktarılır (daylio.net); karşılama ekranında olup olmadığı doğrulanamadı. Biz için kanıt: karşılamada hiç yol yok (`onboardui.js:52-53`).
 - **Dayanak:** geri yükleme mantığı `goRestore` (`04-sheets.js:238-260`), önizleme onayı (`:247`), `obNeeded` (`onboardui.js:12`), yedek ekranı (`04-sheets.js:220-226`, `03-screens.js:216-218`).
 - **Kapsam:** küçük-orta. Mantık hazır; iş ekranları düzenlemek. Ek olarak mevcut e2e (`backup.spec.js`, `onboarding.spec.js`) güncellenir.
-- **Risk:** geri yükleme yanlış telefonda mevcut veriyi ezmesin: boş telefonda sorun yok, doluysa mevcut onay metni korunur (`:247`). 60 yaş: karşılama ekranına tek düğme eklenir, adım sayısı artmaz.
+- **Risk:** geri yükleme yanlış telefonda mevcut veriyi ezmesin: boş telefonda sorun yok, doluysa mevcut ayarlar korunur (`:247`). 60 yaş: karşılama ekranına tek düğme eklenir, adım sayısı artmaz.
 - **Kabul:** yeni kurulumda karşılamadan, 3 dokunuş içinde (Yedeğim var, dosyayı seç, Yükle) önceki verilerle Bugün ekranı açılır; yanlış parolada mesaj ve veri değişmez; kontrol sayısı Ayarlar'da artmaz (`senior.spec.js` ≤45).
 
 ### 5. "Yedeği doğrula" ve yedek sağlığı satırı

@@ -8,7 +8,6 @@ Salon/antrenman akışı, barkod/OCR, Health Connect akışı, modül ekranları
 ## 1. Güvenlik ve veri doğruluğu
 | # | Ç | Bulgu | Kanıt |
 |---|---|---|---|
-| 1 | Y | Baş dönmesi akışında yeme/içme talimatı ve neden tahmini | `modules/coach/coach.js:549` |
 | 2 | O | Yüksek ölçüm uyarısı aciliyet vermiyor, değer belirtmiyor, 112 yok | `modules/vitals/vitalsui.js:75` |
 | 3 | O | "Tüm verileri sil", fotoğraf deposu silinemese de "silindi" diyor | `main/07-actions.js:50` |
 | 4 | O | Uyku/ruh hali/oruç silmede `save()` sonucu denetlenmiyor | `modules/habits/habitui.js:11-14` |
@@ -34,7 +33,7 @@ Salon/antrenman akışı, barkod/OCR, Health Connect akışı, modül ekranları
 | 20 | O | Tahlil gün ekranı, arama ve CSV'de yok | `modules/labs/index.js:2-3` |
 | 21 | O | Gizlilik politikası bağlantısı ve "Yanıtı bildir" yok | `docs/privacy-policy.md:8-10`, `docs/kalan-isler.md:6-7` |
 | 22 | O | Dışa aktarma seçenekleri dağınık | `main/03-screens.js:96-100,172` |
-| 23 | D | Rehber menü önerisi gömülü; "Başka içecek" etiketi kafa karıştırıcı | `coach.js:515`, `03-screens.js:66` |
+| 23 | D | Menü önerisi gömülü; "Başka içecek" etiketi kafa karıştırıcı | `03-screens.js:66` |
 | 24 | D | Kamera nabzı son 8; geçmiş arama tansiyon/şeker/tahlil/ruh hali notunu taramıyor | `pulseui.js:26`, `log/index.js:31` |
 | 25 | D | Başka güne kopyalama yok; kafein ve yağ oranı yok | `04-sheets.js:85` |
 
@@ -51,8 +50,8 @@ Salon/antrenman akışı, barkod/OCR, Health Connect akışı, modül ekranları
 | # | Ç | Bulgu | Kanıt |
 |---|---|---|---|
 | 31 | O | `design-language.md` koddan sapmış (yazı ölçeği 12/13 vs 14, token adları, konum); `app.css:1` ölü atıf | `docs/design-language.md:3,15-18`, `app.css:1,18` |
-| 32 | O | Sabit değerli satır içi stil (14 yer) | `coach.js:286,632,708`, `motionui.js:68,73`, `guideui.js:15,95,97`, `exui.js:22,82`, `onboardui.js:85`, `privacyui.js:32,46`, `walkui.js:44`, `stepsui.js:66` |
-| 33 | O | Boş durum elle yazılmış | `coach.js:654`, `history/historyui.js:53` (kural: `emptyCard()`, `04-sheets.js:59`) |
+| 32 | O | Sabit değerli satır içi stil (11 yer) | `motionui.js:68,73`, `guideui.js:15,95,97`, `exui.js:22,82`, `onboardui.js:85`, `privacyui.js:32,46`, `walkui.js:44`, `stepsui.js:66` |
+| 33 | O | Boş durum elle yazılmış | `history/historyui.js:53` (kural: `emptyCard()`, `04-sheets.js:59`) |
 | 34 | D | Aralık ölçek dışı (6/10/14), düğme sınıfı çoğalması, başlık etiketi karışık, ✓/✔, sabit height | `app.css` genel, `:104,180,236,269,387` |
 | 35 | D | Doktor PDF/haftalık tuvalde ham hex (muhtemelen bilinçli) | `insights/doctorlib.js:29-59`, `weeklylib.js:58-88` |
 
@@ -62,7 +61,7 @@ Salon/antrenman akışı, barkod/OCR, Health Connect akışı, modül ekranları
 | 36 | D | "Kapat/Vazgeç/İptal" karışık; gym'de aynı eylem iki ad | `gym.js:332,497,557`, `medui.js:135`, `labui.js:70`, `index.html:34` |
 | 37 | D | Depolama dolu mesajı üç biçim, yalnız birinde "yedek al" | `01-core.js:236,263`, `cycleui.js:92,119` |
 | 38 | D | Apostrof biçimi, "kilo/ağırlık", "egzersiz/antrenman/hareket" | `07-actions.js:47`, `03-screens.js:171` |
-| 39 | D | Başarısızlık çerçeveli ton | `coach.js:543`, `03-screens.js:137` |
+| 39 | D | Başarısızlık çerçeveli ton | `03-screens.js:137` |
 
 ## Olumlu (koru)
 Çevrimdışı ve hesapsız çalışma, Türkçe besin, ilaç/tansiyon/şeker/tahlil bir arada, bildirimden tek dokunuş kayıt, geri al yaygın, kilo sayfası son değeri getiriyor, büyük yazı ve reduced-motion destekli, tıbbi cihaz uyarıları açık.
@@ -77,7 +76,7 @@ Puan ve senaryo sonucu: tansiyon hastası 4, çok ilaç 4, diyet hassas 6, Xiaom
 | Ç | Bulgu | Kanıt |
 |---|---|---|
 | Y | Şeker 250-400 ve tansiyon 140-179 sessiz; kriz kutusu değer söylemiyor, 112 yok | `vitalslib.js:13,106`, `vitalsui.js:75` |
-| Y | Hamilelik/emzirme/yeme bozukluğu tek anahtar; "hamilelik" kelimesi kalıcı fren, kaldırılamaz, yedek geri getirir | `onboardui.js:54,86`, `algo.js:140-143`, `coach.js:327-330`, `03-screens.js:199` |
+| Y | Hamilelik/emzirme/yeme bozukluğu tek anahtar; "hamilelik" kelimesi kalıcı fren, kaldırılamaz, yedek geri getirir | `onboardui.js:54,86`, `algo.js:140-143`, `03-screens.js:199` |
 | Y | Boy yoksa BMI kontrolü yok; hedef kilo 25 kabul; bloklu hedef kaydediliyor ve "hedefe kalan" gösteriliyor | `algo.js:144-145`, `onboardui.js:103`, `03-screens.js:41,111` |
 | Y | Hiç yemeyen güne "1850 kcal kaldı" | `03-screens.js:48-50` |
 | Y | "Tüm verileri sil" yerel tarafı (adım geçmişi, boy/kilo, hareket modeli) silmiyor | `07-actions.js:50`, `StepStore.java:162-164`, `MotionStore.java:27,47` |
@@ -132,7 +131,7 @@ Puan ve senaryo sonucu: tansiyon hastası 4, çok ilaç 4, diyet hassas 6, Xiaom
 | O | Döngü: günlük belirti yok, dışa aktarma yok, 14 gün sonra açık dönem kapatılamıyor, gecikme bilgisi yok | `cyclelib.js:67-77`, `archivelib.js:4` |
 | O | CSV tek sütun karışık birim, 9 ayrı paylaşım, nokta/virgül seçeneği yok, tahlil CSV'de yok, arama kapsamı dar | `log/index.js:20,31`, `privacyui.js:58`, `csvlib.js:2-9` |
 | O | Yemek öğün/gün kopyalama yok; tarif içe aktarma yok; hafta karşılaştırması yok | `04-sheets.js:85-88`, `recipeui.js:2,9-12` |
-| O | Gizlilik: Rehber önizleme varsayılan kapalı; API anahtarı yedeğe giriyor; arşivler şifresiz | `01-core.js:47`, `backupui.js:7`, `doctorui.js:7` |
+| O | Gizlilik: arşivler şifresiz; yedek parolası Keystore'da hatırlanıyor | `01-core.js:47`, `backupui.js:7`, `doctorui.js:7` |
 | O | Kilo hatırlatma bildirimi kilo sayfasını açmıyor; spor sayfası son tür/süreyi hatırlamıyor | `05-notifications.js:37,47`, `04-sheets.js:206-207` |
 
 ## Durum (14 Ekim 2026, kod ve testle; telefonda doğrulanmadı)
@@ -166,7 +165,7 @@ Kapandı = kodda yapıldı; testle ya da kod incelemesiyle doğrulandı, ad comm
 | 35 | Kapandı | 0fd757e canvas renkleri tek nesnede (`Algo.PAGE.c`); beyaz kâğıt için ham hex bilinçli |
 | 36 | Kapandı | 96c90ee Wording: onay penceresinde Vazgeç/Tamam, form Vazgeç, yalnız bilgi Kapat; "iptal" sözcüğü kalmadı |
 | 37 | Kapandı | 96c90ee Wording: "depolama dolu" geçen her metin yedek almayı söyler (testle taranır) |
-| 38 | Kapandı | 96c90ee Wording: tek apostrof (Rehber'i dahil), egzersiz/antrenman/kilo sözlüğü; "ağırlık" yalnız kaldırılan yük ve besin tartısında |
+| 38 | Kapandı | 96c90ee Wording: tek apostrof (Bugün'ü dahil), egzersiz/antrenman/kilo sözlüğü; "ağırlık" yalnız kaldırılan yük ve besin tartısında |
 | 39 | Kapandı | 2c5b271 nötr plato tonu; 96c90ee ve devamı: su ve hareket ipucu hüküm vermez |
 
 ### Bölüm 6
@@ -188,7 +187,7 @@ Kapandı = kodda yapıldı; testle ya da kod incelemesiyle doğrulandı, ad comm
 | Döngü: günlük belirti, açık dönem, gecikme | Kapandı | 364cb9b |
 | Döngü dışa aktarma | Açık (bilinçli) | Döngü kaydı yalnız şifreli yedekte; CSV ve arşive girmez, testi var |
 | CSV, kopyalama, tarif, hafta karşılaştırma | Kapandı | 9483607, 4d8b179, ae40067 |
-| Gizlilik: önizleme, API anahtarı yedeği, arşiv parolası | Kapandı | 245de78 |
+| Gizlilik: arşiv parolası ve yedek parolası | Kapandı | 245de78 |
 | Kilo bildirimi, spor sayfası hatırlaması | Kapandı | 3ef9d92, ee35e8f |
 
 ### Grafikler (plan P9.4)

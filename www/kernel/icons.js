@@ -2,7 +2,7 @@
 /* Single-colour line icons. The colour comes from currentColor (active tab, theme); aria-hidden keeps screen readers on the adjacent text. */
 const Icons={
   P:{
-    coach:"M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z",
+
     today:"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
     gym:"M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11",
     trend:"M3 17l6-6 4 4 8-8M15 7h6v6",

@@ -27,7 +27,6 @@ Tarih: 2 Ekim 2026. Yöntem: `www/` yerel sunucudan headless Chrome 154 ile aç�
 | Önem | Bulgu | Neden | Düzeltme |
 |---|---|---|---|
 | Y | Onboarding yok. Yeni kullanıcı doğrudan Bugün ekranına düşüyor, ekranda boş halkalar ve "hedef yok" yazıyor. Oruç kartı ve 4 plan düğmesi hemen ilk ekranda. | Rakiplerin hepsi ilk açılışta hedef, boy, kilo ve aktivite seviyesini 4–6 adımda soruyor, kullanıcı hemen kişisel bir sayı görüyor. | 3 adımlı bir giriş akışı ekle (kilo ve hedef, boy ve yaş, hangi modüller kullanılacak). Oruç ve uyku kartlarını yalnız açıldığında göster. |
-| Y | Menünün ilk sekmesi Koç. İlk açılışta bu sekme yalnız "API anahtarı gerekli" ve "Verilerin sağlayıcıya gönderilir" uyarılarını gösteriyor. | Teknik bir duvar güveni ve ilk izlenimi zayıflatıyor. "API anahtarı" ifadesi sıradan kullanıcıya bir şey anlatmıyor. | Anahtar yoksa Koç sekmesini sona taşı ya da tanıtım ekranı göster ("Koçu etkinleştir: 2 dakika"). Bu dilde "API" yazma. |
 | O | Trend ekranı boşken 7 satırlık tamamen "–" dolu bir tablo gösteriliyor. | Boş tablo bilgi vermiyor, ekranı bozuk gibi gösteriyor. | Tek bir boş durum kartı göster: "İlk tartını gir, grafik 2. günde başlar" ve [Kilo ekle] düğmesi. |
 
 ### Bugün (`10-bugun`, `10-bugun-tam`)
@@ -109,7 +108,7 @@ Dokunma sayıları ölçüldü:
 ### Ayarlar (`70-ayarlar`, `70-ayarlar-tam`)
 | Önem | Bulgu | Neden | Düzeltme |
 |---|---|---|---|
-| Y | Tek sayfa yaklaşık 5.000 px uzunlukta, 360 px ekranda yaklaşık 6,5 ekran: profil, hedefler, hareket algılama, tansiyon ve şeker eşikleri (8 alan), ilaç, 12 hatırlatma, yapay zekâ sağlayıcıları, veriler. | Ayar bulmak zor. Önemli olanlar (yedek) en dipte. Rakiplerde Ayarlar gruplanmış bir liste ve alt sayfalardan oluşuyor. | Ayarlar'ı alt sayfalı bir listeye dönüştür: Profil ve hedefler · Modüller · Hatırlatmalar · Koç (yapay zekâ) · Veri ve yedek · Hakkında. |
+| Y | Tek sayfa yaklaşık 5.000 px uzunlukta, 360 px ekranda yaklaşık 6,5 ekran: profil, hedefler, hareket algılama, tansiyon ve şeker kayıtları, ilaç, 12 hatırlatma, veriler. | Ayar bulmak zor. Önemli olanlar (yedek) en dipte. Rakiplerde Ayarlar gruplanmış bir liste ve alt sayfalardan oluşuyor. | Ayarlar'ı alt sayfalı bir listeye dönüştür: Profil ve hedefler · Modüller · Hatırlatmalar · Veri ve yedek · Hakkında. |
 | O | Sayısal alanlar 42 px yüksekliğinde, anahtarlar 46×28 px. | 44 px altında. | Alanları 44 px, anahtarların dokunma alanını satır boyu yap. |
 | O | "135/85 eşiğini doldur (ESC 2024, ev ölçümü eşiği)" gibi teknik etiketler kullanılıyor. | Uzman dili, sıradan kullanıcıya bir şey anlatmıyor. | "Önerilen sınırları kullan" yaz, kaynağı alta küçük not olarak ekle. |
 
@@ -139,7 +138,6 @@ Dokunma sayıları ölçüldü:
 - **Görsel dil:** emoji ikonlar ve bazı stilsiz alanlar, Yazio ve Hevy'nin cilalı görünümünün gerisinde.
 - **Etkileşimli grafik yok:** dokunarak değer okuma, aralık seçme, kıyaslama yok.
 - **Ayarlar dağınık:** tek uzun sayfa, rakiplerde gruplanmış alt sayfalar var.
-- **Koç bir API anahtarına bağlı:** sıradan kullanıcı için kurulum engeli. Rakiplerin yapay zekâ özellikleri hazır geliyor.
 
 ---
 
@@ -164,7 +162,7 @@ Dokunma sayıları ölçüldü:
 
 **Şu anki yapı:** Koç · Bugün · Salon · Trend · (İlaç) · Ayarlar. Bu 5 ya da 6 sekme demek. Adım raporu Bugün'ün altında, Tansiyon, Şeker ve Tahlil Trend'in altında, ilk açılış sekmesi koşula göre değişiyor.
 
-**Önerilen yapı (5 sabit sekme):**
+**Önerilen yapı (4 sabit sekme):**
 1. **Bugün** (her zaman ilk açılan sekme)
    - Üst kısım: kalan kalori ve su halkası, küçük kilo trendi (tek satır).
    - Sabit "+" düğmesi: Su (tek dokunuş) · Yemek · Kilo · Spor · Ölçüm · Not.

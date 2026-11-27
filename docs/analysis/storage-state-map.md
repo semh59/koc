@@ -30,10 +30,8 @@ Store yorumuna göre IndexedDB modunda state shard'lara ayrılabilir; localStora
 
 Kodun ana state nesnesi `S` olarak çok sayıda modülde kullanılıyor. İlk doğrudan kanıtlar:
 
-- `www/modules/coach/index.js:2` — `S.chat`, `S.chats`, `S.providers`, `S.keys`, `S.settings`
 - `www/modules/cycle/index.js:2` — `S.cycle`, `S.cycleSym`, `S.settings.cycleOn`
 - `www/modules/gym/index.js:2-11` — `S.workouts`
-- `www/modules/coach/index.js:2` — `S.providers`, `S.chats`
 
 Bu modüller `S`'yi doğrudan okuyor; bazıları privacy temizleme callback'lerinde doğrudan alan yazıyor. State sahipliği merkezi görünmüyor ve Faz 4'te alan bazlı yazıcı/okuyucu matrisi çıkarılmalı.
 

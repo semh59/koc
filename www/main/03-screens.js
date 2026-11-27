@@ -188,7 +188,7 @@ function viewTrend(){
   
   ${tabBar}
   <details class="acc more"><summary>Daha fazla ölçüm</summary><div class="card">${vTrendCards()}${labTrendCard()}${navRow('data-tab="gym"',"exercise","Haftalık spor",`${Math.round(sw)} / ${st.sportWeek} dk, ${sd} gün aktif`)}${navRow('data-pv="export"',"share","Raporlar ve dışa aktarma","PDF raporları, tablolar, tek paket")}</div></details>
-  <div class="card coachc"><p class="coach">${esc(dailyTip())}</p></div>`;
+  <div class="card tipc"><p class="tip">${esc(dailyTip())}</p></div>`;
 }
 
 const LOCK_LABEL={30:"30 saniyeden",120:"2 dakikadan",300:"5 dakikadan"};
@@ -292,7 +292,7 @@ function viewSettings(){
   return `<div class="about"><img src="logo.png" alt="NeoWell logosu" width="72" height="72"><b>NeoWell</b><span class="mut sm">Sağlığın yeni kaynağı</span></div>
   <div class="card"><div class="lrow"><span>Sürüm</span><b class="num">${appVer?esc(appVer):"Tarayıcı"}</b></div>${appBuild?`<div class="lrow"><span>Derleme</span><b class="num">${esc(appBuild)}</b></div>`:""}</div>
   <div class="banner"><p class="m0">${MED_NOTE}</p></div>
-  <div class="card">${navRow('data-pv="open"',"lock","Gizlilik ve veri","Veriler nerede durur, Rehber'e ne gider")}</div>
+  <div class="card">${navRow('data-pv="open"',"lock","Gizlilik ve veri","Veriler nerede durur, hangi servisler internete çıkar")}</div>
   <div class="card"><details class="acc"><summary>Besin verisi kaynakları ve lisanslar</summary><p class="hint">Genel besinlerin değerleri ABD Tarım Bakanlığı FoodData Central (SR Legacy) verisidir, CC0 kamu malı: fdc.nal.usda.gov. Türk ev yemekleri bu değerlerden tarifle hesaplanmış tahminlerdir. Sucuk, pastırma, hellim ve karşılaştırma değerlerinde Fransa ANSES Ciqual 2025 tablosu (Etalab Açık Lisans 2.0, ciqual.anses.fr) ile İngiltere McCance and Widdowson CoFID 2021 verisi (Public Health England, Open Government Licence v3.0, gov.uk) kullanıldı; her vekil kayıt kendi notunda belirtilir. Barkoddan gelen ürünler Open Food Facts verisini içerir, Open Database License (ODbL) ile sunulur: world.openfoodfacts.org. Tablo ve paket etiketi değerleri yaklaşık olup ±%20 sapabilir.</p></details></div>`;
 }
 

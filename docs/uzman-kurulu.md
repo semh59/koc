@@ -33,7 +33,6 @@
 | Salon, Egzersiz kütüphanesi | ○ | | | | ● | ● | ● | | ● | ○ |
 | Adım raporu | ○ | | | | ● | ● | ○ | ○ | ● | ● |
 | Trend | ● | ○ | ● | | ○ | ● | ● | | ● | ● |
-| Rehber (Coach) | ● | ● | ○ | ○ | ○ | ○ | ○ | ● | ● | ● |
 | İlaçlar | | | | ● | | ● | ○ | ● | ● | ● |
 | Tansiyon, Şeker | | | ● | ○ | | ● | ○ | ○ | ● | ● |
 | Tahlil takibi | | | ● | | | ● | | ● | ● | ● |

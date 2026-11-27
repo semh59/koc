@@ -51,7 +51,7 @@ Bu akışta render çoğunlukla save çağrısının hemen ardından yapılır; 
 ## Açık riskler
 
 1. Render'ın yazma tamamlanmadan yapılması kullanıcıya kalıcı olmayan başarı görüntüsü verebilir.
-2. `localStorage` fallback tek metin ve kota sınırına bağlıdır; büyük coach chat veya backup kopyaları kritik olabilir.
+2. `localStorage` fallback tek metin ve kota sınırına bağlıdır; büyük yedek kopyaları kritik olabilir.
 3. Shard listesinde olmayan alanlar `other` içine düşer; migration görünürlüğü azalır.
 4. `entries` ay shard'ı `day` string formatına güvenir.
 5. Privacy temizliği sonrası `save()` başarısız olursa kullanıcı verisinin gerçekten silinip silinmediği UI tarafından açıkça gösterilmeli.

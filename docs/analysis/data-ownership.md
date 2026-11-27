@@ -14,7 +14,7 @@ Bu, global `S` kullanılmasına rağmen doğrudan erişimi sınırlandırmayı a
 | Modül | Sahip olduğu `S` alanları | Açık API örnekleri |
 |---|---|---|
 | `log` | `entries`, `nextId` | `add`, `of`, `sum`, `dayTotal`, `weights`, `streak`, `kcalGoal` |
-| `nutrition` | `myFoods`, `favFoods`, `mealTpl`, `recipes` | `FOODS`, `MenuLocal`, `ocrBtn` |
+| `nutrition` | `myFoods`, `favFoods`, `mealTpl`, `recipes` | `FOODS`, `ocrBtn` |
 | `gym` | `workouts`, `templates`, `customEx`, `gid`, `bar`, `dbStep`, `plates`, `exCfg` | `gEx`, `gPgNote`, `gTplAdd`, `gNames`, `gStats` |
 | `meds` | `meds`, `medLog` | `medNowHM`, `medIngest` |
 | `habits` | `sleep`, `mood`, `fast` | — |
@@ -24,7 +24,6 @@ Bu, global `S` kullanılmasına rağmen doğrudan erişimi sınırlandırmayı a
 | `measures` | `measures` | — |
 | `cycle` | `cycle`, `cycleSym` | — |
 | `motion` | `walk`, `moves` | `motionKg`, `setHc` |
-| `coach` | `chat`, `chats`, `cid`, `providers` | `cNoteCheck`, `cConsent`, `consentHtml`, `consentOk`, `provNames`, `usageText`, `cCalc` |
 
 `settings` çekirdek shard'ına aittir. `Modules` listesinde olmayan state alanları `other` shard'ına düşer (`www/main/01-core.js:193-218`).
 
@@ -38,7 +37,6 @@ S
 ├── entries         → log shard + ay bazlı log/YYYY-MM shard'ları
 ├── workouts        → gym shard
 ├── meds/medLog     → meds shard
-├── chat/chats/...  → coach shard
 └── tanımsız alanlar → other shard
 ```
 
@@ -58,7 +56,7 @@ Domain modüllerinin food/water/weight/exercise/note/steps kayıtlarını doğru
 
 ## Sahiplik ihlali kontrolü
 
-İlk taramada `coach.js` içinde `Log.remove` kullanımı ve `S.chat` üzerinde doğrudan yazma görüldü. Bunlar sözleşmeyle uyumlu olabilir: `coach` `chat/chats` sahibi, `log` ise Log API sahibi. Kesin ihlal kararı için `scripts/boundary.test.js` çalıştırılmalı ve tüm doğrudan erişimler parser çıktısıyla eşleştirilmelidir.
+Veri sahipliği `scripts/boundary.test.js` ile denetlenir; bir `S` alanına yalnız sahibi modül ve çekirdek doğrudan dokunabilir.
 
 ## Sahiplik riskleri
 

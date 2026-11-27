@@ -16,7 +16,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const fmt=(x,d=1)=>Number(x).toFixed(d).replace(".",",");
 const fmtS=(x,d=1)=>(x>0.049?"+":x<-0.049?"−":"")+fmt(Math.abs(x),d);
 const fint=x=>Math.round(x).toLocaleString("tr-TR");
-/* Units only convert input and display; storage, calculations and the Coach stay in kg and mg/dL. */
+/* Units only convert input and display; storage and calculations stay in kg and mg/dL. */
 Units.src(()=>S.settings);
 const {fw:dw,fwS:dwS,fg:dg}=Units,wlab=()=>Units.wu(),glab=()=>Units.gl();
 /* The whole text must be one number (+ optional unit); "-30", "1e3", "12abc3", "1.5.2" give NaN instead of silently becoming another number.
@@ -106,8 +106,6 @@ function cleanSettings(raw){
     if(/^\d{1,3}$/.test(id)&&e.length)d.ramMeds[id]=Object.fromEntries(e);
   }
   if(o.ramMedsRef&&typeof o.ramMedsRef==="object")for(const [id,t] of Object.entries(o.ramMedsRef).slice(0,20))if(/^\d{1,3}$/.test(id)&&d.ramMeds[id]&&timeOk(t))d.ramMedsRef[id]=t;
-  d.consent=o.consent===true&&o.consentV===CONSENT_V&&!(d.age>0&&d.age<18);
-  if(d.consent){d.consentV=CONSENT_V;if(dayOk(o.consentAt))d.consentAt=o.consentAt;if(typeof o.consentP==="string")d.consentP=o.consentP.slice(0,200);if(typeof o.consentU==="string")d.consentU=o.consentU.slice(0,1000)}
   if(!d.cycleOn)d.cycleRem=false;
   /* Old data kept one "chatRisk" string (ed, preg): its pregnancy sign stays a pregnancy flag, the eating-disorder sign an eating-disorder flag. */
   const cr=typeof o.chatRisk==="string"?o.chatRisk:"";
@@ -144,7 +142,7 @@ function cleanMyFoods(arr){
     for(const m of NUTR)if(Number.isFinite(x[m])&&x[m]>=0&&x[m]<=LogLib.PER100[m])f[m]=x[m];
     if(typeof x.b==="string"&&/^\d{8,14}$/.test(x.b))f.b=x.b;
     if(x.src==="off")f.src="off";
-    if(x.portion===true)f.portion=true; // from a Coach card: values are per 1 portion, grams unknown
+    if(x.portion===true)f.portion=true; // values are per 1 portion, grams unknown
     if(Array.isArray(x.u)){const u=x.u.filter(q=>Array.isArray(q)&&typeof q[0]==="string"&&q[1]>0&&q[1]<=5000).slice(0,4).map(q=>[q[0].slice(0,40),q[1]]);if(u.length)f.u=u}
     out.push(f);
   }
@@ -244,7 +242,7 @@ function load(){
 const STORE_WARN=Store.mode==="idb"?200e6:3.5e6; // the IndexedDB quota is bound by disk; 3.5 MB applies to localStorage mode only
 const lsOther=()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=="nw_state")n+=(k.length+(localStorage.getItem(k)||"").length)*2}}catch{}return n};
 let saveFail=false,otherBytes=lsOther(),storeBytes=otherBytes+JSON.stringify(S).length*2;
-const ARC_MAX=1.5e6; // JSON character cap of archived chats: 20 chats x 150 messages x 1500 characters could reach ~9.8 MB
+
 let lastJ="";
 /* The pre-restore safety copy is kept until the user says they saw it or 7 days pass; small writes such as the automatic backup (save(true)) never delete it to make room. */
 const copyHeld=()=>!!S.settings.copyAt&&(Date.parse(dayKey())-Date.parse(S.settings.copyAt))/864e5<7&&Store.get("nw_state_previous")!=null;
@@ -316,8 +314,7 @@ const nativeWipe=names=>{
 const NATIVE_FAIL="Telefondaki kayıtlar silinemedi. Biraz sonra yeniden dene.";
 navigator.storage?.persist?.()?.catch(()=>{});
 
-/* Chat flag (eating disorder): a flag in the chat or a safety card is a permanent brake the user cannot lift. */
-const chatEd=()=>false;
+
 /* The safety brake's input in one place; without kg the latest trend weight is used. */
 /* A sign from the chat, the note, the setup or a question (k: ed, preg, nurs). ed stays; preg and nurs are lifted only by the user's own confirmation (liftRisk). */
 /* Weigh-in and movement reminders (ids) that are not sent while a pregnancy sign is on. */
@@ -334,7 +331,7 @@ const weightNow=()=>{const w=weights(),ks=Object.keys(w).sort();return ks.length
 function riskInput(kg){
   const st=S.settings,from=keyOff(-89),n=k=>Vitals.all().filter(v=>v.k===k&&v.day>=from).length;
   return {age:st.age,sex:st.sex,cm:st.heightCm,kg:kg!=null?kg:weightNow(),goalKg:st.goalKg,healthNote:st.healthNote,pregnant:st.pregnant,nursing:st.nursing,off:st.riskOff,meds:Meds.count(),glucoseCount90d:n("s"),bpCount90d:n("t"),
-    edFlag:st.edFlag||chatEd(),clearedAt:st.riskClearedAt,today:dayKey()};
+    edFlag:st.edFlag,clearedAt:st.riskClearedAt,today:dayKey()};
 }
 function risk(kg){return Algo.riskFlags(riskInput(kg))}
 /* Why a hand-typed calorie target is rejected ("" when fine): the brake of the suggestion path and the sex-based floor apply to manual entry too. */

@@ -28,7 +28,7 @@ Bu yapı dinamik DOM elemanları için delegation sağlar. Ancak selector listes
 `www/index.html:19-23` tab düğmeleri:
 
 ```text
-today, gym, trend, coach, more
+today, gym, trend, more
 ```
 
 `www/index.html:28` hızlı giriş actionları:

@@ -35,7 +35,6 @@ Capacitor pluginleri `PluginCall.resolve/reject` ile JS Promise sonucunu taşıy
 
 ## Güvenlik kontrolleri
 
-- KeyVault yokken coach/provider anahtarlarının nerede tutulduğu.
 - `BackupFolder.write` ile yazılan yedeklerin şifreli olup olmadığı.
 - Bildirim lock screen gövdesinde ilaç/ölçüm bilgisinin görünmesi.
 - `FileProvider` URI izinlerinin yalnız paylaşım hedefiyle sınırlı olması.

@@ -97,7 +97,7 @@ async function scheduleOnce(){
     return "ok";
   }catch(e){console.log("NW-SCHED error "+(e&&e.message||e));return "Bildirimler kurulamadı. Bildirim iznini kontrol edip tekrar dene"}
 }
-/* Only tapping a notification ("tap"); the water/medication buttons are caught natively in QuickLogPlugin. Without Coach consent the weekly summary opens in Trend, the backup reminder in Data and backup. */
+/* Only tapping a notification ("tap"); the water/medication buttons are caught natively in QuickLogPlugin. The weekly summary opens in Trend, the backup reminder in Data and backup. */
 function notifTap(e){
   const x=e&&e.notification&&e.notification.extra;
   if(!e||e.actionId!=="tap"||!x||(x.act!=="open"&&x.act!=="med"))return;

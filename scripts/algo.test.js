@@ -138,7 +138,7 @@ ok("warm-up sets do not count (latest, previous and alone)",A.nextTarget(S3(60,9
   ok("stale weigh-in: if the last weigh-in is over 7 days old there is no slope, lossKnown, isLosing or goalEta",A.slopePerWeek(w,21,4,7,T0)===null&&!A.lossKnown(w,T0)&&!A.isLosing(w,T0)&&A.goalEta(w,70,T0).slope===null&&A.goalEta(w,70,T0).weeks===null);
   ok("a fresh weigh-in (6 days after the last) gives a slope",A.slopePerWeek(w,21,4,7,"2026-10-05")!=null&&A.isLosing(w,"2026-10-05"));
   A.setClock(()=>T0);const stale=A.isLosing(w)||A.slopePerWeek(w)!==null;A.setClock(null);
-  ok("with a clock set, a dateless call (Coach) also sees staleness; without a clock it behaves as before",!stale&&A.isLosing(w));
+  ok("with a clock set, a dateless call also sees staleness; without a clock it behaves as before",!stale&&A.isLosing(w));
   const wi={},ii={};for(let i=0;i<29;i++){wi[day(i)]=88-0.05*i;ii[day(i)]=1800}ii[day(28)]=5000;
   const pr={kg:86.6,cm:175,age:34,sex:"m",act:1};
   ok("adaptiveTdee: today's half-logged record does not count",near(A.adaptiveTdee({weights:wi,intake:ii,profile:pr,today:day(28)}).est,2185,15)&&Math.abs(A.adaptiveTdee({weights:wi,intake:ii,profile:pr}).est-2185)>50);

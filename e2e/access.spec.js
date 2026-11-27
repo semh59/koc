@@ -1,9 +1,9 @@
 "use strict";
-const {test,expect,state,CONSENT,day,NOW}=require("./fixtures");
+const {test,expect,state,day,NOW}=require("./fixtures");
 const {axe,targets,scaleText}=require("./a11y");
 
-const COACH=state({...CONSENT,medOn:true,bpOn:true,bsOn:true,fastOn:true,stepsOn:true},{meds:[{id:1,n:"A",t:["09:00"],on:true}]});
-const SCREENS=["today","coach","gym","trend","more","settings","settings-profile","settings-modules","settings-data","exlib","steps","labs","bp","glucose","meds","cycle","history","settings-reminders","settings-coach","settings-about"];
+const FULL=state({medOn:true,bpOn:true,bsOn:true,fastOn:true,stepsOn:true},{meds:[{id:1,n:"A",t:["09:00"],on:true}]});
+const SCREENS=["today","gym","trend","more","settings","settings-profile","settings-modules","settings-data","exlib","steps","labs","bp","glucose","meds","cycle","history","settings-reminders","settings-about"];
 const SHEETS=['.act[data-act="food"]','.act[data-act="weight"]','#view [data-hb="mood"]'];
 const openSheet=async(app,page,a)=>{await app.go("today");await page.click(a);await expect(page.locator("#sheet.on")).toBeVisible()};
 
@@ -89,25 +89,17 @@ test.describe("Accessibility and layout",()=>{
     await expect(page.locator(".mmp .chip",{hasText:/\d/})).toHaveCount(0);
   });
 
-  test("Coach empty state: two examples, tapping one fills the box for the user to finish",async({app,page,fake})=>{
-    fake.st.reply=()=>JSON.stringify({reply:"Tamam."});
-    await app.open({seed:state(CONSENT),keys:{groq:"gsk_test"}});
-    await app.tab("coach");
-    await expect(page.locator('[data-c^="ask:"]')).toHaveCount(2);
-    await page.click('[data-c="ask:1"]');
-    await expect(page.locator("#cmsg")).toHaveValue("Kaç kalori yakar: ");
-  });
 });
 
 test.describe("Automated audit (axe, WCAG 2.1 AA)",()=>{
   for(const theme of ["light","dark"])test(`main screens and sheets, ${theme} theme: no violations`,async({app,page})=>{
     test.setTimeout(120000);
-    await app.open({seed:{...COACH,settings:{...COACH.settings,theme}}});
+    await app.open({seed:{...FULL,settings:{...FULL.settings,theme}}});
     for(const t of SCREENS){await app.go(t);expect(await axe(page),t).toEqual([])}
     for(const a of SHEETS){await openSheet(app,page,a);expect(await axe(page),"sheet "+a).toEqual([]);await app.closeSheet()}
   });
   test("toast has role=status, error fields role=alert, reduced motion turns transitions off",async({app,page})=>{
-    await app.open({seed:COACH});
+    await app.open({seed:FULL});
     await expect(page.locator("#toast")).toHaveAttribute("role","status");
     await openSheet(app,page,SHEETS[0]);
     for(const sel of ["#berr","#bkw"])if(await page.locator(sel).count())await expect(page.locator(sel)).toHaveAttribute("role","alert");
@@ -115,7 +107,7 @@ test.describe("Automated audit (axe, WCAG 2.1 AA)",()=>{
     expect(await page.evaluate(()=>[...document.querySelectorAll("button,.card,.chip")].every(e=>parseFloat(getComputedStyle(e).transitionDuration)===0))).toBe(true);
   });
   test("44 px touch target on every screen and sheet: buttons, fields, switches",async({app,page})=>{
-    await app.open({seed:COACH});
+    await app.open({seed:FULL});
     const small=()=>targets(page);
     for(const t of SCREENS){await app.go(t);const r=await small();expect(r.n,t).toBeGreaterThan(3);expect(r.o,t).toEqual([])}
     for(const a of SHEETS){await openSheet(app,page,a);expect((await small()).o,"sheet "+a).toEqual([]);await app.closeSheet()}
@@ -125,7 +117,7 @@ test.describe("Automated audit (axe, WCAG 2.1 AA)",()=>{
 test.describe("Large text (200%) and narrow screen (320 px)",()=>{
   test.use({viewport:{width:320,height:640}});
   test("no horizontal scroll, no clipped text, nothing overflows the screen",async({app,page})=>{
-    await app.open({seed:COACH});
+    await app.open({seed:FULL});
     await scaleText(page,2);
     const bad=()=>page.evaluate(()=>{const o=[];if(document.documentElement.scrollWidth>innerWidth)o.push("page scrolls horizontally");
       for(const e of document.querySelectorAll("body *")){const c=getComputedStyle(e);if(c.display==="none"||e.closest("svg,.chiprow,[hidden]")||!e.getClientRects().length)continue;
@@ -137,7 +129,7 @@ test.describe("Large text (200%) and narrow screen (320 px)",()=>{
     for(const a of SHEETS){await openSheet(app,page,a);expect(await bad(),"sheet "+a).toEqual([]);await app.closeSheet()}
   });
   test("Today scrolled to the bottom with large text: no content overlaps the menu",async({app,page})=>{
-    await app.open({seed:COACH});await scaleText(page,2);await app.settled();
+    await app.open({seed:FULL});await scaleText(page,2);await app.settled();
     await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await app.settled();
     const r=await page.evaluate(()=>{const n=document.querySelector("nav").getBoundingClientRect(),hit=(x,y)=>document.elementFromPoint(x,y)?.closest("nav")!==null;
       const pts=[...document.querySelectorAll("nav button")].map(b=>{const q=b.getBoundingClientRect();return hit(q.left+q.width/2,q.top+q.height/2)});
@@ -146,7 +138,7 @@ test.describe("Large text (200%) and narrow screen (320 px)",()=>{
     expect(r.center).toBe(true);expect(r.pts.every(Boolean)).toBe(true);expect(r.gap).toBeGreaterThanOrEqual(-1);
   });
   test("bottom menu labels never split mid-word and fit the button; ring numbers stay inside the ring; to-do text does not collapse into a column",async({app,page})=>{
-    await app.open({seed:COACH});await scaleText(page,2);await app.settled();
+    await app.open({seed:FULL});await scaleText(page,2);await app.settled();
     const r=await page.evaluate(()=>{
       const o=[],rng=document.createRange();
       for(const b of document.querySelectorAll("nav button")){
@@ -162,16 +154,11 @@ test.describe("Large text (200%) and narrow screen (320 px)",()=>{
       return {o,fs:parseFloat(getComputedStyle(document.querySelector("nav button")).fontSize)}});
     expect(r.o).toEqual([]);
     expect(r.fs).toBeGreaterThanOrEqual(12);
-    await app.go("coach");
-    expect(await page.evaluate(()=>[...document.querySelectorAll(".chiprow .chip")].filter(c=>c.scrollWidth>c.clientWidth+1).map(c=>c.textContent.trim()))).toEqual([]);
   });
-  test("menu grows with large text, the Coach composer does not collide with it",async({app,page})=>{
-    await app.open({seed:COACH});await scaleText(page,2);
-    const diag=await page.evaluate(()=>{const nv=document.querySelector("nav"),bt=nv.querySelector('button[data-tab="coach"]').getBoundingClientRect(),n=nv.getBoundingClientRect(),el=document.elementFromPoint(bt.x+bt.width/2,bt.y+bt.height/2);return {ok:!!el&&nv.contains(el),vp:[innerWidth,innerHeight],btn:[bt.x,bt.y,bt.width,bt.height].map(Math.round),nav:[n.x,n.y,n.width,n.height].map(Math.round),pos:getComputedStyle(nv).position,z:getComputedStyle(nv).zIndex,vis:getComputedStyle(nv).visibility,docH:document.documentElement.scrollHeight,sy:scrollY,hit:el?el.tagName+"."+el.className+"@"+Math.round(el.getBoundingClientRect().y):null}});
+  test("bottom menu stays hit-testable with 200% text",async({app,page})=>{
+    await app.open({seed:FULL});await scaleText(page,2);
+    const diag=await page.evaluate(()=>{const nv=document.querySelector("nav"),bt=nv.querySelector('button[data-tab="gym"]').getBoundingClientRect(),n=nv.getBoundingClientRect(),el=document.elementFromPoint(bt.x+bt.width/2,bt.y+bt.height/2);return {ok:!!el&&nv.contains(el),vp:[innerWidth,innerHeight],btn:[bt.x,bt.y,bt.width,bt.height].map(Math.round),nav:[n.x,n.y,n.width,n.height].map(Math.round),pos:getComputedStyle(nv).position,z:getComputedStyle(nv).zIndex,vis:getComputedStyle(nv).visibility,docH:document.documentElement.scrollHeight,sy:scrollY,hit:el?el.tagName+"."+el.className+"@"+Math.round(el.getBoundingClientRect().y):null}});
     expect(diag.ok,"DIAG "+JSON.stringify(diag)).toBe(true);
-    await app.go("coach");
-    const g=await page.evaluate(()=>[document.querySelector("#composer").getBoundingClientRect().bottom,document.querySelector("nav").getBoundingClientRect().top]);
-    expect(g[0]).toBeLessThanOrEqual(g[1]+1);
   });
 });
 
@@ -183,20 +170,10 @@ test.describe("Landscape phone",()=>{
     expect(r.bx).toBeGreaterThan(r.ax+300);
     expect(Math.abs(r.at-r.bt)).toBeLessThan(40);
   });
-  test("Coach: the last message is not hidden behind the composer, the top bar is sticky",async({app,page,fake})=>{
-    fake.st.reply=()=>JSON.stringify({reply:"Tamam, not aldım. ".repeat(6)});
-    await app.open({seed:state(CONSENT),keys:{groq:"gsk_test"}});
-    await app.tab("coach");
-    for(let i=0;i<3;i++){await page.fill("#cmsg","Mesaj "+i);await page.click("#csend");await expect(page.locator(".cm").nth(i)).toBeVisible()}
-    await app.settled();
-    const g=await page.evaluate(()=>{const m=[...document.querySelectorAll(".cm,.ub")].pop().getBoundingClientRect();return [m.bottom,document.querySelector("#composer").getBoundingClientRect().top]});
-    expect(g[0]).toBeLessThanOrEqual(g[1]+1);
-    expect(await page.evaluate(()=>getComputedStyle(document.querySelector(".cbar")).position)).toBe("sticky");
-  });
 });
 
 test.describe("Comfortable mode (large text and buttons)",()=>{
-  const COMFY=state({...CONSENT,comfy:true,medOn:true,bpOn:true,bsOn:true,fastOn:true,stepsOn:true},{meds:[{id:1,n:"A",t:["09:00"],on:true}]});
+  const COMFY=state({comfy:true,medOn:true,bpOn:true,bsOn:true,fastOn:true,stepsOn:true},{meds:[{id:1,n:"A",t:["09:00"],on:true}]});
   test("main controls are at least 52 px on every screen and the sheet; the switch turns it on and off",async({app,page})=>{
     await app.open({seed:COMFY});
     const big=()=>page.evaluate(()=>{const o=[];let n=0;for(const e of document.querySelectorAll("#view .btn,#view .chip,#view input.in,#view select.in,#view .lnk,#sheet .btn,#sheet .chip,#sheet input.in")){
@@ -213,7 +190,7 @@ test.describe("Comfortable mode (large text and buttons)",()=>{
 test.describe("Comfortable mode with 200% text on a 320 px screen",()=>{
   test.use({viewport:{width:320,height:640}});
   test("no horizontal scroll and nothing overflows the screen",async({app,page})=>{
-    await app.open({seed:state({...CONSENT,comfy:true,medOn:true,bpOn:true,bsOn:true,fastOn:true,stepsOn:true},{meds:[{id:1,n:"A",t:["09:00"],on:true}]})});
+    await app.open({seed:state({comfy:true,medOn:true,bpOn:true,bsOn:true,fastOn:true,stepsOn:true},{meds:[{id:1,n:"A",t:["09:00"],on:true}]})});
     await scaleText(page,2,18);
     const bad=()=>page.evaluate(()=>{const o=[];if(document.documentElement.scrollWidth>innerWidth)o.push("page scrolls horizontally");
       for(const e of document.querySelectorAll("body *")){const c=getComputedStyle(e);if(c.display==="none"||e.closest("svg,.chiprow,[hidden]")||!e.getClientRects().length)continue;

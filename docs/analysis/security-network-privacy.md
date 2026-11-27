@@ -4,15 +4,9 @@
 
 | Servis | Dosya | Veri/amaç | Ağ katmanı |
 |---|---|---|---|
-| Open Food Facts | `www/main/04-sheets.js:294` | Barkod ürün bilgisi; yalnız barkod ve sabit fields sorgusu | `NetLog.fetch("off", ...)` |
-| Ezan Vakti | `www/modules/habits/ramadanui.js:42` | Seçilen şehir için Ramazan vakitleri | `NetLog.fetch("ram", ...)` |
-| NVIDIA | `www/modules/coach/coach.js:63` | Coach chat/models | Provider zinciri + rıza |
-| Groq | `www/modules/coach/coach.js:64` | Coach chat/models | Provider zinciri + rıza |
-| OpenRouter | `www/modules/coach/coach.js:65` | Coach chat/models | Provider zinciri + rıza |
-| Gemini OpenAI-compatible | `www/modules/coach/coach.js:66` | Coach chat/models | Provider zinciri + rıza |
-| OpenAI | `www/modules/coach/coach.js:67` | Coach chat/models | Provider zinciri + rıza |
-| Anthropic | `www/modules/coach/coach.js:68` | Coach chat/models | Provider zinciri + rıza |
-| Custom provider | `www/modules/coach/coach.js:813-829` | Kullanıcının seçtiği HTTPS OpenAI-compatible endpoint | Kullanıcı seçimi + rıza |
+| Open Food Facts | `www/modules/nutrition/offlib.js` | Barkod numarası | `NetLog.fetch("off", ...)`; kullanıcı barkod okutursa |
+| Ezan vakitleri | `www/modules/habits/ramadanui.js` | Sabit ilçe numarası (yaklaşık bölge), konum noktası değil | `NetLog.fetch("ram", ...)`; kullanıcı Ramazan modunda Doğrula derse |
+| Konuşma tanıma | Android SpeechRecognizer | Ham ses (Google bulutuna gidebilir) | Kullanıcı mikrofon düğmesine basarsa; `RECORD_AUDIO` izni |
 
 ## Network wrapper
 
@@ -24,21 +18,13 @@
 - Son 100 kayıt ve 30 günlük retention
 - Log `nw_netlog` anahtarında tutuluyor
 
-## Coach veri sınırı
+## Ağ veri sınırı
 
-Provider isteği `www/modules/coach/coach.js:214` civarında hazırlanıyor. İstekten önce `gate(messages)` çağrılıyor; `www/kernel/piilib.js:114` her provider gövdesinin PII maskeleme kapısından geçmesini amaçlıyor.
-
-Uygulama ayrıca:
-
-- Provider URL'lerini allowlist ile normalize ediyor (`coach.js:82-96`)
-- API key'i memory'de tutuyor; Android'de KeyVault ile şifreli saklamayı deniyor (`coach.js:3`, `17-55`)
-- Sağlık verisi paylaşımı için açık rıza ve provider set kontrolü kullanıyor (`coach.js:601-614`)
-- 18 yaş altı için rıza zincirini kapatıyor (`coach.js:614`, `751`)
-- Kullanıcının paylaşacağı profil alanlarını ayrı ayrı kapatmasına izin veriyor (`coach.js:163-172`)
+Uygulamanın kendi gönderdiği istekler üç noktada toplanır: barkod araması (yalnız barkod numarası), Ramazan modu ilçe sorgusu (yalnız sabit ilçe kodu) ve sesli yemek araması (ham ses Google'ın konuşma tanıma hizmetine gidebilir). Sağlık kayıtları, profil ve notlar cihazdan çıkmaz. Google hizmetlerinin kendi telemetrisi NeoWell'in denetimi dışındadır.
 
 ## Yedek ve export
 
-- İnsan tarafından okunabilir archive bilerek API key, provider listesi, cycle ve bazı özel sağlık alanlarını dışarıda bırakıyor (`www/modules/data/archivelib.js:2-18`).
+- İnsan tarafından okunabilir arşiv, döngü kaydı ve bazı özel sağlık alanlarını dışarıda bırakır (`www/modules/data/archivelib.js`).
 - Ana yedek PBKDF2-SHA256 + AES-GCM kullanıyor (`www/modules/data/backuplib.js:2-22`).
 - Her encryption için yeni salt ve IV üretiliyor.
 - Paylaşım dosyaları native cihazda `CACHE` içine yazılıyor ve sonraki yazma/boot öncesi temizleniyor (`www/kernel/share.js:12-23`, `50-52`).
@@ -59,7 +45,7 @@ base-uri 'none'
 form-action 'none'
 ```
 
-Kodda çok sayıda `innerHTML`/template string kullanımı var. Güvenli kullanım için `esc()` ve sabit UI parçaları sıkça kullanılıyor; ancak `innerHTML` yüzeyi geniş olduğu için bu fazda otomatik sink-source taint analizi yapılmadı. Özellikle fotoğraf URL'leri, provider/model adları ve kullanıcı girdiğinin HTML'e girdiği noktalar ayrıca doğrulanmalı.
+Kodda çok sayıda `innerHTML`/template string kullanımı var. Güvenli kullanım için `esc()` ve sabit UI parçaları sıkça kullanılıyor; ancak `innerHTML` yüzeyi geniş olduğu için bu fazda otomatik sink-source taint analizi yapılmadı. Özellikle fotoğraf URL'leri, sunucu adları ve kullanıcı girdiğinin HTML'e girdiği noktalar ayrıca doğrulanmalı.
 
 ## Android yedekleme
 
@@ -75,12 +61,11 @@ Bu, release build'de patch sonrası manifest çıktısı ile doğrulanmalıdır.
 ### Yüksek doğrulama gerektiren
 
 1. Generated manifest ile patch scripti farklı: mevcut manifest backup'ı açık gösteriyor, patch hedefi kapatıyor.
-2. Coach provider'larına sağlık verisi gönderimi teknik olarak rıza ve PII gate ile korunuyor; gerçek gönderilen body'nin tüm alanları runtime fixture ile doğrulanmalı.
+2. Ağ isteklerinin gövdesi runtime fixture ile doğrulanmalı; sağlık verisi hiçbir isteğe girmemeli.
 
 ### Orta
 
-1. Browser fallback'te KeyVault yoksa API key plain text saklanıyor (`coach.js:3`).
-2. `connect-src 'self' https:` tüm HTTPS hedeflerine izin veriyor; provider allowlist coach kodunda var, fakat diğer endpoint'lerde CSP geniş.
+1. `connect-src 'self' https:` tüm HTTPS hedeflerine izin veriyor; ağ noktaları kodda sabit, CSP geniş.
 3. `nw_netlog` host/zaman/kind metadata'sını localStorage'da tutuyor; privacy temizliğinde network log temizliği bu taramada doğrulanmadı.
 4. Çok geniş `innerHTML` yüzeyi manuel güvenlik denetimi gerektiriyor.
 

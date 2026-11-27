@@ -3,7 +3,7 @@
 ## Veri alanı -> dokunan dosyalar
 | S alanı | dosya sayısı | dosyalar |
 |---|---|---|
-| settings | 44 | kernel/share.js, kernel/unitui.js, main/01-core.js, main/02-state-components.js, main/03-screens.js, main/04-sheets.js, main/05-notifications.js, main/05-permissions.js, main/06-events.js, main/07-actions.js, modules/coach/coach.js, modules/cycle/cycleui.js, modules/cycle/index.js, modules/data/archivelib.js, modules/data/backupui.js, modules/data/csvlib.js, modules/data/lockui.js, modules/data/onboardui.js, modules/data/privacyui.js, modules/gym/guideui.js, modules/gym/gym.js, modules/habits/habitui.js, modules/habits/index.js, modules/habits/ramadanui.js, modules/history/historyui.js, modules/insights/activityui.js, modules/insights/doctorui.js, modules/insights/goalui.js, modules/insights/trialui.js, modules/insights/weeklyui.js, modules/log/drinkui.js, modules/log/entries.js, modules/log/quickui.js, modules/measures/measureui.js, modules/meds/alarmui.js, modules/meds/medui.js, modules/motion/index.js, modules/motion/motionui.js, modules/motion/stepsui.js, modules/motion/walkui.js, modules/pulse/hcui.js, modules/pulse/index.js, modules/pulse/pulseui.js, modules/vitals/vitalsui.js |
+| settings | 43 | kernel/share.js, kernel/unitui.js, main/01-core.js, main/02-state-components.js, main/03-screens.js, main/04-sheets.js, main/05-notifications.js, main/05-permissions.js, main/06-events.js, main/07-actions.js, modules/cycle/cycleui.js, modules/cycle/index.js, modules/data/archivelib.js, modules/data/backupui.js, modules/data/csvlib.js, modules/data/lockui.js, modules/data/onboardui.js, modules/data/privacyui.js, modules/gym/guideui.js, modules/gym/gym.js, modules/habits/habitui.js, modules/habits/index.js, modules/habits/ramadanui.js, modules/history/historyui.js, modules/insights/activityui.js, modules/insights/doctorui.js, modules/insights/goalui.js, modules/insights/trialui.js, modules/insights/weeklyui.js, modules/log/drinkui.js, modules/log/entries.js, modules/log/quickui.js, modules/measures/measureui.js, modules/meds/alarmui.js, modules/meds/medui.js, modules/motion/index.js, modules/motion/motionui.js, modules/motion/stepsui.js, modules/motion/walkui.js, modules/pulse/hcui.js, modules/pulse/index.js, modules/pulse/pulseui.js, modules/vitals/vitalsui.js |
 | entries | 4 | main/04-sheets.js, modules/log/entries.js, modules/log/index.js, modules/log/quickui.js |
 | meds | 4 | modules/meds/alarmui.js, modules/meds/index.js, modules/meds/medlib.js, modules/meds/medui.js |
 | medLog | 4 | modules/meds/alarmui.js, modules/meds/index.js, modules/meds/medlib.js, modules/meds/medui.js |
@@ -11,9 +11,6 @@
 | gid | 3 | modules/gym/guideui.js, modules/gym/gym.js, modules/gym/index.js |
 | workouts | 3 | modules/gym/guideui.js, modules/gym/gym.js, modules/gym/index.js |
 | nextId | 3 | modules/log/entries.js, modules/log/index.js, modules/log/quickui.js |
-| chat | 2 | modules/coach/coach.js, modules/coach/index.js |
-| providers | 2 | modules/coach/coach.js, modules/coach/index.js |
-| chats | 2 | modules/coach/coach.js, modules/coach/index.js |
 | cycle | 2 | modules/cycle/cycleui.js, modules/cycle/index.js |
 | cycleSym | 2 | modules/cycle/cycleui.js, modules/cycle/index.js |
 | bar | 2 | modules/gym/exui.js, modules/gym/gym.js |
@@ -47,7 +44,6 @@
 | del | 1 | kernel/storelib.js |
 | whenIdle | 1 | kernel/storelib.js |
 | onState | 1 | kernel/storelib.js |
-| cid | 1 | modules/coach/coach.js |
 | favFoods | 1 | modules/nutrition/index.js |
 | mealTpl | 1 | modules/nutrition/index.js |
 
@@ -61,7 +57,6 @@
 | kernel/ls.js | 1 | 4 |
 | kernel/modules.js | 30 | 3 |
 | kernel/netlog.js | 1 | 1 |
-| kernel/piilib.js | 6 | 1 |
 | kernel/share.js | 11 | 7 |
 | kernel/storelib.js | 2 | 1 |
 | kernel/unitlib.js | 0 | 1 |
@@ -74,10 +69,6 @@
 | main/05-permissions.js | 26 | 10 |
 | main/06-events.js | 106 | 8 |
 | main/07-actions.js | 70 | 2 |
-| modules/coach/coach.js | 59 | 147 |
-| modules/coach/coachlib.js | 10 | 1 |
-| modules/coach/index.js | 5 | 1 |
-| modules/coach/insightlib.js | 6 | 1 |
 | modules/cycle/cyclelib.js | 6 | 1 |
 | modules/cycle/cycleui.js | 29 | 19 |
 | modules/cycle/index.js | 3 | 1 |
@@ -153,7 +144,7 @@
 | modules/nutrition/foods.js | 3 | 6 |
 | modules/nutrition/index.js | 5 | 1 |
 | modules/nutrition/labellib.js | 4 | 1 |
-| modules/nutrition/menulocal.js | 7 | 1 |
+
 | modules/nutrition/ocrui.js | 14 | 7 |
 | modules/nutrition/offlib.js | 1 | 1 |
 | modules/nutrition/quicklib.js | 6 | 1 |

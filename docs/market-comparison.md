@@ -4,17 +4,16 @@ Her bölümde kalite olarak en iyi ve en çok tercih edilen uygulama NeoWell ile
 - [Hareket, spor, su, kilo](market/a-motion-sport.md)
 - [Yemek, besin, tarif, oruç](market/b-food-nutrition.md)
 - [İlaç, tansiyon, tahlil, döngü, uyku](market/c-health.md)
-- [Koç, gizlilik, entegrasyon, arayüz, fiyat, Türkiye](market/d-coach-privacy-ui.md)
 
 **Kaynak sınırı:** Google Play, chrome-stats ve AppBrain sayfaları okunamadı. İndirme sayıları ikincil kaynaklardan; doğrulanamayanlar dosyalarda işaretli. Kalite bulgularının bir kısmı rakiplerin kendi blog yazılarına dayanır. "Var" ifadesi kodda var demektir, telefonda denendi demek değildir.
 
 ## Öncelikli boşluklar
 | Öncelik | İş | Boyut | Not |
 |---|---|---|---|
-| Yüksek | KVKK: Koç yurt dışı aktarımında açık rıza dayanağı tekrarlayan kullanımda yetmeyebilir | S | Hukukçuya sorulacak |
+| Yüksek | KVKK: mikrofon ve konum gibi izinlerde açık rıza/dayanak tekrarlayan kullanımda yetmeyebilir | S | Hukukçuya sorulacak |
 | Yüksek | Health Connect (adım, kilo, tansiyon, uyku) | L | Karar bekliyor; Google Fit kapanıyor |
 | Yüksek | Barkod ve oruç telefonda gerçek test | S | |
-| Orta | Anahtarsız yerel kurallı menü | M | Yapıldı (www/modules/nutrition/menulocal.js): Koç tab'ında "Menü oluştur (cihazda)"; besin veritabanındaki hazır öğünlerden, gün ±%7 kcal, protein aralığı, aynı yemek haftada en çok 2, fren/bakım düzeyi Koç menüsüyle aynı, kısıt notu (fıstık, süt, yumurta, gluten, balık, vejetaryen); hiçbir şey gönderilmez |
+
 | Orta | Kilo trendine göre otomatik hedef | M | Yapıldı (www/modules/insights/goallib.js, Trend ekranı kartı): en az 14 gün/3 tartı, tam kayıtlı günler, haftalık en çok ±250 kcal ÖNERİ; onaylamadan uygulanmaz, "Şimdi değil" 7 gün susturur, fren/18 yaş/taban/tavan korunur |
 | Orta | TalkBack ve büyük yazı testi | M | Kod tarafı yapıldı: axe (WCAG 2.1 AA, açık/koyu), 44 px hedef, %200 yazı ve 320 px taşma e2e'de yeşil; menü büyük yazıda uzuyor. Gerçek cihaz testi `todo.md`'de |
 | Orta | Ayrı kardiyo kaydı, ilerleme fotoğrafı | M | Yapıldı. Kardiyo (www/modules/gym/cardiolib.js, cardioui.js, Trend kartı): koşu/yürüyüş/bisiklet/yüzme/eliptik, süre, km, tempo, MET kcal, not, geçmiş, haftalık özet; sıradan spor kaydıdır, çift sayım yok. Fotoğraf (www/modules/data/photoui.js): IndexedDB, en çok 24, 900 px JPEG, karşılaştırma, silme onaylı, yedeğe/Koç'a girmez, Android ekran görüntüsü kilidi |

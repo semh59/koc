@@ -79,7 +79,7 @@ ok("native: boot, time and zone records are not merged into a following app setu
   ev("pmSheet()");
   ok("one text: the permissions sheet carries the silent mode note and the list sentences come from PM_TEXT",w.document.querySelector("#sheet").textContent.includes(ev("PM_TEXT.dnd"))&&w.document.querySelector("#sheet").textContent.includes(ev("PM_TEXT.exact.why")));
   const scr=rd("www/main/03-screens.js");
-  ok("one text: 03-screens holds no second copy of the warnings, and names the app instead of Rehber for notification settings",!/Tam saat alarm izni kapalı/.test(scr)&&!/Tam ekran bildirim izni kapalı/.test(scr)&&!/Rehber için bildirimleri/.test(scr)&&/NeoWell için bildirimleri aç/.test(scr));
+  ok("one text: 03-screens holds no second copy of the warnings, and names the app for notification settings",!/Tam saat alarm izni kapalı/.test(scr)&&!/Tam ekran bildirim izni kapalı/.test(scr)&&!/Rehber için bildirimleri/.test(scr)&&/NeoWell için bildirimleri aç/.test(scr));
   w.Capacitor.Plugins.LocalNotifications.checkPermissions=async()=>({display:"denied"});
   await ev("notifTest()");
   ok("diagnosis line is Turkish: no granted/denied/prompt",/Bildirim izni: kapalı\. Tam saat alarmı: açık\./.test(ev("notifDiag"))&&!/granted|denied|prompt/.test(ev("notifDiag")),ev("notifDiag"));

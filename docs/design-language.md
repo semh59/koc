@@ -1,12 +1,7 @@
 # NeoWell tasarım dili
 
-Coach ekranında bu sakin dili bırakıp **NEO//RAW** kullanılır: agresif, yüksek kontrastlı ve düşük bilişsel yük. Diğer ekranlar mevcut dili korur.
-
-- Coach zemini kirli kâğıt/gece yeşili; vurgu asit yeşili, uyarı sıcak kırmızı.
-- Coach kartları ve düğmeleri kalın kenarlıklı, gölgesiz ve az köşelidir.
-- Kullanıcı mesajı sağda asit blok, Rehber yanıtı solda açık blok olarak görünür.
 - Eylemler kısa fiildir; dekoratif ikon ve gereksiz açıklama yoktur.
-- `Besin etiketi oku` yalnız etiketteki yazıyı OCR ile okur; yazısız yemek/tabak fotoğrafı bu sürümde tanınmaz ve sağlayıcıya gönderilmez.
+- `Besin etiketi oku` yalnız etiketteki yazıyı OCR ile okur; yazısız yemek/tabak fotoğrafı bu sürümde tanınmaz ve bir yere gönderilmez.
 - Sağlık güvenlik frenleri ve erişilebilirlik kuralları değişmez.
 
 Hedef diğer ekranlarda sakin, kendinden emin, az süslü bir arayüz (Apple Sağlık, Oura, Hevy çizgisi). Tüm değerler `www/app.css` başındaki `:root` token'larından gelir (koyu tema aynı dosyada, hemen altında). Yeni bir stil yazmadan önce token'a ve aşağıdaki ortak sınıflara bak.
@@ -52,7 +47,7 @@ Kurallar `scripts/design.test.js` ile denetlenir: ölçek dışı punto, token d
 - **Hızlı çipler.** Bugün'ün çip sırası sabittir (kullanıma göre yer değiştirmez): su ve içecek türü yan yana ilk, sonra Kilo, Spor, açık modül çipleri, Not, Yürüyüş. Çipler üç eşit sütunlu ızgarada, hap değil `--r-s` köşeli kutu olarak durur, etiket 14 px; sığmazsa ikon üste çıkar, metin kesilmez. Ayırıcı için `.sep` (üst çizgi ve boşluk): yıkıcı eylem (Seti sil) seçeneklerden ayrı durur ve onaylanır.
 - **Bugün ilaç satırları.** Vakti gelmiş ya da gecikmiş her doz bir satırdır: saat ve ad solda, Aldım ve Atla sağda; büyük yazıda düğmeler alt satıra iner. Aynı dakikadaki en az 2 doz için "Hepsini aldım" ayrı satırdır. Dünün en az 2 işaretsiz dozu tek satırdır ve İlaçlar'da o günü açar (gün başlangıcından önce gecikmiş sayılır, satır satır kalır). Vakti gelmemiş sonraki doz ve günün sayısı tek "Sıradaki" satırıdır. İlaç satırları katlanmaz.
 - **Onay satırı.** `swRow(attrs,on,etiket)` anahtar (`.sw`) ve etiketi tek 48 px satırda verir; çıplak onay kutusu kullanılmaz.
-- **Katman.** Sheet ve rehber açılınca arka plan `inert` olur, Tab katman içinde döner, Escape kapatır ve odak tetikleyiciye döner (`openSheet`, `trap`). Sheet başlığı (18 px) `aria-labelledby` ile ada bağlanır; üstte tutamaç, sağ üstte 48 px ✕ ("Pencereyi kapat") bulunur, açılış 240 ms yukarı kaymadır.
+- **Katman.** Sheet açılınca arka plan `inert` olur, Tab katman içinde döner, Escape kapatır ve odak tetikleyiciye döner (`openSheet`, `trap`). Sheet başlığı (18 px) `aria-labelledby` ile ada bağlanır; üstte tutamaç, sağ üstte 48 px ✕ ("Pencereyi kapat") bulunur, açılış 240 ms yukarı kaymadır.
 - **Alarm ekranı.** `#alarm` (`www/modules/meds/alarmui.js`) en üst katmandır (sheet ve onay penceresinin üstünde, opak `--bg` zemin): `role="alertdialog"`, açılınca odak başlıkta, arka plan `inert`, Escape ve geri tuşu kapatır. Saat `min(2 × --fs-num, 22vw)`; büyük yazıda ekran genişliğiyle sınırlanır. Satır `.row.wrap`, Aldım ve Atla en az 56 px; alt çubukta "Hepsini aldım" (yalnız aynı gün ve aynı dakikadaki en az 2 doz için; dakika başına bir düğme), "10 dk sonra hatırlat", "Uygulamayı aç". Dünkü dozun satırında "dün" yazar. İlaç adı gizliyse ad ve doz yazılmaz.
 - **Toast.** Düz mesaj 6 sn, "Geri al" taşıyan 10 sn açık kalır. Konum yalnız `--toast-b`: alt menünün üstünde, menü büyüdükçe (`--nx`) yükselir; Koç'ta yazma alanının üstüne (`--cmp`) çıkar. "Geri al" en az 48 px. Sheet açılınca toast kapanır.
 - **Bugün özeti.** Tek kart: solda kalori halkası, yanında su ve spor halkaları, altında "Ayrıntı" ve tek satır "Bugün: N kayıt · son: …" (gün ekranına götürür, geri tuşu Bugün'e döner). Günün kayıt listesi, silme, düzenleme, kopyalama ve şablon gün ekranındadır.
@@ -65,12 +60,12 @@ Kurallar `scripts/design.test.js` ile denetlenir: ölçek dışı punto, token d
 
 ## Ton ve metin
 - **Kapat, Vazgeç, Tamam.** Kaydedilmemiş form: Vazgeç. Yalnız bilgi gösteren sayfa: Kapat. Onay penceresi: Vazgeç ve eylem fiili ("Sil", "Tamam"); iki seçenekli kararlarda ("Yazmaya devam et", "Hayır, kaydetme") seçenek adı yazılır. `İptal` kullanılmaz.
-- **Sözlük.** Vücut ölçümü "kilo" (kaldırılan yük için "ağırlık"), spor oturumu "antrenman", tek hareket "egzersiz". Apostrof düz yazılır (Rehber'e, 22:00'den). Depolama dolu mesajları yedek almayı söyler; hata metnine ham istisna adı ya da teknik terim girmez.
+- **Sözlük.** Vücut ölçümü "kilo" (kaldırılan yük için "ağırlık"), spor oturumu "antrenman", tek hareket "egzersiz". Apostrof düz yazılır (Bugün'e, 22:00'den). Depolama dolu mesajları yedek almayı söyler; hata metnine ham istisna adı ya da teknik terim girmez.
 - **Büyük-küçük harf.** Başlık ve etiketler cümle düzeniyle yazılır ("Egzersiz kütüphanesi"). Kısa etiketlerin sonuna nokta konmaz, açıklama cümleleri noktayla biter.
 - **Sayılar.** Ham sayaç ve pazarlama ifadesi kullanılmaz ("324 egzersiz, animasyonlu" gibi). Sayı yalnız bağlam gerektiriyorsa yazılır: "12 sonuç", "Daha fazla göster".
 - **Boş durumlar.** Boş durum yönlendirir ve sıcaktır: "İlk tartını ekle", "Bugün henüz bir şey eklemedin. Bir bardak suyla başlayabilirsin."
-- **Teknik dil.** Kullanıcıya teknik dil gösterilmez. "API anahtarı" yerine "Koç anahtarı" yazılır, "kayıt" yerine eylem ya da nesne kullanılır ("3 kez", "Bugün"). Sağlayıcı sitelerindeki düğme adları ("Create API Key") olduğu gibi kalır.
-- **Değişmeyen metinler.** Koç onayı ve gizlilik metinlerinin hukuki içeriği, hekim ve güvenlik uyarıları (`MED_NOTE`, güvenlik freni) değiştirilmez. Onay metni `CONSENT_V` sürümüne bağlıdır.
+- **Teknik dil.** Kullanıcıya teknik dil gösterilmez; "kayıt" yerine eylem ya da nesne kullanılır ("3 kez", "Bugün").
+- **Değişmeyen metinler.** Gizlilik metninin hukuki içeriği ve hekim/güvenlik uyarıları (`MED_NOTE`, güvenlik freni) değiştirilmez.
 
 ## Simge ve açılış ekranı
 - **İşaret.** Sağ üstte açıklığı olan bir halka ve bu açıklığa uzanan bir yaprak. Halka ilerlemeyi, yaprak sağlığı anlatır. Zemin marka rengi #0F5C55, halka beyaz, yaprak nane (#8FE3CF).

@@ -22,7 +22,6 @@ Aşağıdaki her özellik, aksi yazmadıkça **K** durumundadır.
 | Mikro besin | Lif, şeker ve sodyum. | Kısmi. Cronometer ücretsiz katmanda 84 besin öğesi izliyor. |
 | Barkod | ML Kit ile okuma ve Open Food Facts araması (Türkiye etiketli 11.464 ürün). Okunan değerler tutarlılık denetiminden geçiyor. **T** | İnternet gerektirir. Bulunamayan ürünlerde etiket okuma ya da elle giriş yedek yol. |
 | Etiket OCR | ML Kit ile cihaz içinde besin tablosu okuma. Tuz değerinden sodyum hesaplanıyor. | Doğruluğu gerçek paketlerle henüz ölçülmedi. |
-| Koç (yapay zekâ) | Kullanıcı kendi API anahtarını giriyor (Groq, Gemini, OpenAI veya OpenRouter). Anahtar Android Keystore ile şifreli saklanıyor. Veri paylaşımı için ayrıca onay isteniyor. Özellikler: "Bu hafta neden kilo vermedim?" kartı (yerel hesap, Koç'a yorumlatma isteğe bağlı), plato uyarısı, program isteme ve şablona ekleme, listede olmayan yemek için tahmin. | İnternet gerektirir. Onay verilirse veri yurt dışındaki bir sağlayıcıya gider. Ücretsiz anahtar edinmek teknik bilmeyen kullanıcı için zor. |
 | Kilo trendi ve harcama | Trend kilo, aykırı tartı uyarısı ve uyarlanabilir harcama tahmini var. Uyarlanabilir harcama, alınan kalori ve trend değişiminden hesaplanıyor; veri yetersizse Mifflin formülüyle karıştırılıyor (`www/kernel/algo.js:44`). Hedef kaloriye taban konuyor (1200 / BMR / harcamanın %75'i). Plato için güven aralığı var. | MacroFactor'ın ücretli ana özelliğine benzer. Bilimsel doğrulaması yapılmadı. |
 | Adım ve hareket | Telefonun adım sensörü, gece kapanışı ve 23:58 örneklemesi, elle adım ekleme ve "sayım durdu" uyarısı. Etkinlik tanımayla otomatik yürüyüş/koşu algılanıyor, adım uzunluğu kısa GPS pencereleriyle öğreniliyor, kalori tempoya göre hesaplanıyor. | Health Connect ve saat/bant entegrasyonu yok. Hareket algılama Google Play hizmetlerine ve konum iznine dayanıyor. Xiaomi pil kısıtlamasına duyarlı. |
 | Egzersiz kütüphanesi | 324 egzersiz. Animasyonlar 49 şablonlu bir çizgi-adam motoruyla üretiliyor. Bölge, tür ve ekipman süzgeci, süreli, aralıklı ve kardiyo setleri, zamanlayıcı var. | Video ya da gerçek insan gösterimi değil. Hevy ve JEFIT'te video var. |
@@ -102,7 +101,7 @@ Rakip sütunlarında hücre değerlerinin çoğu İK kaynaklardan geliyor.
    - Diyetkolik App Store etiketinde hassas konumu "izleme" amacıyla kullanıyor.
    - Hevy ve diğerleri bulutta tutuyor.
 
-   Dürüst ifade şu olmalı: **çekirdek takip çevrimdışı çalışır**. Barkod ve Koç internet ister. Koç'a onay verilirse veri seçilen yapay zekâ sağlayıcısına gider.
+   Dürüst ifade şu olmalı: **çekirdek takip çevrimdışı çalışır**. Barkod araması, sesli yemek araması ve Ramazan modundaki doğrulama internet ister.
 2. **Ücretsiz katmanda paywall yok.** Rakiplerde ücretli olan şu özellikler NeoWell'de ücretsiz:
    - Uyarlanabilir harcama: MacroFactor'da yaklaşık 72 $/yıl.
    - Barkod: MFP'de ücretli.
@@ -110,7 +109,6 @@ Rakip sütunlarında hücre değerlerinin çoğu İK kaynaklardan geliyor.
    - Salonda sınırsız rutin ve ısınma hesabı: Hevy ve Strong'da Pro.
 3. **Sağlık kayıtlarının tek yerde olması.** Tahlil PDF ve OCR içe aktarma, tansiyon ve şeker için doktor raporu PDF'i ve alarm tipi ilaç hatırlatıcı aynı uygulamada. Bu birleşim incelenen diyet ve spor uygulamalarının hiçbirinde yok. Samsung Health ilaç, yemek ve adımı ücretsiz veriyor, yani "her şey tek yerde" iddiası tek başına ayırt edici değil. Ayırt edici olan **tahlil, tansiyon ve şeker raporu ile salon ve diyetin birlikte olması**.
 4. **Salon ve beslenme birlikte.** Hevy ve Strong'da beslenme yok. MFP, Yazio ve Cronometer'da ciddi salon kaydı yok. MacroFactor bunu ayrı bir ücretli uygulamayla çözüyor.
-5. **Kendi anahtarınla Koç.** Abonelik yok, sağlayıcıyı kullanıcı seçiyor, paylaşım onaya bağlı. "Neden kilo vermedim" kartı Koç'a gönderilmeden yerelde de çalışıyor.
 6. **Adım algoritması.** Otomatik yürüyüş ve koşu algılanıyor, adım uzunluğu öğreniliyor, gece kapanışı sağlam. Adım saymanın kendisi rakiplerden daha doğru değil, çünkü aynı sensörü kullanıyor (`docs/ideas.md` kararı). Fark kayıt düzeninde ve sağlamlıkta.
 7. **Dürüst veri etiketi.** Her besinde "USDA" ya da "tahmini" kaynağı yazıyor. Rakiplerin kullanıcı girdili kayıtlarındaki tutarsızlık Türk kullanıcıların en sık şikâyeti.
 
@@ -123,7 +121,6 @@ Rakip sütunlarında hücre değerlerinin çoğu İK kaynaklardan geliyor.
 5. **Tarif ve menü planı sınırlı.** Tarif hesaplama, Koç'tan haftalık menü ve alışveriş listesi var (telefonda denenmedi); hazır tarif kütüphanesi yok. Yazio, Diyetkolik ve FatSecret bunun için para alıyor.
 6. **Fotoğraftan kayıt yok.** Rakiplerde hızla standart hale geliyor (Yazio, Diyetkolik, Lose It).
 7. **Cihazlar arası eşitleme yok.** Otomatik yedek klasöre yazılıyor, senkron yok. Telefon değişince ya da kaybolunca risk var.
-8. **Koç'un kurulumu zor.** API anahtarı almak sıradan kullanıcıya göre değil.
 9. **Sosyal ve topluluk yok.** Önemi düşük; NeoWell'in gizlilik vaadiyle çelişir (aşağıya bakın).
 10. **Egzersiz görselleri çizgi-adam.** Video gösterimin gerisinde.
 
@@ -149,7 +146,6 @@ Rakip sütunlarında hücre değerlerinin çoğu İK kaynaklardan geliyor.
    - Open Food Facts ODbL lisanslı: kaynak gösterilmeli ve türev veritabanı aynı lisansla paylaşılmalı.
 3. **Health Connect okuma.** Adım, uyku, kilo ve nabız verisi alınır, çift sayım engellenir. Saat ya da bant kullananları kazandırır, Google Fit kapanışıyla zamanlaması doğru.
 4. **Otomatik şifreli yedek.** Haftalık olarak Drive'a ya da seçilen klasöre gider, cihaz değiştirmede tek dokunuşla geri yüklenir. Hesap olmadan "verim kaybolur mu?" korkusunu giderir.
-5. **Koç ile fotoğraftan yemek ve menü önerisi.** Kullanıcının kendi anahtarıyla, açık onayla, "tahmindir" etiketi ve porsiyon düzeltme ekranıyla. Rakiplerin ücretli yaptığı özellik abonelik olmadan sunulmuş olur. Koç kurulumunu kolaylaştıran adım adım bir anahtar rehberiyle birlikte yapılmalı.
 
 **Öne çıkarılacak mevcut özellikler:** tahlil, tansiyon ve şeker doktor raporları; uyarlanabilir harcama; salon ve beslenmenin birlikte olması; hesapsız ve reklamsız olması.
 
@@ -169,7 +165,7 @@ Bu cümlede "kilo verdirir" gibi bir sonuç vaadi yok. "Çevrimdışı" kelimesi
 
 ## 9. Hukuki ve sağlık riskleri
 
-- ⚠ **KVKK:** Sağlık verisi özel nitelikli kişisel veridir. Koç'a onay verildiğinde veri yurt dışındaki bir yapay zekâ sağlayıcısına gider; bu yurt dışına aktarım sayılır. Aydınlatma metni ve açık rıza gerekir. Mevcut onay ekranı bu metinle güçlendirilmeli.
+- ⚠ **KVKK:** Sağlık verisi özel nitelikli kişisel veridir ve cihazda kalır. Sesli yemek aramasında konuşma Google'ın bulutuna gidebilir; aydınlatma metni ve Play beyanı bunu açıkça anlatmalı.
 - ⚠ **Google Play:** Sağlık uygulaması beyan formu zorunlu. Tıbbi işlev için ya düzenleyici onay ya da "tıbbi cihaz değildir" uyarısı gerekiyor (Play Console Help).
 - ⚠ **Tansiyon, şeker ve tahlil:** Yalnızca kayıt ve grafik, tanı ya da yorum yok. 112 kutusu ve hedef aralığı metinleri "hekiminize danışın" diliyle kalmalı. Pazarlamada "şekerini kontrol eder" gibi bir ifade kullanılmamalı.
 - ⚠ **Oruç ve kalori hedefi:** Yeme bozukluğu riski var. Kalori tabanı (1200 / BMR) korunmalı. Oruç isteğe bağlı kalmalı ve bir uyarı metni taşımalı.

@@ -35,7 +35,7 @@ const ob=obFresh();
 const OB_MODS=[["med","İlaç hatırlatıcı","meds"],["fast","Oruç takibi","fast"],["steps","Adım sayar","steps"],["bp","Tansiyon","heart"],["bs","Şeker","water"]];
 const OB_DIRS=[["lose","Kilo ver"],["keep","Koru"],["gain","Kilo al"]];
 /* Never shown to an existing user: skipped when the flag, a profile, a record, a chat or a medication exists. */
-const obNeeded=()=>{const s=S.settings;return ob.redo||!s.obDone&&!s.heightCm&&!s.age&&!s.goalKg&&!s.kcal&&!s.consent&&!Log.all().length&&!Meds.count()};
+const obNeeded=()=>{const s=S.settings;return ob.redo||!s.obDone&&!s.heightCm&&!s.age&&!s.goalKg&&!s.kcal&&!Log.all().length&&!Meds.count()};
 
 function obRead(){
   for(const k of ["cm","kg","age","goal"]){const f=$("#ob"+k);if(f)ob[k]=f.value.trim()}

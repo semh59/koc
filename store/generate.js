@@ -2,7 +2,7 @@
 /* Play Store images: node store/generate.js (made-up data; www/ is served from a local server). */
 const path=require("path"),fs=require("fs"),http=require("http");
 const {chromium}=require("@playwright/test");
-const {NOW,day,state,entry,CONSENT}=require("../e2e/fixtures");
+const {NOW,day,state,entry}=require("../e2e/fixtures");
 const root=path.join(__dirname,".."),out=__dirname,www=path.join(root,"www"),PORT=4199;
 const logo="data:image/png;base64,"+fs.readFileSync(path.join(root,"assets","logo.png")).toString("base64");
 
@@ -37,14 +37,8 @@ const workouts=[past(2,[{id:"bench",sets:[{kg:50,reps:10,done:true},{kg:55,reps:
 const templates=[{id:1,name:"Üst vücut",ex:["bench","row","ohp","curl"]},{id:2,name:"Alt vücut ve sırt",ex:["deadlift","pullup"]}];
 const meds=[{id:1,n:"Vitamin D",d:"1000 IU",t:["09:00"],on:true},{id:2,n:"Magnezyum",d:"250 mg",t:["21:30"],on:true},{id:3,n:"Omega 3",d:"1 kapsül",t:["13:00"],on:true}];
 const medLog=[...Array(30)].flatMap((_,i)=>meds.map(m=>({id:i*3+m.id,m:m.id,day:day(-i),slot:m.t[0],st:"t",at:m.t[0]})).filter(x=>i>0||x.m===1));
-const chat=[
-  {id:1,role:"user",t:NOW.getTime()-6e4*10,text:"Tamam. Yarın kahvaltıda ne yiyebilirim?"},
-  {id:2,role:"coach",t:NOW.getTime()-6e4*9,text:"Yumurta, peynir, domates ve bir dilim tam buğday ekmeği dengeli bir başlangıç olur. Yanına ayran ya da şekersiz çay iyi gider."}
-];
-
 const SHOTS=[
   ["screen-1-today",{seed:S({},{entries:[...meals,...weights]}),native:{steps:6240}},async a=>{}],
-  ["screen-2-coach",{seed:S(CONSENT,{entries:weights,chat,cid:3}),keys:{groq:"gsk_demo"}},async a=>{await a.tab("coach")}],
   ["screen-3-gym",{seed:S({},{entries:weights,workouts,templates,gid:3})},async a=>{await a.tab("gym")}],
   ["screen-4-trend",{seed:S({},{entries:[...meals,...weights]})},async a=>{await a.tab("trend")}],
   ["screen-5-meds",{seed:S({},{entries:weights,meds,medLog}),native:{}},async a=>{await a.go("meds")}],
@@ -58,7 +52,7 @@ async function shot(b,[name,open,act]){
     async tab(n){await page.locator(`nav button[data-tab="${n}"]`).click()},
     async go(t){await page.evaluate(t=>{const x=document.createElement("button");x.dataset.tab=t;document.body.append(x);x.click();x.remove()},t)}};
   await page.clock.install({time:NOW});
-  await page.addInitScript(([s,k])=>{localStorage.setItem("nw_state",JSON.stringify(s));if(k)localStorage.setItem("nw_keys",JSON.stringify(k))},[open.seed,open.keys||null]);
+  await page.addInitScript(s=>{localStorage.setItem("nw_state",JSON.stringify(s))},open.seed);
   if(open.native)await page.addInitScript(([c])=>{const P={};if(c.steps!=null)P.StepCounter={isAvailable:async()=>({available:true}),requestAccess:async()=>({granted:true}),start:async()=>({}),read:async()=>({steps:c.steps,snapAt:Date.now(),history:{}})};P.App={addListener:()=>({remove(){}}),exitApp(){}};window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:P}},[open.native]);
   await page.goto("/index.html");await page.locator("#view:not(:empty)").waitFor();
   await act(a);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));

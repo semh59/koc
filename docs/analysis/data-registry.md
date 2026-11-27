@@ -14,7 +14,7 @@ privacy, csv, csvEntries, hist, histSearch, dayRows, dayWork
 
 | Registry | Üretici modüller | Tüketim/aggregation |
 |---|---|---|
-| `privacy` | `log`, `gym`, `habits`, `meds`, `motion`, `labs`, `vitals`, `measures`, `nutrition`, `coach`, `cycle`, `pulse`, `data/photoui` | `data/privacyui.js` |
+| `privacy` | `log`, `gym`, `habits`, `meds`, `motion`, `labs`, `vitals`, `measures`, `nutrition`, `cycle`, `pulse`, `data/photoui` | `data/privacyui.js` |
 | `csv` | `log`, `gym`, `habits`, `meds`, `motion`, `labs`, `vitals`, `nutrition`, `pulse` | `data/csvlib.js` |
 | `csvEntries` | `log`, `measures` | `data/csvlib.js` üzerinden birleşik kayıt akışı |
 | `hist` | `log`, `gym`, `habits`, `meds`, `motion`, `labs`, `vitals`, `measures`, `pulse` | `history/historylib.js:9` |

@@ -38,8 +38,8 @@ Ayrıntı ve test adımları `todo.md`'de. Telefonda denenen tek özellik barkod
 | B3 (yapıldı) | "Neden kilo vermedim" koşulu | Düğme ve Koç çipi yalnız son 14 günde trend düz ya da artarken görünür, kilo verene çıkmaz. | S | rekabet-arayuz | – |
 | B4 (yapıldı) | Trend'de tek tahmin, tek hız | "~11 hafta / ~9 hafta" ve iki hız tanımı yerine tek, koşulu yazılı tahmin gösterilir. | S | rekabet-arayuz | – |
 | B5 (yapıldı) | `allowBackup` kapatma | Sağlık verisinin Google otomatik yedeğine gitmesi engellenir, "veri telefonda" vaadi doğru olur. `allowBackup="false"` + `dataExtractionRules`/`fullBackupContent` ile bulut yedeği ve cihaz aktarımı kapalı; CI APK manifestini denetler. Şifreli yedek dosyası etkilenmez. | S | akilli-gps, AndroidManifest.xml:5 | G8 |
-| B6 (yapıldı) | KVKK aydınlatma, açık rıza, gizlilik politikası | Koç'a onayın yurt dışı aktarım olduğu açıkça yazılır, Play şartı karşılanır. | M | rekabet-ozellik §9 | G7 |
-| B7 (yapıldı) | Koç ve program güvenlik metinleri | Ağrı, ilaç ve programlarda "hekime / eczacıya / fizyoterapiste danış" kuralları eklenir. SYSTEM'e kural 10-12 (ağrı/sakatlık, ilaç/takviye, program: gebelik, 18 yaş altı, yeme bozukluğu); Koç program kartı ve hazır programlar aynı notu (`gPgNote`) gösterir. | S | rekabet-egzersiz §9, rekabet-ozellik §9 | – |
+| B6 (yapıldı) | KVKK aydınlatma ve gizlilik politikası | Kayıtların telefonda durduğu ve sınırlı veri çıkışları politika ile Play formunda açıkça yazılır. | M | rekabet-ozellik §9 | G7 |
+| B7 (yapıldı) | Program güvenlik metinleri | Ağrı, ilaç ve programlarda "hekime / eczacıya / fizyoterapiste danış" kuralları eklenir; hazır programlar aynı notu (`gPgNote`) gösterir. | S | rekabet-egzersiz §9, rekabet-ozellik §9 | – |
 | B8 (yapıldı) | Depolama sınırı uyarısı | localStorage (5-10 MB) dolmadan boyut ölçülüp uyarılır, uzun geçmişte sessiz veri kaybı önlenir. Tüm anahtarlar ölçülür, 3,5 MB üstünde Bugün ve Ayarlar > Veriler'de uyarı; kota hatasında her seferinde mesaj ve kalıcı uyarı, değişiklik bellekte kalır, yedek ekranı onu alır. Toplu "eski kayıtları temizle" aracı yok (ayrı iş). | S | rekabet-egzersiz #19 | – |
 | B9 (yapıldı) | Release imzası | Debug anahtarı yerine saklanan bir release anahtarıyla imzalanır. Yayınlanan APK ve AAB release buildType'la (debuggable=false, R8 kapalı) Play upload anahtarıyla (`neowell-upload`, RSA 4096, repo dışında) imzalanır; CI parmak izini doğrular, gizli değişken yoksa durur. Akış: docs/distribution.md. | S | scripts/patch-android.js, .github/workflows/apk.yml | G3; imza değişince yerinde güncelleme olmaz: önce şifreli yedek, sonra yeniden kurulum |
 | B10 (yapıldı, api36 dalı) | targetSdk 36 yükseltmesi | Play'in 31 Ağustos 2026 şartı (yeni uygulama ve güncellemeler API 36) karşılanır. Capacitor 6.2 → 8.5 (compileSdk/targetSdk 36, minSdk 24: Android 6 düşer), JDK 21, Node 22; kenardan kenara çizim SystemBars güvenli alan değişkenleriyle; CI APK'da targetSdk 36 ve 16 KB hizasını denetler. Notlar: docs/distribution.md. | L | package.json, scripts/patch-android.js, .github/workflows/apk.yml, www/index.html | G12 (kabul edildi); telefonda kenar boşlukları, geri tuşu, widget, bildirim |
@@ -57,24 +57,22 @@ Android yerel katman ve veri bütünlüğü incelemesi (3 Ekim 2026):
 
 Uygulama katmanı incelemesi (5 Opus incelemesi, 3 Ekim 2026). İşaret: [x] yapıldı, testli.
 - [x] **1 test güvenilirliği:** `app.test.js` tek sıralı zincir (yedek şifreleme bloğu await), ortak başlangıç ve `reset()`, `notifTest` await, son satır sayacı (en az 856 test) ve unhandledRejection çıkış 1; kasıtlı FAIL çıkış 1 verir. Diğer test dosyalarında eşzamanlı zincir yok.
-- [x] **2 Tüm verileri sil:** güvenlik kopyası, bozuk kopya ve API anahtarları da silinir (onay metni söyler); kategori silme güvenlik kopyasını da siler.
+- [x] **2 Tüm verileri sil:** güvenlik kopyası ve bozuk kopya da silinir; kategori silme güvenlik kopyasını da siler.
 - [x] **3 Adım silme:** `stepsFrom` (silme günü sonrası) ile sensör geçmişi geri yazılmaz, süren yürüyüş (`S.walk`) silinir. Silinen gün ve bugün için sensör değeri yeniden yazılmaz.
 - [x] **4 Geri yükleme depolaması:** önce yeni veri, sonra güvenlik kopyası (sığmazsa atlanır); depolama ölçüsü kopya ve bozuk kopyayı saymaz.
-- [x] **5 Koç besin kartı:** temizleyici `card.f` biçimini okur, kart yeniden yüklemede kalır.
-- [x] **6 18 yaş altı:** tek kapı `coachOn` (onay ve yaş); `cAsk` dahil tüm gönderim yolları, yaş ayarı, yedekten dönüş ve açılış temizleyicisi onayı düşürür.
+- [x] **6 18 yaş altı:** kurulumda 18 yaş altı kabul edilmez; yaş ayarı, yedekten dönüş ve açılış temizleyicisi kalori açığı ve oruç frenlerini uygular.
 - [x] **7 İlaç başlangıcı:** ilaca `s`, saate `ts` yazılır; uyum, günün dozları ve bildirimler bunlardan öncesini saymaz (eski kayıt eskisi gibi, düzenlenince geçmişi bozulmaz). İlaçlar satırı 360 px'te ad geniş, durum alt satır.
 - [x] **8 İlaç bildirimine dokunma:** gerçek `act:"med"` extra'sı İlaçlar'ı (kapalıysa Daha fazla) açar.
-- [x] **9 Onay metni:** `CONSENT_SENT` ve `CONSENT_NOT` tek kaynak, politika §5 aynı metin (testle eşit), `CONSENT_V=2`. Politika §9: parola Drive ve otomatik yedekte zorunluydu (en az 6), paylaş/kopyada isteğe bağlıydı. **7 Ekim güncellemesi:** artık tüm yedek yollarında parola zorunlu ve en az karakter sayısı `BackupLib.MINPW` (bugün 10); "isteğe bağlı" ifadesi kalmadı. §2 tabloya vücut ölçüleri ve tarifler eklendi.
+- [x] **9 Yedek parolası:** Politika §9: parola Drive ve otomatik yedekte zorunluydu (en az 6), paylaş/kopyada isteğe bağlıydı. **7 Ekim güncellemesi:** artık tüm yedek yollarında parola zorunlu ve en az karakter sayısı `BackupLib.MINPW` (bugün 10); "isteğe bağlı" ifadesi kalmadı. §2 tabloya vücut ölçüleri ve tarifler eklendi.
 - [x] **10 isLosing:** 28 gün, en az 3 tartı ve 14 gün yayılım; veri yetersizse "neden" sorusu ve plato çıkmaz.
-- [x] **11 Bağlam boyutu:** ilaç 8 satır, yemek 12 satır, geçmiş 300 karakter üst sınırları; gerçek sınır ve ölçüm `plan-6-features.md` 2.2 notunda.
-- [x] **12 Küçükler:** boş "not:" satırı, tansiyon bandı 135/85 ve metin, karbonhidrat/yağ eksik öğün notu, menü %15 sapma ve kalori açığı onayı, Koç porsiyon besini tarifte porsiyon olarak, rehberli süre tavanı 7200 sn.
+- [x] **12 Küçükler:** boş "not:" satırı, tansiyon bandı 135/85 ve metin, karbonhidrat/yağ eksik öğün notu, menü %15 sapma ve kalori açığı onayı, rehberli süre tavanı 7200 sn.
 
 ### Güvenlik freni (Dalga 12)
 Harici değerlendirmede bildirilen açık sağlık güvenliği boşlukları (3 Ekim 2026). Tek kaynak `Algo.riskFlags`, veri `riskInput()` (index.html).
-- [x] **A Kalori açığı freni:** sert engel (18 yaş altı, yeme bozukluğu işareti: not, Koç sohbeti ya da onboarding; hamilelik/emzirme; BMI ya da hedef BMI < 18,5) onayla kalkmaz; yumuşak engel (sağlık notu, ilaç kaydı, son 90 gün şeker/tansiyon ölçümü, kronik hastalık anahtarı) "Hekimime danıştım" ile 30 gün kalkar (`riskClearedAt`). Türkçe olumsuzlama ("hamile değilim", "emzirmiyorum", "kusmadım", "yok") sert saymaz, not dolu olduğu için yumuşak kalır. Koç KISIT satırı, menü, plato sorusu, Trend süresi, Enerji kartı, onboarding aynı kaynaktan; KISIT boy/tartı yokken de gider. Onboarding işareti ikiye ayrıldı (sert / yumuşak). Eski birleşik onboarding notu ("Hamilelik, yeme bozukluğu…") sert sayılır, kullanıcı notu düzelterek kaldırır.
+- [x] **A Kalori açığı freni:** sert engel (18 yaş altı, yeme bozukluğu işareti: not ya da onboarding; hamilelik/emzirme; BMI ya da hedef BMI < 18,5) onayla kalkmaz; yumuşak engel (sağlık notu, ilaç kaydı, son 90 gün şeker/tansiyon ölçümü, kronik hastalık anahtarı) "Hekimime danıştım" ile 30 gün kalkar (`riskClearedAt`). Türkçe olumsuzlama ("hamile değilim", "emzirmiyorum", "kusmadım", "yok") sert saymaz, not dolu olduğu için yumuşak kalır. Menü, plato sorusu, Trend süresi, Enerji kartı ve onboarding aynı kaynaktan. Onboarding işareti ikiye ayrıldı (sert / yumuşak). Eski birleşik onboarding notu ("Hamilelik, yeme bozukluğu…") sert sayılır, kullanıcı notu düzelterek kaldırır.
 - [x] **B Protein:** BMI≥30'da ayarlı ağırlık (BMI 25 ağırlığı + fazlanın %25'i), boy yoksa üst 2,0 g/kg, her durumda üst 200 g; böbrek/diyaliz/karaciğer anahtarı, sert engel ya da 65+ yaşta ilaç/yumuşak engelde aralık yok ("hekiminle belirle"); her gösterimde böbrek/karaciğer dipnotu.
 - [x] **C Oruç:** sert engelde başlatma ve 18:6/20:4 kapalı (süren oruç bitirilebilir), yumuşakta onaydan sonra; uzun planlar için tek seferlik ek onay; modül ilk açılışta riskli gruplar bilgisi onay kutusuyla; engelde hatırlatıcı 11 ve 9100 kurulmaz, fren durumu değişince bildirimler yeniden kurulur.
-- Açık: yumuşak ağ geniş (tek tansiyon ölçümü ya da vitamin kaydı yeter, tek dokunuşla 30 gün kalkar); sohbet ed işareti kalıcıdır (yeni sohbet ya da silme kaldırmaz, `www/modules/coach/coach.js` riskInput); anahtar kelime eşleşmesi tıbbi değerlendirme değildir. Hukuki ve tıbbi metinler (oruç bilgilendirmesi, protein dipnotu) bir hekim/hukukçu gözünden geçmedi.
+- Açık: yumuşak ağ geniş (tek tansiyon ölçümü ya da vitamin kaydı yeter, tek dokunuşla 30 gün kalkar); yeme bozukluğu işareti kalıcıdır (`riskInput`); anahtar kelime eşleşmesi tıbbi değerlendirme değildir. Hukuki ve tıbbi metinler (oruç bilgilendirmesi, protein dipnotu) bir hekim/hukukçu gözünden geçmedi.
 - [x] **Tanı koymak yok:** tansiyon/şeker ölçümleri yorumlanmaz (eşik, hedef alanı, ADA/135-85 ön ayarı, bant, kırmızı işaret, hedef yüzdesi kaldırıldı); tahlilde yalnız raporda yazan aralık, nötr renkle; tek uyarı "Bu değerleri hekiminle değerlendir."; `riskFlags` freni aynen (yalnız ölçümün varlığına bakar). Tek istisna: bugün tarihli kayıtta tansiyon 180/120 ve üstü ya da şeker 54 altı / 400 üstü ise kayıttan sonra yorumsuz bir acil kutusu çıkar ("Cihazı kontrol edip ölçümü tekrarla. Değer doğruysa hekimine danış; kendini kötü hissediyorsan acil yardım al." (11 Ekim 2026: "112" çağrısı nötr nota çevrildi)); eşik `vitalslib.js` `CRISIS` sabitidir, geriye dönük girilen kayıtta çıkmaz, karar `bp-glucose-plan.md:28`, doğrulama `findings.md:56`. Play tıbbi kategori riski azaldı (`play-data-safety.md` madde 4). Ayarlardaki eski eşik alanları yedek uyumu için veri modelinde durur, arayüzde yok.
 
 ## C) Arayüz ve tasarım
@@ -82,18 +80,17 @@ Harici değerlendirmede bildirilen açık sağlık güvenliği boşlukları (3 E
 |---|---|---|---|---|---|
 | C1 (yapıldı) | Bugün'ü sadeleştir | Kayıt düğmeleri ilk ekrana gelir, kilo kartı küçülür, ilaç/oruç/ölçüm tek "Bugün yapılacaklar" listesinde, halkalarda birim ve "kalan". | M | rekabet-arayuz | – |
 | C2 (yapıldı) | Onboarding | 3 adımda kilo, hedef, boy, yaş ve modüller sorulur, kişisel kalori ve protein hedefi hemen çıkar. | M | rekabet-arayuz | – |
-| C3 (yapıldı) | Ayarlar alt sayfaları | ~5.000 px'lik tek sayfa Profil · Modüller · Hatırlatmalar · Koç · Veri ve yedek · Hakkında olarak bölünür. | M | rekabet-arayuz | – |
+| C3 (yapıldı) | Ayarlar alt sayfaları | ~5.000 px'lik tek sayfa Profil · Modüller · Hatırlatmalar · Veri ve yedek · Hakkında olarak bölünür. | M | rekabet-arayuz | – |
 | C4 (yapıldı) | Yemek ekle ve günlük | Arama en üste çıkar, günlük öğüne göre gruplanır, su tek satırda birleşir. | M | rekabet-arayuz | – |
 | C5 (yapıldı) | SVG ikon seti | Emoji yerine tek renkli, `aria-hidden` ikonlar ve etkin sekmede renk kullanılır. | M | rekabet-arayuz | – |
 | C6 (yapıldı) | Dokunma hedefleri ve hata yeri | Tüm hedefler 44 px olur, hata mesajı balon yerine alanın altında çıkar. | S | rekabet-arayuz | – |
-| C7 (yapıldı) | Koç ilk izlenimi | Anahtar yokken "API" demeyen tanıtım ekranı ve adım adım anahtar rehberi gösterilir. | M | rekabet-arayuz, rekabet-ozellik | – |
 | C8 (yapıldı) | Trend ekranı | Boş durum kartı, veriye göre eksen, dokununca değer balonu ve tek "Raporlar" bölümü eklenir. | M | rekabet-arayuz | – |
 | C9 (yapıldı) | Salon ekranı | Filtreler alt sayfaya, boş set önceki değerle onaylanır, şablon önce önizlenir, "tek" yerine "tekrar" yazılır. | M | rekabet-arayuz | – |
 | C10 (yapıldı) | Kilo girişi | Son kilo önceden yazılı gelir, ±0,1 düğmesi ve turuncu "Yine de kaydet" uyarısı eklenir. | S | rekabet-arayuz | – |
 | C11 (yapıldı) | Grafik okunurluğu | Tansiyon çizgileri etiketli (eşik bandı sonradan kaldırıldı), adım grafiğinde "Cu/Ct/Pz/Pt", renkler tutarlı olur. | S | rekabet-arayuz | – |
 | C12 (yapıldı) | Tutarlılık paketi | Tek tarih biçimi, başlıkta küçük "‹" geri ve Sistem/Açık/Koyu tema seçici gelir. | S | rekabet-arayuz | – |
 | C13 (yapıldı) | Haftalık PDF'e grafik | Boş yarım sayfaya kilo ve tansiyon grafikleri eklenir. | S | rekabet-arayuz | – |
-| C14 (yapıldı) | 5 sabit sekme | Bugün ilk sekme olur, koşullu sekmeler kalkar, "Daha fazla" sekmesi gelir. | L | rekabet-arayuz §d | G9 |
+| C14 (yapıldı) | 4 sabit sekme | Bugün ilk sekme olur, koşullu sekmeler kalkar, "Daha fazla" sekmesi gelir. | L | rekabet-arayuz §d | G9 |
 
 ## D) Yeni özellikler
 
@@ -109,7 +106,7 @@ Harici değerlendirmede bildirilen açık sağlık güvenliği boşlukları (3 E
 |---|---|---|---|---|---|
 | D-Ant1 (yapıldı) | Dinlenme bildirimi | Sabit 90 sn ve yalnız Salon açıkken çalışan sayaç bildirimli, ekranı açık tutan ve egzersiz başına ayarlı olur. | S | rekabet-egzersiz #1 | – (DeviceHelp.keepAwake, eklentisiz) |
 | D-Ant2 (yapıldı) | Şablon editörü | Şablon elle oluşturulur, düzenlenir, set/tekrar hedefi tutar, bitişte güncellenir. | M | rekabet-egzersiz #2 | – |
-| D-Ant3 (yapıldı) | Çevrimdışı hazır programlar | Koç ve anahtar olmadan 5 hazır program (ev ekipmansız dahil) sunulur. | M | rekabet-egzersiz #3 | D-Ant2 |
+| D-Ant3 (yapıldı) | Çevrimdışı hazır programlar | İnternet olmadan 5 hazır program (ev ekipmansız dahil) sunulur. | M | rekabet-egzersiz #3 | D-Ant2 |
 | D-Ant4 (yapıldı) | Strong/Hevy CSV içe aktarma | Rakipten gelen kullanıcının geçmişi taşınır. | M | rekabet-egzersiz #5 | – |
 | D-Ant5 (yapıldı) | Akıllı ilerleme | Son 2-3 seansa bakılır, başarısızlıkta düşürme ve deload önerilir. | S | rekabet-egzersiz #6 | – |
 | D-Ant6 (yapıldı) | Tüm geçmiş grafikleri | 1TM, en ağır set ve hacim tüm geçmişte çizilir. | S | rekabet-egzersiz #9 | – |
@@ -137,19 +134,8 @@ Harici değerlendirmede bildirilen açık sağlık güvenliği boşlukları (3 E
 | # | Ad | Değer | Emek | Kaynak | Bağımlılık / karar |
 |---|---|---|---|---|---|
 | D-Sağ1 (yapıldı) | Bel çevresi ve vücut ölçüleri | Kilo sabitken ilerleme görünür. | S | oneri #14, fikirler | – |
-| D-Sağ2 (yapıldı, telefonda denenmedi) | Adet döngüsü | Yerel, gizli ve bildirimli döngü takibi eklenir. Yapıldı: Modüller'den açılan Döngü ekranı (dönem kaydı, son 6 döngüden tahmin, takvim), varsayılan kapalı, Koç/bildirim/widget/CSV dışı, yedek ve kategori silmeye dahil, nötr "Hatırlatma" bildirimi (id 9200). Tahmini yumurtlama (sonraki dönemden 14 gün önce) ve doğurgan pencere (-5/+1 gün) yalnız ekranda, yeterli veride ve düzenli döngüde, "güvenilir değildir" uyarısıyla gösterilir; düzensizde "tahmin güvenilmez", bildirim yok; hamilelik işaretinde tahmin ve pencere yok. | M | fikirler, rekabet-ozellik | G10 |
+| D-Sağ2 (yapıldı, telefonda denenmedi) | Adet döngüsü | Yerel, gizli ve bildirimli döngü takibi eklenir. Yapıldı: Modüller'den açılan Döngü ekranı (dönem kaydı, son 6 döngüden tahmin, takvim), varsayılan kapalı, bildirim/widget/CSV dışı, yedek ve kategori silmeye dahil, nötr "Hatırlatma" bildirimi (id 9200). Tahmini yumurtlama (sonraki dönemden 14 gün önce) ve doğurgan pencere (-5/+1 gün) yalnız ekranda, yeterli veride ve düzenli döngüde, "güvenilir değildir" uyarısıyla gösterilir; düzensizde "tahmin güvenilmez", bildirim yok; hamilelik işaretinde tahmin ve pencere yok. | M | fikirler, rekabet-ozellik | G10 |
 | D-Sağ3 | Tahlil okuyucuyu sağlamlaştırma | Gerçek laboratuvar PDF'leriyle ayrıştırıcı düzeltilir, taranmış PDF için OCR eklenir. | M | yapilacaklar, oneri | G4 |
-
-### Koç ve yapay zekâ
-| # | Ad | Değer | Emek | Kaynak | Bağımlılık / karar |
-|---|---|---|---|---|---|
-| D-Koç1 (yapıldı) | Menü önerisi ve alışveriş listesi | Koç hedef kaloriye ve "Benim besinlerim"e göre haftalık menü önerir. | M | rekabet-ozellik, fikirler | kullanıcının anahtarı ve onayı |
-| D-Koç2 (yapıldı) | Kolay anahtar ve model kurulumu | Anahtar yapıştırılır, sağlayıcı önekten tahmin edilir, canlı listeden "Önerilen" model hazır seçilir, "Test et ve kaydet" anlaşılır Türkçe hata verir. Kaldırılan 3 hazır model güncellendi. | M | koc-saglayici-analizi | – |
-| D-Koç3 (yapıldı) | OpenAI ve Anthropic hazır sağlayıcı | Ücretli, kapalı gelir; kurulumda ücret notu. OpenAI `max_completion_tokens` + düşük çaba, Anthropic yerel Messages API (x-api-key, sürüm, tarayıcı başlığı). Politika, mağaza metni, veri güvenliği formu ve gizlilik ekranı sağlayıcı listesi güncellendi. | M | koc-saglayici-analizi §3 | Semih kararı 2026-10-06 |
-| D-Koç4 (yapıldı) | Otomatik Koç gönderimi kaldırıldı (dış değerlendirme #3, #34) | Günlük plan ve haftalık rapor artık açılışta gitmez; Bugün ve Trend'de "Koç'tan bugünkü/haftalık yorum iste" düğmesi, aynı gün yeniden istek yok. Bekleyen mesaj "Şimdi gönder" ile gider. `oto.test.js` çağrı grafiğiyle ve onaylı durumla açılışta 0 istek olduğunu kilitler. Onay metnine "Ne zaman" maddesi, CONSENT_V 2 kaldı. | S | dis-degerlendirme-dogrulama | Play "Paylaşılıyor" beyanı hukukçuda |
-| D-Koç5 (yapıldı) | 18 yaş altı kurulum kapısı (dış değerlendirme, yaş politikası) | Kurulumda 1-17 yaş nazik ekranda durur, hiçbir şey kaydedilmez; eski 18 yaş altı profile Bugün'de bilgi, riskFlags ve coachOn aynen. Politika, veri güvenliği ve mağaza metni 18+. | S | dis-degerlendirme-dogrulama | Kurulumu geçen kullanıcının yaşı bilinmez |
-
-Koç kurulum rehberi C7'de, güvenlik metinleri B7'de.
 
 ### Veri, yedek, dağıtım
 | # | Ad | Değer | Emek | Kaynak | Bağımlılık / karar |
@@ -163,7 +149,7 @@ Koç kurulum rehberi C7'de, güvenlik metinleri B7'de.
 | # | Ad | Değer | Emek | Kaynak | Bağımlılık / karar |
 |---|---|---|---|---|---|
 | D-Paz1 | Play Store yayını | Uygulama bulunur ve güvenilir hale gelir; en büyük tek rekabet açığı kapanır. | L | rekabet-ozellik §5, §7 | B5, B6, B9, B10, B11, G3; kapalı test süresi (doğrulanacak) takvim beklemesi getirir |
-| D-Paz2 | Mağaza metni ve iddia denetimi | Kanıtsız iddia ("kilo verdirir", "daha doğru adım", "çevrimdışı Koç") olmadan metin ve kaynak notları hazırlanır. | S | rekabet-ozellik §8-9, rekabet-egzersiz §10 | – |
+| D-Paz2 | Mağaza metni ve iddia denetimi | Kanıtsız iddia ("kilo verdirir", "daha doğru adım") olmadan metin ve kaynak notları hazırlanır. | S | rekabet-ozellik §8-9, rekabet-egzersiz §10 | – |
 
 ## E) Önerilen uygulama sırası
 Her dalga bir M ya da iki S (~1 gün). Semih A listesini Dalga 1'le paralel yürütür; bulunan hatalar sıradaki dalgaya girer.
@@ -174,13 +160,13 @@ Her dalga bir M ya da iki S (~1 gün). Semih A listesini Dalga 1'le paralel yür
 4. **Onboarding:** C2. Yeni kullanıcı ilk dakikada kişisel hedef görür.
 5. **Salonda dinlenme ve ilerleme:** D-Ant1, D-Ant5. Telefon cepteyken çalışan dinlenme sayacı salondaki en büyük günlük eksik.
 6. **Şablon editörü:** D-Ant2. Hazır programların ön koşulu.
-7. **Hazır programlar:** D-Ant3. Salon tarafı Koç'a ve API anahtarına bağımlı olmaktan çıkar.
+7. **Hazır programlar:** D-Ant3. Salon tarafı internete bağımlı olmaktan çıkar.
 8. **Gizlilik borçları:** B5, B7. Kod küçük; mağaza ve KVKK işinin teknik zemini.
 
 Sıradaki adaylar (dalga dışı, sırayla): C6, D-Veri1, B11, D-Veri3, B6 (G7), B9 (G3), C3, C5, C12, D-Bes1-3. Play yayını (B10, D-Paz1) G3 ve G12'ye bağlı, kapalı test beklemesi nedeniyle erken başlatılmalı. Health Connect (D-Adım1-2) G1'e bağlı.
 
 ## F) Vazgeçilenler
-- **Fotoğraftan yemek tahmini (Koç ile dahil):** Semih 1 Ekim'de iptal etti; görsel model güvenilmez ve veriyi sağlayıcıya gönderir.
+- **Fotoğraftan yemek tahmini:** Semih 1 Ekim'de iptal etti; görsel tahmin güvenilmezdi.
 - **Sosyal akış ve topluluk:** sunucu ve moderasyon gerektirir, gizlilik vaadini bozar.
 - **Hesap, bulut eşitleme, web:** "veri telefonda" vaadiyle çelişir; otomatik şifreli yedek (D-Veri2) yeterli.
 - **İnsan diyetisyen ve hazır diyet listeleri:** sorumluluk riski.
@@ -207,7 +193,7 @@ Sıradaki adaylar (dalga dışı, sırayla): C6, D-Veri1, B11, D-Veri3, B6 (G7),
 | G6 | İlaç pay süresi: 2 saat mi, gün sonu mu? | B1 |
 | G7 | KVKK metni eski NeoWellAI hukuki şablonlarından uyarlansın mı, hukukçuya gösterilecek mi? | B6 |
 | G8 | Google otomatik yedeği kapatılsın mı? (Öneri: kapat; şifreli yedek kalır.) | B5 |
-| G9 | 5 sabit sekmeye geçilsin mi (Koç ilk sekme olmaktan çıkar, İlaç "Daha fazla"ya taşınır)? | C14 |
+| G9 | 4 sabit sekmeye geçilsin mi (İlaç "Daha fazla"ya taşınır)? | C14 |
 | G10 | Adet döngüsü takibi istenir mi? | D-Sağ2 |
 | G11 | Antrenman ve hareket kalorisi kalori hedefine eklenebilsin mi (varsayılan kapalı)? | D-Ant10, D-Adım4 |
 | G12 (kapandı) | targetSdk yükseltmesi için Capacitor sürüm atlaması kabul mü? Evet: Capacitor 8.5, api36 dalı (CI 128 yeşil). | B10 |

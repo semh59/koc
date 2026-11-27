@@ -1,18 +1,16 @@
 # Dalga 2 (madde 8-12): kod düzeyinde uygulama analizi
 
-Tarih: 2026-10-10. Kod: `main`, c65da87. Yöntem: kod gerçekten okundu (`dosya:satır`), "yok" iddiaları grep ile sınandı, dış kaynaklar bu oturumda açıldı. Kod değiştirilmedi, commit atılmadı.
+Tarih: 2026-10-10. Kod: `main`, 9b7c0d4. Yöntem: kod gerçekten okundu (`dosya:satır`), "yok" iddiaları grep ile sınandı, dış kaynaklar bu oturumda açıldı. Kod değiştirilmedi, commit atılmadı.
 
 ## 0. Karar özeti
 
 | # | Madde | Karar | Tek satır neden |
 |---|---|---|---|
 | 8 | Birleşik hekim raporu | DEĞİŞTİR | Fikir doğru; mevcut haftalık çizici 30/90 gün için taşar, yeni sayfa düzeni gerekir; PDF'te "yorum yok" ilkesi tahlil okunun işaretiyle çelişir (karar gerekir). |
-| 9 | Rehber rakam doğrulama | DEĞİŞTİR | Izinli küme "modelin gördüğü metin + aynı yanıttaki kart alanları" olmalı; ifade "yanlış" değil "kayıtlarında bulamadım"; otomatik yeniden sorma v1'de yok. |
-| 10 | "Rehber'e ne gitti" defteri | DEĞİŞTİR | Dalga 1 madde 1 (çıkış defteri) ile aynı depo ve sarmalayıcı; ayrı yapılırsa iki defter çıkar. Soru başı veri çipleri ayrı iş, ertele. |
 | 11 | Ramazan modu | DEĞİŞTİR | Saat hesabı cihazda mümkün ve ölçüldü (±1 dk); ama başlangıç tarihi otomatik olamaz, sert bayrakta mod kapalı, ilaç saati dokunulmaz, S.fast kullanılmaz. |
 | 12 | Haftalık hareket kılavuzu kartı | DEĞİŞTİR | "Tempolu dakika" ayrımı kodda yok ve kadans eşiği 60+ için doğrulanmamış; kart mevcut spor dakikası + kuvvet günü ile sınırlanmalı; denge satırı içerik olmadan eklenmez. |
 
-RED çıkan madde yok; alt özellik RED'leri ilgili bölümlerde (11: ilaç saati kaydırma, otomatik Hicri başlangıç; 10: soru başı çipler ertelendi).
+RED çıkan madde yok; alt özellik RED'leri ilgili bölümlerde (11: ilaç saati kaydırma, otomatik Hicri başlangıç).
 
 ## 0.1 Çelişkiler (rapor ve kod arasında)
 
@@ -20,8 +18,6 @@ RED çıkan madde yok; alt özellik RED'leri ilgili bölümlerde (11: ilaç saat
 2. **Madde 8 / saglik Ö1 test (c) "PDF'te hiçbir eşik/renk işareti yok"**: mevcut tahlil PDF'i "▲ Raporda yazan aralığın üstünde" yazıyor (`labs/lablib.js:342`, `drawPage`). Birleşik rapora aynı çizim alınırsa test kırılır. Bkz. 8.5.
 3. **Madde 8 / kullanilabilirlik Ö3**: "ilaç uyumu zaten rapora girer (`roadmap.md:34`)". Doğrulanamadı (`dogrulama.md` 2.7); gerçek kaynak `weeklylib.js:52-55`, yalnız 7 gün.
 4. **Madde 11 / beslenme Ö1**: "fren başlatmayı engellemez" ifadesi `roadmap.md` C maddesiyle çelişiyor; `dogrulama.md` aynı sonuca vardı. Bu analizde çelişki giderildi (11.3).
-5. **Madde 10 / Dalga 1 madde 1**: iki ayrı defter önerisi (kullanilabilirlik Ö1 ve rehber-analiz Ö5); depo ve kod noktası aynı.
-6. **Madde 9**: `coachlib.js:276` kural 1 yemek kcal/protein tahminini serbest bırakıyor; öte yandan `coach.js:616` haftalık yorum istemi "bu sayılar dışında rakam kullanma" diyor. Yani doğrulama iki farklı sıkılıkta olmalı (9.2).
 7. Satır kayması: beslenme.md `habitlib.js:28` `fastState` diyor; fiilen `habitlib.js:24-27`. Önemsiz.
 
 ---
@@ -76,108 +72,6 @@ Yok. Düşük risk, yüksek değer. Şart: "doktor raporu" adlandırma sorusu hu
 
 ---
 
-## Madde 9: Rehber rakam doğrulama
-
-### 9.1 İddianın yeniden doğrulanması
-- Model yanıtı doğrulanmıyor: `cReply` metni olduğu gibi kaydediyor (`coach.js:398-399`: `text:o.reply||"Tamam."`); `CoachLib.parse` yalnız uzunluk kırpıyor (`coachlib.js:74`). `grep -n "numsOk\|rakam" coach*.js` yok; doğrulandı.
-- Tek yanıt hunisi: `cReply` üç yerden çağrılıyor (`coach.js:388` sohbet, `:464` plato, `:619` yorum). Burası tek nokta.
-- Modelin gördüğü metin tek yerde derleniyor: `cMessages` (`coach.js:214-225`), bağlam `CoachLib.contextText` (`coachlib.js:309-339`). Gönderilen mesajlar `msgs.pii` ile birlikte `cAsk`'a gidiyor.
-- Yasal tahmin alanları: kural 1 yemek kcal/protein (`coachlib.js:276`), kural 9 `food` kartı (`:284,293`), `log[]` içinde kcal/protein/karb/yağ/ml/dk/kg (`:291`, temizleyici `cleanItems` `coachlib.js:89-107`), `propose.kcal`. Bunlar bağlamda yok ve yanıt metninde geçebilir: `dogrulama.md` "yanlış alarm" uyarısı yerinde.
-- Ek bulgu: kural 8-9 gereği model yemek için "yaklaşık 280 kcal" yazar ve ayrıca kart koyar. Kart sayısı yanıt JSON'unda (`o.food`, `o.log`) hazır.
-
-### 9.2 Tasarım (değişen kısım)
-- İzinli sayı kümesi = (a) giden mesajların `user` ve `system` içeriği (asistan geçmişi HARİÇ: model eski yanlışını "kaynak" yapmasın), (b) `Object.values(messages.pii)` (maskelenmiş özgün metinler; yanıt yerelde unmask edildiği için), (c) aynı yanıtın `log/food/propose/program/menu` alanlarındaki sayılar.
-- Kontrol edilen sayılar: yanıt metnindeki ondalıklı ya da >=11 değerler. Muaf: 1-10 arası tam sayılar, saat (`\d{1,2}:\d{2}`), "112", yıl (`19xx|20xx`), ay adının yanındaki gün, madde numaraları. Türkçe biçim: `1.850` binlik, `82,4` ondalık normalize edilir.
-- Eşleşme: yanıttaki sayının son hanesi kadar tolerans (82 ile 82,4 eşleşir; 82,4 ile 82,9 eşleşmez); tam sayılarda %1.
-- Katı mod: `kind` dolu yorumlarda (`weekly/plan/plateau`), çünkü istem zaten "bu sayılar dışında rakam kullanma" diyor (`coach.js:616`). Sohbette gevşek mod: `kcal|g|protein` birimli sayılar yalnızca aynı yanıtta yemek kartı yoksa ve kullanıcı mesajında yemek yoksa işaretlenir; yoksa muaf. Yani mümkün yanlış alarmı azaltır, kaçırma olasılığını artırır; bu bilinçli taviz yazılmalı.
-- Yeniden sorma v1'de YOK (jeton ve süre bütçesi `BUDGET=60000`, `coach.js:295`); yalnız etiket.
-- Sonuç mesaja yazılır: `msg.nx=<sayı adedi>` (1-9). `cleanChat` (`coach.js:115-123`) yeni alanı tamsayı 1..9 olarak tutmalı; eski yedeklerde alan yok = sorun yok.
-
-### 9.3 Değişecek dosyalar ve sınır
-- `www/modules/coach/coachlib.js`: saf `numCheck(reply,allowedText,strict)` ve `export` listesine ekleme (`coachlib.js:363`). Dosya zaten 365 satır; ~40 satır eklenir.
-- `www/modules/coach/coach.js`: `cReply(o,kind)` imzasına `ctx` (gönderilen mesajlar) taşımak gerekir; `cAsk` dönüşünde `r.msgs` döndürülür (şimdi `{text,provider}` döner, `coach.js:341`). 3 çağrı yeri güncellenir. Mesaj kartı çizimine tek satır: `coach.js:739` civarı (`m.nx` varsa `<p class="mut sm">`).
-- Sınır: yalnız coach modülü; `S.chat` coach'un. `boundary.test.js` etkilenmez. Yeni bağımlılık yok.
-
-### 9.4 Şema ve yedek
-`S.chat[].nx` (coach'un alanı): `cleanChat` içinde `Number.isInteger(m.nx)&&m.nx>=1&&m.nx<=9`. Arşiv (`chats[].msgs`) aynı `cleanChat`'ten geçiyor (`coach.js:97-100`), ek iş yok. Yedek: `S` içinde, otomatik.
-
-### 9.5 Kullanıcı akışı ve metin
-Kullanıcı hiçbir şey yapmaz. Yanıt balonunun altında, yalnız işaret varsa, tek satır soluk yazı: "Bu yanıttaki 2 rakamı kayıtlarında bulamadım; kesin sayma." (tek rakam: "Bu yanıttaki 1 rakamı kayıtlarında bulamadım; kesin sayma."). Teknik terim, düğme, renk yok. Yorum kartlarında (katı mod) aynı cümle.
-- Kaçınılacak ifade: "yanlış", "hata". Model türetilmiş sayı (iki kilonun farkı) üretebilir; bu yüzden cümle "bulamadım".
-
-### 9.6 Kenar durumlar ve risk
-- Türetilmiş sayılar (fark, toplam) bu tasarımda işaretlenir; kabul edilen yanlış alarm sınıfı. Fark/toplam izni (çift farkı) eklemek izinli kümeyi şişirip gerçek halüsinasyonu kaçırır; önerilmez.
-- PII: kimlik etiketi sayı içerebilir (tel, TC): kontrol maskelenmemiş metinle (`msgs.pii` değerleri) yapılır.
-- Güvenlik: doğrulama yalnız ek bilgi; güvenlik kartları (`cSafety`) ve KISIT satırı ayrı kalır, dokunulmaz.
-- Tıbbi/hukuki risk yok; Play AI-Generated Content uyumuna yardımcı olur ama "bildir" gereksinimini karşılamaz (Ö2 ayrı; rehber-analiz Ö2 açık soru).
-- Yanlış güven riski: işaret yokken kullanıcı "doğrulandı" sanabilir. Bu yüzden olumlu bir "doğrulandı" rozeti KONMAZ; yalnız uyarı gösterilir.
-
-### 9.7 Kabul koşulları = testler
-- `scripts/coachnum.test.js` (yeni, saf): en az 14 satırlık tablo. Beklenen: bağlamda 1850 varsa "ortalama 1850" geçen yanıt işaretsiz; "ortalama 2100" işaretli; "1.850" ile "1850" aynı; "82" ile bağlamdaki 82,4 eşleşir; "08:30", "112", "3 öğün", "2026" muaf; asistan geçmişindeki sayı izinli sayılmaz; kullanıcı mesajındaki sayı izinli; `food.kcal=280` ve yanıtta "280 kcal" işaretsiz; sohbet modunda kartsız "280 kcal" gevşek modda işaretsiz, katı modda işaretli.
-- `scripts/coach2.test.js`'e: `cReply` sonrası `msg.nx` ve `cleanChat` turu (alan korunur, 0 ve 10 atılır).
-- `scripts/app.test.js`: işaretli mesajda cümle görünür, işaretsizde görünmez.
-- Yayından önce ölçüm (test dışı): gerçek yanıtlarla yanlış alarm oranı; hedef <%10. Elde gerçek yanıt külliyatı yok (arama: `scripts/` içinde örnek yanıt dosyası yok), bu yüzden eşik telefonda deneme sürecinde ayarlanır; bu bir açık risk.
-
-### 9.8 İş büyüklüğü
-Küçük-orta. Lib ~40 satır, `cReply`/`cAsk` imza değişikliği ~15 satır, test ~80 satır; asıl emek yanlış alarm listesi ve telefonda ayar. rehber-analiz'in "~40 satır" tahmini lib için doğru, test ve imza işini atlamış.
-
-### 9.9 Yapılmaması için neden
-Yok. Koşul: "doğrulandı" rozeti yok, yeniden sorma yok, gevşek/katı iki mod yazılı.
-
----
-
-## Madde 10: "Rehber'e ne gitti" defteri
-
-### 10.1 İddianın yeniden doğrulanması
-- Gönderim tek kapıdan: `gate` (`coach.js:213`) ve `callProvider` `fetch` (`coach.js:246`). Metin saklanmıyor: sohbet S.chat'te kalır ama giden bağlam (14 gün tablo, ilaçlar) hiçbir yerde tutulmuyor; yalnız jeton sayacı localStorage'da (`coach.js:228-237`, `coachlib.js:341-362`). Doğrulandı.
-- Uzunluk/kategori bilgisi mevcut: `d.off` (kapalı kategoriler, `coach.js:189`), `SHARE` 8 kategori (`coach.js:168`), `msgs.pii` maskeleme sayısı (`coach.js:316-317`).
-- Önemli bulgu (rehber-analiz'de yok): her `cAsk` zincirde başarısız sağlayıcıdan sonra başka sağlayıcıya aynı istemi yeniden gönderiyor (`coach.js:334-343`) ve `callProvider` uzunluk kesilince 3 kat jetonla ikinci kez gönderiyor (`coach.js:251-252`). Defter "kullanıcı bir kez bastı" değil, **her HTTP isteğini** kaydetmeli; aksi halde defter eksik anlatır.
-- Bağlamda ilaç adı/doz, "KULLANDIĞI İLAÇLAR" satırı anahtar sözcük aramasından bağımsız hep gidiyor (`coachlib.js:329`, `meds.length` doluysa); ayrıca "SAĞLIK NOTU" (`:314`). Defter bu satırları "İlaç adı ve doz" olarak yazmalı; kullanıcı için en değerli bilgi bu.
-
-### 10.2 Dalga 1 madde 1 ile birleşme
-Dalga 1 #1 (kullanilabilirlik Ö1) üç ağ noktasını (`04-sheets.js:167`, `coach.js:246`, `coach.js:261`) tek kernel sarmalayıcıyla kaydediyor. Madde 10 bunun **Rehber satırı için ayrıntı alanları**dır. İki ayrı depo yapmak çift bakım ve tutarsız silme demektir. Öneri: tek anahtar `nw_state_sent` (localStorage), kayıt şeması:
-`{t:ms, h:"coach"|"off"|"models", p:"anthropic|model", w:"chat"|"yorum"|"program"|"menu"|"deneme", k:["Profil","Kilo",...,"Mesajın"], c:<karakter>, m:<maske sayısı>, s:"ok"|"err"}`; `h:"off"` satırında yalnız `p:"openfoodfacts"`, barkod numarası değil.
-
-### 10.3 Değişecek dosyalar ve sınır
-- Çekirdek: yeni `www/kernel/egress.js` (`add(rec)`, `list()`, `clear()`; `usageAdd` kalıbı: 90 gün/100 kayıt halka tampon, her okumada şekil temizliği). `kernel/` modül tanımaz; modüller çağırır (`docs/boundary-map.md`, kernel/kernel.js:12 kalıbı).
-- `modules/coach/coachlib.js`: saf `sentKinds(ctxText,d)` bağlam metninden bölüm başlıklarına bakarak kategori listesi çıkarır ("PROFİL", "HESAPLANAN", "SON 14 GÜN", "KULLANDIĞI İLAÇLAR", "SON ANTRENMANLAR", "SON NOTLAR"). Metinden türetmek, `contextText`'in gerçekte ne ürettiğiyle defterin ayrışmasını engeller.
-- `modules/coach/coach.js` `callProvider` içinde `fetch`ten hemen önce `Egress.add(...)`; sonuç `s` fetch sonrası güncellenir. `callProvider`a `o.why` (amaç) parametresi: çağrı yerleri `cAsk(msgs,mt,{why:"chat"})` (3-6 yer).
-- `modules/data/privacyui.js`: "İnternete çıkanlar" bölümüne liste (`privacyui.js:22-30` yazısı kalır); `main/07-actions.js:50` reset listesine `nw_state_sent`; `Data.privacy` kategorisi (localStorage olduğu için S sayısı değil `Egress.list().length`, `privacyui.js:4` kalıbı).
-- `docs/privacy-policy.md` §6 (saklama) ve `play-data-safety.md`: yerel üst veri notu. Yeni izin/ağ yok.
-
-### 10.4 Şema, yedek, `clean*`
-- `S`'e girmez: yedeğe girmez (cihaz-yerel kayıt; `nw_state_usage` ile aynı, `cycle.test.js:96-98` silme testi emsali). Gerekçe: yeni telefona geçince eski telefonun giden listesi anlamsız. Ödünleşim: yedekten dönen kullanıcı geçmişi kaybeder; kabul edilebilir.
-- `clean*` yok; okuma tarafı `Egress.list()` şekil/boyut temizler (bozuk JSON = boş liste). Alan sınırları: `k` en çok 10 etiket, `p` 60 karakter, `c` 0..1e6.
-
-### 10.5 Kullanıcı akışı ve metin
-1. Ayarlar > Gizlilik ve veri > "İnternete çıkanlar".
-2. Tek cümle: "Son 30 günde Rehber'e 7 istek gitti. Metinlerin kendisi saklanmaz."
-3. "Ayrıntı" katlanır: satır başına "12 Eki 14:32 · Anthropic · Sohbet · Kilo, Yemek, İlaç adı ve doz · 3 kimlik parçası maskelendi". Altta **Listeyi sil**.
-4. Hiç gönderim yoksa: "Hiçbir şey gitmedi."
-- Başlık dürüstlüğü: "NeoWell'in kendi gönderdikleri". Google ML Kit/Play hizmetleri trafiği WebView'den görünmez; `play-data-safety.md` bunu "doğrulanmadı" diye işaretlemiş. Ekran "telefondan çıkan her şey" demez.
-- Soru başı veri çipleri ("Bu soruya gidecek: Kilo, Yemek"): `contextText` anahtar sözcükle zaten daraltıyor ve ilaç satırı koşulsuz gidiyor (10.1); çip göstermek kullanıcıya vaat verir, sonra kapatma mantığı (seferlik anahtar) `cData` + `contextText`'i değiştirir. Ayrı iş, ertelendi; RED değil.
-
-### 10.6 Kenar durumlar ve risk
-- Silme sırası: kullanıcı "Rehber sohbetini sil" derse defter silinmez (ayrı kategori); aksi halde "ne gitti" kanıtı kaybolur. Metin zaten tutulmadığı için silinmemesi gizlilik riski değil.
-- Saat dilimi/tarih: `t` ms; gösterim `fd`.
-- `h:"models"` satırı yalnız anahtarın başlıkta gittiğini gösterir; sağlık verisi gitmedi diye yazılmalı (`privacyui.js` mevcut cümlesi aynı: "Kurulumda yalnız anahtarın ve bir deneme cümlesi gider").
-- Hukuk: KVKK açısından ek veri üretmez (yerel üst veri). `legal-questions.md` §2 (yurt dışı aktarım) sorusunu etkilemez.
-- Doğruluk: halka tampon taşınca eski satır silinir; "Son 30 günde N istek" cümlesi tampon 100 kaydı aşarsa eksik sayar; cümle "son N kayıt" diye yazılmalı ya da sayaç ayrı tutulmalı.
-
-### 10.7 Kabul koşulları = testler
-- `scripts/egress.test.js` (yeni; Dalga 1 #1 ile ortak): gönderim sonrası kayıt oluşur ve **hiçbir alanda mesaj metni geçmez** (sentinel kelimeyle tara); kategori kapalıyken kayıtta o kategori yok; sağlayıcı zinciri 2 sağlayıcıyı denerse 2 kayıt; uzunluk yeniden denemesi ek kayıt; kaynak taraması: `fetch(` içeren her dosya `Egress.add` çağırıyor (yeni `fetch` eklenirse test kırılır; `04-sheets.js:167` dahil).
-- `scripts/coach.test.js`: `sentKinds` tablo testi (ilaç bağlamda varsa "İlaç adı ve doz"; anahtar sözcüksüz soruda "SON NOTLAR" yok).
-- `scripts/cycle.test.js:96` kalıbında: "Tüm verileri sil" `nw_state_sent`'i temizler; kategori silme.
-- `app.test.js`: liste boşken "Hiçbir şey gitmedi".
-
-### 10.8 İş büyüklüğü
-Orta, ama Dalga 1 #1 ile birlikte yapılırsa +küçük (Rehber ayrıntı alanları ~50 satır). Tek başına yapılırsa orta (kernel sarmalayıcı dahil ~150 satır + test).
-
-### 10.9 Yapılmaması için neden
-Yok. Koşul: Dalga 1 #1 ile birleştirilsin; soru başı çipler ayrı karar.
-
----
-
 ## Madde 11: Ramazan modu
 
 ### 11.1 İddianın yeniden doğrulanması
@@ -203,7 +97,7 @@ Yok. Koşul: Dalga 1 #1 ile birleştirilsin; soru başı çipler ayrı karar.
 - **Yumuşak bayrak** (ilaç, tansiyon/şeker kaydı, sağlık notu): `riskok` ("Hekimime danıştım", 30 gün, `main/07-actions.js:46`) olmadan geri sayım ve bildirimler kurulmaz; mod açılabilir ama imsak/iftar satırı da onaydan önce gösterilmez (tutarlılık için karar; istenirse yalnız satır serbest bırakılabilir). Onay sonrası geri sayım+bildirim açılır. `risk().block` zaten kaynak (`habitui.js:25`, `05-notifications.js:42`); yeni mantık yazılmaz.
 - İlk açılışta mevcut `fastInfo` bilgilendirmesi (`habitui.js:48-52`, diyabet/insülin/hamilelik/18 altı) gösterilir ve `fastInfoOk` onayı ister; Ramazan'da aynı kapıdan geçer, onay yeniden yazılmaz.
 - Diyabet ve ilaç: IDF-DAR Ramazan kılavuzu, oruç öncesi değerlendirme önerir (6-8 hafta önce) ve yüksek riskli grupları sınıflar (Diabetes Res Clin Pract 2017;126:303-316, PubMed 28347497; özet düzeyinde okundu, tam metin okunmadı). Uygulama bu sınıflamayı YAPMAZ; yalnız metinde "hekimine danış" der. Şeker/tansiyon kaydı olan kullanıcı zaten yumuşak bayrakla onay kapısından geçer.
-- **RED alt özellik**: ilaç hatırlatma saatlerini sahur/iftara kaydırma ya da önerme. Doz zamanı tıbbi karardır (`coachlib.js:280,286` kuralları ile aynı çizgi); ilaç alarmlarına dokunulmaz. Metne tek cümle: "İlaç saatlerini hekimine sormadan değiştirme."
+- **RED alt özellik**: ilaç hatırlatma saatlerini sahur/iftara kaydırma ya da önerme. Doz zamanı tıbbi karardır; ilaç alarmlarına dokunulmaz. Metne tek cümle: "İlaç saatlerini hekimine sormadan değiştirme."
 - Mevcut `S.fast` ile ilişki: Ramazan modu `S.fast`'i KULLANMAZ. `cleanFast` 14/16/18/20 dışını 16'ya çeviriyor (`habitlib.js:12`); beslenme.md'nin `fast.mode:"ramazan"` önerisi gereksiz ve `fast.log` geçmişini kirletir. Ramazan günlük geri sayımı kalıcı veri değil, anlık hesap.
 
 ### 11.4 Değişecek dosyalar ve modül sınırı
@@ -300,7 +194,7 @@ Raporun orijinal biçimiyle (tempolu dakika + denge satırı) YAPILMAMALI: sayı
 
 ## Ek: çapraz bağımlılıklar ve sıralama önerisi
 1. Madde 10, Dalga 1 #1 ile aynı PR'da (ortak `Egress`).
-2. Madde 9 ile 10 aynı dosyada (`coach.js`) imza değişikliği yapar (`cAsk` dönüşü, `callProvider` parametresi): ardışık yapılmalı, çakışma önlenir.
+
 3. Madde 8 ve 12 `insights/` klasöründe bağımsız; madde 12 için `Gym.cat` tek ortak dokunuş.
 4. Madde 11 en son (dış veri beklemeli: Ramazan 2027 imsakiyesi, koordinat kaynağı, hekim/hukukçu metni).
 
@@ -309,7 +203,6 @@ Raporun orijinal biçimiyle (tempolu dakika + denge satırı) YAPILMAMALI: sayı
 2. İl merkezi ile ilçe arasındaki dakika farkı (API oturum içinde sınırladı).
 3. Chrome 60 WebView'de `Intl` İslam takvimleri (kullanılmıyor, yalnız kararı destekledi).
 4. Diyanet 1 Ramazan 2027 tarihi (yalnız ikincil).
-5. Rehber gerçek yanıtlarında yanlış alarm oranı (külliyat yok).
 6. 90 günlük çok sayfalı canvas PDF'in cihazdaki bellek davranışı.
 7. IDF-DAR kılavuzunun tam metni (özet düzeyinde okundu; sınıflama uygulamaya alınmadı).
 8. Yerleşik Diyanet açıklamalarının birincil kaynağı (praytimes.net/takvim.com.tr ikincil); açı değerleri ayrıca Adhan kütüphanesi ve ölçümle desteklendi.

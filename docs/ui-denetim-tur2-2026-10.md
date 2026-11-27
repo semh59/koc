@@ -9,8 +9,7 @@ Tansiyon hastası 4→7, çok ilaç 4→7, diyet hassas 6→7, Xiaomi 5→6, tel
 | Ç | Bulgu | Kanıt |
 |---|---|---|
 | O | Şeker 54-69 sessiz (ilaç kullanan için düşük şeker); düşük tansiyon (ör. 80/50) için uyarı yok | `vitalslib.js:13,111` |
-| O | Sohbette "hamilelikte spor olur mu?" kaldırılmış hamilelik bayrağını sessizce geri açar | `coach.js:320`, `coachlib.js:36-38` |
-| O | Not metni düzenlenince kaldırılan hamilelik bayrağı geri gelir | `07-actions.js:67-69`, `coach.js:333` |
+| O | Not metni düzenlenince kaldırılan hamilelik bayrağı geri gelir | `07-actions.js:67-69` |
 | O | Yedek birleştirmede telefonda sonradan açılan hamilelik bayrağı düşebilir | `04-sheets.js:393-394` |
 | D | 1 gün gecikmede "hekimine danış" (eşik 7 gün olmalı) | `cycleui.js:70` |
 | Y | Ramazan: iki doz aynı hedef saate düşünce biri siliniyor, stok şişiyor, geri alma getirmiyor | `medui.js:115-117,138`, `ramadanlib.js:122`, `medlib.js:192` |
@@ -46,7 +45,7 @@ Tansiyon hastası 4→7, çok ilaç 4→7, diyet hassas 6→7, Xiaomi 5→6, tel
 | O | Arşiv/paket satırı "geri yüklenmez, yedek yerine geçmez" demiyor (yalnız CSV başlığında) | `privacyui.js:63,69-70` |
 | O | Kilitli kullanıcıya hideRecents göçle açılmıyor | `01-core.js:53`, `onboardui.js:99` |
 | O | "Tüm verileri sil" Drive ve otomatik yedek klasöründeki dosyaları silmiyor, onay söylemiyor | `BackupFolderPlugin.java:113-118`, `07-actions.js:76` |
-| O | PDF/haftalık/tahlil/alışveriş şifreleme seçeneği yok, dosya adı hastalığı açık eder | `vitalsui.js:281`, `weeklyui.js:8`, `labui.js:200`, `coach.js:898` |
+| O | PDF/haftalık/tahlil/alışveriş şifreleme seçeneği yok, dosya adı hastalığı açık eder | `vitalsui.js:281`, `weeklyui.js:8`, `labui.js:200` |
 | O | Widget kcal/su/adım kilitte de görünür, gizleme yok | `03-screens.js:293-298`, `NeoWidget.java:109-120` |
 | O | Kilit ekranında "Tansiyon ölçümü", "Şeker ölçümü", "İlaç zamanı" (VISIBILITY_PUBLIC) | `MainActivity.java:67`, `MedWakeReceiver.java:130,144` |
 | O | "Sayıları gizle" sözünü tutmuyor: kcal aralığı, hareket bonusu, makrolar, tartı toast'ı, adım serisi/en iyi gün, halka yayı | `03-screens.js:57,60,65,68,71`, `04-sheets.js:95-97`, `stepsui.js:84` |

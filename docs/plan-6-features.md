@@ -1,7 +1,7 @@
 # 6 özellik uygulama planı (2026-10-02)
 
 Kaynak: mevcut kod (www/, assets/android/, scripts/). "VARSAYIM" işaretli maddeler uygulamadan önce doğrulanacak.
-**Tarihsel not (7 Ekim 2026):** Bu plan 2 Ekim'deki kodu anlatır. Sonradan otomatik Koç gönderimi (`cAuto`, otomatik günlük plan ve haftalık rapor) kaldırıldı; Koç yalnız kullanıcı düğmeye bastığında gönderir (`scripts/oto.test.js` kilitler). Aşağıdaki `cAuto` ifadeleri güncel davranış değildir.
+**Tarihsel not (27 Kasım 2026):** Bu plan 2 Ekim'deki kodu anlatır. Sonradan yapay zekâ sohbet özelliği tümüyle kaldırıldı; aşağıdaki ilgili maddeler güncel davranışı anlatmaz.
 Kurallar: en kısa doğru çözüm, yorum yalnız "neden", her kabul koşuluna bir test. Commit başına `npm test` yeşil.
 
 ---
@@ -10,9 +10,8 @@ Kurallar: en kısa doğru çözüm, yorum yalnız "neden", her kabul koşuluna b
 
 | Konu | Kodda olan | Eksik |
 |---|---|---|
-| Hızlı yemek | `repeatYesterday()` (index.html:674), "Sık yediklerin" çipleri (sheetYemek, sıklığa göre 6 metin), `S.myFoods` (200, barkod/OFF/Koç) | Dünkünü kopyala **makroları kaybediyor** (`add("yemek",e.v,e.text)` p/c/f taşımaz); çipler yalnız metin+kcal'i forma doldurur, tek dokunuşla eklemez; favori/şablon yok |
-| Adım | `setSteps` günün **ilk** `adim` kaydını sensör değeriyle ezer; `sum("adim")` bir günün tüm adim kayıtlarını toplar (viewAdim, viewTrend, WeeklyLib, cData) | Elle ekleme, "sayım durdu" uyarısı |
-| Koç | `cAsk` sağlayıcı filtresi `on&&health&&key`; **consent kontrolü yalnız `cFlush`'ta** (2 Ekim durumu; `cAuto` sonradan silindi, otomatik Koç mesajı yok) | "Neden" analizi, plato, program, haftalık bildirim |
+| Hızlı yemek | `repeatYesterday()` (index.html:674), "Sık yediklerin" çipleri (sheetYemek, sıklığa göre 6 metin), `S.myFoods` (200, barkod/OFF) | Dünkünü kopyala **makroları kaybediyor** (`add("yemek",e.v,e.text)` p/c/f taşımaz); çipler yalnız metin+kcal'i forma doldurur, tek dokunuşla eklemez; favori/şablon yok |
+| Adım | `setSteps` günün **ilk** `adim` kaydını sensör değeriyle ezer; `sum("adim")` bir günün tüm adim kayıtlarını toplar (viewAdim, viewTrend, WeeklyLib) | Elle ekleme, "sayım durdu" uyarısı |
 | Salon | `Algo.nextTarget` çift ilerleme (sabit 8-12), öneri satırı ve yeni sete ön doldurma, `gPRs` (yalnız bitiş özetinde), 90 sn dinlenme sayacı (uygulama içi, titreşim), süreli set bildirimi 9001 | Plaka/ısınma hesaplayıcı, set anında rekor bildirimi, egzersiz başına tekrar aralığı |
 | Mikro besin | OFF isteği `nutriments` nesnesini tam alır (`OffLib.FIELDS`), ama `OffLib.parse` yalnız k/p/c/f çıkarır; `cleanMyFoods` ve `cleanEntries` yalnız p/c/f tutar; FOODS tablosunda lif/şeker/sodyum yok; LabelLib yalnız k/p/c/f okur | Lif, şeker, sodyum (tuz) alanları uçtan uca |
 | Sağlık verisi | Uyku/ruh hali/oruç hiç yok. Health Connect yok | Hepsi |
@@ -41,9 +40,6 @@ Sıra (bağımlılık ve risk): **4 → 1a → 5 → 3 → 2 → 1b (widget) →
 | 3.2 | Uyku + ruh hali arayüzü (Bugün kartı, sayfa) | 3.1 | basit |
 | 3.3 | Oruç zamanlayıcısı + bildirimler (9100, hatırlatıcı 11) | 3.1 | orta |
 | 2.1 | `insightlib.js`: haftalık "neden" etmenleri + plato istatistiği + testler | 3.1 | **Opus** (plato) |
-| 2.2 | Koç: bağlama uyku/ruh hali sütunu, "neden" kartı (yerel) + AI açıklaması | 2.1 | orta |
-| 2.3 | Koç: plato sorusu | 2.1 | basit |
-| 2.4 | Koç: program isteme (katalog, `program` kartı, şablona ekleme) | – | **Opus** |
 | 2.5 | Haftalık özet bildirimi + bildirim dokunma derin bağlantısı | – | orta |
 | 1b.1 | Widget: Java provider, layout, WidgetPlugin, patch-android | 1a | **Opus** |
 | 6.0 | Health Connect keşif (kitaplık/sürüm/izin doğrulaması), karar | Semih'in cevabı | **Opus** |
@@ -96,7 +92,7 @@ Sıra (bağımlılık ve risk): **4 → 1a → 5 → 3 → 2 → 1b (widget) →
 - CI/smoke etkisi yok.
 
 ### Riskler
-- Isınma setinin rekor/hacim hesaplarına sızması (tüm `sets.filter(t=>t.done…)` noktaları; gym.js'te ~8 yer, coach.js `cWorkoutEx`, WeeklyLib spor dakikası etkilenmez). Grep listesi: `\.done` ve `Algo.volume`.
+- Isınma setinin rekor/hacim hesaplarına sızması (tüm `sets.filter(t=>t.done…)` noktaları; gym.js'te ~8 yer, WeeklyLib spor dakikası etkilenmez). Grep listesi: `\.done` ve `Algo.volume`.
 
 ---
 
@@ -114,7 +110,7 @@ Sıra (bağımlılık ve risk): **4 → 1a → 5 → 3 → 2 → 1b (widget) →
 - Ortak sabit `NUTR=["p","c","f"]` (5. işte genişler) ve `copyNutr(src,dst)`; `repeatYesterday`, son yenilenler, favori, şablon hepsi bunu kullanır.
 - `S.favFoods=[{text,v,p?,c?,f?}]` (≤20), `S.mealTpl=[{id,n,items:[{text,v,…NUTR}]}]` (≤20 şablon, ≤15 kalem). Temizleyici yeni saf `www/modules/log/loglib.js` (`cleanFav`, `cleanTpl`, `recents(entries,today)`), `cleanHealthState`'e eklenir. Şablon kimliği yerel sayaç değil `Math.max(0,...ids)+1`.
 - Elle adım: `{type:"adim",text:"elle",v}` ayrı kayıt. `cleanEntries` text'i zaten korur, **değişiklik gerekmez**. `setSteps` arama koşulu `x.type==="adim"&&x.day===day&&x.text!=="elle"` olur. Sonuç: tüm `sum("adim")` kullanıcıları elle ekleneni kendiliğinden toplar.
-- **Gösterilen bugünkü adım:** `stepCard()` ve `viewAdim` halkası bellekteki sensör değeri `stepToday`'i okur, `sum("adim")`'ı değil. Bu yüzden ikisi de `stepToday + bugünün elle toplamı` gösterecek (tek yardımcı `stepsShown()`); aksi halde elle ekleme Trend/rapor/Koç'ta görünür ama Bugün kartında görünmez. Widget'ın yerelde tazelenen adımı elle eklenenleri içermez (kabul, uygulama açılınca düzelir).
+- **Gösterilen bugünkü adım:** `stepCard()` ve `viewAdim` halkası bellekteki sensör değeri `stepToday`'i okur, `sum("adim")`'ı değil. Bu yüzden ikisi de `stepToday + bugünün elle toplamı` gösterecek (tek yardımcı `stepsShown()`); aksi halde elle ekleme Trend/raporda görünür ama Bugün kartında görünmez. Widget'ın yerelde tazelenen adımı elle eklenenleri içermez (kabul, uygulama açılınca düzelir).
 - **Kural (ZOR NOKTALAR'da tekrar):** günün otomatik adımı için **tek** `adim` kaydı olur; ikinci otomatik kaynak ayrı kayıt olarak yazılmaz (her yerde toplanıp çift sayılır).
 - `S.settings.stepWarnDay` (gün anahtarı, `dayOk`).
 - Java: `StepStore.apply` `closeFirst` true iken `snapAt=System.currentTimeMillis()` yazar; `StepCounterPlugin.read` `snapAt` döndürür (yoksa 0, yeni kurulumda uyarı çıkmaz: 0 ise yalnız (b) koşulu).
@@ -159,7 +155,7 @@ Vitamin/mineral (mikro besin) **kapsam dışı**: OFF'ta Türk ürünlerinde ner
 - FOODS'a değer eklemek bu işte **yok** (veri işi; isteğe bağlı sonraki iş, USDA SR Legacy'den).
 
 ### Dosyalar
-`www/modules/nutrition/offlib.js`, `www/modules/nutrition/labellib.js` (ROWS'a fb/sg/na; "doymuş" gibi SKIPF mantığı şeker için gerekmez), `www/modules/nutrition/ocrui.js` (etiket sonucunu kaydederken yeni alanlar), `www/index.html` (cleanEntries, cleanMyFoods, porsiyon, Bugün satırı), `www/modules/coach/coachlib.js` değişmez (bağlama eklenmez; bağlam boyutu korunur).
+`www/modules/nutrition/offlib.js`, `www/modules/nutrition/labellib.js` (ROWS'a fb/sg/na; "doymuş" gibi SKIPF mantığı şeker için gerekmez), `www/modules/nutrition/ocrui.js` (etiket sonucunu kaydederken yeni alanlar), `www/index.html` (cleanEntries, cleanMyFoods, porsiyon, Bugün satırı).
 
 ### Testler
 - `off.test.js`: tuzdan sodyum hesaplanır; sodyum varsa tuz yok sayılır; şeker > karbonhidrat ise şeker atılır, ürün "ok" kalır; lif yokken önceki tüm testler aynen geçer.
@@ -179,7 +175,7 @@ Vitamin/mineral (mikro besin) **kapsam dışı**: OFF'ta Türk ürünlerinde ner
 3. İsteğe bağlı günlük "Oruç başlangıcı" hatırlatıcısı (Ayarlar > Hatırlatmalar, varsayılan kapalı).
 4. Uyku kaydı: kalkış günü için yatış-kalkış saati (gece yarısını aşan doğru hesaplanır) ya da saat; kalite 1-5 isteğe bağlı. Gün başına tek kayıt, yeniden giriş üzerine yazar.
 5. Ruh hali: 1-5 (emoji düğmeleri) + isteğe bağlı kısa not (≤100). Gün başına tek kayıt.
-6. Koç'un 14 günlük tablosunda uyku saati ve ruh hali sütunları (yalnızca en az bir kayıt varsa).
+6. Haftalık raporda uyku saati ve ruh hali sütunları (yalnızca en az bir kayıt varsa).
 7. Oruç sırasında bile yemek kaydı engellenmez; yorum yok. 18 yaş altı ya da sağlık notu varsa oruç kartında "hekimine danış" notu (mevcut `lossBlock` gerekçesi yeniden kullanılır), engelleme yok.
 
 ### Veri modeli
@@ -189,7 +185,7 @@ Vitamin/mineral (mikro besin) **kapsam dışı**: OFF'ta Türk ürünlerinde ner
 - Oruç bitiş bildirimi kimliği **9100**, `scheduleReminders` içinde `S.fast.t0` varsa durumdan yeniden kurulur (ayrı yerde kurulmaz, aşağıya bkz.). Başlat/Bitir sonrası `scheduleReminders().then(setNotif)`.
 
 ### Dosyalar
-Yeni: `www/modules/habits/habitlib.js`, `www/modules/habits/habitui.js` (oruç kartı, uyku/ruh hali sayfaları, olaylar `data-hb`), `scripts/habit.test.js`. Değişen: `www/index.html` (DEF, cleanHealthState, viewBugun'a kart, scheduleReminders'a 9100, script sırası), `www/modules/coach/coach.js` (`cData` satırına uyku/ruh), `www/modules/coach/coachlib.js` (`contextText` sütun başlığı koşullu), `package.json`.
+Yeni: `www/modules/habits/habitlib.js`, `www/modules/habits/habitui.js` (oruç kartı, uyku/ruh hali sayfaları, olaylar `data-hb`), `scripts/habit.test.js`. Değişen: `www/index.html` (DEF, cleanHealthState, viewBugun'a kart, scheduleReminders'a 9100, script sırası), `package.json`.
 
 ### Testler
 - `habit.test.js`: 23:30→07:00 = 450 dk; aynı saat girdisi reddedilir; `fastState` 16:8'de 10 sa sonra left=6 sa, 17 sa sonra done; temizleyici gün başına son kaydı tutar, aralık dışını atar.
@@ -201,49 +197,23 @@ Yeni: `www/modules/habits/habitlib.js`, `www/modules/habits/habitui.js` (oruç k
 
 ---
 
-## 7. İŞ 2: Koç analizi
+## 7. İŞ 2: Yerel analiz
 
 ### Kabul koşulları
-1. **"Bu hafta neden kilo vermedim?"**: Koç'ta öneri çipi ve Trend'de düğme. Önce **yerel** etmen kartı (AI'sız, veri telefonda kalır): son 7 gün için
-   - kalori: ortalama vs hedef, eksik kayıtlı gün sayısı (<800 kcal ya da kayıt yok, `weekSummary` ile aynı eşik);
-   - su: ortalama vs hedef;
-   - uyku: ortalama saat (3. iş verisi varsa);
-   - adım: 7 gün ortalaması vs önceki 14 gün;
-   - tartı gürültüsü: haftalık ham fark, trend çevresindeki son 28 günün artık standart sapmasının 2 katından küçükse "fark tartı oynaması aralığında" etiketi.
-   Her etmen sabit Türkçe şablonla, rakamlar uygulamadan. Tıbbi iddia, tanı, "metabolizman yavaşladı" gibi ifade yok.
-2. Kart altında "Koç'a yorumlat" düğmesi: yalnızca `consent` ve `usable().length` ise; etmenler "NOT" bloğu olarak gönderilir, modelden yalnız bu sayılarla 4-5 cümle istenir.
-3. **Plato**: kilo verme hedefi varken (`goalKg < trend-0,5`, `lossBlock` boş) son 21 günde ≥6 tartı, ≥14 gün yayılım, OLS eğimi |eğim| < 0,1 kg/hafta **ve** eğimin %95 güven aralığı ±0,25 kg/hafta içinde ise, 14 günde en fazla bir kez Koç sohbetine yerel soru düşer: "Son 3 haftadır trendin düz. Birlikte bakalım mı?" + "Bak" (1. maddeyi açar). AI çağrısı kullanıcı dokunmadan yapılmaz.
-4. **Koç'tan program**: Salon'da "Koç'tan program iste" → sayfa: haftada gün (2-6), ekipman (Salon / Ev tipi / Ağırlıksız), seans süresi (30/45/60), seviye. Koç yalnız verilen katalogdaki kimliklerle program döndürür; sohbette "program" kartı gün gün listeler; "Şablon olarak ekle" tek dokunuşla her günü `S.templates`'e ekler (mevcut şablon modeli `{id,name,ex:[ids]}`).
-5. **Haftalık özet bildirimi**: Pazar 20:30 (Ayarlar'dan kapatılabilir) "Haftalık özetin hazır". Dokununca Koç sekmesi (consent varsa; mesaj kendiliğinden üretilmez, kullanıcı düğmeye basar), yoksa Trend açılır.
-6. Koç erişimi değişmez: AI çağrıları yalnız `cAsk` üzerinden (sağlayıcı `on&&health&&key`), her yeni akış `S.settings.consent`'i **kendisi** kontrol eder (cAsk kontrol etmez). Kullanıcı başlatmadan AI çağrısı yapılmaz (otomatik gönderim kaldırıldı).
-
-### Veri modeli
-- `S.settings.lastPlateau` (dayOk), `weeklyNotifOn` yerine hatırlatıcı: `DEF.settings.reminders`'a `{id:12,t:"20:30",on:true,dow:0,name:"Haftalık özet (Pazar)",title:"📊 Haftalık özet",body:"Haftanın özeti hazır, bakmak için dokun."}` → kimlik 1200-1229, mevcut `dow` desteği kullanılır.
-- `cleanCoach`: kart türlerine `why` (`{kind:"why",items:[{k,t}]}` metin ≤160, ≤6 öğe) ve `program` (`{kind:"program",name,days:[{n,ex:[ids]}],state}`; kimlikler `EXMERGED` + ham `r.customEx` kimlikleriyle doğrulanır, **`S` kullanılmaz** (bkz. bölüm 2 madde 7), gün ≤6, egzersiz 2-8) eklenir. Aksi halde yeniden yüklemede kartlar kaybolur.
-- `CoachLib.parse` sabit anahtar döndürür → `program` anahtarı eklenir; `CoachLib.cleanProgram(p,knownIds)` saf.
-- Program JSON'u kartta tutulur, `m.text`'e yazılmaz (geçmiş son 10 mesajı yeniden gönderir; bağlam şişmez).
-
-### Dosyalar
-Yeni: `www/modules/coach/insightlib.js` (`weekWhy(data)`, `plateau(weights,today)`, `noiseSd(weights)`), `scripts/insight.test.js`. Değişen: `www/modules/coach/coach.js` (çip, `cWhy()`, `cPlateauCheck()` ayrı çağrı (açılışta ve `visibilitychange`'te; yerel çalışır, AI çağrısı yapmaz), `cProgram(opts)`, kart çizimi ve tıklamalar), `www/modules/coach/coachlib.js` (parse, cleanProgram, SYSTEM'e program kuralı tek satır), `www/modules/gym/gym.js` (Salon düğmesi), `www/index.html` (Trend düğmesi, DEF, cleanSettings, bildirim dokunma dinleyicisi, script sırası), `package.json`.
-
-### Bağlam boyutu (program)
-- Katalog yalnız program isteğinde, `extraSys` olarak: seçilen ekipmana uyan, `k==="w"||k==="b"` egzersizlerden bölge başına en fazla 4 (önce eski 16 klasik + seviye uyumlu), toplam ≤60 satır, satır `id|ad|bölge` (~25 karakter → ~1,5 KB).
-- `max_tokens` program için 900; yanıt bozuksa "Program okunamadı, tekrar dene" (kart yok).
-- Test: `contextText`+katalog uzunluğu < 9000 karakter (Groq ücretsiz TPM sınırına karşı; VARSAYIM: Türkçe ~3 karakter/token).
-- **Gerçek sınır (Dalga 11, `scripts/menu.test.js`):** "<9000" yalnız hafif durumda doğruydu. Bağlamda üst sınırlar: ilaç en çok 8 satır (ad 30, doz 20 karakter), bugünkü yemek en çok 12 satır (ad 40), spor 5, not 3, su tek toplam, antrenman satırı 300, sohbet geçmişi son 10 mesaj × 300 karakter. Bu sınırlarla en kötü durumda (12 ilaç, 10 uzun yemek, 12 uzun mesaj, 500 karakter sağlık notu, 3 büyük antrenman, 30 besin/20 favori/20 şablon): sohbet ~11,5 bin (11.462), menü ~11,3 bin (11.278), program ~13,0 bin (12.950) karakter (sabit saat 22:00 hafta içi ölçümü); test tavanı 11,5 / 11,3 / 13 bin. Değişken bölüm eklenirse önce tavan konur, sonra test güncellenir.
+1. **"Bu hafta neden kilo vermedim?"**: Trend'de düğme. Yerel etmen kartı (veri telefonda kalır): son 7 gün için kalori (ortalama vs hedef, eksik kayıtlı gün sayısı), su (ortalama vs hedef), uyku (ortalama saat), adım (7 gün ortalaması vs önceki 14 gün), tartı gürültüsü (son 28 günün artık standart sapmasının 2 katı altında ise "fark tartı oynaması aralığında"). Her etmen sabit Türkçe şablonla, rakamlar uygulamadan. Tıbbi iddia ya da suçlayıcı dil yok.
+2. **Plato**: kilo verme hedefi varken son 21 günde ≥6 tartı, ≥14 gün yayılım, OLS eğimi |eğim| < 0,1 kg/hafta ve %95 güven aralığı ±0,25 kg/hafta içinde ise 14 günde en fazla bir kez yerel neden kartı düşer: "Son 3 haftadır trendin düz. Birlikte bakalım mı?" + "Bak".
+3. **Haftalık özet bildirimi**: Pazar 20:30 (Ayarlar'dan kapatılabilir) "Haftalık özetin hazır". Dokununca Trend açılır.
 
 ### Bildirim dokunma
 `LocalNotifications.addListener("localNotificationActionPerformed", e=>…)`: `e.notification.extra.act==="open"` ise `tab=e.notification.extra.tab;render()`. Yalnız `actionId==="tap"` için; "su"/"med" düğmeleri yerel taraf (QuickLogPlugin) tarafından zaten yakalanıyor, dinleyici onlara dokunmaz. VARSAYIM: Capacitor 6 local-notifications soğuk açılışta da bu olayı iletir; telefonda doğrulanacak, olmazsa yalnız uygulama açılır (zararsız).
 
 ### Testler
 - `insight.test.js`: düz seri (±0,3 kg gürültü, 21 gün, 10 tartı) → plato; −0,5 kg/hafta seri → değil; 4 tartı → yetersiz veri; gürültülü ama eğilimli seride güven aralığı geniş → plato değil; `weekWhy` eksik kayıtlı günleri sayar, hedef yoksa kalori etmeni "hedef yok" der, uyku verisi yoksa etmen çıkmaz.
-- `coach.test.js`: `cleanProgram` bilinmeyen kimliği atar, 1 egzersizli günü atar, 7. günü keser; parse `program` anahtarını döndürür.
-- `app.test.js`: "neden" kartı consent yokken de yerel çıkar ve hiçbir `fetch` çağrılmaz; "Koç'a yorumlat" consent yokken çağrı yapmaz; plato sorusu bir kez düşer, 14 gün içinde tekrar düşmez; program kartı "Şablon olarak ekle" ile N şablon oluşturur ve kart yeniden yüklemede kalır; hatırlatıcı 12 Pazar 20:30'a kurulur ve `extra.act==="open"` taşır; dinleyici `tab`'ı değiştirir.
+- `app.test.js`: "neden" kartı yerel çıkar ve hiçbir `fetch` çağrılmaz; plato sorusu bir kez düşer, 14 gün içinde tekrar düşmez; hatırlatıcı 12 Pazar 20:30'a kurulur ve `extra.act==="open"` taşır; dinleyici `tab`'ı değiştirir.
 - Smoke etkisi yok (alarm sayısı artar).
 
 ### Riskler
-- Model katalog dışı kimlik uydurur → `cleanProgram` atar; hepsi atılırsa kart çıkmaz.
-- Yerel etmen metinleri "suçlayıcı" olmamalı (Koç kuralı); metinler test edilen sabitler.
+- Yerel etmen metinleri "suçlayıcı" olmamalı; metinler test edilen sabitler.
 
 ---
 
@@ -350,9 +320,8 @@ Dört tuzak:
 |---|---|---|
 | Health Connect (6.0-6.2) | Kotlin/coroutine köprüsü, SDK/minSdk, izin penceresinin intent filtresi olmadan sessizce açılmaması, üretici farkları, çift sayım | **Opus** |
 | Widget (1b) | RemoteViews, PendingIntent bayrakları (IMMUTABLE), MainActivity yolunun yeniden kullanımı, gün değişimi, adım tazeleme goAsync, smoke | **Opus** |
-| Plato istatistiği (2.1) | OLS eğimi + güven aralığı + gürültü ölçüsü; yanlış pozitif Koç'u bezdirir, yanlış negatif işe yaramaz; tartı aralıkları düzensiz | **Opus** |
-| Koç program + bağlam boyutu (2.4) | Katalog seçimi, token sınırı, model çıktısı doğrulama, kart kalıcılığı (`cleanCoach`, `parse`) | **Opus** |
-| "Neden" analizi metinleri (2.2) | Tıbbi iddia içermeyen, suçlamayan sabit metinler; consent kontrolü | orta (Sonnet yeter, gözden geçirme Opus) |
+| Plato istatistiği (2.1) | OLS eğimi + güven aralığı + gürültü ölçüsü; yanlış pozitif kullanıcıyı bezdirir, yanlış negatif işe yaramaz; tartı aralıkları düzensiz | **Opus** |
+| "Neden" analizi metinleri | Tıbbi iddia içermeyen, suçlamayan sabit metinler; yerel üretim | orta (Sonnet yeter, gözden geçirme Opus) |
 | Sayım durdu (1a.5) | Java + eşik seçimi | orta |
 | Oruç bildirimi (3.3) | scheduleReminders içinde üretim | orta |
 | Bildirim dokunma derin bağlantı (2.5) | Soğuk açılış davranışı telefonda doğrulanmalı | orta |
@@ -363,8 +332,6 @@ Dört tuzak:
 
 ### 10.3 Diğer ince noktalar
 - **Adım çift sayımı:** `sum("adim")` bir günün tüm adim kayıtlarını toplar. Elle kayıt bu yüzden bedavaya toplanır; ama ikinci bir **otomatik** kaynak (HC) ayrı kayıt olarak yazılırsa her ekranda çift sayılır. Kural: otomatik kaynaklar tek kayıtta birleşir (`max`), yalnız elle kayıt ayrıdır.
-- **Koç consent:** `cAsk` consent kontrol etmez; yeni her AI akışı kendisi kontrol eder. Otomatik akışlar `auto=true`.
-- **Kalıcılık:** `cleanCoach` yalnız log/food/safety/propose kartlarını ve plan/weekly türlerini tutar; yeni kart türleri eklenmezse yeniden yüklemede kaybolur.
 - **Test düzeni:** app.test.js tek, iç içe async akış; Capacitor sahtesi ~790. satırda kurulur, yerel eklentiye dayanan testler ondan sonra, her iş kendi `{…}` bloğunda. Yeni test dosyaları `package.json` `test` satırına, yeni saf Java sınıfları CI `javac` satırına ve `patch-android.js` kopya listesine, yeni eklentiler `smoke.sh` döngüsüne ve index.html NW-DIAG listesine **elle** eklenir (otomatik keşif yok).
 - **Yedek:** yeni diziler `cleanHealthState`'ten geçtiği sürece `load` ve `goYukle` ayrı düzenleme istemez; ayarlar için `cleanSettings` satırı şart.
 

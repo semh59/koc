@@ -18,14 +18,13 @@ Bakılanlar: kaydetme ve yükleme zinciri, tüm `clean*` işlevleri, yedek (elle
 
 ## Faz 2: Güvenlik
 
-Bakılanlar: HTML üretimi ve kaçış, dışa açık bileşenler, WebView ayarları, Koç sağlayıcı adresi, günlükler, içe aktarma sınırları, bağımlılıklar, kasa.
+Bakılanlar: HTML üretimi ve kaçış, dışa açık bileşenler, WebView ayarları, günlükler, içe aktarma sınırları, bağımlılıklar, kasa.
 
 | No | Ciddiyet | Yer | Bulgu | Durum |
 |---|---|---|---|---|
 | 2-1 | Bilgi | tüm arayüz | Her serbest metin alanına HTML yükü yazılıp 16 sekme ve 21 pencere çizildi: çalışabilir öğe yok. Kalıcı test eklendi. | Doğrulandı. Test: `scripts/xss.test.js`. |
 | 2-2 | Bilgi | `toast`, `confirmSheet` | Mesajlar `textContent` ile yazılıyor. | Doğrulandı. |
 | 2-3 | Bilgi | CI | Dışa açık bileşen kapısı çalışıyor: yalnız `MainActivity`, `NeoWidget`, profileinstaller ve sistemin tutabildiği iznin korumasındaki Health Connect izin ekranı takma adı. | Doğrulandı. |
-| 2-4 | Bilgi | Koç | Sağlayıcı adresi `https://` zorunlu (kayıt ve yedekten dönüşte), yedek bu adresi değiştiremez. | Doğrulandı. |
 | 2-5 | Bilgi | günlük | Konsola ve logcat'e anahtar ya da sağlık verisi yazılmıyor (tek `Log.w` ilaç kaydı atlandı mesajı, veri taşımıyor). | Doğrulandı. |
 | 2-6 | Bilgi | içe aktarma | CSV içe aktarma 8 MB, 200 bin satır ve 100 yeni egzersiz ile sınırlı; değerler aralık denetimli. | Doğrulandı. |
 | 2-7 | Bilgi | bağımlılık | `npm audit --omit=dev`: 0 açık. Geliştirme aracında (`@capacitor/cli` > `uuid`) 3 orta bulgu var, uygulamaya girmiyor. | Bilgi, Dependabot izliyor. |
@@ -34,14 +33,12 @@ Bakılanlar: HTML üretimi ve kaçış, dışa açık bileşenler, WebView ayarl
 
 ## Faz 3: Gizlilik, KVKK ve yasal
 
-Bakılanlar: ağ çağrıları, Koç'a giden veri, onay metni ve politika eşleşmesi, Play formları, yeni özellikler (Health Connect, kamerayla nabız).
+Bakılanlar: ağ çağrıları, politika ve Play formları, yeni özellikler (Health Connect, kamerayla nabız, sesli yemek araması).
 
 | No | Ciddiyet | Yer | Bulgu | Durum |
 |---|---|---|---|---|
-| 3-1 | Bilgi | ağ | Uygulama yalnız iki yere bağlanır: Koç sağlayıcıları (onayla, kullanıcı anahtarıyla) ve Open Food Facts (yalnız barkod numarası). Başka `fetch`, izleme ya da analiz kütüphanesi yok. | Doğrulandı. |
-| 3-2 | Y | `docs/privacy-policy.md`, `docs/play-permission-declarations.md`, `docs/play-data-safety.md` | Kamerayla nabız, Health Connect okuma (adım, uyku, nabız) ve nabız verisi politika ve Play belgelerinde yoktu. | Düzeltildi: üçü de güncellendi (nabız Koç'a gönderilmez, görüntü saklanmaz, yalnız okuma). |
-| 3-3 | O | `www/modules/coach/coach.js` `CONSENT_NOT`, politika §5 | "Gönderilmeyenler" listesinde nabız yoktu. | Düzeltildi: iki metin birlikte güncellendi, eşleşme testi geçiyor. Gönderilenler listesi genişlemediği için rıza sürümü artırılmadı. |
-| 3-4 | O | Koç bağlamı | Saatten otomatik gelen adım ve uyku, Koç'a giden "son 14 gün özeti"ne girer (elle girilenle aynı kategori, rıza metni "adım ve varsa uyku" diyor). Nabız girmez. | Düzeltildi: saatten (Health Connect) gelen adım ve uyku Koç bağlamına girmiyor (telefon sensörü ve elle girilenler giriyor); onay metni ve politika buna göre güncellendi. Test: `app.test.js`. |
+| 3-1 | Bilgi | ağ | Uygulama Open Food Facts'e yalnız barkod numarası, ezanvakti.emushaf.net'e sabit ilçe kodu gönderir; sesli aramada konuşma Android konuşma tanıma hizmetine gider. Başka `fetch`, izleme ya da analiz kütüphanesi yok. | Doğrulandı. |
+| 3-2 | Y | `docs/privacy-policy.md`, `docs/play-permission-declarations.md`, `docs/play-data-safety.md` | Kamerayla nabız, Health Connect okuma (adım, uyku, nabız) ve nabız verisi politika ve Play belgelerinde yoktu. | Düzeltildi: üçü de güncellendi (görüntü saklanmaz, Health Connect yalnız okuma). |
 | 3-5 | Karar | hukuk | Politika metni değişti (nabız, Health Connect). Yayına çıkılacaksa avukata yeniden gösterilmeli. Şu an yalnız kendi telefonun olduğundan bekliyor. | Karar (yayın kararına bağlı). |
 | 3-6 | Karar | Play | Health Connect kullanımı için Play Console'da Sağlık Bağlantısı beyanı gerekir (yayına çıkılırsa). | Karar (yayın kararına bağlı). |
 
@@ -68,11 +65,10 @@ Bakılanlar: 26 Java dosyasının tamamı en az bir kez satır satır okundu (bu
 | 5-3 | Bilgi | derleme | Java yerelde derlenemiyor (SDK yok), derleme CI'da. Health Connect çağrıları belgelere göre yazıldı ve CI'da derlendi. | Bilgi. |
 | 5-4 | Bilgi | izinler | Hareket algılama yalnız fiziksel aktivite iznini ister; konum yalnız elle yürüyüşte, ön planda. Arka plan konumu yok. | Doğrulandı. |
 
-## Faz 6-9: Koç, arayüz, dayanıklılık, test kalitesi
+## Faz 6-9: Arayüz, dayanıklılık, test kalitesi
 
 | No | Ciddiyet | Yer | Bulgu | Durum |
 |---|---|---|---|---|
-| 6-1 | Bilgi | Koç | İstem, sağlayıcı zinciri, eylem kartı onayı, maliyet gözden geçirildi: hata yok. | Doğrulandı. |
 | 7-1 | O | `www/modules/pulse/pulseui.js` | Ölçüm geri sayımı ekran okuyucuda her saniye okunuyordu. | Düzeltildi: `role=timer`, yönerge yalnız değişince. |
 | 7-2 | Bilgi | yeni ekranlar | Yeni e2e dosyası (`e2e/new-screens.spec.js`): nabız, saat kartı, uyku; 28 test geçiyor. ASCII-Türkçe (aksansız) metin taraması temiz. | Doğrulandı. |
 | 8-1 | Bilgi | performans | Büyük veriyle ölçüm: sorun yok. | Doğrulandı. |

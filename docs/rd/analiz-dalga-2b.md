@@ -1,6 +1,6 @@
 # Dalga 2 uygulama analizi (B): maddeler 13, 14, 15, 16
 
-Tarih: 2026-10-10. Kaynak planlar: `oncelik.md`, `dogrulama.md`, `beslenme.md`, `saglik.md`, `rehber-analiz.md`, `kullanilabilirlik-gizlilik.md`. Kod okundu; her `dosya:satır` bu oturumda açıldı. Web: yalnız istatistik eşikleri ve içe aktarma biçimleri için 4 arama (bölüm 7). Hiçbir kod değiştirilmedi.
+Tarih: 2026-10-10. Kaynak planlar: `oncelik.md`, `dogrulama.md`, `beslenme.md`, `saglik.md`, `kullanilabilirlik-gizlilik.md`. Kod okundu; her `dosya:satır` bu oturumda açıldı. Web: yalnız istatistik eşikleri ve içe aktarma biçimleri için 4 arama (bölüm 7). Hiçbir kod değiştirilmedi.
 
 ## Karar özeti
 
@@ -136,7 +136,7 @@ Yasak/gerekmez: "güvenli", "aşırı doz", "yutma" dili; yalnız kayıt olgusu.
 ## Madde 15: Bağlantılar'a eşleşmeler ve kanıt etiketi
 
 ### (1) Güncel kod ve iddia doğrulama
-`linkslib.js` saf, `S`'siz; `analyze` üç çift üretir: uyku (419,5 dk eşik) -> ruh hali; adım (ortanca) -> ruh hali; haftalık kalori (ortanca) -> kilo trendi değişimi (`linkslib.js:18-43`). Eşikler: 60 gün pencere, en az 14 çift, grup başı en az 4 (`linkslib.js:10-15`; kalori çifti grup başı 2, `:40`). "Fark yok" cümlesi yalnız `|fark|<0,2` iken (`linkslib.js:16`). Yani bugün, 14 çift varsa HER ZAMAN bir cümle gösterilir: rastgele veride bile (aşağıdaki simülasyon). Kullanıcı arayüzü sabit uyarı taşıyor ve Rehber'e göndermiyor (`linksui.js:6`). Test: `scripts/links.test.js`, `e2e/links.spec.js`.
+`linkslib.js` saf, `S`'siz; `analyze` üç çift üretir: uyku (419,5 dk eşik) -> ruh hali; adım (ortanca) -> ruh hali; haftalık kalori (ortanca) -> kilo trendi değişimi (`linkslib.js:18-43`). Eşikler: 60 gün pencere, en az 14 çift, grup başı en az 4 (`linkslib.js:10-15`; kalori çifti grup başı 2, `:40`). "Fark yok" cümlesi yalnız `|fark|<0,2` iken (`linkslib.js:16`). Yani bugün, 14 çift varsa HER ZAMAN bir cümle gösterilir: rastgele veride bile (aşağıdaki simülasyon). Kullanıcı arayüzü sabit uyarı taşıyor (`linksui.js`). Test: `scripts/links.test.js`, `e2e/links.spec.js`.
 
 Önerinin iki parçası: (a) "uyku/adım/ruh hali eşleşmeleri" zaten var; (b) tansiyon ve ilaç uyumu çiftleri (saglik Ö2) yeni.
 
@@ -144,7 +144,7 @@ Yasak/gerekmez: "güvenli", "aşırı doz", "yutma" dili; yalnız kayıt olgusu.
 Mevcut kod grup ortalaması farkı kullanıyor; hesap kütüphanesi ihtiyacı yok. Eklenecek tek şey: iki grup için örnek standart sapma ve iki sayı:
 - **Welch t** (eşit olmayan varyans/grup boyu): `t = (m1-m2) / sqrt(s1²/n1 + s2²/n2)`. Kaynak: Ruxton G.D. (2006) "The unequal variance t-test is an underused alternative to Student's t-test and the Mann-Whitney U test", Behavioral Ecology 17(4):688-690; Student testi varyans eşit değil ve grup boyları farklıyken I/II tip hata yönünden kötü (arama özeti, tam metin okunmadı). Grup boyları zaten dengesiz (4 vs 10).
 - **Etki büyüklüğü Cohen d** (ortak SD ile): Cohen J. (1988) Statistical Power Analysis for the Behavioral Sciences, 2. baskı: küçük 0,2 / orta 0,5 / büyük 0,8; Cohen bunları "başka dayanak yokken kullanılacak operasyonel ölçüt" olarak sunmuş (arama özetleri; kitap açılmadı).
-- Kullanılmayacaklar: bootstrap/blok bootstrap, Newey-West, Benjamini-Hochberg (`rehber-analiz.md:105`). 60 günde 3-5 çift için gereksiz; `dogrulama.md:104` ile uyumlu.
+- Kullanılmayacaklar: bootstrap/blok bootstrap, Newey-West, Benjamini-Hochberg (önceki analiz). 60 günde 3-5 çift için gereksiz; `dogrulama.md:104` ile uyumlu.
 
 **Eşik kuralı (öneri):**
 - Gösterim: grup başı >= 4 (mevcut) ve toplam >= 14 (mevcut), SD ve t hesaplanabilir (SD=0 ise etiket yok).
@@ -177,11 +177,11 @@ Trend > Bağlantılar kartı. Her cümle satırında sondaki küçük etiket: "(
 Mevcut sabit not korunur (`linksui.js:6`) ve eklenir: "Bunlar neden-sonuç göstermez; tesadüf de olabilir."
 
 ### (7) Kenar durum ve risk
-Ruh hali 1-5 tam sayı: SD küçük, çok sayıda eşit değer; SD=0 -> etiket yok. Adım sensörü kapalı gün sıfır sayılmıyor (`linkslib.js:25` `>0` süzgeci). Hafta içi/sonu karıştırıcısı yönetilmez (`rehber-analiz.md:106` önerisi bu analizde reddedilir: 60 günde 8-9 hafta sonu). "Neden olur/sebep/skor/teşhis" yasağı korunur (`links.test.js` wording testi). Çift sayısı 3'ten 4'e çıkar; 5. çift eklenmemeli (çoklu karşılaştırma: %23).
+Ruh hali 1-5 tam sayı: SD küçük, çok sayıda eşit değer; SD=0 -> etiket yok. Adım sensörü kapalı gün sıfır sayılmıyor (`linkslib.js:25` `>0` süzgeci). Hafta içi/sonu karıştırıcısı yönetilmez (önceki analizin önerisi bu analizde reddedilir: 60 günde 8-9 hafta sonu). "Neden olur/sebep/skor/teşhis" yasağı korunur (`links.test.js` wording testi). Çift sayısı 3'ten 4'e çıkar; 5. çift eklenmemeli (çoklu karşılaştırma: %23).
 
 ### (8) Kabul testleri
 - `scripts/links.test.js`: (a) sahte iki eşit grup ortalaması -> "Henüz belirgin bir bağ görünmüyor" (bugün cümle çıkıyor, mevcut test "belirgin fark görünmüyor" `links.test.js:13` güncellenir); (b) d=1,2 enjekte edilmiş seride "belirgin ipucu"; d~0,5, t~2 serisinde "zayıf"; (c) tohumlu 2000 denemelik boş veri: zayıf oranı <= %8, belirgin oranı <= %2 (sim sonuçlarına eşik payı); (d) SD=0 grubunda etiket yok; (e) yeni çift: adım-uyku 14 çiftten azında yok; (f) wording regex (`/depresyon|bozukluk|skor|tedavi|teşhis|neden olur|sebep|yüksek|düşük|normal/`).
-- `e2e/links.spec.js`: etiket metni görünür; "Rehber'e gönderilmez" korunur; 14 çift altında kart yok.
+- `e2e/links.spec.js`: etiket metni görünür; 14 çift altında kart yok.
 
 ### (9) Büyüklük
 Küçük-orta (~1-1,5 gün): saf kod ~40 satır, test çoğunluk.

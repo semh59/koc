@@ -19,7 +19,6 @@
 | Dosya | Satır |
 |---|---:|
 | `www/modules/gym/gym.js` | 943 |
-| `www/modules/coach/coach.js` | 937 |
 | `www/modules/nutrition/foods.js` | 867 |
 | `www/modules/meds/medui.js` | 534 |
 | `www/main/04-sheets.js` | 435 |
@@ -31,7 +30,7 @@
 ## İlk risk sinyalleri
 
 1. Uygulama JS tarafı klasik import/export yerine büyük ölçüde global namespace ve script sırasına dayanıyor.
-2. `www/index.html` 104 script kaynağı yükledi; bunların 15'i domain modülü klasörlerinde.
+2. `www/index.html` 98 script kaynağı yükler; bunların 13'ü domain modülü klasörlerinde.
 3. Ana scriptler `text/x-main` bloklarında tutuluyor ve fetch edilip tek script olarak çalıştırılıyor (`www/index.html:153-154`).
 4. Action registry kullanımı şu an sınırlı görünür: `Act.on` 3, `Act.run` 1; bu, iletişimin önemli bölümünün başka kanallarda olabileceğini gösterir.
 5. `localStorage` güvenli yardımcılar üzerinden ve store katmanı üzerinden kullanılıyor; anahtar sahipliği Faz 3-4'te çıkarılmalı.

@@ -1,10 +1,12 @@
 "use strict";
 /* Weekly calorie-target suggestion on the Trend screen: never applied automatically; "Şimdi değil" silences it for 7 days (goalSugAt). */
 function goalSug(){
-  const st=S.settings,w=weights();
-  if(!(st.kcal>0)||!Object.keys(w).length)return null;
-  const c=cCalc(),intake=Log.byDay("food");
-  return GoalLib.suggest({w,kcal:st.kcal,tdee:c.tdee,bmr:c.bmr,ri:riskInput(c.trendKg),intake,today:dayKey(),at:st.goalSugAt});
+  const st=S.settings,w=weights(),ks=Object.keys(w).sort();
+  if(!(st.kcal>0)||!ks.length)return null;
+  const trendKg=Algo.trend(w)[ks[ks.length-1]]||0,intake=Log.byDay("food");
+  const p={kg:trendKg,cm:st.heightCm,age:st.age,sex:st.sex,act:st.act},ready=st.heightCm>0&&st.age>0;
+  const tdee=ready?Algo.adaptiveTdee({weights:w,intake,profile:p}).tdee:0,bmr=ready?Algo.bmrMifflin(p):0;
+  return GoalLib.suggest({w,kcal:st.kcal,tdee,bmr,ri:riskInput(trendKg),intake,today:dayKey(),at:st.goalSugAt});
 }
 function goalCard(){
   const g=goalSug();if(!g)return "";

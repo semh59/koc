@@ -15,7 +15,7 @@ test("a state written in localStorage mode becomes shards on the first IndexedDB
   await seedOnce(page,SEED);await app.open({});
   await page.evaluate(()=>Store.whenIdle());
   const meta=JSON.parse((await idbRec(page,"m:meta")).v);
-  expect(meta.v).toBe(2);expect(meta.ids).toEqual(expect.arrayContaining(["settings","log","gym","meds","pulse","coach"]));
+  expect(meta.v).toBe(2);expect(meta.ids).toEqual(expect.arrayContaining(["settings","log","gym","meds","pulse"]));
   expect((await entriesOf(page)).map(e=>e.text)).toContain("Eski yemek");
   await expect.poll(()=>page.evaluate(()=>localStorage.getItem("nw_state"))).toBeNull();
   expect(await idbRec(page,"nw_state")).toBeNull();
@@ -25,10 +25,10 @@ test("a state written in localStorage mode becomes shards on the first IndexedDB
 });
 test("only the changed shard is written: adding water updates the log shard, the others stay the same",async({app,page})=>{
   await seedOnce(page,SEED);await app.open({});await reopen(page);
-  const before={};for(const id of ["log/2026-10","gym","meds","coach","settings"])before[id]=(await idbRec(page,"m:"+id)).rev;
+  const before={};for(const id of ["log/2026-10","gym","meds","pulse","settings"])before[id]=(await idbRec(page,"m:"+id)).rev;
   await page.evaluate(()=>{add("water",250)});await page.evaluate(()=>Store.whenIdle());
   const month=await page.evaluate(()=>dayKey().slice(0,7));expect((await idbRec(page,"m:log/"+month)).rev).toBeGreaterThan(before["log/2026-10"]-1);if(month!=="2026-10")expect((await idbRec(page,"m:log/2026-10")).rev).toBe(before["log/2026-10"]);
-  for(const id of ["gym","meds","coach"])expect((await idbRec(page,"m:"+id)).rev).toBe(before[id]);
+  for(const id of ["gym","meds","pulse"])expect((await idbRec(page,"m:"+id)).rev).toBe(before[id]);
   expect((await entriesOf(page)).some(e=>e.type==="water")).toBe(true);
   await reopen(page);expect((await app.state()).entries.map(e=>e.type).sort()).toEqual(["food","water","weight"]);
 });

@@ -2,7 +2,7 @@
 /* Usability audit for an older user (about 60): how many controls compete on each screen, how small the smallest text is, and how many taps the daily tasks take. */
 const {test,expect,state,entry}=require("./fixtures");
 
-const SCREENS=["today","coach","gym","trend","more","settings"];
+const SCREENS=["today","gym","trend","more","settings"];
 const measure=page=>page.evaluate(()=>{
   const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&!e.closest("[hidden],[inert]")&&getComputedStyle(e).visibility!=="hidden"};
   const controls=[...document.querySelectorAll("#view button,#view a[href],#view input:not([type=hidden]),#view select,#view textarea,#view summary")].filter(vis).length;

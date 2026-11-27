@@ -9,7 +9,6 @@ Tarih: 2026-10-10. Yöntem: her rapordan rastgele rakip/kaynak iddiası WebFetch
 | hareket-spor | 6 | 0 | 0 | 14 | 0 | 0 |
 | saglik | 6 | 0 | 1 (NormIQ, HTTP 429) | 12 | 1 (satır kayması) | 0 |
 | beslenme | 5 | 1 (tırnak) | 0 | 17 | 0 | 0 |
-| rehber-analiz | 5 | 1 (kısmi) | 0 | 17 | 0 | 0 |
 | kullanilabilirlik-gizlilik | 7 | 0 | 0 | 17 | 0 | 2 (roadmap:34 kapsamı; e2e sonuçları yeniden koşulmadı) |
 
 Seçilen web iddiaları her raporda en az 6 ve en güçlü iki öneriyi (ilk iki) besleyen kaynakları içerir.
@@ -17,7 +16,7 @@ Seçilen web iddiaları her raporda en az 6 ve en güçlü iki öneriyi (ilk iki
 ## 2. Çürüyen / düzeltilmesi gereken iddialar
 
 1. beslenme.md, MacroFactor satırı: `"accurate, consistent logging"` tırnak içinde verilmiş; sayfada bu ifade yok. Sayfa (macrofactor.com/macrofactors-algorithms-and-core-philosophy/): "accurately and consistently" ve "The most common systematic food logging error people make is under-counting." Anlam aynı, tırnak birebir değil; ayrıca sayfa yemek kaydı belirsizliğini modellemediğini doğruluyor (öneri 3 dayanağı ayakta).
-2. rehber-analiz.md, "Welltory sayfası da kendi skorunun stresi tek başına ölçmediğini söylüyor" (satır: Reddedilen fikirler, HRV/stres): sayfa (welltory.com/stress-and-hrv/) bunu HRV için söylüyor ("HRV does not directly measure stress", "does not by itself measure stress, diagnose any condition"); Welltory'nin kendi stres skoru için ayrı uyarı yok. Reddetme kararı etkilenmez.
+2. Önceki rapor, "Welltory sayfası da kendi skorunun stresi tek başına ölçmediğini söylüyor" (satır: Reddedilen fikirler, HRV/stres): sayfa (welltory.com/stress-and-hrv/) bunu HRV için söylüyor ("HRV does not directly measure stress", "does not by itself measure stress, diagnose any condition"); Welltory'nin kendi stres skoru için ayrı uyarı yok. Reddetme kararı etkilenmez.
 3. saglik.md, `medlib.js:59` ("Aldım kaydı ve alınma saati `at`"): satır 59 başka şey (`const o={m,day,slot,st}`); `at` alanı `mark()` içinde, yaklaşık `medlib.js:101-106`. Aynı raporda verilen `102-116` doğru. Bulgu (alınma saati kayıtlı) doğru.
 4. saglik.md, `linkslib.js:12-16` için "MIN_PAIRS=14": `MIN_PAIRS` satır 10'da, `split` 12-16'da. Küçük satır kayması.
 5. saglik.md, "Risk notu: `CRISIS` eşikleri ve 112 kutusu ürün kararıyla (`roadmap.md:76`) çelişiyor": bkz. bölüm 4. Çelişki var ama rapor "tek istisna" olarak belgelenmiş olduğunu atlamış; "açık çelişki" yerine "belgelenmiş istisna, roadmap metni eksik" demek gerekir.
@@ -34,9 +33,9 @@ Saglik: Medisafe "visual informative PDF", MyTherapy "clear reports", Bearable F
 
 Beslenme: WHO tuz <5 g (2 g sodyum), lif >=25 g (10 yaş üstü; rapor "18 yaş altında göstermez" diyor, ihtiyatlı); YAZIO App Store dört alıntı; Simple iki alıntı; Cronometer "84 other nutrients" ve fasting/Ramazan yok; MFP Premium'da sesli kayıt, barkod/Meal Scan, makro hedef, oruç. Kod: 818 satır, `fb` yok, Ramazan/Speech/glisemik/alerjen grep boş, `RECORD_AUDIO` manifestte yok, `algo.js:71` adaptiveTdee var ve `b-food-nutrition.md:13` bayat (rapor doğru söylüyor), `ocrui.js:77` barkod taşımıyor, `habitlib.js:4,12`, `habitui.js:25`, `loglib.js:74`.
 
-Rehber-analiz: Bearable 3+3 gün ve 1-7 gün etki; Oura "stored in Oura's cloud" ve "view and delete memories"; MacroFactor "purely deterministic", "inherently imprecise", güven aralığı yok; Ada "Class IIa" (Ada Assess, AB MDR) ve AB bulutu; Play AI-Generated Content uygulama içi bildirim şartı (rapor "birebir okunmadı" demişti, doğru çıktı). Kod: `coachlib.js` FLAGS ve kural 1, `coach.js` SHARE/gate, `algo.js:27-31` ols m,b döner, `insightlib.js:20-27` se var (dosya `coach/` altında), `bildir` grep yalnız `coach.js:377`.
+Önceki rapor: Bearable 3+3 gün ve 1-7 gün etki; Oura "stored in Oura's cloud" ve "view and delete memories"; MacroFactor "purely deterministic", "inherently imprecise", güven aralığı yok; Ada "Class IIa" (Ada Assess, AB MDR) ve AB bulutu; Play AI-Generated Content uygulama içi bildirim şartı (rapor "birebir okunmadı" demişti, doğru çıktı). Kod: `algo.js:27-31` ols m,b döner.
 
-Kullanilabilirlik: mySugr CSV/import yok, Simple yerel + Firebase, Medisafe 1 yıl, Android 7-10 mm, FHIR LOINC 85354-9, Daylio PDF cümlesi, Play "collect" tanımı. Kod: onboarding'de restore yok, `LOCK_GRACE=30000`, `backupui.js:45` uyarı, `app.css:17` 14 px, `Data.csv.push` toplam 9, ağ çağrısı 3 yer (`04-sheets.js:167`, `coach.js:246,261`), `a11y.js:9` 43,5 px, `canvasPdf` JPEG, `patch-android.js:42-44` allowBackup=false, FHIR/mHealth kodda yok.
+Kullanilabilirlik: mySugr CSV/import yok, Simple yerel + Firebase, Medisafe 1 yıl, Android 7-10 mm, FHIR LOINC 85354-9, Daylio PDF cümlesi, Play "collect" tanımı. Kod: onboarding'de restore yok, `LOCK_GRACE=30000`, `backupui.js:45` uyarı, `app.css:17` 14 px, `Data.csv.push` toplam 9, ağ çağrısı bir yer (`04-sheets.js`), `a11y.js:9` 43,5 px, `canvasPdf` JPEG, `patch-android.js:42-44` allowBackup=false, FHIR/mHealth kodda yok.
 
 ## 4. Ek kontroller
 
@@ -55,9 +54,9 @@ Kullanilabilirlik: mySugr CSV/import yok, Simple yerel + Firebase, Medisafe 1 y�
 
 **(3) Sınır haritası ve "veri telefonda kalır".** `scripts/boundary.test.js:1-14`: yalnız `S.<alan>` doğrudan erişimi denetliyor; lib'ler arası çağrı serbest (`weeklylib.js:5` VitalsLib/MedLib kullanıyor). Sonuçlar:
 - saglik Ö6 (labs -> vitals) raporun "sınır testi belirsiz" çekincesi gereksiz: lib çağrısı serbest, `S.vitals` yalnız `vitals/` + main/kernel'da kalmalı.
-- saglik Ö7 (cycle -> Bağlantılar): `cyclelib.js:2-3` "veri Coach'a gitmez"; Bağlantılar da Rehber'e gönderilmiyor (`linksui.js:6`), uyumlu. Yeni bağ boundary-map'te cycle yalnız `cycleui`, `index` ile geçiyor; `cycle/index.js` API'si üzerinden olmalı.
-- hareket-spor Ö3 `Gym.workouts()`/`Motion.moves()` API'si, rehber-analiz Ö4/Ö6/Ö8 saf lib: uyumlu. rehber-analiz Ö6 `commentlib.js`'i insights'a koyup coach verisini (`insightlib` coach/ altında) kullanacağı için bağımlılık yönü insights -> coach olur; coach -> insights yönü (mevcut) korunmalı.
-- Veri telefonda: ağ noktası yalnız 3 (`fetch(` yalnız `04-sheets.js`, `coach.js`). Çıkış yaratan öneriler: saglik Ö4 paylaşım ekranı (kullanıcı eylemiyle, ilaç adı yok: uyumlu), kullanilabilirlik Ö2 şifresiz tam arşiv (kullanıcı eylemiyle, CSV emsali var; kabul edilebilir ama uyarı şart), beslenme Ö2 klavye dikte (cihaz/klavye sağlayıcısı sese bağlı olabilir; rapor "telefonda doğrulanmadı" demiş). Hiçbir öneri sunucu/hesap/yeni bulut istemiyor.
+- saglik Ö7 (cycle -> Bağlantılar): `cyclelib.js:2-3` veri cihazda kalır; Bağlantılar da gönderilmez (`linksui.js`), uyumlu. Yeni bağ boundary-map'te cycle yalnız `cycleui`, `index` ile geçiyor; `cycle/index.js` API'si üzerinden olmalı.
+- hareket-spor Ö3 `Gym.workouts()`/`Motion.moves()` API'si uyumlu; ilgili modül kaldırıldığı için karşılıklı bağımlılık önerisi kapsam dışı kaldı.
+- Veri telefonda: ağ noktası yalnız bir yerde (`fetch(` yalnız `04-sheets.js`). Çıkış yaratan öneriler: saglik Ö4 paylaşım ekranı (kullanıcı eylemiyle, ilaç adı yok: uyumlu), kullanilabilirlik Ö2 şifresiz tam arşiv (kullanıcı eylemiyle, CSV emsali var; kabul edilebilir ama uyarı şart), beslenme Ö2 klavye dikte (cihaz/klavye sağlayıcısı sese bağlı olabilir; rapor "telefonda doğrulanmadı" demiş). Hiçbir öneri sunucu/hesap/yeni bulut istemiyor.
 - Yeni izin: yalnız saglik Ö3 (Health Connect tansiyon okuma, Play beyanı + `play-permission-declarations.md` güncellemesi gerekir; rapor bunu söylüyor).
 - Kopya öneri: saglik Ö1 ("Hekim görüşmesi paketi") ile kullanilabilirlik Ö3 ("Hekim için tek rapor") aynı özelliği iki kez öneriyor; tek iş olarak birleştirilmeli (kapsam: dönem seçici + sayfalar; yorum/eşik yok).
 
@@ -95,15 +94,13 @@ Kullanilabilirlik: mySugr CSV/import yok, Simple yerel + Firebase, Medisafe 1 y�
 | 5 | Tarifte pişirme verimi | KABUL | `loglib.js:74` uyarısı + `recipes.txt` katsayıları doğrulandı; rakip üstünlüğü iddia edilmiyor. |
 | 6 | Bulunamayan barkodu etikete bağla | KABUL | `ocrui.js:77` barkod taşımıyor (doğrulandı); küçük ve yerel. |
 
-### rehber-analiz
+### Önceki R&D raporu (tarihsel)
 | # | Öneri | Karar | Neden |
 |---|---|---|---|
-| 1 | Rakam doğrulama | DÜZELTMELİ | İzinli sayı kümesine modelin yasal olarak tahmin edebildiği yemek kcal/protein değerleri de girmeli (`coachlib.js:276` buna izin veriyor), aksi halde sürekli yanlış alarm. |
 | 2 | "Yanıtı bildir" | DÜZELTMELİ | Play şartı doğrulandı ("uygulamadan çıkmadan bildirme"); yerel işaret tek başına yetmeyebilir, Play yorumuna sorulana kadar "uyumlu" denmemeli. |
-| 3 | Aralıklı hedef tarihi | KABUL | `algo.js` ETA'da aralık yok (doğrulandı), `se` zaten `insightlib.fit`'te; küçük. |
+| 3 | Aralıklı hedef tarihi | KABUL | `algo.js` ETA'da aralık yok (doğrulandı); küçük. |
 | 4 | Bağlantılar v2 | DÜZELTMELİ | Bootstrap/Newey-West/BH 60 günlük veri ve 3 çift için fazla; 3 kademeli "kanıt" etiketi basit bir eşik+etki büyüklüğü kuralıyla başlamalı, dayanak kitabı kısaltılmalı. |
-| 5 | "Rehber'e ne gitti" defteri | KABUL | Metin saklanmıyor, yedeğe girmiyor, tek kapı (`gate`) doğrulandı. |
-| 6 | Yerel yorum | KABUL | Ağ/izin yok, tıbbi yorum yok; bağımlılık yönü (insights -> coach lib) dikkat gerektirir. |
+| 6 | Yerel yorum | KABUL | Ağ/izin yok, tıbbi yorum yok; yorum `insights` modülünde üretilir. |
 | 7 | N-of-1 deneme | DÜZELTMELİ | Büyük kapsam ve sağlık-iddia riski; ilk sürüm tek sabit kart ile sınırlanmalı, "uykuyu düzeltir" gibi sonuç dili yasak. |
 | 8 | Kişisel normal bandı | KABUL | Kilo/tansiyon/şeker dışlanmış; yalnız adım/kalori/su, 14 gün şartı. |
 
