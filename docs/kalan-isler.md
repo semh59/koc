@@ -39,6 +39,12 @@ Birleşik liste `rd/oncelik.md`; takım raporları öneri numaralarıyla kodla k
 - Kendiliğinden SMS gönderme: `SEND_SMS` Play politikasında kısıtlı (yalnız varsayılan SMS uygulaması ya da onaylı istisna). Bunun yerine mesaj uygulaması numara ve metinle açılır, gönder tuşu kullanıcıda (yapıldı).
 - Aralıklı yürüyüşte adım/dk: faz sınırında adım sayacı farkı ister; sensör eklentisi telefonda denenmeden bağlanmadı.
 
-## 6. Ürün yönü (27 Kasım 2026)
+## 6. Adım doğruluğu çalışması (28 Kasım 2026)
+Araştırma: `reports/Adım sayısı doğruluğu araştırması.md`, notlar `research_notes/Adım sayısı doğruluğu araştırması/`.
+- **Faz 0 yapıldı ve test edildi:** kaynaksız "%5-10 sapma" cümlesi kaldırıldı; yerine yavaş yürüyüş/taşıma koşullu açıklama, "Son veri" satırı, tahmini mesafe/enerji etiketi, 7.000 adım için nötr gözlemsel bağlam ve sensör/Health Connect okuma hataları için uyarı vermeyen nötr durum mesajı eklendi. `scripts/steps-honesty.test.js` önce kırmızı (6 başarısız), sonra yeşil (10 PASS); tam E2E 244/244.
+- **Faz 1 (bekliyor):** Health Connect `aggregate(COUNT_TOTAL)` birincil kaynak, Haziran 2026 SPN atfı ve kaynak/cihaz kimliği — gerçek cihaz doğrulaması olmadan tamamlanmış sayılmaz. `sum`'a geçilmeyecek.
+- **Faz 2-4 (bekliyor):** ekran/widget yeniden düzeni, OEM tanılama, cihaz matrisi ve Bland–Altman ölçümü.
+
+## 7. Ürün yönü (27 Kasım 2026)
 - **Büyük gösterge:** kullanıcı Ayarlar > Görünüm ve erişilebilirlik'ten Bugün ekranındaki büyük halkayı ve ana ekran widget'ındaki öne çıkan sayıyı kalori ya da adım olarak seçer (varsayılan kalori; adım sayarı kapalıysa kalori kalır). Yapıldı.
 - **Adım teknolojileri:** sonraki fazda ekip kurulup sensör doğruluğu, Health Connect verileri, aralıklı yürüyüş/dk geri bildirimi ve OEM cihaz matrisi üzerinde çalışılacak. Bu faz şimdilik kod kapsamı dışındadır; önce gerçek cihaz testi ve ölçüm gerekir.

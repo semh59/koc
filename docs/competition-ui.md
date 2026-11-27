@@ -62,7 +62,7 @@ Dokunma sayıları ölçüldü:
 |---|---|---|---|
 | O | Çubuk grafiğin gün etiketleri tek harf: "C P P S Ç P C C…". Cuma ile Cumartesi ve Pazar ile Pazartesi aynı harfle gösteriliyor. | Hangi günün hangisi olduğu okunmuyor. | "Cu, Ct, Pz, Pt" kısaltmalarını ya da tarih numarasını kullan. |
 | O | Adım halkası mavi (su rengi), Bugün ekranındaki adım çubuğu mor (spor rengi). | Renkler artık bir anlam taşımıyor. | Adıma kendi rengini ver ya da hep aynı rengi kullan. |
-| D | Kaynakla ilgili açıklama iyi ve dürüst ("sapma %5-10"). | Güven veriyor. | Koru. |
+| D | Kaynak açıklaması koşullu ve dürüst: telefon taşınmadığında ve yavaş yürüyüşte eksik olabileceği söyleniyor, mesafe/enerji "tahmini" etiketli, "Son veri" ve nötr sensör durumu gösteriliyor. | Ölçülmemiş "%5-10 sapma" iddiası güveni gereksiz riske atıyordu. | Koru; doğruluk yüzdesi yalnızca gerçek cihaz ölçümü varsa eklenir. |
 
 ### Salon, egzersiz kütüphanesi ve canlı antrenman (`30`–`33c`)
 | Önem | Bulgu | Neden | Düzeltme |

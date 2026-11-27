@@ -1,6 +1,8 @@
 "use strict";
 /* Health Connect: the watch's steps (through Samsung Health) are read. Read only; not added to the phone counter, the larger value of the day wins (setSteps/setHc). */
-let hcToday=null,hcDay="",hcAt=0,hcBusy=false,hcInfo=null,hcAsked=false;
+let hcToday=null,hcDay="",hcAt=0,hcBusy=false,hcInfo=null,hcAsked=false,hcErr="";
+/* Neutral status: an unavailable watch reading is not an error the user caused. */
+const hcStatusText=()=>hcErr?"saat verisine ulaşılamıyor":"";
 const HC_EVERY=60000,HC_RETRY=5000,HC_DAYS=8;
 const HP=()=>plugin("Health");
 /* After midnight yesterday's value must not count as today's (even when the read fails). */
@@ -24,7 +26,7 @@ async function hcSync(force){
     }
     const days=Array.from({length:HC_DAYS},(_,i)=>calOff(-i)),today=days[0];
     const m=(await p.steps({days}))?.days??{};
-    hcAt=Date.now();hcDay=today;let ch=was===false;
+    hcAt=Date.now();hcDay=today;hcErr="";let ch=was===false;
     const idx=new Map();
     for(const e of Log.where(x=>x.type==="steps"&&x.text!=="manual"))if(!idx.has(e.day))idx.set(e.day,e);
     for(const d of days)if(typeof m[d]==="number"&&setHc(d,m[d],idx))ch=true;
@@ -32,7 +34,7 @@ async function hcSync(force){
     if(hcToday!==t){hcToday=t;ch=true}
     if(st.sleep||st.hr){try{if(hcApplyDaily(await p.daily({days}),days))ch=true}catch(e){}}
     if(ch){save();if((tab==="today"||tab==="steps")&&!$("#sheet").classList.contains("on")&&!viewBusy())render();else widgetPush()}
-  }catch(e){}finally{hcBusy=false}
+  }catch(e){hcErr="read"}finally{hcBusy=false}
 }
 /* Sleep (time in bed, on the wake-up day) and daily pulse. A manually entered sleep record is not overwritten by the watch; days deleted by the user (before hcFrom) are not written back. */
 function hcApplyDaily(q,days){
@@ -58,7 +60,7 @@ function hcCard(){
   const need=st.hcOn&&i&&(!i.granted||!i.sleep||!i.hr),miss=i&&[!i.granted&&"adım",!i.sleep&&"uyku",!i.hr&&"nabız"].filter(Boolean).join(", ");
   const body=need?`<p class="hint">Health Connect izni verilmedi: ${miss}.</p><button class="btn" data-hc="perm">İzin ver</button><button class="lnk" data-hc="manage">Health Connect ayarlarını aç</button>`
     :st.hcOn&&i?`<p class="hint">${hcNow()==null?"Health Connect'te bugün için adım yok. Saatin Samsung Health ile eşleşip eşleşmediğine ve Samsung Health > Ayarlar > Health Connect'te adımın açık olduğuna bak.":`Health Connect bugün: ${fint(hcNow())} adım.`}</p>`:"";
-  return `<div class="card"><div class="lbl">Saatten veri</div>${swRow('data-hc="toggle"',st.hcOn,"Saat verilerini al (Health Connect)","Adım, uyku ve nabız Samsung Health üzerinden okunur. Adımda telefon ve saatin büyük olanı alınır, toplanmaz. Uyku süresi yatakta geçen süredir. NeoWell Health Connect'e yazmaz.")}${body}</div>`;
+  return `<div class="card"><div class="lbl">Saatten veri</div>${swRow('data-hc="toggle"',st.hcOn,"Saat verilerini al (Health Connect)","Adım, uyku ve nabız Samsung Health üzerinden okunur. Adımda telefon ve saatin büyük olanı alınır, toplanmaz. Uyku süresi yatakta geçen süredir. NeoWell Health Connect'e yazmaz.")}${body}${hcErr?`<p class="hint">${hcStatusText()}.</p>`:""}</div>`;
 }
 async function hcToggle(el){
   if(!el.checked){S.settings.hcOn=false;hcToday=null;save();render();return}

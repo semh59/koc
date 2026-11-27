@@ -2,7 +2,10 @@
 /* Steps: phone sensor and Health Connect values per day, live counter, the steps report and manual step entries. */
 const SC=()=>plugin("StepCounter");
 /* stepsRead: until the first sensor read at startup finishes, yesterday's steps may not be written yet, so the "counting stopped" card must not show falsely. */
-let stepToday=null,stepSnapAt=0,stepsRead=false;
+let stepToday=null,stepSnapAt=0,stepsRead=false,stepsErr="",stepsAt=0;
+/* Neutral, non-alarming status: a failed read is a missing measurement, not a failure of the user. */
+const stepsStatus=()=>stepsErr?"sensörden veri yok":"";
+const stepsFreshText=()=>{if(stepsErr||!stepsAt)return "Son veri yok";const d=new Date(stepsAt);return `Son veri ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 /* When a day's steps drop to 0 the entry is deleted: a zero-step entry is invalid and would raise the "invalid entry dropped" warning on the next start. */
 function stepZero(e){if(!(e.v>0))Log.remove(x=>x===e)}
 /* One pass over the entries instead of a search per synced day (a year of history was thousands of scans). */
@@ -28,13 +31,13 @@ async function stepsSync(){
   hcSync();
   if(!S.settings.stepsOn||!SC())return;
   try{
-    const r=await SC().read();let ch=!stepsRead;stepsRead=true;
+    const r=await SC().read();stepsErr="";stepsAt=Date.now();let ch=!stepsRead;stepsRead=true;
     if(stepSnapAt!==(+r.snapAt||0)){stepSnapAt=+r.snapAt||0;ch=true}
     const idx=stepIdx();
     for(const d in (r.history||{}))if(dayOk(d)&&setSteps(d,r.history[d],idx))ch=true;
     if(typeof r.steps==="number"){if(stepToday!==r.steps){stepToday=r.steps;ch=true}if(setSteps(calKey(),r.steps,stepIdx()))ch=true}
     if(ch){save();if((tab==="today"||tab==="steps")&&!$("#sheet").classList.contains("on")&&!viewBusy())render();else widgetPush()}
-  }catch{}
+  }catch{stepsErr="sensor"}
 }
 /* Live steps while open: read at a short interval when visible; a new read does not start before the previous one (4 s if the sensor is unresponsive) is done. */
 const STEP_POLL=3000;let stepBusy=false;
@@ -91,7 +94,8 @@ function viewSteps(){
   ${hcCard()}
   ${manualCard}
   ${km==null?`<p class="hint">Mesafe için Ayarlar'dan boyunu gir.</p>`:""}
-  <p class="hint">Kaynak: telefonun adım sensörü. Yalnızca telefonu taşıdığın adımlar sayılır. Çok yavaş yürüyüşte az sayabilir, genelde sapma %5-10 civarıdır. ${S.settings.moveKcalOn?"Enerji ve mesafe yaklaşıktır. Adımlar kalori hedefine eklenmez; Profil'deki ayar açık olduğundan yalnız kayıtlı antrenman ve hareketler eklenir.":"Enerji ve mesafe yaklaşıktır ve günlük kalori hedefine eklenmez: harcama tahmini zaten gerçek kilo değişimine dayanır."} Ortalamalar yalnız adım kaydı olan günlerden hesaplanır.</p>`;
+  <details class="acc"><summary>Hedef hakkında</summary><p class="m0 hint">10.000 adım yaygın bir gelenektir. Gözlemsel çalışmalar 7.000 adım civarından itibaren sağlık faydası gösteriyor; bu bir tedavi önerisi değildir. Hedefini Ayarlar > Profil'den değiştirebilirsin.</p></details>
+  <p class="hint">Kaynak: telefonun adım sensörü${S.settings.hcOn?" ve izin verilmişse saatin":""}. Yalnızca telefonu taşıdığın adımlar sayılır; yavaş yürüyüşte ve telefon taşınmadığında eksik olabilir. Mesafe ve enerji tahminidir. ${stepsFreshText()}${stepsErr?` · ${stepsStatus()}`:""}. ${S.settings.moveKcalOn?"Adımlar kalori hedefine eklenmez; Profil'deki ayar açık olduğundan yalnız kayıtlı antrenman ve hareketler eklenir.":"Günlük kalori hedefine eklenmez: harcama tahmini zaten gerçek kilo değişimine dayanır."} Ortalamalar yalnız adım kaydı olan günlerden hesaplanır.</p>`;
 }
 async function stepsOpen(){
   const p=SC();if(!p)return;
