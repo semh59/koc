@@ -120,6 +120,14 @@ public class NeoWidget extends AppWidgetProvider {
             kcal = num(Math.abs(left));
             unit = left >= 0 ? "kcal kaldı" : "kcal fazla";
         }
+        // The user can make steps the hero figure: the big slot shows steps and calories move to the small line.
+        boolean stepsBig = "steps".equals(o.optString("focus")) && !hide && o.has("steps") && !o.isNull("steps");
+        String secondary = "";
+        if (stepsBig) {
+            if (!"–".equals(kcal) && !kcal.isEmpty()) secondary = kcal + " " + unit;
+            kcal = stepsFresh(o) ? num(o.optLong("steps")) : "–";
+            unit = "adım";
+        }
         // Figures hidden: say so plainly (smaller type, it is a sentence) instead of an empty widget; the buttons still work.
         v.setTextViewTextSize(R.id.nw_kcal, TypedValue.COMPLEX_UNIT_SP, hide ? 20 : 32);
         v.setTextViewText(R.id.nw_kcal, hide ? "Rakamlar gizli" : kcal);
@@ -128,9 +136,11 @@ public class NeoWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.nw_water, hide ? "" : (isToday ? liters(o.optInt("water")) : "–") + " / " + (goal > 0 ? liters(goal) : "–") + " L");
         v.setViewVisibility(R.id.nw_wbar, hide ? View.GONE : View.VISIBLE);
         v.setProgressBar(R.id.nw_wbar, 100, isToday && goal > 0 ? (int) Math.min(100, o.optInt("water") * 100L / goal) : 0, false);
-        boolean steps = !hide && o.has("steps") && !o.isNull("steps");
-        v.setViewVisibility(R.id.nw_steps, steps ? View.VISIBLE : View.GONE);
+        boolean steps = !hide && o.has("steps") && !o.isNull("steps") && !stepsBig;
+        boolean kcalLine = !hide && stepsBig && !secondary.isEmpty();
+        v.setViewVisibility(R.id.nw_steps, steps || kcalLine ? View.VISIBLE : View.GONE);
         if (steps) v.setTextViewText(R.id.nw_steps, (stepsFresh(o) ? num(o.optLong("steps")) : "–") + " adım");
+        else if (kcalLine) v.setTextViewText(R.id.nw_steps, secondary);
         // Ramadan: the app pushes the last imsak and iftar it knew; the remaining time is worked out here, at every refresh, also with the app closed
         // (the pair rolls forward by days, so the line then says "~"). It does not depend on the app day.
         long nowMs = System.currentTimeMillis(), iftarAt = o.optLong("iftarAt");

@@ -91,11 +91,14 @@ function viewToday(){
   /* Every note of the summary card sits in one folded "Ayrıntı" line, so the first screen keeps the rings and the quick chips. */
   const mAdd=moveAdd(t),notesIn=[Habits.ramWaterNote(),lowLog&&kcalCount()&&!st.hideNums?`<p class="pt-2 hint">Bugün az yemek kayıtlı; kayıtlar tamamlanınca kalanı gösteririm.</p>`:"",...st.hideNums?[]:[macro,caff,macroNote,fiber,micro,rangeNote,kgl>0&&kcalCount()?`<p class="pt-2 hint"><button class="lnk" data-act="goalhow">Hedefin nasıl hesaplandı?</button></p>`:"",mAdd&&kcalCount()?`<p class="pt-2 hint">Hedefe hareketten +${mAdd} kcal eklendi (kayıtlı antrenman ve yürüyüşün yarısı, tahmindir).</p>`:""]].join("");
   const notes=notesIn?`<details class="acc" ${keepOpen("tnotes")}><summary>Ayrıntı</summary>${notesIn}</details>`:"";
-  /* Summary card: big calorie ring and the remainder; water, sport and steps in small rings; macros below. */
+  /* Summary card: the chosen metric is the big ring; the others stay small. Default "kcal" keeps the old layout. */
+  const kcalArgs=[st.hideNums?0:kcP,"var(--kcal)",kcC,"Kalori",st.hideNums?"sayılar gizli":kgl>0?kcalCount()?`${Math.round(kc)} / ${kgl} kcal`:`${Math.round(kc)} kcal`:"hedef yok",kcU];
+  const kcalVal=st.hideNums?"":kgl>0&&kcalCount()?`${kcC} ${kcU}, ${Math.round(kc)} / ${kgl} kcal`:`${kcC} ${kcU}`;
+  const stepMode=st.todayBig==="steps"&&sOn;
   const rings=`<div class="card"><div class="rings">
-    ${rb("kcal","Kalori",ring(st.hideNums?0:kcP,"var(--kcal)",kcC,"Kalori",st.hideNums?"sayılar gizli":kgl>0?kcalCount()?`${Math.round(kc)} / ${kgl} kcal`:`${Math.round(kc)} kcal`:"hedef yok",kcU,"main"),st.hideNums?"":kgl>0&&kcalCount()?`${kcC} ${kcU}, ${Math.round(kc)} / ${kgl} kcal`:`${kcC} ${kcU}`)}
+    ${stepMode?stepCard("main"):rb("kcal","Kalori",ring(...kcalArgs,"main"),kcalVal)}
     <div class="rmini">${rb("water","Su",ring(water/sh,"var(--water)",waterC||wrT,"Su",`${fmt(water/1000,1)} / ${fmt(sh/1000,1)} L${fasting?", oruç saatinde":""}`,waterU,"mini"+(waterC?" done":"")),`${waterC?"hedef tamam":`${wrT} ${waterU}`}, ${fmt(water/1000,1)} / ${fmt(sh/1000,1)} L`)}
-    ${rb("exercise","Spor",ring(sw/sg,"var(--exercise)",spC||spLeft,"Spor",`${Math.round(sw)} / ${sg} dk`,spU,"mini"+(spC?" done":"")),`${spC?"hedef tamam":`${spLeft} ${spU}`}, ${Math.round(sw)} / ${sg} dk`)}${sOn?stepCard():""}</div>
+    ${rb("exercise","Spor",ring(sw/sg,"var(--exercise)",spC||spLeft,"Spor",`${Math.round(sw)} / ${sg} dk`,spU,"mini"+(spC?" done":"")),`${spC?"hedef tamam":`${spLeft} ${spU}`}, ${Math.round(sw)} / ${sg} dk`)}${stepMode?rb("kcal","Kalori",ring(...kcalArgs,"mini"),kcalVal):sOn?stepCard():""}</div>
   </div>${notes}${daySum()}</div>`;
   /* The chips sit in a fixed three-column grid, so a thumb never lands on another chip: a value on a chip, or a walk in progress, changes its text, not its place; the drink type sits right beside the water chip. */
   const chip=([k,a,ic,l,al])=>`<button class="chip${a.startsWith("data-act")?" act":""}" data-chip="${k}" ${a}${al?` aria-label="${al}"`:""}>${Icons.svg(ic)} ${l}</button>`;
@@ -244,7 +247,7 @@ function viewSettings(){
       data:storeMsg()?storeMsg()[0]:st.lastBackup?"Son yedek "+fd(st.lastBackup):"Henüz yedek dosyası yok",about:appVer?"Sürüm "+appVer:"Sürüm, kaynaklar ve tıbbi uyarı"};
     const grp=(g,ks)=>`<h2 class="grp">${g}</h2><div class="card">${SETTINGS_TABS.filter(([k])=>ks.includes(k)).map(([k,t,ic])=>navRow(`data-tab="settings-${k}"`,ic,t,esc(d[k]))).join("")}</div>`;
     return `${grp("Kişisel",["profile","reminders"])}${grp("Modüller",["modules"])}
-    <h2 class="grp">Görünüm ve erişilebilirlik</h2><div class="card"><div class="lbl" id="thml">Tema</div>${segb("thm",[["","Sistem"],["light","Açık"],["dark","Koyu"]],st.theme).replace('role="group"','role="group" aria-labelledby="thml"')}${swHelp("data-comfy",st.comfy,"Büyük yazı ve düğmeler","","hlpcf","Yazıları ve düğmeleri büyütür. Telefonun yazı boyutu ayarı da ayrıca çalışır.")}${swRow("data-hs",st.hideStreak,"Seriyi gizle","Bugün'deki gün sayısını ve adım serisini kaldırır")}${swRow("data-hn",st.hideNums,"Sayıları gizle","Bugün'de ve Trend'de kilo, kalori, besin, adım, tansiyon ve şeker rakamları görünmez; Trend'de dokunarak gösterirsin")}</div>
+    <h2 class="grp">Görünüm ve erişilebilirlik</h2><div class="card"><div class="lbl" id="thml">Tema</div>${segb("thm",[["","Sistem"],["light","Açık"],["dark","Koyu"]],st.theme).replace('role="group"','role="group" aria-labelledby="thml"')}<div class="lbl" id="bigrl">Büyük gösterge</div>${segb("bigr",[["kcal","Kalori"],["steps","Adım"]],st.todayBig).replace('role="group"','role="group" aria-labelledby="bigrl"')}<p class="hint">Bugün ekranındaki büyük halkayı ve ana ekran widget'ındaki öne çıkan sayıyı seçer. Adım sayarı kapalıysa kalori gösterilir.</p>${swHelp("data-comfy",st.comfy,"Büyük yazı ve düğmeler","","hlpcf","Yazıları ve düğmeleri büyütür. Telefonun yazı boyutu ayarı da ayrıca çalışır.")}${swRow("data-hs",st.hideStreak,"Seriyi gizle","Bugün'deki gün sayısını ve adım serisini kaldırır")}${swRow("data-hn",st.hideNums,"Sayıları gizle","Bugün'de ve Trend'de kilo, kalori, besin, adım, tansiyon ve şeker rakamları görünmez; Trend'de dokunarak gösterirsin")}</div>
     ${isNative()?`<h2 class="grp">Telefon</h2><div class="card">${navRow('data-pm="open"',"bell","İzinler",pmMissing().length?`${pmMissing().length} eksik: ${esc(pmMissing().map(i=>i.t).join(", "))}`:"Bildirim, alarm, adım ve pil ayarları")}</div>`:""}
     ${grp("Veri ve uygulama",["data","about"])}`;
   }
@@ -340,7 +343,7 @@ let widgetLast="";
 /* The null values are intentional: the Java side shows "no goal" / hides steps when the key exists but is null, and "–" when the key is missing. */
 function widgetPush(){
   if(!WG())return;
-  const t=dayKey(),st=S.settings,d={day:t,ds:st.dayStart|0,water:sum("water",t,t),waterGoal:st.waterMl,glass:st.glass,...widgetKcal(t),steps:st.stepsOn||st.hcOn?stepsShown():null,...(st.lockOn||st.widgetHide)&&{hide:true,why:st.lockOn?"lock":"set"}},fw=Habits.fastWindow();
+  const t=dayKey(),st=S.settings,d={day:t,ds:st.dayStart|0,water:sum("water",t,t),waterGoal:st.waterMl,glass:st.glass,focus:st.todayBig==="steps"?"steps":"kcal",...widgetKcal(t),steps:st.stepsOn||st.hcOn?stepsShown():null,...(st.lockOn||st.widgetHide)&&{hide:true,why:st.lockOn?"lock":"set"}},fw=Habits.fastWindow();
   if(fw){d.imsakAt=fw[0];d.iftarAt=fw[1]}
   const j=JSON.stringify(d);if(j===widgetLast)return;
   widgetLast=j;try{WG().update(d).catch(()=>{})}catch{}

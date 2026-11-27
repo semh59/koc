@@ -28,6 +28,21 @@ test.describe("Today",()=>{
     expect(s.y).toBeLessThan(m.y+m.height);
   });
 
+  test("the user can make steps the big ring and switch back",async({app,page})=>{
+    await app.open({seed:state({kcal:2000,stepsOn:true,stepGoal:8000},{entries:[entry("steps",4321,"manual")]}),native:{}});
+    await expect(page.locator(".rings>.rbtn .rl")).toHaveText("Kalori");
+    await app.go("settings");
+    await page.click('[data-bigr="steps"]');
+    await app.go("today");
+    await expect(page.locator(".rings>.rbtn")).toHaveAttribute("data-tab","steps");
+    await expect(page.locator(".rings>.rbtn .rl")).toHaveText("Adım");
+    await expect(page.locator(".rmini .rl",{hasText:"Kalori"})).toBeVisible();
+    await app.go("settings");
+    await page.click('[data-bigr="kcal"]');
+    await app.go("today");
+    await expect(page.locator(".rings>.rbtn .rl")).toHaveText("Kalori");
+  });
+
   test("quick chips: three per row, each at least 48 px, no clipped label",async({app,page})=>{
     await app.open({seed:state()});
     const r=await page.$$eval(".qa .chip",cs=>cs.map(c=>{const b=c.getBoundingClientRect();return {top:Math.round(b.top),h:b.height,clip:c.scrollWidth>c.clientWidth}}));

@@ -52,10 +52,10 @@ function goSteps(){
   if(!(n>=1&&n<=100000))return toast("Adımı 1 ile 100.000 arasında yaz");
   const e=add("steps",n,"manual",fday());closeSheet();render();toast(`${fint(n)} adım eklendi`,e.id);
 }
-function stepCard(){
+function stepCard(cls="mini"){
   const g=S.settings.stepGoal,sh=stepsShown(),n=sh==null?null:Math.round(sh),ok=n!=null&&n>=g;
-  if(S.settings.hideNums)return `<button class="rbtn" data-tab="steps" aria-label="Adım raporunu aç">${ring(0,"var(--prim)","•••","Adım","sayılar gizli","","mini")}</button>`;
-  return `<button class="rbtn" data-tab="steps" aria-label="Adım${n==null?"":`: ${ok?"hedef tamam":`${fint(g-n)} adım kaldı`}, ${fint(n)} / ${fint(g)}`}, raporu aç">${ring((n??0)/g,"var(--prim)",n==null?"–":ok?"✓":fint(g-n),"Adım",`${n==null?"–":fint(n)} / ${fint(g)}`,ok?"Hedef tamam":n==null?"veri yok":"adım kaldı","mini"+(ok?" done":""))}</button>`;
+  if(S.settings.hideNums)return `<button class="rbtn" data-tab="steps" aria-label="Adım raporunu aç">${ring(0,"var(--prim)","•••","Adım","sayılar gizli","",cls)}</button>`;
+  return `<button class="rbtn" data-tab="steps" aria-label="Adım${n==null?"":`: ${ok?"hedef tamam":`${fint(g-n)} adım kaldı`}, ${fint(n)} / ${fint(g)}`}, raporu aç">${ring((n??0)/g,"var(--prim)",n==null?"–":ok?"✓":fint(g-n),"Adım",`${n==null?"–":fint(n)} / ${fint(g)}`,ok?"Hedef tamam":n==null?"veri yok":"adım kaldı",cls+(ok?" done":""))}</button>`;
 }
 let stepRange=14;
 function viewSteps(){

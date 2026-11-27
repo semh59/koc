@@ -1,6 +1,6 @@
 /* ---------- events ---------- */
 document.addEventListener("click",ev=>{
-  const el=ev.target.closest("[data-tab],[data-act],[data-del],[data-go],[data-range],[data-rc],[data-fv],[data-fva],[data-fvd],[data-tp],[data-tpd],[data-sp],[data-lo],[data-kd],[data-g],[data-sex],[data-actl],[data-thm],[data-food],[data-fadd],[data-fp],[data-ml],[data-edit],[data-waterall],[data-shx],[data-fvoice]");
+  const el=ev.target.closest("[data-tab],[data-act],[data-del],[data-go],[data-range],[data-rc],[data-fv],[data-fva],[data-fvd],[data-tp],[data-tpd],[data-sp],[data-lo],[data-kd],[data-g],[data-sex],[data-actl],[data-thm],[data-bigr],[data-food],[data-fadd],[data-fp],[data-ml],[data-edit],[data-waterall],[data-shx],[data-fvoice]");
   if(ev.target.id==="scrim"){
     const typed=[...document.querySelectorAll("#sheet input,#sheet textarea")].some(e=>!e.readOnly&&!["search","checkbox","file"].includes(e.type)&&e.value!==e.defaultValue);
     if(!typed)return closeSheet();
@@ -15,6 +15,7 @@ document.addEventListener("click",ev=>{
   if(d.sex!==undefined){S.settings.sex=d.sex;save();render();return}
   if(d.actl!==undefined){S.settings.act=+d.actl;save();render();return}
   if(d.thm!==undefined){S.settings.theme=d.thm;save();render();return}
+  if(d.bigr!==undefined){S.settings.todayBig=d.bigr;save();render();return}
   if(d.range){range=+d.range;render();return}
   if(d.kd){weightStep(+d.kd);return}
   if(d.lo){logOff=Math.max(0,Math.min(hgOldest(),logOff+(+d.lo)));render();return}
@@ -122,7 +123,7 @@ if(DH())DH().info().then(r=>{oem=String(r.manufacturer||"");render()},()=>{});
 if(isNative())pmRefresh();
 try{const P=window.Capacitor?.Plugins||{};console.log("NW-DIAG "+["LocalNotifications","Share","Filesystem","App","KeyVault","DeviceHelp","BarcodeScanner","StepCounter","Ocr","Motion","Speech","Widget","BackupFolder","MedWake","Health"].map(n=>n+"="+typeof P[n]).join(" "))}catch{}
 /* Native key-vault self-test: the backup password is stored through this same plugin. */
-try{const kv=KV();if(!kv)console.log("NW-VAULT fail");else kv.encrypt({text:"nw-vault-test"}).then(r=>kv.decrypt({data:r.data})).then(r=>console.log("NW-VAULT "+(r.text==="nw-vault-test"?"ok":"fail"))).catch(()=>console.log("NW-VAULT fail"))}catch{console.log("NW-VAULT fail")}
+try{const kv=KV();if(kv)kv.encrypt({text:"nw-vault-test"}).then(r=>kv.decrypt({data:r.data})).then(r=>console.log("NW-VAULT "+(r.text==="nw-vault-test"?"ok":"fail"))).catch(()=>console.log("NW-VAULT fail"))}catch{}
 /* Once a minute Today redraws when the dose or measurement rows changed (a dose time came, or a row was cleared elsewhere). The screen is not touched while a sheet is open or the user is typing. */
 let todoSig="";
 function todoTick(){

@@ -6,7 +6,7 @@ Kişisel diyet, spor ve sağlık günlüğü.
 
 Hesapsız, reklamsız, kayıtları sadece senin telefonunda duran Android uygulaması (Android 7 / API 24 ve üstü). Çekirdek özellikler internetsiz çalışır; barkod araması internet ister. Alt menüde dört sabit sekme var: Bugün, Salon, Trend, Daha fazla.
 
-- **Bugün:** kalan kalori ve su halkaları, hızlı kayıt (su, yemek, kilo, spor, not), uyku, ruh hali, oruç, vücut ölçüleri, bekleyen işler listesi.
+- **Bugün:** kalan kalori ve su halkaları (büyük göstergeyi Ayarlar > Görünüm'den kalori ya da adım olarak seçebilirsin; aynı tercih widget'ı da etkiler), hızlı kayıt (su, yemek, kilo, spor, not), uyku, ruh hali, oruç, vücut ölçüleri, bekleyen işler listesi.
 - **Yemek:** 700'den fazla Türk yemeği ve besin, barkod, etiket fotoğrafından okuma, kendi besinin, tarifin, favorin ve öğün şablonların.
 - **Salon:** set, tekrar ve ağırlık takibi, rekorlar, bir sonraki antrenman için ağırlık önerisi, 324 hareketlik kütüphane, hazır programlar, şablonlar, sesli rehberli antrenman.
 - **Trend:** kilo trendi, gerçek verinden harcama ve kalori hedefi önerisi, haftalık rapor, PDF ve CSV dışa aktarma.
