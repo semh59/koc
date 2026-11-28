@@ -335,8 +335,8 @@ function gNext(w){
   for(let ei=0;ei<w.ex.length;ei++){const si=w.ex[ei].sets.findIndex(s=>!s.done);if(si>=0)return {ei,si}}
   return null;
 }
-/* The same-position working set of the previous session; a warm-up set has no counterpart. */
-const gPrevSet=(w,x,si,prev=gHistory(x.id,w.t0)[0])=>!x.sets[si].w&&prev&&(prev.sets[x.sets.slice(0,si).filter(t=>!t.w).length]||prev.sets[prev.sets.length-1]);
+/* The same-position working set of the previous session; a warm-up set has no counterpart. An extra set has no counterpart either: the "Önceki" column shows "–" and no panel may offer the last set as if it were one. */
+const gPrevSet=(w,x,si,prev=gHistory(x.id,w.t0)[0])=>!x.sets[si].w&&prev?prev.sets[x.sets.slice(0,si).filter(t=>!t.w).length]:null;
 /* Template preview: the sets that starting will create (gAddEx), one target per exercise. */
 function gTplPreview(id){
   const t=S.templates.find(x=>x.id===id);if(!t)return;
@@ -414,6 +414,7 @@ function gTick(){
   else{
     if(restEnd&&!r.hidden)gVib([200,100,200]);
     // 9002 is not cancelled here: a cancel also removes an already delivered notification, and a late background tick would remove it before the user sees it.
+    if(w.rest){delete w.rest;save()} // the timer ended: do not keep a stale end in the saved workout for a restart
     r.hidden=true;restEnd=0;
   }
 }
@@ -528,7 +529,7 @@ function gEditSave(id){
   if(!dayOk(day)||day>dayKey())return ferr("gwerr","Geçerli bir gün seç, gelecek günler olmaz");
   if(!gWe.ex.length)return ferr("gwerr","En az bir egzersiz kalmalı. Hepsini atmak için Antrenmanı sil");
   const ent=Log.find(e=>e.wid===w.id);
-  const snap=()=>({w:{ex:w.ex,name:w.name,day:w.day,t0:w.t0,t1:w.t1},e:ent&&{day:ent.day,text:ent.text,kcal:ent.kcal}});
+  const snap=()=>({w:{ex:structuredClone(w.ex),name:w.name,day:w.day,t0:w.t0,t1:w.t1},e:ent&&structuredClone({day:ent.day,text:ent.text,kcal:ent.kcal})});
   const put=o=>{Object.assign(w,o.w);if(ent){Object.assign(ent,o.e);if(o.e.kcal==null)delete ent.kcal}};
   const before=snap();
   w.ex=gWe.ex;w.name=name;

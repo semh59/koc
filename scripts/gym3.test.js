@@ -162,5 +162,22 @@ const {boot,flush,www,quota}=require("./html");
     ok("RPE row: the previous value reads 'Önceki: …' under the boxes",/^Önceki: /.test(q(".srow.r .sp").textContent),q(".srow.r .sp").textContent);
     ev("S.settings.rpeOn=false;render()");
   }
+  { // review fixes: no false "Önceki" set, no stale rest in the workout, cloned edit snapshot
+    fresh("S.workouts=[{id:1,day:keyOff(-3),t0:Date.now()-3*864e5,t1:Date.now()-3*864e5+9e5,name:'Eski',ex:[{id:'bench',sets:[{kg:60,reps:8,done:true},{kg:60,reps:8,done:true}]}]}];gStart(null);gActive().ex.push({id:'bench',note:'',sets:[{kg:null,reps:null,done:false},{kg:null,reps:null,done:false},{kg:null,reps:null,done:false}]});render()");
+    const prev=()=>ev("gPrevSet(gActive(),gActive().ex[0],2)");
+    ok("an extra set has no previous-session counterpart, matching the Önceki column",prev()==null&&qa(".ex .srow .sp")[2]?.textContent==="–"&&ev("gPrevSet(gActive(),gActive().ex[0],0).kg")===60,[prev(),qa(".ex .srow .sp")[2]?.textContent]);
+    const nLog=lnLog.length;
+    ev("gRestSet(Date.now()+30000,'Sıradaki: bench')");
+    ok("a running rest timer is stored on the workout",ev("!!gActive().rest"));
+    ev("restEnd=Date.now()-1;gTick()");
+    ok("an expired timer is cleared from the stored workout without cancelling notification 9002",q("#grest").hidden&&ev("!gActive().rest")&&!lnLog.slice(nLog).some(l=>l[0]==="c"&&l[1].includes(9002)),[q("#grest").hidden,ev("!!gActive().rest"),lnLog.slice(nLog)]);
+    fresh("gStart(null);gAddEx(gActive(),'bench');gActive().ex[0].sets[0].kg=60;gActive().ex[0].sets[0].reps=8;gActive().ex[0].sets[0].done=true;gFinishSave(gActive())");
+    const wid=ev("S.workouts[0].id");
+    ev(`gEditSheet(${wid})`);q("#gwn").value="Yeni ad";ev(`gClick('wsave:${wid}')`);
+    ok("the workout edit applies the new name",ev("S.workouts[0].name")==="Yeni ad");
+    q("#tundo").click();
+    ok("undo restores the original name and exercises",ev("S.workouts[0].name")==="Antrenman"&&ev("S.workouts[0].ex.length")===1);
+    ok("the edit undo snapshot clones the exercise array",/ex:structuredClone\(w\.ex\)/.test(src));
+  }
   finish();
 })();

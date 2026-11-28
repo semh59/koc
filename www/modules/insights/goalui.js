@@ -8,9 +8,10 @@ function goalSug(){
   const tdee=ready?Algo.adaptiveTdee({weights:w,intake,profile:p}).tdee:0,bmr=ready?Algo.bmrMifflin(p):0;
   return GoalLib.suggest({w,kcal:st.kcal,tdee,bmr,ri:riskInput(trendKg),intake,today:dayKey(),at:st.goalSugAt});
 }
-function goalCard(){
+function goalCard(mask=false){
   const g=goalSug();if(!g)return "";
-  return `<div class="card gsug"><h3 class="m0">Kalori hedefini ayarlayalım mı?</h3><p class="hint">Kilon haftada ${fmtS(g.slope,2)} kg değişiyor, hedef hızın ${fmtS(g.rate,2)} kg. Günlük hedefi ${S.settings.kcal} kcal yerine ${g.kcal} kcal (${g.delta>0?"+":"−"}${Math.abs(g.delta)}) yapmayı öneriyorum. Sen onaylamadan değişmez.</p>
+  const why=mask?"Sayılar gizli. Hedef önerisini görmek için Trend'de \"Sayıları göster\"e dokun.":`Kilon haftada ${fmtS(g.slope,2)} kg değişiyor, hedef hızın ${fmtS(g.rate,2)} kg. Günlük hedefi ${S.settings.kcal} kcal yerine ${g.kcal} kcal (${g.delta>0?"+":"−"}${Math.abs(g.delta)}) yapmayı öneriyorum. Sen onaylamadan değişmez.`;
+  return `<div class="card gsug"><h3 class="m0">Kalori hedefini ayarlayalım mı?</h3><p class="hint">${why}</p>
   <div class="two"><button class="btn" data-gs="ok">Uygula</button><button class="btn ghost" data-gs="no">Şimdi değil</button></div></div>`;
 }
 document.addEventListener("click",ev=>{
