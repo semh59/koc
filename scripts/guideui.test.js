@@ -12,6 +12,12 @@ boot(w=>{Object.defineProperty(w,"crypto",{value:require("node:crypto").webcrypt
   ev("S=structuredClone(DEF);S.settings.obDone=true;S.gid=50;tab='gym';render()");
 
   {
+    ev("S.workouts=[{id:99,day:dayKey(),t0:Date.now(),t1:null,name:'Açık',ex:[]}];gdStart('f:tabata4')");
+    ok("an open manual workout blocks a guided start, so saving cannot create a second session",q("#guide").hidden&&ev("S.workouts.length")===1&&/açık antrenmanı/.test(q("#tmsg").textContent),q("#tmsg").textContent);
+    ev("S.workouts=[];gd=null");
+  }
+
+  {
     ok("settings: voice prompts and vibration default to on, a missing field means on, an explicit off is kept",ev("DEF.settings.gdVoice&&DEF.settings.gdVib")&&ev("cleanSettings({kcal:1800}).gdVoice&&cleanSettings({kcal:1800}).gdVib")&&ev("cleanSettings({gdVoice:false,gdVib:false}).gdVoice")===false&&ev("cleanSettings({gdVoice:false,gdVib:false}).gdVib")===false);
     ev("tab='settings-modules';render()");const v=q("[data-gdv]"),b=q("[data-gdb]");
     ok("Settings > Gym: the \"voice prompts in guided mode\" and vibration switches",v&&b&&v.checked&&b.checked&&v.closest("label").textContent.includes("Rehberli modda sesli komut"));

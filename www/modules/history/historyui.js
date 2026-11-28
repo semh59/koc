@@ -7,6 +7,18 @@ const hgIndex=()=>HistoryLib.index(S,d=>dayAt(d.getTime())); // one pass, a few 
 const HG_ICON={food:"Yemek",water:"Su",exercise:"Spor",weight:"Kilo"};
 const hgMon=ym=>`${MONTHS[+ym.slice(5,7)-1]} ${ym.slice(0,4)}`;
 const hgDaysAgo=k=>Algo.dayNum(dayKey())-Algo.dayNum(k);
+/* hideNums covers History and Day as well, like Today and Trend. Search text embeds numbers (kcal, ml, kg), so mask those too. */
+const hgNum=v=>S.settings.hideNums&&v!=null?"•••":v==null?"–":v;
+const hgTxt=v=>S.settings.hideNums?String(v==null?"":v).replace(/\d+(?:[.,]\d+)?/g,"•••"):v;
+function hgExport(){
+  const q=hg.q.trim();
+  if(foldTr(q).trim().length<HistoryLib.MIN_QUERY)return toast(`Aramak için en az ${HistoryLib.MIN_QUERY} harf yaz`);
+  const r=HistoryLib.search(S,q,0,w=>gNames(w,50),hg);
+  if(!r.total)return toast("Paylaşılacak kayıt yok");
+  const cell=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+  const rows=[["gün","saat","tür","açıklama","ayrıntı"],...r.items.map(x=>[x.day,x.time||"",x.kind,x.text||"",x.sub||""])];
+  shareFile(`neowell-arama-${dayKey()}.csv`,"Geçmiş arama sonuçları","text/csv; charset=utf-8",rows.map(row=>row.map(cell).join(",")).join("\r\n"),true);
+}
 
 function hgCal(idx){
   const today=dayKey(),ym=hg.ym||today.slice(0,7),y=+ym.slice(0,4),m=+ym.slice(5,7);
@@ -31,8 +43,8 @@ function hgMonthCard(idx,ym){
   const s=HistoryLib.month(idx,ym),st=[];
   const t=(k,v)=>`<div class="stat"><div class="k">${k}</div><div class="v num">${v}</div></div>`;
   if(!s.days)return `<div class="card"><p class="mut sm">${hgMon(ym)}: kayıt yok.</p></div>`;
-  st.push(t("Kayıt günü",s.days),t("Ort. kalori",s.kcalAvg!=null?fint(s.kcalAvg):"–"),t("Ort. su",s.waterAvg!=null?fmt(s.waterAvg/1000,1)+" L":"–"),t("Spor",`${Math.round(s.exercise)} dk`+(s.wo?`, ${s.wo} antr.`:"")),t("Ort. adım",s.stepsAvg!=null?fint(s.stepsAvg):"–"),
-    t("Kilo",s.weightN===2?`${dw(s.weightFirst)} → ${dw(s.weightLast)} ${wlab()}`:s.weightN===1?`${dw(s.weightLast)} ${wlab()}`:"–"));
+  st.push(t("Kayıt günü",hgNum(s.days)),t("Ort. kalori",hgNum(s.kcalAvg!=null?fint(s.kcalAvg):null)),t("Ort. su",hgNum(s.waterAvg!=null?fmt(s.waterAvg/1000,1)+" L":null)),t("Spor",hgNum(`${Math.round(s.exercise)} dk`+(s.wo?`, ${s.wo} antr.`:""))),t("Ort. adım",hgNum(s.stepsAvg!=null?fint(s.stepsAvg):null)),
+    t("Kilo",hgNum(s.weightN===2?`${dw(s.weightFirst)} → ${dw(s.weightLast)} ${wlab()}`:s.weightN===1?`${dw(s.weightLast)} ${wlab()}`:null)));
   const NL={kcal:"kalori",water:"su",steps:"adım"},nm=HistoryLib.normal(idx,ym);
   const odd=Object.entries(nm).flatMap(([k,b])=>[b.low.length?`${NL[k]}: ${b.low.length} gün düşük`:"",b.high.length?`${NL[k]}: ${b.high.length} gün yüksek`:""]).filter(Boolean);
   return `<div class="card"><div class="lbl">${hgMon(ym)}</div><div class="stats hgs">${st.join("")}</div><p class="hint">Ortalamalar yalnız o veriyi girdiğin günler üzerinden; kalori için 800 kcal üstü kayıtlı günler.</p>${odd.length?`<p class="hint">Kendi ortancandan belirgin farklı günler (son 8 hafta): ${odd.join("; ")}. Yalnız bir karşılaştırmadır.</p>`:""}</div>`;
@@ -43,7 +55,7 @@ function hgMonths(idx){
   let y="";
   return ms.map(s=>{
     const h=s.ym.slice(0,4)!==y?`<div class="lbl">${s.ym.slice(0,4)}</div>`:"";y=s.ym.slice(0,4);
-    const bits=[`${s.days} gün`,s.kcalAvg!=null?`${fint(s.kcalAvg)} kcal ort.`:"",s.exercise?`${Math.round(s.exercise)} dk spor`:"",s.weightN===2?`${dw(s.weightFirst)} → ${dw(s.weightLast)} ${wlab()}`:""].filter(Boolean).join(" · ");
+    const bits=hgTxt([`${s.days} gün`,s.kcalAvg!=null?`${fint(s.kcalAvg)} kcal ort.`:"",s.exercise?`${Math.round(s.exercise)} dk spor`:"",s.weightN===2?`${dw(s.weightFirst)} → ${dw(s.weightLast)} ${wlab()}`:""].filter(Boolean).join(" · "));
     return `${h}<button class="rrow" data-hg="ym:${s.ym}"><span class="grow tx"><b>${MONTHS[+s.ym.slice(5,7)-1]}</b><span class="mut sm num">${bits}</span></span></button>`;
   }).join("");
 }
@@ -53,7 +65,7 @@ function hgResults(){
   if(hg.from&&hg.to&&hg.from>hg.to)return `<p class="ferr" role="alert">Başlangıç günü, bitiş gününden sonra olamaz. Tarihleri düzelt.</p>`;
   const r=HistoryLib.search(S,q,HistoryLib.SEARCH_MAX,w=>gNames(w,50),hg);
   if(!r.total)return emptyCard("note","",`"${esc(q)}" için kayıt bulunamadı.`);
-  return `<p class="hint" role="status">${r.total} kayıt, ${r.days} günde${r.total>r.items.length?` (ilk ${r.items.length} gösteriliyor)`:""}.</p>`+r.items.map(x=>`<button class="rrow" data-hg="day:${x.day}"><span class="num mut">${fd(x.day)}</span><span class="grow tx"><b>${esc(x.text||x.kind)}</b><span class="mut sm">${x.kind}${x.sub?` · ${esc(x.sub)}`:""}</span></span></button>`).join("");
+  return `<p class="hint" role="status">${r.total} kayıt, ${r.days} günde${r.total>r.items.length?` (ilk ${r.items.length} gösteriliyor)`:""}.</p>`+r.items.map(x=>`<button class="rrow" data-hg="day:${x.day}"><span class="num mut">${fd(x.day)}</span><span class="grow tx"><b>${hgTxt(esc(x.text||x.kind))}</b><span class="mut sm">${x.kind}${x.sub?` · ${hgTxt(esc(x.sub))}`:""}</span></span></button>`).join("")+`<button class="lnk" data-hg="export">Tüm sonuçları dışa aktar (${r.total})</button>`;
 }
 function viewHistory(){
   const seg=`<div class="seg" role="group" aria-label="Geçmiş görünümü">${[["cal","Takvim"],["months","Aylar"],["search","Ara"]].map(([k,l])=>`<button data-hg="seg:${k}" aria-pressed="${hg.seg===k}">${l}</button>`).join("")}</div>`;
@@ -77,8 +89,8 @@ function viewDay(){
   const name=`${today?"Bugün, ":logOff===1?"Dün, ":""}${fd(k)}, ${hgDay(k)}`;
   const addBar=`<div class="qa"><button class="chip" data-hg="add:food">${Icons.svg("food")} Yemek</button><button class="chip" data-hg="add:water">${Icons.svg("water")} +${S.settings.glass} ml</button><button class="chip" data-hg="add:weight">${Icons.svg("weight")} Kilo</button><button class="chip" data-hg="add:exercise">${Icons.svg("exercise")} Spor</button><button class="chip" data-hg="add:note">${Icons.svg("note")} Not</button></div>`;
   const empty=!items.length&&!oth.rows&&!oth.wo;
-  const tiles=!empty?`<div class="stats hgs"><div class="stat"><div class="k">Kalori</div><div class="v num">${fint(kcal)}</div></div><div class="stat"><div class="k">Su</div><div class="v num">${dl.waterTotal<1000?Math.round(dl.waterTotal)+" ml":fmt(dl.waterTotal/1000,1)+" L"}</div></div><div class="stat"><div class="k">Spor</div><div class="v num">${Math.round(sum("exercise",k,k))} dk</div></div></div>`:"";
-  const FOC={kcal:["Kalori",k=>sum("food",k,k),"var(--kcal)",kcalGoal(dayKey()),"kcal",Math.round],water:["Su",k=>sum("water",k,k),"var(--water)",S.settings.waterMl,"L",x=>fmt(x/1000,1)],exercise:["Spor",k=>sum("exercise",k,k),"var(--exercise)",sportDay(),"dk",Math.round]}[hg.focus];
+  const tiles=!empty?`<div class="stats hgs"><div class="stat"><div class="k">Kalori</div><div class="v num">${hgNum(fint(kcal))}</div></div><div class="stat"><div class="k">Su</div><div class="v num">${hgNum(dl.waterTotal<1000?Math.round(dl.waterTotal)+" ml":fmt(dl.waterTotal/1000,1)+" L")}</div></div><div class="stat"><div class="k">Spor</div><div class="v num">${hgNum(Math.round(sum("exercise",k,k))+" dk")}</div></div></div>`:"";
+  const FOC={kcal:["Kalori",k=>sum("food",k,k),"var(--kcal)",kcalGoal(k),"kcal",Math.round],water:["Su",k=>sum("water",k,k),"var(--water)",S.settings.waterMl,"L",x=>fmt(x/1000,1)],exercise:["Spor",k=>sum("exercise",k,k),"var(--exercise)",sportDay(),"dk",Math.round]}[hg.focus];
   const focus=FOC?`<div class="card">${miniBars(14,FOC[1],FOC[2],FOC[3],FOC[0]+" · son 14 gün",FOC[4],FOC[5])}<button class="lnk" data-tab="history">Tüm geçmiş ve takvim</button></div>`:"";
   return `${focus}<div class="card">${dayNav("lo",name,today)}${tiles}${addBar}</div>
     ${late?`<div class="card todo">${late}</div>`:""}${empty?emptyCard("note","Bu güne ait kayıt yok","Yukarıdan ekleyebilirsin; unuttuğun bir günü de tamamlayabilirsin."):`<div class="card">${log}${items.some(e=>e.type==="food")?`<button class="lnk" data-act="cp:day">Bu günü başka güne kopyala</button><button class="lnk" data-act="tplnew">Bu günün yemeklerinden şablon yap</button>`:""}</div>`}
@@ -99,6 +111,7 @@ document.addEventListener("click",ev=>{
   if(a==="now"){hg.ym=dayKey().slice(0,7);render();return}
   if(a==="ym"){hg.ym=p;hg.seg="cal";render();window.scrollTo(0,0);return}
   if(a==="day"){hgGoDay(p);return}
+  if(a==="export"){hgExport();return}
   if(a==="add"){
     if(p==="food")sheetFood();else if(p==="weight")sheetWeight();else if(p==="exercise")sheetExercise();else if(p==="note")sheetNote();
     else if(p==="water"){const k=keyOff(-logOff);add("water",S.settings.glass,"",k);render();toast(`+${S.settings.glass} ml eklendi: ${fd(k)}`)}

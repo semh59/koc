@@ -65,7 +65,7 @@ function undoLast(){
   if(next&&Date.now()-next.t<60000){toastShow(`Geri alındı. Bir önceki: ${next.msg}`,true);const b=$("#tundo");b.disabled=true;setTimeout(()=>{if(toastSeq===n+1)b.disabled=false},UNDO_GAP)}else{undoStack.length=0;$("#toast").classList.remove("on")}
 }
 /* `sel` is the day an open record belongs to; on the Day screen an older day is preselected for new records. */
-function dayOptions(inl,sel=tab==="day"&&logOff>=7?keyOff(-logOff):""){
+function dayOptions(inl,sel=tab==="day"&&logOff>0?keyOff(-logOff):""){
   const ks=Array.from({length:7},(_,i)=>dayKey(addDays(-i)));
   let o=ks.map((k,i)=>`<option value="${k}"${k===sel?" selected":""}>${i==0?"Bugün":i==1?"Dün":WEEKDAYS[addDays(-i).getDay()]+" "+fd(k)}</option>`).join("");
   if(sel&&!ks.includes(sel))o=`<option value="${sel}" selected>${fd(sel)}</option>`+o;
@@ -75,6 +75,8 @@ function dayOptions(inl,sel=tab==="day"&&logOff>=7?keyOff(-logOff):""){
 const fday=()=>($("#fday")||{}).value||dayKey();
 /* The error stays right under the field, in place of what the toast would hide. */
 const ferr=(id,msg)=>{$("#"+id).textContent=msg};
+/* Inline error: the container is a live region, the field is marked invalid and takes focus. */
+const fieldBad=(errId,inputId,msg)=>{ferr(errId,msg);const f=$("#"+inputId);if(f){f.setAttribute("aria-invalid","true");f.focus({preventScroll:true})}};
 /* Day/month navigator: data-<attr>="1" back, "-1" forward; forward is disabled when there is none. */
 const dayNav=(attr,label,last)=>`<div class="dnav"><button data-${attr}="1" aria-label="Önceki gün">${Icons.svg("back")}</button><h2 aria-live="polite">${label}</h2><button data-${attr}="-1" aria-label="Sonraki gün"${last?" disabled":""}>${Icons.svg("chev")}</button></div>`;
 /* A collapsible section stays open across redraws: <details ${keepOpen(name)}>. toggle does not bubble, so it is listened for in the capture phase. */
@@ -87,13 +89,14 @@ let weightOk=null;
 function sheetWeight(){
   const m=weights(),ds=Object.keys(m).sort(),last=ds.length?dw(m[ds[ds.length-1]]):"";
   /* The last weigh-in comes prefilled; it is selected on focus and on the first tap so the typed number is not appended to the old one. */
-  weightOk=null;openSheet(`<h3>Kilo ekle</h3><div class="lbl"><span id="kul">Kilo (${wlab()})</span> <button class="chip" data-tu="w" data-for="fv" data-lbl="kul" aria-label="Birimi bu kayıt için değiştir">kg ⇄ lb</button></div><div class="kstep"><button class="chip" data-kd="-1" aria-label="0,1 ${wlab()} azalt">−0,1</button><input class="in num" id="fv" inputmode="decimal" placeholder="${wlab()==="lb"?"185,4":"84,3"}" value="${last}" autocomplete="off" autofocus onfocus="this.select()" onclick="if(!this.dataset.s){this.dataset.s=1;this.select()}"><button class="chip" data-kd="1" aria-label="0,1 ${wlab()} artır">+0,1</button></div><div class="ferr" id="kerr" role="alert"></div>${dayOptions()}<div id="kwarn" role="alert"></div><button class="btn" data-go="weight">Kaydet</button>`);
+  weightOk=null;openSheet(`<h3>Kilo ekle</h3><div class="lbl"><span id="kul">Kilo (${wlab()})</span> <button class="chip" data-tu="w" data-for="fv" data-lbl="kul" aria-label="Birimi bu kayıt için değiştir">kg ⇄ lb</button></div><div class="kstep"><button class="chip" data-kd="-1" aria-label="0,1 ${wlab()} azalt">−0,1</button><input class="in num" id="fv" inputmode="decimal" placeholder="${wlab()==="lb"?"185,4":"84,3"}" value="${last}" aria-describedby="kerr" autocomplete="off" autofocus onfocus="this.select()" onclick="if(!this.dataset.s){this.dataset.s=1;this.select()}"><button class="chip" data-kd="1" aria-label="0,1 ${wlab()} artır">+0,1</button></div><div class="ferr" id="kerr" role="alert"></div>${dayOptions()}<div id="kwarn" role="alert"></div><button class="btn" data-go="weight">Kaydet</button>`);
 }
 function weightStep(d){const f=$("#fv"),v=num(f.value),k=Units.wIn(v);if(k>=20&&k<=400)f.value=fmt(Math.round(v*10+d)/10)}
 function goWeight(){
   const raw=$("#fv").value,v=unitVal($("#fv"),Units.wIn);
+  $("#fv").removeAttribute("aria-invalid");
   /* If the selection is lost on the phone, "85" typed after "86,0" becomes 86.085; a scale gives at most 2 decimals. */
-  if(!(v>=20&&v<=400)||/[.,]\d{3}/.test(raw))return ferr("kerr",`Kiloyu ${wlab()} olarak yaz, örneğin ${wlab()==="lb"?"185,4":"84,3"}`);
+  if(!(v>=20&&v<=400)||/[.,]\d{3}/.test(raw))return fieldBad("kerr","fv",`Kiloyu ${wlab()} olarak yaz, örneğin ${wlab()==="lb"?"185,4":"84,3"}`);
   const day=fday(),m=weights(),ds=Object.keys(m).filter(k=>k<day).sort(),prev=ds.length?m[ds[ds.length-1]]:null;
   /* A jump against a weigh-in older than two weeks is not a typo signal. */
   const fresh=prev!=null&&Algo.dayNum(day)-Algo.dayNum(ds[ds.length-1])<=14;
@@ -168,7 +171,7 @@ const MACRO_IDS=[["p","epr"],["c","ech"],["f","efa"]];
 const foodDetail=e=>{
   const miss=MACRO_IDS.filter(([k])=>e[k]==null).map(([k])=>NLBL[k]);
   return `${e.v>0?`<div class="my-2">${nutrBlock({k:e.v,lo:e.lo,hi:e.hi,p:e.p,c:e.c,f:e.f,fb:e.fb,sg:e.sg,na:e.na})}</div>`:""}${miss.length?`<p class="m0 mut sm">Eksik besin verisi: ${miss.join(", ")}.</p>`:""}
-  <details class="acc" ${miss.length?"open":""}><summary>Besin değerleri (g)</summary>${MACRO_IDS.map(([k,id])=>`<label class="lbl" for="${id}">${NLBL[k][0].toUpperCase()+NLBL[k].slice(1)} (g)</label><input class="in num" id="${id}" inputmode="decimal" value="${e[k]!=null?fmt(e[k],e[k]%1?1:0):""}" autocomplete="off">`).join("")}</details>`;
+  <details class="acc" ${miss.length?"open":""}><summary>Besin değerleri (g)</summary>${MACRO_IDS.map(([k,id])=>`<label class="lbl" for="${id}">${NLBL[k][0].toUpperCase()+NLBL[k].slice(1)} (g)</label><input class="in num" id="${id}" inputmode="decimal" value="${e[k]!=null?fmt(e[k],e[k]%1?1:0):""}" aria-describedby="eerr" autocomplete="off">`).join("")}</details>`;
 };
 function sheetMissing(){
   const L=Log.where(e=>e.type==="food"&&e.day===keyOff(-logOff)&&MACRO_IDS.some(([k])=>e[k]==null));
@@ -183,42 +186,45 @@ function sheetEntry(id){
   const val={weight:`Kilo (${wlab()})`,water:"Miktar (ml)",exercise:"Süre (dakika)",food:"Kalori (kcal, isteğe bağlı)",steps:"Adım sayısı"}[t];
   const name={food:"Yemeğin adı",exercise:"Tür"}[t];
   editId=id;
-  openSheet(`<h3>Kaydı düzenle</h3>${val?`<label class="lbl" for="ev">${val}</label><input class="in num" id="ev" inputmode="${t==="weight"?"decimal":"numeric"}" value="${v}" autocomplete="off">`:""}
-  ${name?`<label class="lbl" for="et">${name}</label><input class="in" id="et" value="${esc(e.text)}" autocomplete="off">`:""}${t==="note"?`<label class="lbl" for="et">Not</label><textarea class="in" id="et">${esc(e.text)}</textarea>`:""}
+  openSheet(`<h3>Kaydı düzenle</h3>${val?`<label class="lbl" for="ev">${val}</label><input class="in num" id="ev" inputmode="${t==="weight"?"decimal":"numeric"}" value="${v}" aria-describedby="eerr" autocomplete="off">`:""}
+  ${name?`<label class="lbl" for="et">${name}</label><input class="in" id="et" value="${esc(e.text)}" aria-describedby="eerr" autocomplete="off">`:""}${t==="note"?`<label class="lbl" for="et">Not</label><textarea class="in" id="et" aria-describedby="eerr">${esc(e.text)}</textarea>`:""}
   ${t==="food"?foodDetail(e):""}${t==="food"?`<div class="lbl" id="fmll">Öğün</div><div class="chips" id="fml" role="group" aria-labelledby="fmll">${LogLib.MEALS.map(([k,n])=>`<button class="chip" data-ml="${k}" aria-pressed="${k===LogLib.mealOf(e)}">${n}</button>`).join("")}</div>`:""}
-  <label class="lbl" for="eday">Gün</label><input class="in" type="date" id="eday" value="${e.day}" max="${dayKey()}">
-  <label class="lbl" for="etime">Saat</label><input class="in" type="time" id="etime" value="${e.time||""}">
+  <label class="lbl" for="eday">Gün</label><input class="in" type="date" id="eday" value="${e.day}" max="${dayKey()}" aria-describedby="eerr">
+  <label class="lbl" for="etime">Saat</label><input class="in" type="time" id="etime" value="${e.time||""}" aria-describedby="eerr">
   <div class="ferr" id="eerr" role="alert"></div><button class="btn" data-go="entry">Kaydet</button>`);
 }
 async function goEntry(){
   const e=Log.find(x=>x.id===editId);if(!e)return closeSheet();
   const t=e.type,raw=($("#ev")||{value:""}).value.trim(),text=$("#et")?$("#et").value.trim():e.text,day=$("#eday").value,time=$("#etime").value,next={...e,day,time,text};
-  const bad=m=>ferr("eerr",m),same=!!$("#ev")&&$("#ev").value===$("#ev").defaultValue;
-  if(!/^\d{4}-\d\d-\d\d$/.test(day)||day>dayKey())return bad("Geçerli bir gün seç, gelecek günler olmaz");
-  if(!/^\d\d:\d\d$/.test(time))return bad("Saati yaz, örneğin 08:30");
+  for(const id of ["ev","et","eday","etime","epr","ech","efa"])$("#"+id)?.removeAttribute("aria-invalid");
+  /* WAI 3.3.1/3.3.3: the message is a live region, linked to every field, and the first invalid field takes focus. */
+  const bad=(m,id)=>{ferr("eerr",m);const f=id&&$("#"+id);if(f){f.setAttribute("aria-invalid","true");f.focus({preventScroll:true})}return};
+  const same=!!$("#ev")&&$("#ev").value===$("#ev").defaultValue;
+  if(!/^\d{4}-\d\d-\d\d$/.test(day)||day>dayKey())return bad("Geçerli bir gün seç, gelecek günler olmaz","eday");
+  if(!/^\d\d:\d\d$/.test(time))return bad("Saati yaz, örneğin 08:30","etime");
   if(t==="weight"){
     const kg=same?e.v:Units.wIn(num(raw));
-    if(!(kg>=20&&kg<=400)||(!same&&/[.,]\d{3}/.test(raw)))return bad(`Kiloyu ${wlab()} olarak yaz, örneğin ${wlab()==="lb"?"185,4":"84,3"}`);
+    if(!(kg>=20&&kg<=400)||(!same&&/[.,]\d{3}/.test(raw)))return bad(`Kiloyu ${wlab()} olarak yaz, örneğin ${wlab()==="lb"?"185,4":"84,3"}`,"ev");
     if(day!==e.day&&of("weight",day).length&&!await confirmSheet({title:"Bu günde başka kilo var",body:`${fd(day)} gününde bir tartı kaydı var. İki kayıttan saati geç olan o günün kilosu sayılır.`,ok:"Taşı"}))return;
     next.v=kg;
   }else if(t==="water"||t==="exercise"||t==="steps"){
     const n=same?e.v:num(raw,true),max=t==="water"?5000:t==="steps"?1e5:600;
-    if(!(n>0&&n<=max))return bad(t==="water"?"Miktarı ml olarak yaz (1-5000), örneğin 250":t==="steps"?"Adımı 1 ile 100.000 arasında yaz":"Süreyi dakika olarak yaz (1-600), örneğin 40");
+    if(!(n>0&&n<=max))return bad(t==="water"?"Miktarı ml olarak yaz (1-5000), örneğin 250":t==="steps"?"Adımı 1 ile 100.000 arasında yaz":"Süreyi dakika olarak yaz (1-600), örneğin 40","ev");
     next.v=n;
   }else if(t==="food"){
     const kc=same?e.v??NaN:num(raw,true);
-    if(raw&&isNaN(kc))return bad("Kaloriyi tam sayı olarak yaz, örneğin 250");
-    if(!text&&isNaN(kc))return bad("Yemeğin adını ya da kalorisini yaz");
-    if(!isNaN(kc)&&kc>20000)return bad("Kalori çok yüksek görünüyor, kontrol et");
+    if(raw&&isNaN(kc))return bad("Kaloriyi tam sayı olarak yaz, örneğin 250","ev");
+    if(!text&&isNaN(kc))return bad("Yemeğin adını ya da kalorisini yaz","et");
+    if(!isNaN(kc)&&kc>20000)return bad("Kalori çok yüksek görünüyor, kontrol et","ev");
     next.v=isNaN(kc)?null:kc;next.meal=fmeal();
     for(const [k,id] of MACRO_IDS){
       const r=$("#"+id).value.trim(),g=num(r);
       if(!r)delete next[k];
-      else if(!(g>=0&&g<=LogLib.MAX[k]))return bad(`${NLBL[k][0].toUpperCase()+NLBL[k].slice(1)} değerini gram olarak yaz, örneğin 12`);
+      else if(!(g>=0&&g<=LogLib.MAX[k]))return bad(`${NLBL[k][0].toUpperCase()+NLBL[k].slice(1)} değerini gram olarak yaz, örneğin 12`,id);
       else next[k]=g;
     }
     if(next.v!==e.v){delete next.lo;delete next.hi}
-  }else if(t==="note"&&!text)return bad("Önce notunu yaz");
+  }else if(t==="note"&&!text)return bad("Önce notunu yaz","et");
   if(t==="exercise"){
     if(day!==dayKey())next.bt=true;else delete next.bt;
     if(e.kcal!=null){const kc=Algo.netKcal(EXERCISE_MET[text],motionKg(),next.v);if(kc)next.kcal=kc;else delete next.kcal}
@@ -352,11 +358,12 @@ const EXERCISE_MET={Yürüyüş:3.5,Koşu:8.3,Ağırlık:5,Bisiklet:6.8,Yüzme:6
 function sheetExercise(){
   const {exLast,exMin}=S.settings,last=EXERCISE.includes(exLast)?exLast:EXERCISE[0];
   openSheet(`<h3>Spor ekle</h3><div class="lbl" id="spl">Tür</div><div class="chips" id="sp" role="group" aria-labelledby="spl">${EXERCISE.map(s=>`<button class="chip" data-sp="${s}" aria-pressed="${s===last}">${s}</button>`).join("")}</div>
-  <label class="lbl" for="fv">Süre (dakika)</label><input class="in num" id="fv" inputmode="numeric" placeholder="Örneğin 40" value="${exMin||""}" onfocus="this.select()" autocomplete="off" autofocus><div class="ferr" id="serr" role="alert"></div>${dayOptions()}<button class="btn" data-go="exercise">Kaydet</button>`);
+  <label class="lbl" for="fv">Süre (dakika)</label><input class="in num" id="fv" inputmode="numeric" placeholder="Örneğin 40" value="${exMin||""}" aria-describedby="serr" onfocus="this.select()" autocomplete="off" autofocus><div class="ferr" id="serr" role="alert"></div>${dayOptions()}<button class="btn" data-go="exercise">Kaydet</button>`);
 }
 function goExercise(){
   const dk=num($("#fv").value,true);
-  if(!(dk>0&&dk<=600))return ferr("serr","Süreyi dakika olarak yaz (1-600), örneğin 40");
+  $("#fv").removeAttribute("aria-invalid");
+  if(!(dk>0&&dk<=600))return fieldBad("serr","fv","Süreyi dakika olarak yaz (1-600), örneğin 40");
   const pr=document.querySelector("#sp [aria-pressed=true]"),name=pr?pr.dataset.sp:"Antrenman";
   const e=add("exercise",dk,name,fday()),kc=Algo.netKcal(EXERCISE_MET[name],motionKg(),dk);if(kc)e.kcal=kc;
   Object.assign(S.settings,{exLast:name,exMin:dk});save();closeSheet();render();

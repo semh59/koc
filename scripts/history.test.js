@@ -24,7 +24,8 @@ ok("oldest and newest day",H.span(ix).first==="2024-03-05"&&H.span(ix).last==="2
 {const r=H.search(S,"cigkofte");ok("search: ignores case and Turkish letter variants, finds entries from two years ago",r.total===1&&r.items[0].day==="2024-03-05",r);
  ok("search: notes and workout names, newest first",H.search(S,"agri").total===1&&H.search(S,"GÖĞÜS").items[0].type==="wo"&&H.search(S,"pil").items[0].text==="Tavuk pilav");
  ok("search: under 2 characters gives nothing, no match gives 0",H.search(S,"a").total===0&&H.search(S,"zzzz").total===0);
- const big=Array.from({length:500},(_,i)=>E("food","2025-01-01",300,"tavuk"+i));ok("search: result limit, correct total",H.search({entries:big,workouts:[],vitals:[],mood:[],medLog:[],moves:[],labs:[],measures:[]},"tavuk",300).items.length===300&&H.search({entries:big,workouts:[],vitals:[],mood:[],medLog:[],moves:[],labs:[],measures:[]},"tavuk",300).total===500);}
+ const big=Array.from({length:500},(_,i)=>E("food","2025-01-01",300,"tavuk"+i));const bigS={entries:big,workouts:[],vitals:[],mood:[],medLog:[],moves:[],labs:[],measures:[]};ok("search: result limit, correct total",H.search(bigS,"tavuk",300).items.length===300&&H.search(bigS,"tavuk",300).total===500);
+  ok("search: max=0 returns every match so results can be exported",H.search(bigS,"tavuk",0).items.length===500&&H.search(bigS,"tavuk",0).total===500);}
 {const many=[];for(let i=0;i<1100*8;i++){const d=new Date(2023,0,1+Math.floor(i/8));many.push(E(i%3?"food":"water",dk(d),i%3?400:250,"x"+i))}
  const t=Date.now(),i2=H.index({entries:many,workouts:[],vitals:[],mood:[],medLog:[],moves:[],labs:[],measures:[],sleep:[],mood:[],pulse:[],hr:[],fast:{log:[]}},dk);H.months(i2);ok("3 years x 8 entries/day: index and months in under 1 s",Date.now()-t<1000&&i2.size===1100,[Date.now()-t,i2.size]);}
 { // personal normal band

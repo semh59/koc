@@ -21,6 +21,7 @@ function gdPick(){
 const gdTplSteps=t=>GuideLib.fromTpl({ex:t.ex,tg:Object.fromEntries(t.ex.map(i=>[i,Object.assign(gTgDef(i),t.tg&&t.tg[i])]))},gTimed,gRestSec);
 /* v: "f:flow", "t:template", "p:program-dayIndex". */
 function gdStart(v){
+  if(gActive())return toast("Önce açık antrenmanı bitir ya da sil, sonra rehberli akışı başlat");
   const [k,id]=[v.slice(0,1),v.slice(2)];let steps,meta;
   if(k==="f"){const f=GuideLib.FLOWS.find(x=>x.id===id);if(!f)return;steps=f.steps;meta={n:f.n,warm:!!f.warm}}
   else if(k==="t"){const t=S.templates.find(x=>x.id===+id);if(!t)return;steps=gdTplSteps(t);meta={n:t.name,tpl:t.id}}

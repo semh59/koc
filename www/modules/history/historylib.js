@@ -56,14 +56,14 @@ const HistoryLib=(()=>{
     return out;
   }
   /* Searches the names and notes the data modules offer, ignoring case and Turkish letter variants. wname(w): extra searchable workout text.
-     only: {type, from, to} narrows the result to one record type and a day range (both ends inclusive). */
+     only: {type, from, to} narrows the result to one record type and a day range (both ends inclusive). max=0 returns every match (export). */
   function search(S,q,max=SEARCH_MAX,wname,only={}){
     const n=norm(q).trim();if(n.length<MIN_QUERY)return {items:[],total:0,days:0};
     let out=[];
     const ctx={n,norm,out,wname};for(const f of Data.histSearch)f(S,ctx);
     out=out.filter(x=>(!only.type||x.type===only.type)&&(!only.from||x.day>=only.from)&&(!only.to||x.day<=only.to));
     out.sort((a,b)=>a.day<b.day?1:a.day>b.day?-1:(b.time||"").localeCompare(a.time||""));
-    return {items:out.slice(0,max),total:out.length,days:new Set(out.map(x=>x.day)).size};
+    return {items:max?out.slice(0,max):out,total:out.length,days:new Set(out.map(x=>x.day)).size};
   }
   /* First and last record day: the calendar year picker and the "oldest" bound. */
   function span(idx){let a=null,b=null;for(const d of idx.keys()){if(a==null||d<a)a=d;if(b==null||d>b)b=d}return {first:a,last:b}}
