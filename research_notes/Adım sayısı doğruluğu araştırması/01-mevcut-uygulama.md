@@ -63,7 +63,7 @@ Sayım yalnız donanım `TYPE_STEP_COUNTER` ile yapılır; `TYPE_STEP_DETECTOR` 
 ### Gaps
 - "Telefon ve saat çift sayımı"na karşı max() kuralı var, fakat hangi kaynağın daha güvenilir olduğuna dair bir ağırlık/kaynak önceliği yok; "saat varsa telefonu saymama" kullanıcı isteği belgede duruyor — [steps-research.md:25](docs/steps-research.md#L25), [37](docs/steps-research.md#L37).
 - Kişiselleştirilmiş kalibrasyon (20 adım dene-ölç, cinsiyet/boy tabanlı adım uzunluğu) öneri olarak duruyor, kodda yok — [steps-research.md:36](docs/steps-research.md#L36).
-- Aralıklı yürüyüşte adım/dk geri bildirimi "faz sınırında sayaç farkı ister; sensör eklentisi telefonda denenmeden bağlanmadı" denmiş — [kalan-isler.md:40](docs/kalan-isler.md#L40). Kodda `guidelib` akışı var ama sayaç bağlantısı yok — [hareket-spor.md:125](docs/rd/hareket-spor.md#L125).
+- Aralıklı yürüyüşte adım/dk geri bildirimi "faz sınırında sayaç farkı ister; sensör eklentisi telefonda denenmeden bağlanmadı" denmiş — [kalan-isler.md:40](docs/kalan-isler.md#L40). Kodda `guidelib` akışı var ama sayaç bağlantısı yoktu; 28 Kasım 2026'da eklendi (faz sınırındaki sayaç farkı → adım/dk, nötr etiket, yalnız yürüyüş akışları) — [hareket-spor.md:125](docs/rd/hareket-spor.md#L125).
 
 ---
 
@@ -118,7 +118,7 @@ Adım raporu 120 günlük geçmişten 7/14/30/"bu ay" aralıklarıyla SVG bar gr
 - "%5-10 sapma" ifadesi kaynaksız bir UI iddiasıdır; ne kodda ne de testte bu sayıyı destekleyen bir ölçüm vardır. `steps-research.md:19` yalnızca donanım sayacının "<%2 pil" tükettiğini söyler, doğruluk için kaynak vermez.
 
 ### Gaps
-- 320 px genişlikte adım grafiği/etiketler için otomatik test bulunamadı; `todo.md:151` bunu elle telefon testi olarak listeler.
+- 320 px testi eklendi (28 Kasım 2026): `e2e/steps-320.spec.js` — 14/30/Bu ay bar sayıları, etiketlerin ekran içinde kalması, yatay taşma olmaması ve dokunma balonunun kırpılmaması; 4/4 geçti. `todo.md:151` yine de telefonda denenecek (gerçek dokunma ve yazı tipi).
 - "Sayım durdu" kartının eşikleri (26 saat, 1000 adım) kullanıcıya açıklanmaz; Doze gecikmesinde yanlış uyarı riski yalnızca `todo.md:99` notunda.
 - Grafik, elle girilen adımları da `dayTotal("steps")` ile toplar; sensör/HC/elle ayrımı çubukta görünmez.
 

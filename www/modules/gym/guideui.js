@@ -8,6 +8,20 @@ const gdName=id=>gEx(id).n;
 function gdSay(t){const sp=plugin("Speech");if(t&&S.settings.gdVoice&&sp)sp.speak({text:t}).catch(()=>{})}
 function gdVib(p){if(S.settings.gdVib)gVib(p)}
 const gdDur=steps=>Math.max(1,Math.round(GuideLib.total(GuideLib.phases(steps))/60));
+/* Interval walks: neutral step-rate feedback from the phone counter at phase boundaries. It is context, never a score. */
+const gdWalkEx=id=>id==="fastwalk"||id==="slowwalk";
+const gdCadOn=()=>!!gd&&!gd.fin&&!!gdWalkEx(gd.st.ph[gd.st.i]?.ex)&&S.settings.stepsOn&&isNative()&&!!SC();
+function gdCadEnter(now){
+  const prev=gd.cadPrev,last=gd.lastPhase,v=stepsShown();
+  gd.cad=null;gd.cadFor="";
+  if(prev&&last&&last.k==="w"&&gdWalkEx(last.ex)&&v!=null){
+    const c=GuideLib.cadence(v-prev.v,now-prev.at);
+    if(c!=null){gd.cad=c;gd.cadFor=gdName(last.ex)}
+  }
+  const p=gd.st.ph[gd.st.i];
+  gd.cadPrev=gdCadOn()?{at:now,v:v??0}:null;
+  gd.lastPhase=p||null;
+}
 
 function gdPick(){
   const row=(v,n,sub)=>`<button class="rrow" data-g="gdgo:${v}"><span class="tx"><b>${esc(n)}</b><span class="mut sm">${sub}</span></span><span class="plus">›</span></button>`;
@@ -36,6 +50,7 @@ function gdStart(v){
 function gdEnter(){
   const st=gd.st;
   if(GuideLib.over(st))return gdFinish(true);
+  gdCadEnter(Date.now());
   const p=st.ph[st.i];
   gdSay(GuideLib.cue(st,gdName,gd.cd===st.i-1));
   if(st.i)gdVib(p.k==="w"?[300]:[150,100,150]);
@@ -52,6 +67,7 @@ function gdTick(){
   if(!gdOn())return;
   const st=gd.st,now=Date.now();
   if(GuideLib.tick(st,now))return gdEnter();
+  if(gdCadOn()&&now-(gd.syncAt||0)>=3000){gd.syncAt=now;stepsSync()}
   const p=st.ph[st.i],l=GuideLib.left(st,now);
   if(p.k==="r"&&st.pause==null&&l!=null&&l<=3000&&gd.cd!==st.i&&GuideLib.nextWork(st)){gd.cd=st.i;gdSay(GuideLib.SAY.go)}
   gdUpd();
@@ -65,6 +81,7 @@ function gdUpd(){
   if(!p.reps)set("#gdt",e=>{e.textContent=gClock(l+999)});
   set("#gdrem",e=>{e.textContent=`Kalan ${gClock(GuideLib.remain(st,now)*1000)} · ${GuideLib.stepsLeft(st)} adım`});
   set("#gdbar",e=>{e.style.width=(100*(1-GuideLib.remain(st,now)/tot)).toFixed(1)+"%"});
+  set("#gdcad",e=>{e.hidden=gd.cad==null;e.textContent=gd.cad==null?"":`${gd.cadFor}: ~${gd.cad} adım/dk · tahmini, iyi/kötü değerlendirmesi değil`});
 }
 function gdRender(){
   const el=$("#guide");if(!gd)return;
@@ -82,6 +99,7 @@ function gdRender(){
   <div class="gdl">${lbl}</div><h2 class="gdn">${e?esc(e.n):""}</h2>${cue?`<p class="gdc">${esc(cue)}</p>`:""}</div>
   <div class="gdB">${ring}${p.reps?`<p class="gdc">Bitince Bitti'ye dokun · kılavuz ~${p.sec} sn</p>`:""}
   ${nx?`<div class="gdnx"><span class="mut sm">Sonra</span><b>${esc(gdName(nx.ex))}</b><span class="num mut sm">${nx.reps?nx.reps+" tekrar":nx.sec+" sn"}</span></div>`:`<div class="gdnx"><span class="mut sm">Son egzersiz</span></div>`}
+  <p class="gdcad mut sm" id="gdcad" hidden></p>
   <div class="gdctl"><button class="btn ghost" data-gd="back">Geri</button><button class="btn${paused?"":" ghost"}" data-gd="${paused?"resume":"pause"}">${paused?"Devam":"Duraklat"}</button><button class="btn${p.reps&&!paused?"":" ghost"}" data-gd="${p.k==="w"&&p.reps?"done":"skip"}">${p.k==="w"&&p.reps?"Bitti":"Geç"}</button></div>
   <p class="gdrem num mut sm" id="gdrem"></p><p class="hint">Genel bilgidir, tıbbi tavsiye değildir. ${gPainNote}</p></div></div>`;
   gdUpd();
@@ -97,6 +115,7 @@ function gdSumHtml(){
   return `<div class="gdtop"><b>${esc(gd.meta.n)}</b></div>
   <h2 class="gdn tl my-2">${GuideLib.over(gd.st)?"Akış bitti":"Akış durduruldu"}</h2>
   <div class="two"><div class="stat"><div class="k">Süre</div><div class="v num">${gClock(gd.t1-gd.st.t0)}</div></div><div class="stat"><div class="k">Tamamlanan</div><div class="v num">${n}/${GuideLib.works(gd.st)}</div></div></div>
+  ${gd.cad==null?"":`<p class="hint">Son hızlı faz: ~${gd.cad} adım/dk (tahmini; iyi/kötü değerlendirmesi değil).</p>`}
   <div class="plist">${rows||`<p class="hint">Tamamlanan egzersiz yok.</p>`}</div>
   ${n?`<p class="hint">${gd.meta.warm?"Isınma seti olarak kaydedilir: hacme, haftalık set sayısına ve spor dakikasına girmez.":"Salon geçmişine süresiyle ve spor dakikasına eklenir. Ağırlıklı egzersizde kullandığın ağırlığı yaz (önceki seanstaki dolu gelir)."}</p>`:""}
   <div class="gdfoot">${n?`<button class="btn" data-gd="save">Antrenman olarak kaydet</button>`:""}<button class="btn ghost" data-gd="close">${n?"Kaydetmeden kapat":"Kapat"}</button></div>`;

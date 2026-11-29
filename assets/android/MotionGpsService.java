@@ -92,7 +92,7 @@ public class MotionGpsService extends Service implements LocationListener {
         long now = SystemClock.elapsedRealtime();
         if (n == 0) {
             tFirst = now;
-            StepStore.read(this, false, (steps, history) -> {
+            StepStore.read(this, false, (steps, history, hours, hh) -> {
                 // Without a counter reading the window would never close: close it safely (finish stops the service because stepsStart < 0).
                 if (steps != null) stepsStart = steps;
                 else finish();
@@ -123,7 +123,7 @@ public class MotionGpsService extends Service implements LocationListener {
         }
         final long span = tLast - tFirst;
         final int cnt = n;
-        StepStore.read(this, false, (steps, history) -> {
+        StepStore.read(this, false, (steps, history, hours, hh) -> {
             try {
                 if (steps != null && steps > stepsStart) apply(cnt, span, steps - stepsStart);
             } finally {

@@ -108,7 +108,11 @@ const LogLib=(()=>{
     const groups=MEALS.map(([k,n])=>{const L=byMeal.get(k).sort((a,b)=>a.time.localeCompare(b.time)||a.id-b.id);return {k,n,items:L,kcal:total(L)}}).filter(g=>g.items.length);
     return {groups,water,dr,waterTotal:total(water),drMl:total(dr),rest};
   }
-  const stalled=(snapAt,now,yest,prev7)=>(snapAt>0&&now-snapAt>26*36e5)||(yest===0&&prev7>1000);
+  /* Counting can also stop mid-day on OEM phones. The phone may simply not be carried, so this is a neutral hint, never a claim. */
+  const stalled=(snapAt,now,yest,prev7,day)=>{
+    if((snapAt>0&&now-snapAt>26*36e5)||(yest===0&&prev7>1000))return true;
+    return !!(day&&day.ph>0&&day.at>0&&day.hour>=14&&now-day.at>=4*36e5&&now-day.at<=20*36e5);
+  };
   return {MAX,PER100,RECIPES_MAX,RECIPE_ITEMS_MAX,recipeItem,cleanRecipes,recipeCalc,recipeNote,recipeFood,MEALS,mealKey,mealOf,dayLog,stalled,NUTR,copyNutr,dayRange,key,cleanFav,cleanTpl,recents};
 })();
 if(typeof module!=="undefined")module.exports=LogLib;

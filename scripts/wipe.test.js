@@ -44,7 +44,7 @@ const J=f=>fs.readFileSync(__dirname+"/../assets/android/"+f,"utf8");
   fail="";
 
   const ss=J("StepStore.java"),ms=J("MotionStore.java"),mw=J("MedWakeReceiver.java"),nw=J("NeoWidget.java"),ql=J("QuickLogPlugin.java");
-  ok("StepStore.wipe removes every h_ day and snapAt, keeps the counter state",/static synchronized void wipe\(Context c\)[\s\S]{0,260}remove\("snapAt"\)[\s\S]{0,160}startsWith\("h_"\)[\s\S]{0,80}\.commit\(\)/.test(ss)&&!/wipe[\s\S]{0,200}remove\("base"\)/.test(ss));
+  ok("StepStore.wipe removes every daily and hourly bucket and snapAt, keeps the counter state",/static synchronized void wipe\(Context c\)[\s\S]{0,260}remove\("snapAt"\)[\s\S]{0,160}startsWith\("h_"\)[\s\S]{0,220}startsWith\("hh_"\)[\s\S]{0,220}\.commit\(\)/.test(ss)&&!/wipe[\s\S]{0,260}remove\("base"\)/.test(ss));
   ok("MotionStore.wipe clears height, weight, model and intervals and keeps only the switch",/static synchronized void wipe\(Context c\)\s*\{\s*boolean on = enabled\(c\);\s*p\(c\)\.edit\(\)\.clear\(\)\.putBoolean\("on", on\)\.commit\(\)/.test(ms));
   ok("MedWakeReceiver.wipe cancels alarms and removes doses and log",/static synchronized void wipe\(Context c\)\s*\{\s*arm\(c, new long\[0\], "WIPE"\);\s*MedWakePlugin\.snoozeAt\(c, 0\);\s*prefs\(c\)\.edit\(\)\.remove\(DOSES\)\.remove\(LOG\)\.commit\(\)/.test(mw));
   ok("NeoWidget.wipe clears the stored summary and redraws",/static synchronized void wipe\(Context c\)\s*\{\s*prefs\(c\)\.edit\(\)\.clear\(\)\.apply\(\);\s*refresh\(c\)/.test(nw));

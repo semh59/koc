@@ -20,7 +20,7 @@ import java.util.Map;
 /** Reads the step sensor and keeps the state in SharedPreferences. The logic is in StepMath. */
 final class StepStore {
     interface Callback {
-        void done(Long steps, Map<String, Long> history);
+        void done(Long steps, Map<String, Long> history, int[] hours, Map<String, int[]> historyHours);
     }
 
     private static final int FLUSH_WAIT_TRIES = 8;
@@ -74,7 +74,7 @@ final class StepStore {
         final SensorManager sm = app.getSystemService(SensorManager.class);
         final Sensor sensor = sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
         if (sensor == null) {
-            cb.done(null, new HashMap<String, Long>());
+            cb.done(null, new HashMap<String, Long>(), new int[StepMath.HOURS], history(app));
             return;
         }
         float v = liveCounter;
@@ -94,7 +94,7 @@ final class StepStore {
                     break;
                 }
             }
-            cb.done(apply(app, liveCounter, closeFirst), history(app));
+            cb.done(apply(app, liveCounter, closeFirst), history(app), hours(app), historyHours(app));
             return;
         }
         final Handler h = new Handler(Looper.getMainLooper());
@@ -104,7 +104,7 @@ final class StepStore {
             if (finished[0]) return;
             finished[0] = true;
             sm.unregisterListener(ref[0]);
-            cb.done(null, history(app));
+            cb.done(null, history(app), hours(app), historyHours(app));
         };
         ref[0] = new SensorEventListener() {
             public void onSensorChanged(SensorEvent e) {
@@ -112,7 +112,7 @@ final class StepStore {
                 finished[0] = true;
                 h.removeCallbacks(timeout);
                 sm.unregisterListener(this);
-                cb.done(apply(app, e.values[0], closeFirst), history(app));
+                cb.done(apply(app, e.values[0], closeFirst), history(app), hours(app), historyHours(app));
             }
 
             public void onAccuracyChanged(Sensor s, int a) {}
@@ -153,16 +153,32 @@ final class StepStore {
         int minutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
         boolean closed = closeFirst && StepMath.closeDay(s, today, counter, minutes, hist);
         long steps = StepMath.update(s, today, counter, minutes, hist);
+        long prevTotal = sp.getLong("hh_last", 0L);
         if (steps > StepMath.MAX_DAY) { // corrupt state: count today again from this reading
             s.carry = 0;
             s.base = counter;
             steps = 0;
+            prevTotal = 0;
         }
         SharedPreferences.Editor e = sp.edit();
         e.putString("day", s.day).putFloat("base", s.base).putFloat("carry", s.carry).putFloat("last", s.last).putBoolean("sampled", s.sampled).putLong("el", el).putInt("boot", boot);
         // A day key that comes round again (flight west) never lowers a total already written.
         for (Map.Entry<String, Long> x : hist.entrySet()) e.putLong("h_" + x.getKey(), Math.max(x.getValue(), sp.getLong("h_" + x.getKey(), 0L)));
         if (closed) e.putLong("snapAt", at);
+        // Hourly buckets: the delta since the previous reading belongs to the hour in which it was noticed. A long gap is not spread backwards.
+        int[] buckets = StepMath.hourlyParse(sp.getString("hh_b", ""));
+        String bucketDay = sp.getString("hh_d", "");
+        int hour = now.get(Calendar.HOUR_OF_DAY);
+        if (!bucketDay.equals(today)) {
+            if (!bucketDay.isEmpty()) {
+                int[] old = StepMath.hourlyParse(sp.getString("hh_" + bucketDay, ""));
+                for (int i = 0; i < StepMath.HOURS; i++) old[i] = Math.max(old[i], buckets[i]);
+                e.putString("hh_" + bucketDay, StepMath.hourlyCsv(old));
+            }
+            buckets = new int[StepMath.HOURS];
+        }
+        StepMath.hourlyAdd(buckets, hour, Math.min(StepMath.MAX_DAY, Math.max(0L, steps - prevTotal)));
+        e.putString("hh_d", today).putString("hh_b", StepMath.hourlyCsv(buckets)).putLong("hh_last", steps);
         e.apply();
         return steps;
     }
@@ -176,7 +192,7 @@ final class StepStore {
     static synchronized void wipe(Context c) {
         SharedPreferences sp = prefs(c);
         SharedPreferences.Editor e = sp.edit().remove("snapAt");
-        for (String k : sp.getAll().keySet()) if (k.startsWith("h_")) e.remove(k);
+        for (String k : sp.getAll().keySet()) if (k.startsWith("h_") || k.startsWith("hh_") || k.equals("hh_b") || k.equals("hh_d") || k.equals("hh_last")) e.remove(k);
         e.commit();
     }
 
@@ -186,6 +202,21 @@ final class StepStore {
         for (Map.Entry<String, ?> x : prefs(c).getAll().entrySet())
             if (x.getKey().startsWith("h_") && x.getValue() instanceof Long)
                 out.put(x.getKey().substring(2), (Long) x.getValue());
+        return out;
+    }
+
+    /** 24 counts for today, in the hour the reading happened. */
+    static int[] hours(Context c) {
+        SharedPreferences sp = prefs(c);
+        return today().equals(sp.getString("hh_d", "")) ? StepMath.hourlyParse(sp.getString("hh_b", "")) : new int[StepMath.HOURS];
+    }
+
+    /** Hourly buckets of finished days, keyed by day. */
+    static Map<String, int[]> historyHours(Context c) {
+        Map<String, int[]> out = new HashMap<>();
+        for (Map.Entry<String, ?> x : prefs(c).getAll().entrySet())
+            if (x.getKey().startsWith("hh_") && x.getValue() instanceof String)
+                out.put(x.getKey().substring(3), StepMath.hourlyParse((String) x.getValue()));
         return out;
     }
 }

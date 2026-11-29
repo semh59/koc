@@ -1,6 +1,6 @@
 "use strict";
 const Motion={walk:()=>S.walk,moves:()=>S.moves};
-Data.privacy.push(["Adım ve hareket",()=>S.moves.length+Log.count("steps"),()=>chain(nativeWipe(["Motion"]),ok=>{if(!ok)return toast(NATIVE_FAIL),false;S.moves=[];S.walk=null;S.settings.stepsFrom=keyOff(1);Log.drop("steps")}),3]);
+Data.privacy.push(["Adım ve hareket",()=>S.moves.length+Log.count("steps"),()=>chain(nativeWipe(["Motion"]),ok=>{if(!ok)return toast(NATIVE_FAIL),false;S.moves=[];S.walk=null;S.settings.stepsFrom=keyOff(1);S.settings.stepMoveAt=0;S.settings.stepHours={};Log.drop("steps")}),3]);
 Data.hist.push((S,{add})=>{for(const m of S.moves)add(m.day,"moves",1)});
 Data.csv.push(["hareket","Algılanan yürüyüş ve koşu",()=>["tarih","başlangıç","tür","süre_dk","adım","mesafe_km","hız_kmsa","kcal"],({S})=>S.moves.map(m=>[m.day,m.t0,m.k==="r"?"koşu":"yürüyüş",m.min,m.steps,m.km,m.kmh,m.kcal]),11]);
 Data.histSearch.push((S,{n,norm,out})=>{

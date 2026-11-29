@@ -122,7 +122,7 @@ public class MotionReceiver extends BroadcastReceiver {
         if (TICK.equals(a)) {
             if (!MotionStore.enabled(c) || !MotionStore.isOpen(c)) return;
             final PendingResult tr = goAsync();
-            StepStore.read(app, false, (steps, history) -> {
+            StepStore.read(app, false, (steps, history, hours, hh) -> {
                 try {
                     if (steps != null) tick(app, steps);
                     else scheduleTick(app);
@@ -138,7 +138,7 @@ public class MotionReceiver extends BroadcastReceiver {
         final List<ActivityTransitionEvent> ev = r.getTransitionEvents();
         final long nowWall = System.currentTimeMillis(), nowEl = SystemClock.elapsedRealtimeNanos();
         final PendingResult pr = goAsync();
-        StepStore.read(app, false, (steps, history) -> {
+        StepStore.read(app, false, (steps, history, hours, hh) -> {
             try {
                 if (steps != null) {
                     closeDeferred(app, steps);

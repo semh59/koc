@@ -45,6 +45,17 @@ on("notiftest",()=>notifTest());
 on("barcode",()=>barcodeRead());
 on("stepsopen",()=>stepsOpen());
 on("stepsadd",()=>sheetSteps());
+on("steplen",()=>openSheet(`<h3>Adım uzunluğunu ölç</h3><p class="flush hint">Düz bir yerde saydığın adımlarla ölçtüğün mesafeyi yaz. Uzunluk yalnızca mesafe ve enerji tahmini için kullanılır; tıbbi ölçüm değildir.</p>
+  <label class="lbl" for="slsteps">Adım sayısı</label><input class="in num" id="slsteps" inputmode="numeric" value="20">
+  <label class="lbl" for="slmeters">Mesafe (metre)</label><input class="in num" id="slmeters" inputmode="decimal" placeholder="Örn. 14,5" autofocus><button class="btn" data-go="steplen">Kaydet</button>`));
+function goStepLength(){
+  const n=num($("#slsteps").value,true),m=num($("#slmeters").value);
+  if(!(n>=10&&n<=200))return toast("Adım sayısını 10 ile 200 arasında yaz");
+  if(!(m>=1&&m<=500))return toast("Mesafeyi 1 ile 500 metre arasında yaz");
+  const cm=Math.round(m/n*10000)/100;
+  if(!(cm>=30&&cm<=120))return toast("Bu ölçüm 30-120 cm aralığında değil; tekrar dene");
+  S.settings.stepLengthCm=Math.round(cm);save();closeSheet();render();toast(`Adım uzunluğun ${Math.round(cm)} cm olarak kaydedildi`);
+}
 on("agego",()=>{tab="settings-profile";render();window.scrollTo(0,0)});
 on("medsgo",()=>{tab="meds";render();window.scrollTo(0,0)});
 on("walkgo",()=>{tab="steps";render();window.scrollTo(0,0)});

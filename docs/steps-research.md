@@ -22,7 +22,7 @@ Kaynak: mağaza/forum/blog taramaları (Pacer destek ve yorumlar, Samsung Commun
 ## Kullanıcı istekleri
 - Yürüyüş başlat/durdur (tek yürüyüşün mesafe ve süresi, günlük sayım sürerken).
 - Reklamsız ve çevrimdışı, verinin dışarı çıkmaması.
-- Kaynak önceliği (saat varsa telefonu saymama).
+- Kaynak önceliği (saat varsa telefonu saymama) — yapıldı, 28 Kasım 2026: Ayarlar > Profil ve hedefler > Adım kaynağı, varsayılan "Büyük olan" (eski davranış); "Saat önceliği" seçilince saatin veri verdiği gün telefon sayılmaz, saat veri vermezse telefona dönülür. Geçmiş günler ph/hc çiftinden yeniden hesaplanır. `scripts/step-source.test.js` 19 PASS; gerçek saatte telefon doğrulaması bekliyor. Adım uzunluğu kalibrasyonu da eklendi (Ayarlar > Profil > 20 adımla ölç; varsayılan boy × 0,415), mesafe tahmini buna göre hesaplanıyor ve adım raporunda kaynak/son durum paneli var: `scripts/step-calibration.test.js` 13 PASS.
 - Boş durumda sensörün uykuya alınması, pil dostu.
 - Ekran kilitliyken ve telefon yeniden başlayınca kesintisiz sayım.
 - Haftalık/aylık rapor, seri, hedef (çoğu uygulamada Premium).
@@ -31,7 +31,7 @@ Kaynak: mağaza/forum/blog taramaları (Pacer destek ve yorumlar, Samsung Commun
 Zaten avantajlı: reklamsız, çevrimdışı, donanım adım sayacı, yeniden başlatma ve geç alarm hataları giderildi, ayrı rapor ekranı, Xiaomi bildirim yardımı, adımlar haftalık PDF'te.
 
 Eksik / yapılabilir (öncelik önerisi):
-1. **Sayım durdu uyarısı:** gün içinde (örn. 12:00'den sonra) sensör verisi hiç ilerlemediyse "Xiaomi'de pil kısıtlaması sayımı durdurmuş olabilir" kartı + ayara kısayol. En sık şikâyete doğrudan çözüm.
+1. **Sayım durdu uyarısı (yapıldı, 28 Kasım 2026):** gün içinde 14:00'ten sonra telefon sayacı 4 saat ilerlemediyse nötr kart + ayara kısayol + "Bugün gizle"; saat/elle adımlar kanıt sayılmaz. En sık şikâyete doğrudan çözüm. Telefonda OEM pil kısıtlamasıyla doğrulanacak.
 2. **Yürüyüş başlat/durdur:** mesafe, süre, adım, kalori; günlük sayıma karışmadan. En çok istenen özellik.
 3. **Kalibrasyon:** adım uzunluğu (boy/cinsiyetten başlangıç, 20 adımlık dene-ölç ile düzeltme) ve doğru kalori/mesafe.
 4. **Çift sayım koruması:** Health Connect eklenirse (Mi Band varsa) tek kaynak seçimi.

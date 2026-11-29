@@ -78,7 +78,7 @@ Rakip sütunlarında hücre değerlerinin çoğu İK kaynaklardan geliyor.
 | Mikro besin | ~ (lif, şeker, sodyum) | ~ | ✔ (84) | ✔ | ~ (PRO) | ~ | ~ (Premium) | — | ~ |
 | Uyarlanabilir harcama | ✔ K | ✘ | ✘ | ✔ | ✘ | ✘ | ✘ | — | ✘ |
 | Yapay zekâ koç / asistan | ✔ K (kendi anahtarı) | ✔ (Premium+) | ~ | ✘ | ✔ | ✔ (Premium) | ~ (insan diyetisyen) | ✔ (Pro) | ? |
-| Tarif ve menü planı | ~ K (Kendi tarifim, Koç menüsü, alışveriş listesi) | ✔ | ~ | ✘ | ✔ | ✔ | ✔ | — | ✘ |
+| Tarif ve menü planı | ~ K (12 hazır Türk tarifi + yerel 7 günlük menü + ham malzemeden alışveriş listesi, Kendi tarifim) | ✔ | ~ | ✘ | ✔ | ✔ | ✔ | — | ✘ |
 | Adım (telefon sensörü) | ✔ K | ~ (entegrasyonla) | ~ | ~ | ~ | ~ | ✔ | ✘ | ✔ |
 | Saat ve bant entegrasyonu | ✘ | ✔ | ✔ | ✔ | ✔ | ✔ | ? | ✔ | ✔ |
 | Otomatik yürüyüş/koşu algılama | ✔ K | ✘ | ✘ | ✘ | ✘ | ✘ | ? | ✘ | ✔ |
@@ -118,7 +118,7 @@ Rakip sütunlarında hücre değerlerinin çoğu İK kaynaklardan geliyor.
 2. **Türk yemeği veritabanı derinliği.** Yaklaşık 818 besin var; açık artık sayıdan çok markalı ürün ve kapsam. Diyetkolik'te markalı ürünler ve binlerce kayıt var, MFP'de kalabalık ama tutarsız veri var. Kullanıcının günde birkaç kez "bulamadım" demesi uygulamayı bıraktırır. Türk yemeklerinin değerleri tahmini ve tarife göre ±%20-40 değişiyor (`docs/nutrition-research.md`).
 3. **Veri tutarlılığı ve doğrulama.** Neredeyse tüm özellikler telefonda denenmedi (K durumunda). Adım, ilaç alarmı, widget ve Xiaomi pil davranışında bir hata, güveni hemen bitirir.
 4. **Giyilebilir cihaz ve Health Connect yok.** Saat ya da bant kullananların adım, uyku ve nabız verisi gelmiyor. Google Fit kapanınca Health Connect bu verinin tek kapısı olacak.
-5. **Tarif ve menü planı sınırlı.** Tarif hesaplama, Koç'tan haftalık menü ve alışveriş listesi var (telefonda denenmedi); hazır tarif kütüphanesi yok. Yazio, Diyetkolik ve FatSecret bunun için para alıyor.
+5. **Tarif ve menü planı.** Tarif hesaplama, Koç'tan haftalık menü ve alışveriş listesi var (telefonda denenmedi). Aralık 2026'da 12 hazır Türk tarifi eklendi (`www/modules/nutrition/recipelib.js`): yerel besin gramlarından mevcut tarif motoruyla hesaplanır, tek dokunuşla porsiyon eklenir, kopyalanıp düzenlenebilir. Yazio, Diyetkolik ve FatSecret benzeri için ücret alıyor. Hâlâ eksik: büyük hazır tarif kütüphanesi ve gerçek pişirme ölçümleri.
 6. **Fotoğraftan kayıt yok.** Rakiplerde hızla standart hale geliyor (Yazio, Diyetkolik, Lose It).
 7. **Cihazlar arası eşitleme yok.** Otomatik yedek klasöre yazılıyor, senkron yok. Telefon değişince ya da kaybolunca risk var.
 9. **Sosyal ve topluluk yok.** Önemi düşük; NeoWell'in gizlilik vaadiyle çelişir (aşağıya bakın).

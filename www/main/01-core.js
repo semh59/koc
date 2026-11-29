@@ -50,7 +50,7 @@ const tr=s=>s.replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase();
 
 /* ---------- data ---------- */
 const DEF={
-  settings:{vCtx:"",exLast:"",exMin:0,foodVoiceConsent:false,foodVoiceConsentAt:"",foodVoiceConsentVersion:0,obSkipped:false,obNudge:false,obAt:"",modAsked:false,medNear:"",trial:null,ramOn:false,ramLat:0,ramLon:0,ramName:"",ramSahur:false,ramIftar:false,ramFrom:"",ramSkip:"",ramRemNo:false,ramWater:false,ramMedsNo:false,ramMeds:{},ramMedsRef:{},comfy:false,pregnant:false,pregAt:"",nursing:false,edFlag:false,riskOff:"",fastEdOk:false,hideStreak:false,hideNums:false,goalKg:0,kcal:0,waterMl:2500,glass:250,dayStart:0,sportWeek:150,macroP:0,macroC:0,macroF:0,heightCm:0,age:0,sex:"",act:1,healthNote:"",noticeOk:false,lockGrace:30,hideRecents:false,lockDetail:false,sealOut:false,recentsAsked:false,widgetHide:false,copyAt:"",goalSugAt:"",lastBackup:"",alarmWarnDay:"",lateOkDay:"",bkSnoozeAt:"",comfyAsked:false,obDone:false,stepsOn:false,stepsAsked:false,bpOn:false,bsOn:false,medOn:false,medNudgeOff:false,medLogWarn:false,medShowName:false,lockOn:false,hcOn:false,hcFrom:"",cycleOn:false,cycleRem:false,fastOn:false,awakeOn:true,gdVoice:true,gdVib:true,theme:"",todayBig:"kcal",rpeOn:false,motionOn:false,bpSysHi:0,bpDiaHi:0,bpSysLo:0,bpDiaLo:0,gFastLo:0,gFastHi:0,gPostLo:0,gPostHi:0,stepGoal:8000,moveKcalOn:false,stepWarnDay:"",stepsFrom:"",autoBk:false,lastAutoBk:"",riskClearedAt:"",fastInfoOk:false,fastLongOk:false,reminders:[
+  settings:{vCtx:"",exLast:"",exMin:0,foodVoiceConsent:false,foodVoiceConsentAt:"",foodVoiceConsentVersion:0,obSkipped:false,obNudge:false,obAt:"",modAsked:false,medNear:"",trial:null,ramOn:false,ramLat:0,ramLon:0,ramName:"",ramSahur:false,ramIftar:false,ramFrom:"",ramSkip:"",ramRemNo:false,ramWater:false,ramMedsNo:false,ramMeds:{},ramMedsRef:{},comfy:false,pregnant:false,pregAt:"",nursing:false,edFlag:false,riskOff:"",fastEdOk:false,hideStreak:false,hideNums:false,goalKg:0,kcal:0,waterMl:2500,glass:250,dayStart:0,sportWeek:150,macroP:0,macroC:0,macroF:0,heightCm:0,age:0,sex:"",act:1,healthNote:"",noticeOk:false,lockGrace:30,hideRecents:false,lockDetail:false,sealOut:false,recentsAsked:false,widgetHide:false,copyAt:"",goalSugAt:"",lastBackup:"",alarmWarnDay:"",lateOkDay:"",bkSnoozeAt:"",comfyAsked:false,obDone:false,stepsOn:false,stepsAsked:false,bpOn:false,bsOn:false,medOn:false,medNudgeOff:false,medLogWarn:false,medShowName:false,lockOn:false,hcOn:false,hcFrom:"",cycleOn:false,cycleRem:false,fastOn:false,awakeOn:true,gdVoice:true,gdVib:true,theme:"",todayBig:"kcal",rpeOn:false,motionOn:false,stepSource:"max",stepHours:{},menuPlan:null,shopChecked:[],bpSysHi:0,bpDiaHi:0,bpSysLo:0,bpDiaLo:0,gFastLo:0,gFastHi:0,gPostLo:0,gPostHi:0,stepGoal:8000,stepLengthCm:0,moveKcalOn:false,stepWarnDay:"",stepMoveAt:0,stepsFrom:"",autoBk:false,lastAutoBk:"",riskClearedAt:"",fastInfoOk:false,fastLongOk:false,reminders:[
     {id:1,t:"09:00",on:true,dow:1,name:"Haftalık tartı (Pazartesi)",title:"Günaydın ☀️",body:"Tartıl ve kilonu kaydet."},
     {id:2,t:"11:30",on:true,name:"Su (öğle öncesi)",title:"💧 Su molası",body:"Bir bardak su iç ve kaydet."},
     {id:3,t:"14:30",on:true,name:"Su (öğleden sonra)",title:"💧 Su molası",body:"Bir bardak su iç ve kaydet."},
@@ -67,9 +67,9 @@ const DEF={
   entries:[],nextId:1,workouts:[],templates:[],customEx:[],gid:1,bar:20,dbStep:0,plates:GPLATE_DEF.slice(),exCfg:{},myFoods:[],recipes:[],favFoods:[],mealTpl:[],fast:{plan:16,t0:null,log:[]},sleep:[],mood:[],labs:[],vitals:[],pulse:[],hr:[],meds:[],medLog:[],moves:[],measures:[],walk:null,cycle:[],cycleSym:[]
 };
 const VR={bpSysHi:[80,300,true],bpDiaHi:[40,200,true],bpSysLo:[50,300,true],bpDiaLo:[30,200,true],gFastLo:[20,600,true],gFastHi:[20,600,true],gPostLo:[20,600,true],gPostHi:[20,600,true]};
-const RANGES={...VR,goalKg:[20,400,false],kcal:[800,8000,true],waterMl:[500,10000,true],glass:[50,1500,true],dayStart:[0,6,true],sportWeek:[10,3000,true],macroP:[10,500,true],macroC:[10,1000,true],macroF:[10,500,true],stepGoal:[1000,100000,true],heightCm:[100,250,true],age:[10,100,true],ramLat:[35.5,42.5,false],ramLon:[25.5,45,false]};
-const SETLBL={goalKg:"Hedef kilo",kcal:"Günlük kalori",waterMl:"Günlük su",glass:"Bir bardak",dayStart:"Gün başlangıcı",sportWeek:"Haftalık spor",macroP:"Protein hedefi",macroC:"Karbonhidrat hedefi",macroF:"Yağ hedefi",stepGoal:"Günlük adım",heightCm:"Boy",age:"Yaş",bpSysHi:"Büyük tansiyon üst sınır",bpDiaHi:"Küçük tansiyon üst sınır",bpSysLo:"Büyük tansiyon alt sınır",bpDiaLo:"Küçük tansiyon alt sınır",gFastLo:"Açlık alt sınır",gFastHi:"Açlık üst sınır",gPostLo:"Yemek sonrası alt sınır",gPostHi:"Yemek sonrası üst sınır"};
-const ZEROOK=["goalKg","kcal","macroP","macroC","macroF","heightCm","age",...Object.keys(VR)];
+const RANGES={...VR,goalKg:[20,400,false],kcal:[800,8000,true],waterMl:[500,10000,true],glass:[50,1500,true],dayStart:[0,6,true],sportWeek:[10,3000,true],macroP:[10,500,true],macroC:[10,1000,true],macroF:[10,500,true],stepGoal:[1000,100000,true],stepLengthCm:[30,120,true],heightCm:[100,250,true],age:[10,100,true],ramLat:[35.5,42.5,false],ramLon:[25.5,45,false]};
+const SETLBL={goalKg:"Hedef kilo",kcal:"Günlük kalori",waterMl:"Günlük su",glass:"Bir bardak",dayStart:"Gün başlangıcı",sportWeek:"Haftalık spor",macroP:"Protein hedefi",macroC:"Karbonhidrat hedefi",macroF:"Yağ hedefi",stepGoal:"Günlük adım",stepLengthCm:"Adım uzunluğu",heightCm:"Boy",age:"Yaş",bpSysHi:"Büyük tansiyon üst sınır",bpDiaHi:"Küçük tansiyon üst sınır",bpSysLo:"Büyük tansiyon alt sınır",bpDiaLo:"Küçük tansiyon alt sınır",gFastLo:"Açlık alt sınır",gFastHi:"Açlık üst sınır",gPostLo:"Yemek sonrası alt sınır",gPostHi:"Yemek sonrası üst sınır"};
+const ZEROOK=["goalKg","kcal","macroP","macroC","macroF","stepLengthCm","heightCm","age",...Object.keys(VR)];
 const {copyNutr,NUTR}=LogLib;
 const NLBL={p:"protein",c:"karbonhidrat",f:"yağ",fb:"lif",sg:"şeker",na:"sodyum"},NUNIT=k=>k==="na"?"mg":"g";
 const TYPES=["water","weight","food","exercise","note","steps"];
@@ -90,6 +90,9 @@ function cleanSettings(raw){
   if(typeof o.foodVoiceConsent==="boolean"&&o.foodVoiceConsentVersion===1&&foodVoiceConsentAtOk(o.foodVoiceConsentAt)){d.foodVoiceConsent=o.foodVoiceConsent;d.foodVoiceConsentVersion=1;d.foodVoiceConsentAt=o.foodVoiceConsentAt;}
   else {d.foodVoiceConsent=false;d.foodVoiceConsentVersion=0;d.foodVoiceConsentAt="";}
     for(const k of DAY_KEYS)if(dayOk(o[k]))d[k]=o[k];
+  /* Last time the phone counter actually increased; a stale timestamp from another day is ignored. */
+  const mv=o.stepMoveAt;
+  if(Number.isFinite(mv)&&mv>0&&mv<=Date.now()+60000&&calKey(new Date(mv))===calKey())d.stepMoveAt=Math.round(mv);
   if(typeof o.pregAt==="string"&&/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(o.pregAt))d.pregAt=o.pregAt;
   if(o.sex==="m"||o.sex==="f")d.sex=o.sex;
   if(o.act===0||o.act===1||o.act===2)d.act=o.act;
@@ -113,6 +116,16 @@ function cleanSettings(raw){
   d.riskOff=["preg","nurs"].filter(k=>String(o.riskOff).includes(k)).join(",");
   if(o.theme==="light"||o.theme==="dark")d.theme=o.theme;
   if(o.todayBig==="kcal"||o.todayBig==="steps")d.todayBig=o.todayBig;
+  if(o.stepSource==="max"||o.stepSource==="watch")d.stepSource=o.stepSource;
+  if(Array.isArray(o.shopChecked))d.shopChecked=[...new Set(o.shopChecked.filter(x=>typeof x==="string"&&x.length>0&&x.length<=60))].slice(0,200);
+  const mp=o.menuPlan;
+  if(mp&&typeof mp==="object"&&Number.isFinite(mp.kcal)&&mp.kcal>=800&&mp.kcal<=8000&&Array.isArray(mp.days)&&mp.days.length===7&&mp.days.every(r=>Array.isArray(r)&&r.length===3&&r.every(x=>Number.isInteger(x)&&x>=-1000&&x<=100000)))d.menuPlan={kcal:Math.round(mp.kcal),days:mp.days.map(r=>r.slice())};
+  /* Hourly buckets from the phone sensor: 24 integers per day, at most 8 days, kept with the rest of the encrypted state. */
+  if(o.stepHours&&typeof o.stepHours==="object"&&!Array.isArray(o.stepHours)){
+    const h={};
+    for(const [k,v] of Object.entries(o.stepHours).slice(0,8))if(dayOk(k)&&Array.isArray(v)&&v.length===24&&v.every(n=>Number.isInteger(n)&&n>=0&&n<=200000))h[k]=v;
+    d.stepHours=h;
+  }
   if(o.wUnit==="lb")d.wUnit="lb";
   if(o.gUnit==="mmol")d.gUnit="mmol";
   if(Array.isArray(o.reminders))for(const r of d.reminders){

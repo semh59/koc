@@ -5,8 +5,9 @@ let recipeDraft=null,recipeHits=[]; // recipe being edited; ingredient search re
 const rpFmt=x=>fmt(x,x<10?1:0);
 const newRecipeId=()=>Math.max(0,...S.recipes.map(x=>x.id))+1;
 function recipeListHtml(){
-  if(!S.recipes.length)return "";
-  return `<div class="lbl">Tariflerim</div>${S.recipes.map(r=>{const f=LogLib.recipeFood(r);return `<div class="prow"><button class="grow pbtn" data-rp="add:${r.id}"><span class="grow"><b>${esc(r.n)}</b><span class="mut sm">1 porsiyon: ${Math.round(f.k*f.u[0][1]/100)} kcal</span></span></button><button class="plus" data-rp="edit:${r.id}" aria-label="${esc(r.n)} tarifini düzenle">${Icons.svg("note")}</button></div>`}).join("")}`;
+  const ready=readyRecipes().map(r=>{const f=LogLib.recipeFood(r);return `<div class="prow"><button class="grow pbtn" data-rp="radd:${r.id}"><span class="grow"><b>${esc(r.n)}</b><span class="mut sm">Hazır tarif · 1 porsiyon: ${Math.round(f.k*f.u[0][1]/100)} kcal</span></span><span class="plus">›</span></button><button class="plus" data-rp="rcopy:${r.id}" aria-label="${esc(r.n)} tarifini kopyala ve düzenle">${Icons.svg("note")}</button></div>`}).join("");
+  const mine=S.recipes.length?`<div class="lbl">Tariflerim</div>${S.recipes.map(r=>{const f=LogLib.recipeFood(r);return `<div class="prow"><button class="grow pbtn" data-rp="add:${r.id}"><span class="grow"><b>${esc(r.n)}</b><span class="mut sm">1 porsiyon: ${Math.round(f.k*f.u[0][1]/100)} kcal</span></span></button><button class="plus" data-rp="edit:${r.id}" aria-label="${esc(r.n)} tarifini düzenle">${Icons.svg("note")}</button></div>`}).join("")}`:"";
+  return `<button class="lnk" data-mn="open">Haftalık menü oluştur</button>${ready?`<div class="lbl">Hazır tarifler</div>${ready}`:""}${mine}`;
 }
 function rpRows(){
   return recipeDraft.items.map((it,i)=>`<div class="prow"><span class="grow"><b>${esc(it.n)}</b><span class="mut sm">${it.portion?"1 porsiyon":"100 g"}: ${Math.round(it.k)} kcal</span></span><input class="in num rgin" data-rg="${i}" inputmode="decimal" aria-label="${esc(it.n)} ${it.portion?"porsiyon":"gram"}" value="${it.portion?(it.g?it.g/100:""):it.g||""}"><span class="mut">${it.portion?"porsiyon":"g"}</span><button class="del" data-rp="rm:${i}" aria-label="${esc(it.n)} malzemesini çıkar">✕</button></div>`).join("")||`<p class="mut sm">Malzemeleri aşağıdan arayıp ekle.</p>`;
@@ -70,6 +71,8 @@ document.addEventListener("click",ev=>{
   const el=ev.target.closest("[data-rp]");if(!el)return;
   const [a,p]=el.dataset.rp.split(":"),r=S.recipes.find(x=>x.id===+p);
   if(a==="new")sheetRecipe();
+  else if(a==="radd"){const x=readyRecipes().find(v=>v.id===+p);if(x)sheetPortion(0,LogLib.recipeFood(x))}
+  else if(a==="rcopy"){const x=readyRecipes().find(v=>v.id===+p);if(x)sheetRecipe({id:null,n:x.n+" (kopya)",s:x.s,cw:"",items:x.items.map(i=>({...i}))})}
   else if(a==="edit"&&r)sheetRecipe(r);
   else if(a==="add"&&r)sheetPortion(0,LogLib.recipeFood(r));
   else if(a==="save")rpSave();

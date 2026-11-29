@@ -19,6 +19,8 @@ Uzun liste `docs/todo.md` içinde kalır. Bu liste yalnız en riskli ve geri dö
 8. Adım sayısı makul olmalı (günün gerçeğine yakın). Gün içinde birden sıçramamalı. 100 adım yürü, sayı yaklaşık 100 artmalı (birkaç sn gecikme normal).
 9. Gece yarısını geçince dünün adımı doğru güne yazılmalı, bugün 0'dan başlamalı.
 10. Hareketler kartı: "Bugün" ve "Dün" satırlarında toplam görünmeli, dokununca ayrıntılar açılmalı.
+10a2. Adım uzunluğu: Ayarlar > Profil > "20 adımla ölç": 20 adım yürüyüp ölçtüğün mesafeyi yazınca km tahmini değişmeli; Adım raporunda "Sayım nereden geliyor?" kaynağı, telefon/saat değerlerini ve son okuma durumunu göstermeli.
+10a. Gündüz sayım durması: sabah 1000+ adım yürüyüp telefonu masa üstüne koy; 14:00'ten sonra adım raporunda "Son artış" sabahı göstermeli, Bugün'de nötr "Adım sayımı durmuş olabilir" satırı çıkmalı (telefonu taşımadığın gün de çıkabilir, suçlayıcı değil). "Bugün gizle" gün sonuna kadar gizlemeli, yeni adım atınca uyarı kalkmalı.
 
 ## D. Yeni arayüz
 11. Ayarlar > Yazı tipi boyutunu en büyüğe al. Bugün, Salon, Koç ve Ayarlar'da taşma ya da üst üste binme olmamalı. Sonra eski haline getir.

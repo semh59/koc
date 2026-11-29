@@ -18,8 +18,43 @@ final class StepMath {
     /** 23:58 sampling alarm. Even if the midnight alarm is delayed by Doze, the steps up to this reading go to the finished day and the rest to the new day. */
     static final int SAMPLE_MINUTES = 23 * 60 + 58;
 
-    /** More steps than this in one day are unrealistic: anything above it is a corrupt counter state. */
-    static final long MAX_DAY = 60000;
+    /** Above this a counter is corrupt. 100k covers ultra-distance events (24 h world records are near 90k), so a real long day is not wiped. */
+    static final long MAX_DAY = 100000;
+
+    static final int HOURS = 24;
+
+    /** Steps observed since the previous reading are put in that reading's hour. Nothing is spread evenly across a gap: the UI must say a gap is attributed to the hour it was noticed. */
+    static void hourlyAdd(int[] buckets, int hour, long delta) {
+        if (buckets == null || buckets.length != HOURS || hour < 0 || hour >= HOURS || delta <= 0) return;
+        buckets[hour] = (int) Math.min(200000L, buckets[hour] + delta);
+    }
+
+    /** Compact form for SharedPreferences: 24 comma-separated counts. A malformed value gives an empty day, never a crash. */
+    static String hourlyCsv(int[] buckets) {
+        if (buckets == null || buckets.length != HOURS) return "";
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < HOURS; i++) {
+            if (i > 0) b.append(',');
+            b.append(buckets[i]);
+        }
+        return b.toString();
+    }
+
+    static int[] hourlyParse(String csv) {
+        int[] out = new int[HOURS];
+        if (csv == null) return out;
+        String[] parts = csv.split(",", -1);
+        if (parts.length != HOURS) return out;
+        for (int i = 0; i < HOURS; i++) {
+            try {
+                int v = Integer.parseInt(parts[i].trim());
+                out[i] = v >= 0 && v <= 200000 ? v : 0;
+            } catch (NumberFormatException e) {
+                out[i] = 0;
+            }
+        }
+        return out;
+    }
 
     static long total(State s, float counter) {
         return Math.max(0L, Math.round((double) (s.carry + counter - s.base)));

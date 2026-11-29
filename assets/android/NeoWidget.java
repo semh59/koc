@@ -174,7 +174,7 @@ public class NeoWidget extends AppWidgetProvider {
             return;
         }
         final PendingResult pr = goAsync();
-        StepStore.read(app, false, (steps, history) -> {
+        StepStore.read(app, false, (steps, history, hours, hh) -> {
             try {
                 if (steps != null) setSteps(app, steps);
                 refresh(app);

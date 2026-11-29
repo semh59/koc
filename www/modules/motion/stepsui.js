@@ -3,9 +3,16 @@
 const SC=()=>plugin("StepCounter");
 /* stepsRead: until the first sensor read at startup finishes, yesterday's steps may not be written yet, so the "counting stopped" card must not show falsely. */
 let stepToday=null,stepSnapAt=0,stepsRead=false,stepsErr="",stepsAt=0;
+/* Optional source priority: with a watch that reports steps, the phone counter is intentionally ignored. A watch value of 0 is "not worn yet", not a measurement, so it falls back to the phone. */
+const watchWins=()=>S.settings.stepSource==="watch"&&(hcNow()||0)>0;
 /* Neutral, non-alarming status: a failed read is a missing measurement, not a failure of the user. */
-const stepsStatus=()=>stepsErr?"sensörden veri yok":"";
-const stepsFreshText=()=>{if(stepsErr||!stepsAt)return "Son veri yok";const d=new Date(stepsAt);return `Son veri ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const stepsStatus=()=>stepsErr&&!watchWins()?"sensörden veri yok":"";
+const stepsFreshText=()=>{
+  if(watchWins()&&hcAt)return `Saat verisi ${pad(new Date(hcAt).getHours())}:${pad(new Date(hcAt).getMinutes())}`;
+  if(stepsErr||!stepsAt)return "Son veri yok";
+  const d=new Date(stepsAt),m=S.settings.stepMoveAt,t=m>0?new Date(m):null;
+  return `Son veri ${pad(d.getHours())}:${pad(d.getMinutes())}${t?` · Son artış ${pad(t.getHours())}:${pad(t.getMinutes())}`:""}`;
+};
 /* When a day's steps drop to 0 the entry is deleted: a zero-step entry is invalid and would raise the "invalid entry dropped" warning on the next start. */
 function stepZero(e){if(!(e.v>0))Log.remove(x=>x===e)}
 /* One pass over the entries instead of a search per synced day (a year of history was thousands of scans). */
@@ -13,19 +20,32 @@ function stepIdx(){const m=new Map();for(const e of Log.where(x=>x.type==="steps
 function setSteps(day,v,idx){
   if(!(v>=0&&v<=200000)||day<S.settings.stepsFrom)return false; // steps the user deleted are not written back from the sensor history
   const e=idx?idx.get(day):Log.find(x=>x.type==="steps"&&x.day===day&&x.text!=="manual");
-  if(e){const m=Math.max(v,e.hc||0);if(e.v===m&&(e.ph===v||!e.hc))return false;e.ph=v;e.v=m;stepZero(e)} // 0 is valid too: when the counter resets, an old inflated entry gets corrected
+  if(e){const hc=e.hc||0,m=S.settings.stepSource==="watch"&&hc>0?hc:Math.max(v,hc);if(e.v===m&&(e.ph===v||!e.hc))return false;e.ph=v;e.v=m;stepZero(e)} // 0 is valid too: when the counter resets, an old inflated entry gets corrected
   else if(v>0)Log.put({day,time:"00:00",type:"steps",v,ph:v,text:""});
   else return false;
   return true;
 }
-/* Health Connect (watch) daily steps: a day's value is the larger of the phone's (ph) and the watch's (hc), never their sum. When ph is missing (dropped as invalid by cleanEntries) v is the phone value. */
+/* Health Connect (watch) daily steps: by default the day's value is the larger of the phone's (ph) and the watch's (hc), never their sum. With watch priority the watch wins when it reports steps. When ph is missing (dropped as invalid by cleanEntries) v is the phone value. */
 function setHc(day,v,idx){
   if(!(v>=0&&v<=200000)||day<S.settings.stepsFrom)return false;
   const e=idx?idx.get(day):Log.find(x=>x.type==="steps"&&x.day===day&&x.text!=="manual");
-  if(e){if(e.hc===v)return false;const ph=e.ph!=null?e.ph:e.v;e.ph=ph;e.hc=v;e.v=Math.max(ph,v);stepZero(e)}
+  if(e){
+    const ph=e.ph!=null?e.ph:e.v,m=S.settings.stepSource==="watch"&&v>0?v:Math.max(ph,v);
+    if(e.hc===v&&e.v===m)return false;
+    e.ph=ph;e.hc=v;e.v=m;stepZero(e)
+  }
   else if(v>0)Log.put({day,time:"00:00",type:"steps",v,ph:0,hc:v,text:""});
   else return false;
   return true;
+}
+/* Switching the source rewrites the stored day values from the kept ph/hc pair, so reports, history and widget agree with the choice. */
+function stepsRecompute(){
+  const watch=S.settings.stepSource==="watch";
+  for(const e of Log.where(x=>x.type==="steps"&&x.text!=="manual")){
+    const ph=e.ph!=null?e.ph:e.v,hc=e.hc||0,v=watch&&hc>0?hc:Math.max(ph,hc);
+    if(!(v>0)){Log.remove(x=>x===e);continue}
+    e.ph=ph;e.v=v;
+  }
 }
 async function stepsSync(){
   hcSync();
@@ -33,9 +53,23 @@ async function stepsSync(){
   try{
     const r=await SC().read();stepsErr="";stepsAt=Date.now();let ch=!stepsRead;stepsRead=true;
     if(stepSnapAt!==(+r.snapAt||0)){stepSnapAt=+r.snapAt||0;ch=true}
-    const idx=stepIdx();
+    const idx=stepIdx(),prevPhone=stepsPhone(),hh=S.settings.stepHours;
+    const putH=(day,a)=>{
+      if(!dayOk(day)||!Array.isArray(a)||a.length!==24)return false;
+      const v=a.map(n=>Math.max(0,Math.min(200000,Math.round(+n)||0)));
+      if(JSON.stringify(hh[day])===JSON.stringify(v))return false;
+      hh[day]=v;return true;
+    };
+    if(putH(calKey(),r.hours))ch=true;
+    for(const day in (r.historyHours||{}))if(putH(day,r.historyHours[day]))ch=true;
+    const hk=Object.keys(hh).sort().slice(0,8);
+    if(hk.length!==Object.keys(hh).length){S.settings.stepHours=Object.fromEntries(hk.map(k=>[k,hh[k]]));ch=true}
     for(const d in (r.history||{}))if(dayOk(d)&&setSteps(d,r.history[d],idx))ch=true;
-    if(typeof r.steps==="number"){if(stepToday!==r.steps){stepToday=r.steps;ch=true}if(setSteps(calKey(),r.steps,stepIdx()))ch=true}
+    if(typeof r.steps==="number"){
+      /* A fresh read is not proof the sensor is alive; only an increase in the phone counter is. */
+      if(prevPhone==null||r.steps>prevPhone){const at=Date.now();if(S.settings.stepMoveAt!==at){S.settings.stepMoveAt=at;ch=true}}
+      if(stepToday!==r.steps){stepToday=r.steps;ch=true}if(setSteps(calKey(),r.steps,stepIdx()))ch=true
+    }
     if(ch){save();if((tab==="today"||tab==="steps")&&!$("#sheet").classList.contains("on")&&!viewBusy())render();else widgetPush()}
   }catch{stepsErr="sensor"}
 }
@@ -47,8 +81,12 @@ function stepsTick(){
 }
 const daySteps=man=>Log.where(e=>e.type==="steps"&&e.day===dayKey()&&(e.text==="manual")===man).reduce((s,e)=>s+e.v,0);
 const manualSteps=()=>daySteps(true);
+/* Today's phone-sensor value only: watch and manual steps must not keep a stalled sensor looking alive. */
+const stepsPhone=()=>{const e=Log.find(x=>x.type==="steps"&&x.day===calKey()&&x.text!=="manual");return e?(e.ph!=null?e.ph:e.v):null};
+/* A stalled phone is irrelevant when the user chose the watch as the source. */
+const stepsStallPhone=()=>watchWins()?0:stepsPhone();
 /* The sensor counts per calendar day: between midnight and the app day start the finished day's total is added to the new count. */
-const stepsShown=()=>{const hn=hcNow(),t=Math.max(stepToday==null?-1:stepToday,hn==null?-1:hn),late=dayKey()!==calKey()?daySteps(false):0;return t<0&&!late?null:Math.max(t,0)+late+manualSteps()};
+const stepsShown=()=>{const hn=hcNow(),t=watchWins()?hn:Math.max(stepToday==null?-1:stepToday,hn==null?-1:hn),late=dayKey()!==calKey()?daySteps(false):0;return t<0&&!late?null:Math.max(t,0)+late+manualSteps()};
 function sheetSteps(){openSheet(`<h3>Adım ekle (elle)</h3><p class="flush hint">Telefonu taşımadığın adımlar için. Sensör değerine eklenir.</p><input class="in num" id="fv" inputmode="numeric" placeholder="Adım sayısı" autofocus>${dayOptions()}<button class="btn" data-go="steps">Ekle</button>`)}
 function goSteps(){
   const n=num($("#fv").value,true);
@@ -61,6 +99,38 @@ function stepCard(cls="mini"){
   return `<button class="rbtn" data-tab="steps" aria-label="Adım${n==null?"":`: ${ok?"hedef tamam":`${fint(g-n)} adım kaldı`}, ${fint(n)} / ${fint(g)}`}, raporu aç">${ring((n??0)/g,"var(--prim)",n==null?"–":ok?"✓":fint(g-n),"Adım",`${n==null?"–":fint(n)} / ${fint(g)}`,ok?"Hedef tamam":n==null?"veri yok":"adım kaldı",cls+(ok?" done":""))}</button>`;
 }
 let stepRange=14;
+/* Step length: a measurement the user made beats the height-based estimate. Distance and energy stay labelled as estimates. */
+const stepLen=()=>S.settings.stepLengthCm>0?S.settings.stepLengthCm:S.settings.heightCm*0.415;
+function stepsDiag(){
+  const st=S.settings,p=stepsPhone(),h=hcNow(),l=stepLen();
+  const src=watchWins()?"Saat (seçimin)":p!=null&&h!=null?(h>p?"Saat (büyük olan)":"Telefon (büyük olan)"):p!=null?"Telefon":h!=null?"Saat":"Veri yok";
+  const status=stepsFreshText()+(stepsStatus()?` · ${stepsStatus()}`:"");
+  return `<details class="acc"><summary>Sayım nereden geliyor?</summary><div class="card">
+    <div class="row"><span>Kaynak</span><b>${src}</b></div>
+    <div class="row"><span>Telefon</span><b class="num">${p==null?"–":fint(p)}</b></div>
+    <div class="row"><span>Saat</span><b class="num">${h==null?"–":fint(h)}</b></div>
+    <div class="row"><span>Son durum</span><b>${status}</b></div>
+    <div class="row"><span>Adım uzunluğu</span><b class="num">${l>0?Math.round(l)+" cm":"–"}</b></div>
+    <p class="hint">${st.stepLengthCm>0?"Ölçtüğün uzunluk kullanılıyor.":"Boyuna göre tahmin edildi; Ayarlar > Profil'den 20 adımla ölçebilirsin."} Cihazlar arası sayım farkı olabilir; bu bir tıbbi ölçüm değildir.</p></div></details>`;
+}
+let hourDay="";
+function hourlyView(){
+  const hs=S.settings.stepHours||{};
+  const days=Object.keys(hs).filter(k=>dayOk(k)&&Array.isArray(hs[k])&&hs[k].length===24&&hs[k].every(n=>Number.isFinite(n))&&hs[k].some(n=>n>0)).sort().slice(-8);
+  if(!days.length)return "";
+  if(!days.includes(hourDay))hourDay=days.includes(calKey())?calKey():days[days.length-1];
+  const a=hs[hourDay];
+  const W=320,H=90,pl=8,gap=2,bw=(W-2*pl-gap*23)/24,max=Math.max(...a,1),Y=v=>H-16-(H-26)*(v/max);
+  const bars=a.map((v,i)=>{const x=pl+i*(bw+gap),y=Y(v);return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,H-16-y).toFixed(1)}" rx="1" fill="var(--prim)" opacity="${v?1:.2}"/>`}).join("");
+  const ticks=[0,6,12,18,23].map(i=>`<text x="${(pl+i*(bw+gap)+bw/2).toFixed(1)}" y="${H-3}" text-anchor="middle">${pad(i)}</text>`).join("");
+  const tx=a.map((v,i)=>`${pad(i)}:00 · ${v?fint(v)+" adım":"0"}`);
+  const tip=esc(JSON.stringify(a.map((v,i)=>[+(pl+i*(bw+gap)+bw/2).toFixed(1),+Y(v).toFixed(1),tx[i]])));
+  const dayLabel=k=>k===calKey()?"Bugün":k===keyOff(-1)?"Dün":fd(k);
+  const picker=`<div class="seg tight" role="group" aria-label="Saatlik adım günü">${days.slice().reverse().map(k=>`<button data-hday="${k}" aria-pressed="${k===hourDay}">${dayLabel(k)}</button>`).join("")}</div>`;
+  return `<details class="acc" ${keepOpen("hourly")}><summary>Saatlik adımlar</summary><div class="card"><div class="lbl">Saatlere göre</div>${picker}<div class="mut sm">${dayLabel(hourDay)} · ${a.filter(n=>n>0).length} saatte kayıt var</div>
+    <svg class="w100 bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="${dayLabel(hourDay)} saatlik adımları; ${a.filter(n=>n>0).length} saatte kayıt var. Tüm değerler tabloda." data-tip="${tip}">${bars}${ticks}</svg>${ptsTable(tx)}
+    <p class="hint">Adımlar okunduğu saate yazılır. Telefon uzun süre okunmadıysa o aralığın adımları sonraki okumanın saatine geçer; boş saat yürümediğini kanıtlamaz. Saatten gelen adımlar ayrı kaynaktır. Son 8 gün saklanır.</p></div></details>`;
+}
 function viewSteps(){
   const st=S.settings,L=120,stepsOf=dayTotal("steps");
   const all=[];for(let i=L-1;i>=0;i--){const k=calOff(-i);all.push({k,v:stepsOf(k),d:addDays(-i,new Date())})}
@@ -76,7 +146,7 @@ function viewSteps(){
   const tx=days.map(d=>`${fd(d.k)} · ${d.v?fint(d.v)+" adım":"kayıt yok"}`),tip=esc(JSON.stringify(days.map((d,i)=>[+((N>1?pl+i*step:(W-bw)/2)+bw/2).toFixed(1),+Y(d.v).toFixed(1),tx[i]])));
   const chartBody=sr.n?`<svg class="w100 bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Son ${N} günün adımları, günlük ortalama ${fint(sr.avg)}, hedef ${fint(g)}. Tüm değerler grafiğin altındaki tabloda" data-tip="${tip}">${bars}<line x1="0" x2="${W}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="var(--kcal)" stroke-width="1.4" stroke-dasharray="4 3"/></svg><div class="mut sm">Kesik çizgi hedef. ${N<=14?"✓ ve koyu":"Koyu"} çubuk: hedefe ulaşılan gün.</div>${ptsTable(tx)}`:`<p class="hint">Bu aralıkta adım kaydı yok.</p>`;
   const wAll=weights(),wd=Object.keys(wAll).sort(),kg=wd.length?Algo.trend(wAll)[wd[wd.length-1]]:null;
-  const km=st.heightCm>0?today*st.heightCm*0.415/1e5:null;
+  const l=stepLen(),km=l>0?today*l/1e5:null;
   const extra=km!=null?`<div class="stat"><div class="k">Yaklaşık mesafe</div><div class="v num">${fmt(km,1)} km</div></div>${kg!=null?`<div class="stat"><div class="k">Yaklaşık enerji</div><div class="v num">${Math.round(0.5*kg*km)} kcal</div></div>`:""}`:"";
   const rows=all.slice(-7).reverse().map(d=>`<div class="row"><span>${d.k===calKey()?"Bugün":WEEKDAYS_SHORT[d.d.getDay()]+" "+fd(d.k)}</span><b class="num">${d.v?fint(d.v):"–"}</b></div>`).join("");
   const man=Log.where(e=>e.type==="steps"&&e.text==="manual").sort((a,b)=>b.day.localeCompare(a.day)||b.id-a.id).map(e=>`<div class="prow"><button class="grow pbtn" data-edit="${e.id}" aria-label="${fd(e.day)}, ${fint(e.v)} adım, düzenle"><span class="grow">${fd(e.day)}</span><b class="num">+${fint(e.v)}</b></button><button class="del" data-del="${e.id}" aria-label="Kaydı sil">✕</button></div>`).join("");
@@ -93,9 +163,11 @@ function viewSteps(){
   <div class="card"><div class="lbl">Günler</div>${rows}</div>
   ${hcCard()}
   ${manualCard}
-  ${km==null?`<p class="hint">Mesafe için Ayarlar'dan boyunu gir.</p>`:""}
+  ${km==null?`<p class="hint">Mesafe için Ayarlar > Profil'den boyunu ya da adım uzunluğunu gir.</p>`:""}
+  ${stepsDiag()}
+  ${hourlyView()}
   <details class="acc"><summary>Hedef hakkında</summary><p class="m0 hint">10.000 adım yaygın bir gelenektir. Gözlemsel çalışmalar 7.000 adım civarından itibaren sağlık faydası gösteriyor; bu bir tedavi önerisi değildir. Hedefini Ayarlar > Profil'den değiştirebilirsin.</p></details>
-  <p class="hint">Kaynak: telefonun adım sensörü${S.settings.hcOn?" ve izin verilmişse saatin":""}. Yalnızca telefonu taşıdığın adımlar sayılır; yavaş yürüyüşte ve telefon taşınmadığında eksik olabilir. Mesafe ve enerji tahminidir. ${stepsFreshText()}${stepsErr?` · ${stepsStatus()}`:""}. ${S.settings.moveKcalOn?"Adımlar kalori hedefine eklenmez; Profil'deki ayar açık olduğundan yalnız kayıtlı antrenman ve hareketler eklenir.":"Günlük kalori hedefine eklenmez: harcama tahmini zaten gerçek kilo değişimine dayanır."} Ortalamalar yalnız adım kaydı olan günlerden hesaplanır.</p>`;
+  <p class="hint">Kaynak: telefonun adım sensörü${S.settings.hcOn?" ve izin verilmişse saatin":""}${S.settings.stepSource==="watch"?". Seçimin saat önceliği: saatin veri verdiği gün telefon sayılmaz, vermediği gün telefona dönülür":""}. Yalnızca telefonu taşıdığın adımlar sayılır; yavaş yürüyüşte ve telefon taşınmadığında eksik olabilir. Mesafe ${st.stepLengthCm>0?"ölçtüğün":"boydan tahmin edilen"} adım uzunluğuyla hesaplanır; enerji de tahmindir. ${stepsFreshText()}${stepsErr?` · ${stepsStatus()}`:""}. ${S.settings.moveKcalOn?"Adımlar kalori hedefine eklenmez; Profil'deki ayar açık olduğundan yalnız kayıtlı antrenman ve hareketler eklenir.":"Günlük kalori hedefine eklenmez: harcama tahmini zaten gerçek kilo değişimine dayanır."} Ortalamalar yalnız adım kaydı olan günlerden hesaplanır.</p>`;
 }
 async function stepsOpen(){
   const p=SC();if(!p)return;

@@ -49,6 +49,8 @@ const GuideLib=(()=>{
     if(over(st))return 0;const p=st.ph[st.i];
     return Math.max(0,p.sec-elapsed(st,now)/1000)+total(st.ph.slice(st.i+1));
   }
+  /* Neutral step-rate context for interval walks. A short phase gives a meaningless rate, so it is not shown. */
+  const cadence=(delta,ms)=>ms>=18000&&Number.isFinite(delta)&&delta>=0?Math.round(delta*60000/ms):null;
   const stepsLeft=st=>st.ph.slice(st.i).filter(p=>p.k==="w").length;
   const nextWork=st=>st.ph.slice(st.i+1).find(p=>p.k==="w")||null;
   const works=st=>st.ph.filter(p=>p.k==="w").length;
@@ -97,6 +99,6 @@ const GuideLib=(()=>{
     if(p.k==="r"){const nx=nextWork(st);return !nx?SAY.rest:p.sec<SHORT_REST?SAY.nextShort(name(nx.ex)):(st.i?SAY.rest+". ":"")+SAY.next(name(nx.ex),nx)}
     return cd?"":SAY.start(name(p.ex),p);
   }
-  return {TEMPO,PREP,phases,start,tick,finish,skip,back,pause,resume,left,elapsed,total,remain,stepsLeft,nextWork,works,over,result,tabata,hiit,stretch,FLOWS,fromTpl,SAY,cue};
+  return {TEMPO,PREP,phases,start,tick,finish,skip,back,pause,resume,left,elapsed,total,remain,cadence,stepsLeft,nextWork,works,over,result,tabata,hiit,stretch,FLOWS,fromTpl,SAY,cue};
 })();
 if(typeof module!=="undefined")module.exports=GuideLib;

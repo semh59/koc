@@ -131,7 +131,7 @@ function viewToday(){
   const pinned=[...first,saveRow,abRow,lateRow(),...medBudget].filter(Boolean),setup=[firstWater,...[goalRow,ageRow,comfyRow,modRow,brakeRow].filter(Boolean).slice(0,1)].filter(Boolean);
   const bkSnoozed=st.bkSnoozeAt&&Algo.dayNum(t)-Algo.dayNum(st.bkSnoozeAt)<7;
   const todo=[...pinned,...setup,...pmTodo(),...(fastRun.length?[]:fastTodo()),...ramadanTodo(),...trialTodo(),
-    sOn&&stepsRead&&st.stepWarnDay!==calKey()&&LogLib.stalled(stepSnapAt,Date.now(),a7(-1,-1),a7(-8,-2)/7)?row("steps","Adım sayımı durmuş olabilir","Pil ayarında NeoWell'e kısıtlama koyma.",[["stepsfix","Ayarla"],["stepshide","Bugün gizle"]]):"",
+    sOn&&stepsRead&&st.stepWarnDay!==calKey()&&LogLib.stalled(stepSnapAt,Date.now(),a7(-1,-1),a7(-8,-2)/7,{at:st.stepMoveAt&&calKey(new Date(st.stepMoveAt))===calKey()?st.stepMoveAt:0,ph:stepsStallPhone(),hour:new Date().getHours()})?row("steps","Adım sayımı durmuş olabilir","Bir süredir yeni adım yok. Telefonu taşımıyorsan sorun yok; pil kısıtlaması sayımı durdurmuş olabilir.",[["stepsfix","Ayarla"],["stepshide","Bugün gizle"]]):"",
     !pmMany()&&isNative()&&!exactOk&&st.medOn&&Meds.count()?row("clock","İlaç alarmı birkaç dakika gecikebilir",PM_TEXT.exact.warn,[["fullalarm","İzin ver"]]):"",
     !pmMany()&&isNative()&&!fsiOk&&st.medOn&&Meds.count()?row("clock","İlaç alarmı kilitli ekranı açmayabilir",PM_TEXT.fsi.warn,[["fullscreen","İzin ver"]]):"",
     !pmMany()&&!bg.miss&&pmMissing().some(i=>i.id==="bat")?row("bell",oemXiaomi()?"Hatırlatmalar için bir kez ayar gerekli":"Pil kısıtlaması alarmı geciktiriyor",oemXiaomi()?"İki izin verince hatırlatmalar kaçmaz.":"Pil ayarında NeoWell'e kısıtlama koyma.",[["bat","Ayarla"]]):"",
@@ -270,6 +270,8 @@ function viewSettings(){
     ${macroFld("p","Protein")}${macroFld("c","Karbonhidrat")}${macroFld("f","Yağ")}
     <p class="hint">Makro hedefleri isteğe bağlıdır ve tıbbi tavsiye değildir; öneri yalnız genel bir başlangıç aralığıdır.</p>
     ${fld("stepGoal","Günlük adım",st.stepGoal,"Adım sayar açıksa","numeric")}
+    ${fld("stepLengthCm","Adım uzunluğu (cm)",st.stepLengthCm,"0 = boydan tahmin. Mesafe yalnızca tahmindir.","numeric")}<button class="lnk" data-act="steplen">20 adımla ölç</button>
+    ${st.hcOn?`<div class="lbl" id="stsrcl">Adım kaynağı</div>${segb("stsrc",[["max","Büyük olan"],["watch","Saat önceliği"]],st.stepSource).replace('role="group"','role="group" aria-labelledby="stsrcl"')}<p class="hint">Saat önceliğinde saatin adım verdiği gün telefon sayacı kullanılmaz; saat veri vermezse telefona dönülür. Geçmiş günler de bu seçime göre yeniden hesaplanır.</p>`:""}
     ${swHelp("data-mk",st.moveKcalOn,"Hareket kalorisini hedefe ekle","Kilo vermek istiyorsan kapalı bırak.","hlpmk","Açıkken günlük kalori hedefine, kayıtlı antrenman, yürüyüş ve koşuların tahmini enerjisinin %50'si eklenir. Adımlar sayılmaz: hareket düzeyin ve kilo trendin günlük adımı zaten içerir, bu yüzden yarısı eklenir; yine de tahmin hatalıdır ve fazla yemene yol açabilir. Hedefi yalnız artırır, azaltmaz. Kilo vermek istiyorsan kapalı bırakman daha güvenlidir.")}
   </div>`;
   if(sub==="modules")return `<p class="hint">Açtığın takipler ilgili ekranlarda görünür. Kapatınca kayıtların silinmez.</p>

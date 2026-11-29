@@ -111,6 +111,24 @@ public class StepMathTest {
         ok("day key going back counts under the stored day", StepMath.update(w, "2026-10-14", 2000, 720, h) == 1000 && w.day.equals("2026-10-15"), w.day);
         ok("day key going back writes nothing to history", !h.containsKey("2026-10-15") && !h.containsKey("2026-10-14"), h);
         ok("close alarm ignores a day key that went back", !StepMath.closeDay(w, "2026-10-14", 2100, 0, h) && w.day.equals("2026-10-15"), w.day);
+        int[] buckets = new int[StepMath.HOURS];
+        StepMath.hourlyAdd(buckets, 9, 120);
+        StepMath.hourlyAdd(buckets, 9, 30);
+        ok("hourly: steps since a reading go to that reading's hour", buckets[9] == 150, buckets[9]);
+        StepMath.hourlyAdd(buckets, -1, 10);
+        StepMath.hourlyAdd(buckets, 24, 10);
+        StepMath.hourlyAdd(buckets, 3, -5);
+        ok("hourly: invalid hours and negative deltas are ignored", buckets[0] == 0 && buckets[23] == 0 && buckets[3] == 0, buckets[3]);
+        StepMath.hourlyAdd(buckets, 23, 300000);
+        ok("hourly: a bucket is capped at the valid day total", buckets[23] == 200000, buckets[23]);
+        String csv = StepMath.hourlyCsv(buckets);
+        int[] back = StepMath.hourlyParse(csv);
+        boolean same = true;
+        for (int i = 0; i < StepMath.HOURS; i++) if (back[i] != buckets[i]) same = false;
+        ok("hourly: shared-preference form round-trips 24 counts", csv.split(",").length == 24 && same, csv);
+        int[] broken = StepMath.hourlyParse("1,2");
+        int[] dirty = StepMath.hourlyParse("x,5," + String.join(",", java.util.Collections.nCopies(22, "7")));
+        ok("hourly: malformed stored data gives an empty or sanitised day, never a crash", broken[0] == 0 && dirty[0] == 0 && dirty[1] == 5 && dirty[2] == 7, broken[0]);
         System.exit(bad == 0 ? 0 : 1);
     }
 

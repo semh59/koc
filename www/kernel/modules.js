@@ -13,7 +13,7 @@ const Modules={
   labs:{keys:["labs"],api:["labReview"]},
   measures:{keys:["measures"]},
   cycle:{keys:["cycle","cycleSym"]},
-  motion:{keys:["walk","moves"],api:["motionKg","setHc"]}
+  motion:{keys:["walk","moves"],api:["motionKg","setHc","SC","stepsShown","stepsSync"]}
 };
 /* Store shards: one record per module; settings belong to the core. A field in no shard goes to the "other" shard (data is never dropped silently).
    Fast-growing arrays are split into one shard per month (shard id "<module>/<month>"): adding an entry writes only that month's shard. */

@@ -37,10 +37,10 @@ Yöntem notu: Google Play sayfaları ve istatistik siteleri (chrome-stats, AppBr
 
 | Özellik | En iyi | En çok tercih edilen | NeoWell |
 |---|---|---|---|
-| Hazır tarif kütüphanesi | Mealime / Yemek.com | Doğrulanamadı | Yok |
+| Hazır tarif kütüphanesi | Mealime / Yemek.com | Doğrulanamadı | Var (12 yerel Türk tarifi, 29 Kasım 2026) |
 | Kendi tarifini makroyla kaydetme | Cronometer, MFP | MFP | Var |
-| Otomatik haftalık menü | Eat This Much | Doğrulanamadı | Yok (kaldırıldı) |
-| Alışveriş listesi | Mealime | Doğrulanamadı | Yok (menüyle birlikte kaldırıldı) |
+| Otomatik haftalık menü | Eat This Much | Doğrulanamadı | Var (hedef kaloriden 7 gün, günü değiştirme; 29 Kasım 2026) |
+| Alışveriş listesi | Mealime | Doğrulanamadı | Var (ham malzeme, kategori, kalıcı işaret, PDF; 29 Kasım 2026) |
 
 - **Eksikler ve öneri:** (a) Otomatik menü: kaldırıldı; yerine elle yemek ekleme ve öğün şablonları var. (b) Elle yazılan tarife kendi alışveriş listesi eklemek, Düşük, S. Yapılmamalı: telifli tarif metni kopyalamak; yüzlerce tarif içeriği (kapsam dışı, içerik şirketi işi).
 

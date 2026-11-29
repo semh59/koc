@@ -41,7 +41,7 @@ public class StepSnapshotReceiver extends BroadcastReceiver {
         // At boot the counter has been reset and days are closed only by the alarm. The 23:58 alarm closes nothing on the same day (closeDay returns false);
         // if it slipped past midnight it acts like the night alarm.
         final PendingResult pr = goAsync();
-        StepStore.read(c, a == null, (steps, history) -> {
+        StepStore.read(c, a == null, (steps, history, hours, hh) -> {
             try {
                 // At midnight the widget must not show yesterday's water and calories as today's (updatePeriodMillis is 30 minutes and runs late on MIUI).
                 NeoWidget.refresh(c);
