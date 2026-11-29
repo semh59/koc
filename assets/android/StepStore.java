@@ -74,7 +74,7 @@ final class StepStore {
         final SensorManager sm = app.getSystemService(SensorManager.class);
         final Sensor sensor = sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
         if (sensor == null) {
-            cb.done(null, new HashMap<String, Long>(), new int[StepMath.HOURS], history(app));
+            cb.done(null, new HashMap<String, Long>(), new int[StepMath.HOURS], historyHours(app));
             return;
         }
         float v = liveCounter;
