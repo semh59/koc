@@ -158,5 +158,19 @@ T.add("en",{
   "Başlangıç günü":"Start day","Bitiş günü":"End day",
   "Veriler bu telefonda durur. Kayıtların hiçbiri otomatik silinmez.":"Your data stays on this phone. None of your records are deleted automatically.",
   "+{0} ml eklendi: {1}":"+{0} ml added: {1}",
-  "Hepsi":"All","Yemek":"Food","Hareket":"Movement","Tansiyon, şeker":"Blood pressure, sugar","Tahlil":"Lab"
+  "Hepsi":"All","Yemek":"Food","Hareket":"Movement","Tansiyon, şeker":"Blood pressure, sugar","Tahlil":"Lab",
+
+  /* Settings > Reminders */
+  "Bildirimler yalnızca telefondaki uygulamada çalışır.":"Notifications only work in the app on the phone.",
+  "Hatırlatmalar açık.":"Reminders are on.",
+  "Bildirim izni kapalı. Telefon ayarlarından NeoWell için bildirimleri aç.":"Notification permission is off. Turn on notifications for NeoWell in the phone settings.",
+  "Tam saat alarm iznini aç":"Turn on the exact alarm permission","Test bildirimi gönder":"Send a test notification","İlaç alarmını dene":"Try the medication alarm",
+  "Bildirim metinleri sabittir.":"Notification texts are fixed.",
+  "Telefon sessizdeyken ya da Rahatsız Etme açıkken ilaç alarmının sesi telefonun kendi ayarına bağlıdır. Alarm sesini aç ve Rahatsız Etme ayarında alarmlara izin ver.":"When the phone is silent or Do Not Disturb is on, the medication alarm's sound depends on the phone's own settings. Turn on the alarm sound and allow alarms in Do Not Disturb.",
+  "Tam saat alarm izni kapalı: hatırlatmalar ve ilaç alarmı birkaç dakika gecikebilir. İzin verirsen tam saatinde çalar.":"Exact alarm permission is off: reminders and the medication alarm may be a few minutes late. If you allow it, they ring on time.",
+  "Tam ekran bildirim izni kapalı: ilaç alarmı kilitli ekranı açmayabilir. İzin verirsen alarm ekranı yakar.":"Full-screen notification permission is off: the medication alarm may not open the lock screen. If you allow it, the alarm wakes the screen.",
+  "Haftalık tartı (Pazartesi)":"Weekly weigh-in (Monday)","Su (öğle öncesi)":"Water (before lunch)","Su (öğleden sonra)":"Water (afternoon)",
+  "Su (akşamüstü)":"Water (late afternoon)","Gün sonu":"End of day","Tansiyon (sabah)":"Blood pressure (morning)",
+  "Tansiyon (akşam)":"Blood pressure (evening)","Şeker ölçümü":"Blood sugar check","Haftalık yedek (Pazar)":"Weekly backup (Sunday)",
+  "Oruç başlangıcı":"Fasting start","Haftalık özet (Pazar)":"Weekly summary (Sunday)","{0} saati":"{0} time","{0} açık":"{0} on"
 });
