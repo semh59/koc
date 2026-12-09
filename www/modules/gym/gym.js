@@ -925,20 +925,20 @@ function gEnergyCtx(){
   return {kg,profile,r,pg,sg:pg?null:Algo.suggestTarget({...riskInput(kg),tdee:r.tdee,bmr:Algo.bmrMifflin(profile)})};
 }
 function gHow({profile,r,sg}){
-  const src=r.source==="formül"?"Formül tahmini. Veri biriktikçe kendini ayarlar.":`Gerçek verinden hesaplandı, güven %${Math.round(r.confidence*100)}.`;
-  return `${energyHow(profile,sg)}<p class="p0 hint">${Algo.PROTEIN_NOTE} ${src}${sg&&sg.limited?" Hedef güvenli alt sınırda tutuldu.":""}${sg&&sg.blocked?" Öneri bakım düzeyinde tutuldu.":""}</p>`;
+  const src=r.source==="formül"?T("Formül tahmini. Veri biriktikçe kendini ayarlar."):T`Gerçek verinden hesaplandı, güven %${Math.round(r.confidence*100)}.`;
+  return `${energyHow(profile,sg)}<p class="p0 hint">${T(Algo.PROTEIN_NOTE)} ${src}${sg&&sg.limited?" "+T("Hedef güvenli alt sınırda tutuldu."):""}${sg&&sg.blocked?" "+T("Öneri bakım düzeyinde tutuldu."):""}</p>`;
 }
 function gEnergy(){
   const st=S.settings;
   if(!Object.keys(weights()).length)return "";
-  if(!(st.heightCm>0&&st.age>0))return `<h2>Enerji dengesi</h2><div class="card"><p class="flush hint">Harcamanı ve kalori hedefini hesaplamak için boy ve yaş gerekli.</p><button class="btn ghost" data-act="profile">Profili doldur</button></div>`;
+  if(!(st.heightCm>0&&st.age>0))return `<h2>${T("Enerji dengesi")}</h2><div class="card"><p class="flush hint">${T("Harcamanı ve kalori hedefini hesaplamak için boy ve yaş gerekli.")}</p><button class="btn ghost" data-act="profile">${T("Profili doldur")}</button></div>`;
   const c=gEnergyCtx();
   if(!c)return "";
   const {kg,r,pg,sg}=c,pr=Algo.protein(riskInput(kg)).range;
-  const cells=[["Tahmini harcama",pg?"Hekiminle belirle":`${Math.round(r.tdee/10)*10} kcal`]];
-  if(sg)cells.push(["Önerilen hedef",`${sg.kcal} kcal`]);
-  cells.push(["Protein aralığı",pr?`${pr[0]}–${pr[1]} g`:"Hekiminle belirle"]);
-  return `<h2>Enerji dengesi</h2><div class="card">${sg&&sg.blocked?riskBox(risk(kg),"Kalori açığı önermiyorum"):""}<div class="stats">${cells.map(c=>`<div class="stat"><div class="k">${c[0]}</div><div class="v num">${c[1]}</div></div>`).join("")}</div>
-  ${sg&&sg.kcal!==st.kcal?`<div class="btns"><button class="btn ghost" data-act="apply:${sg.kcal}">Hedefi ${sg.kcal} kcal yap</button></div>`:""}
-  <details class="acc"><summary>Nasıl hesaplandı</summary>${gHow(c)}</details></div>`;
+  const cells=[[T("Tahmini harcama"),pg?T("Hekiminle belirle"):`${Math.round(r.tdee/10)*10} kcal`]];
+  if(sg)cells.push([T("Önerilen hedef"),`${sg.kcal} kcal`]);
+  cells.push([T("Protein aralığı"),pr?`${pr[0]}–${pr[1]} g`:T("Hekiminle belirle")]);
+  return `<h2>${T("Enerji dengesi")}</h2><div class="card">${sg&&sg.blocked?riskBox(risk(kg),T("Kalori açığı önermiyorum")):""}<div class="stats">${cells.map(c=>`<div class="stat"><div class="k">${c[0]}</div><div class="v num">${c[1]}</div></div>`).join("")}</div>
+  ${sg&&sg.kcal!==st.kcal?`<div class="btns"><button class="btn ghost" data-act="apply:${sg.kcal}">${T`Hedefi ${sg.kcal} kcal yap`}</button></div>`:""}
+  <details class="acc"><summary>${T("Nasıl hesaplandı")}</summary>${gHow(c)}</details></div>`;
 }

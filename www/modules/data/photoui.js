@@ -58,10 +58,10 @@ async function phUrl(id){
 const phCap=p=>`${fd(p.day)}${p.kg!=null?" · "+dw(p.kg)+" "+wlab():""}`,phKg=p=>p.kg!=null?dw(p.kg)+" "+wlab():"";
 const phTxt="Fotoğraflar yalnız bu telefonda, uygulamanın özel alanında durur. Bir sunucuya ya da paylaşım ekranına gitmez. Otomatik ve şifreli yedeğe girmez (boyut): telefon değiştirirsen ya da uygulamayı silersen kaybolur. Bu ekran açıkken Android ekran görüntüsü almayı engeller.",phNote=`<details class="acc"><summary>Gizlilik</summary><p class="m0 hint">${phTxt}</p></details>`;
 function photoCard(){
-  if(!phOk())return `<h2>İlerleme fotoğrafları</h2><div class="card"><p class="hint">Bu cihazda fotoğraf saklanamıyor.</p></div>`;
-  const btns=`<div class="btns"><button class="btn ghost" data-ph="add"${PhotoLib.canAdd(phList.length)?"":" disabled"}>Fotoğraf ekle${phList.length?` (${phList.length}/${PhotoLib.MAX})`:""}</button>${phList.length>1?`<button class="btn ghost" data-ph="cmp">Karşılaştır</button>`:""}</div>`;
-  const grid=phList.length?`<div class="phg">${phList.map(p=>`<button class="lnk" data-ph="view:${p.id}" aria-label="${phCap(p)} fotoğrafı"><img src="${p.thumb}" alt=""><span class="db sm num">${fd(p.day)}</span>${p.kg!=null?`<small class="db mut num">${phKg(p)}</small>`:""}</button>`).join("")}</div>`:`<p class="flush hint">Aynı ışıkta, aynı yerde çekilen fotoğraflar farkı gösterir. En çok ${PhotoLib.MAX} fotoğraf tutulur.</p>`;
-  return `<h2>İlerleme fotoğrafları</h2><div class="card">${grid}${btns}${phNote}</div>`;
+  if(!phOk())return `<h2>${T("İlerleme fotoğrafları")}</h2><div class="card"><p class="hint">${T("Bu cihazda fotoğraf saklanamıyor.")}</p></div>`;
+  const btns=`<div class="btns"><button class="btn ghost" data-ph="add"${PhotoLib.canAdd(phList.length)?"":" disabled"}>${T`Fotoğraf ekle${phList.length?` (${phList.length}/${PhotoLib.MAX})`:""}`}</button>${phList.length>1?`<button class="btn ghost" data-ph="cmp">${T("Karşılaştır")}</button>`:""}</div>`;
+  const grid=phList.length?`<div class="phg">${phList.map(p=>`<button class="lnk" data-ph="view:${p.id}" aria-label="${T`${phCap(p)} fotoğrafı`}"><img src="${p.thumb}" alt=""><span class="db sm num">${fd(p.day)}</span>${p.kg!=null?`<small class="db mut num">${phKg(p)}</small>`:""}</button>`).join("")}</div>`:`<p class="flush hint">${T`Aynı ışıkta, aynı yerde çekilen fotoğraflar farkı gösterir. En çok ${PhotoLib.MAX} fotoğraf tutulur.`}</p>`;
+  return `<h2>${T("İlerleme fotoğrafları")}</h2><div class="card">${grid}${btns}${T(phNote)}</div>`;
 }
 function sheetPhoto(){
   if(!PhotoLib.canAdd(phList.length))return toast(`En fazla ${PhotoLib.MAX} fotoğraf tutulur. Yenisi için birini sil`);

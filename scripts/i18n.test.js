@@ -11,7 +11,7 @@ const {boot,listJs,read}=require("./html");
   const cat=ev("T.catalog('en')"),ph=s=>[...String(s).matchAll(/\{(\d+)\}/g)].map(m=>m[1]).sort().join(",");
   const bad=Object.entries(cat).filter(([k,v])=>!v.trim()||v.split("|").some(f=>!f.trim()||ph(k)!==ph(f))).map(([k])=>k);
   ok("every English entry is non-empty, keeps the same placeholders in every form and has two plural forms when it uses one",Object.keys(cat).length>0&&bad.length===0,bad);
-  const src=[...listJs().filter(f=>f!=="kernel/i18n-en.js"),"index.html"].map(f=>read(f).replace(/\s+/g," ")).join(" ");
+  const src=[...listJs().filter(f=>f!=="kernel/i18n-en.js"),"index.html"].map(f=>read(f).replace(/\\"/g,'"').replace(/\s+/g," ")).join(" ");
   const dead=Object.keys(cat).filter(k=>{
     if(k.includes("<b class"))return false; // markup built from an icon call and a number
     const re=new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,m=>"\\"+m).replace(/\\\{\d+\\\}/g,"[\\s\\S]*?"));
@@ -38,6 +38,8 @@ const {boot,listJs,read}=require("./html");
   }
   ev("T.use('en');tab='gym';render()");
   ok("Gym shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ev("T.use('en');tab='trend';render()");
+  ok("Trend shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   for(const [name,code] of [["weight","sheetWeight()"],["water","sheetWater()"],["sport","sheetExercise()"],["food","S.entries=[];sheetFood()"]]){
     ev(`T.use('en');${code}`);
     ok(`the ${name} sheet shows no untranslated text in English`,ev("T.missing()").length===0,ev("T.missing()"));

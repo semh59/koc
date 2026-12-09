@@ -260,5 +260,26 @@ T.add("en",{
   "Son 60 günde bir arada görülen örüntüler; neden-sonuç göstermez, tesadüf de olabilir; tıbbi bir değerlendirme sayılmaz. Hesap yalnız bu telefonda yapılır.":"Patterns seen together in the last 60 days; they do not show cause and effect, may be coincidence and are not a medical assessment. The calculation runs on this phone only.",
   "Kalori (kcal)":"Calories (kcal)","Spor (hafta toplamı, dk)":"Sport (weekly total, min)",
   "Bu hafta ve geçen hafta":"This week and last week","Günlük ortalama":"Daily average","Geçen hafta":"Last week",
-  "Kalori yalnız öğünleri tam kayıtlı günlerden hesaplanır; diğer değerler kaydı olan günler üzerindendir.":"Calories are calculated only from days with every meal logged; the other values cover days with a record."
+  "Kalori yalnız öğünleri tam kayıtlı günlerden hesaplanır; diğer değerler kaydı olan günler üzerindendir.":"Calories are calculated only from days with every meal logged; the other values cover days with a record.",
+
+  /* Trend helper cards (goal, photo, energy, cardio) */
+  "Sayılar gizli. Hedef önerisini görmek için Trend'de \"Sayıları göster\"e dokun.":"Numbers are hidden. Touch \"Show numbers\" in Trend to see the goal suggestion.",
+  "Kilon haftada {0} kg değişiyor, hedef hızın {1} kg. Günlük hedefi {2} kcal yerine {3} kcal ({4}{5}) yapmayı öneriyorum. Sen onaylamadan değişmez.":"Your weight is changing by {0} kg a week; your target rate is {1} kg. I suggest changing the daily goal from {2} kcal to {3} kcal ({4}{5}). Nothing changes until you approve.",
+  "Kalori hedefini ayarlayalım mı?":"Shall we adjust your calorie goal?","Uygula":"Apply","Kalori hedefi {0} kcal oldu":"The calorie goal is now {0} kcal","Bir hafta sonra tekrar bakarım":"I'll check again in a week",
+  "İlerleme fotoğrafları":"Progress photos","Bu cihazda fotoğraf saklanamıyor.":"Photos cannot be stored on this device.",
+  "Fotoğraf ekle{0}":"Add photo{0}","Karşılaştır":"Compare","{0} fotoğrafı":"{0} photo",
+  "Aynı ışıkta, aynı yerde çekilen fotoğraflar farkı gösterir. En çok {0} fotoğraf tutulur.":"Photos taken in the same light and place show the difference. At most {0} photos are kept.",
+  "Enerji dengesi":"Energy balance","Harcamanı ve kalori hedefini hesaplamak için boy ve yaş gerekli.":"Height and age are needed to calculate your expenditure and calorie goal.",
+  "Profili doldur":"Fill in your profile","Tahmini harcama":"Estimated expenditure","Hekiminle belirle":"Set it with your doctor",
+  "Önerilen hedef":"Suggested goal","Protein aralığı":"Protein range","Kalori açığı önermiyorum":"I do not suggest a calorie deficit",
+  "Hedefi {0} kcal yap":"Set the goal to {0} kcal","Nasıl hesaplandı":"How was it calculated",
+  "Formül tahmini. Veri biriktikçe kendini ayarlar.":"Formula estimate. It adjusts itself as data builds up.",
+  "Gerçek verinden hesaplandı, güven %{0}.":"Calculated from your real data, confidence {0}%.",
+  "Hedef güvenli alt sınırda tutuldu.":"The goal was kept at the safe lower limit.","Öneri bakım düzeyinde tutuldu.":"The suggestion was kept at maintenance.",
+  "Kardiyo ekle":"Add cardio",
+  "Koşu, yürüyüş, bisiklet, yüzme ve eliptiği süre, mesafe ve tempoyla ayrı kaydet. Salon antrenmanından ayrıdır; süre haftalık spor dakikana da girer.":"Log runs, walks, rides, swims and elliptical separately with time, distance and pace. It is separate from gym workouts; the time also counts toward your weekly sport minutes.",
+  "Kayıt":"Entries","Süre":"Duration","Mesafe":"Distance","Tahmini enerji":"Estimated energy",
+  "Bu hafta kardiyo kaydı yok.":"No cardio logged this week.","Son kayıtlar":"Recent entries","Tüm geçmiş ({0})":"All history ({0})",
+  "Enerji MET ile tahmindir. Aynı antrenmanı hem hızlı Spor'dan hem buradan ekleme; yoksa iki kez sayılır.":"Energy is a MET estimate. Do not add the same session from both quick Sport and here, or it is counted twice.",
+  "Eliptik":"Elliptical"
 });

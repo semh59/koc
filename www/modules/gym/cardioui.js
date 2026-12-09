@@ -8,13 +8,13 @@ const ckRow=e=>{
 };
 const ckList=()=>Log.where(CardioLib.isCardio).sort((a,b)=>b.day.localeCompare(a.day)||b.time.localeCompare(a.time)||b.id-a.id);
 function cardioCard(){
-  const all=ckList(),w=CardioLib.week(Log.all(),keyOff(-6),dayKey()),addBtn=`<button class="btn ghost" data-ckg="open">Kardiyo ekle</button>`;
-  if(!all.length)return `<h2>Kardiyo</h2><div class="card"><p class="flush hint">Koşu, yürüyüş, bisiklet, yüzme ve eliptiği süre, mesafe ve tempoyla ayrı kaydet. Salon antrenmanından ayrıdır; süre haftalık spor dakikana da girer.</p>${addBtn}</div>`;
-  const by=CardioLib.KINDS.filter(k=>w.by[k[0]]).map(([c,n])=>{const b=w.by[c];return `<div class="row"><span>${n} <small class="mut">(${b.n})</small></span><b class="num">${Math.round(b.min)} dk${b.km?` · ${fmt(b.km,1)} km`:""}</b></div>`}).join("");
-  return `<h2>Kardiyo</h2><div class="card"><div class="lbl">Son 7 gün</div>${w.tot.n?`<div class="stats"><div class="stat"><div class="k">Kayıt</div><div class="v num">${w.tot.n}</div></div><div class="stat"><div class="k">Süre</div><div class="v num">${Math.round(w.tot.min)} <small>dk</small></div></div>${w.tot.km?`<div class="stat"><div class="k">Mesafe</div><div class="v num">${fmt(w.tot.km,1)} <small>km</small></div></div>`:""}${w.tot.kcal?`<div class="stat"><div class="k">Tahmini enerji</div><div class="v num">~${w.tot.kcal} <small>kcal</small></div></div>`:""}</div>${by}`:`<p class="hint">Bu hafta kardiyo kaydı yok.</p>`}
-  <div class="mt-2 lbl">Son kayıtlar</div>${all.slice(0,5).map(ckRow).join("")}
-  ${all.length>5?`<button class="lnk" data-ckg="all">Tüm geçmiş (${all.length})</button>`:""}${addBtn}
-  <p class="hint">Enerji MET ile tahmindir. Aynı antrenmanı hem hızlı Spor'dan hem buradan ekleme; yoksa iki kez sayılır.</p></div>`;
+  const all=ckList(),w=CardioLib.week(Log.all(),keyOff(-6),dayKey()),addBtn=`<button class="btn ghost" data-ckg="open">${T("Kardiyo ekle")}</button>`;
+  if(!all.length)return `<h2>${T("Kardiyo")}</h2><div class="card"><p class="flush hint">${T("Koşu, yürüyüş, bisiklet, yüzme ve eliptiği süre, mesafe ve tempoyla ayrı kaydet. Salon antrenmanından ayrıdır; süre haftalık spor dakikana da girer.")}</p>${addBtn}</div>`;
+  const by=CardioLib.KINDS.filter(k=>w.by[k[0]]).map(([c,n])=>{const b=w.by[c];return `<div class="row"><span>${T(n)} <small class="mut">(${b.n})</small></span><b class="num">${T`${Math.round(b.min)} dk`}${b.km?` · ${fmt(b.km,1)} km`:""}</b></div>`}).join("");
+  return `<h2>${T("Kardiyo")}</h2><div class="card"><div class="lbl">${T("Son 7 gün")}</div>${w.tot.n?`<div class="stats"><div class="stat"><div class="k">${T("Kayıt")}</div><div class="v num">${w.tot.n}</div></div><div class="stat"><div class="k">${T("Süre")}</div><div class="v num">${Math.round(w.tot.min)} <small>${T("dk")}</small></div></div>${w.tot.km?`<div class="stat"><div class="k">${T("Mesafe")}</div><div class="v num">${fmt(w.tot.km,1)} <small>km</small></div></div>`:""}${w.tot.kcal?`<div class="stat"><div class="k">${T("Tahmini enerji")}</div><div class="v num">~${w.tot.kcal} <small>kcal</small></div></div>`:""}</div>${by}`:`<p class="hint">${T("Bu hafta kardiyo kaydı yok.")}</p>`}
+  <div class="mt-2 lbl">${T("Son kayıtlar")}</div>${all.slice(0,5).map(ckRow).join("")}
+  ${all.length>5?`<button class="lnk" data-ckg="all">${T`Tüm geçmiş (${all.length})`}</button>`:""}${addBtn}
+  <p class="hint">${T("Enerji MET ile tahmindir. Aynı antrenmanı hem hızlı Spor'dan hem buradan ekleme; yoksa iki kez sayılır.")}</p></div>`;
 }
 function sheetCardio(){
   ckSel="run";const n=new Date();
