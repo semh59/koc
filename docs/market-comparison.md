@@ -24,4 +24,4 @@ Her bölümde kalite olarak en iyi ve en çok tercih edilen uygulama NeoWell ile
 ## Bilerek yapılmayanlar
 Fotoğraftan kalori (iptal edildi), oruç evre iddiaları (tıbbi iddia riski), depresyon/uyku skoru, sosyal özellikler, Wear OS.
 
-**Çok dil (şimdilik yapılmıyor):** Metinler tek yerde toplanmamış; Türkçe metin `www/*.js` ve `index.html` şablonlarının içine dağınık gömülü. İngilizce için önce metinlerin bir sözlüğe çıkarılması (M-L iş) ve tüm testlerin buna uyarlanması gerekir.
+**Çok dil (başladı, 10 Aralık 2026):** `www/kernel/i18n.js` Türkçeyi kaynak dil yapar; `T()` etkin dilin çevirisini, yoksa Türkçe metni döndürür ve çevrilmemiş metinleri `T.missing()` ile ölçer. İngilizce katalog `www/kernel/i18n-en.js`; şimdilik kabuk, More, Ayarlar kökü ve Hakkında çevrildi, diğer ekranlar sırayla. Dil seçimi Ayarlar > Görünüm. Kalıcı kullanıcıya açmadan önce tüm ana sekmelerde `T.missing()` boş olmalı; testler `scripts/i18n.test.js` ve `e2e/i18n.spec.js`.

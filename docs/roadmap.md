@@ -180,7 +180,7 @@ Sıradaki adaylar (dalga dışı, sırayla): C6, D-Veri1, B11, D-Veri3, B6 (G7),
 - **Sürekli GPS ve rota haritası:** pil yer; konum noktası saklanmaz.
 - **Doze'da toplu gelen ve yeniden başlatmada yarım kalan hareket aralıklarını atmak:** bilinçli kabul, yanlış kayıttan iyidir.
 - **TürKomp verisini toplu kopyalamak:** izin olmadan yapılmaz.
-- **iOS ve çok dil:** önce Türkiye'de Play yayını.
+- **iOS:** ertelendi; önce Türkiye'de Play yayını. **Çok dil:** başladı (10 Aralık 2026): İngilizce katalog ve dil ayarı var, ekranlar sırayla çevriliyor (`market-comparison.md`).
 
 ## G) Kullanıcıdan gereken kararlar ve girdiler
 | # | Soru | Etkilediği |

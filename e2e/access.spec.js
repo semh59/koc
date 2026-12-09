@@ -142,7 +142,7 @@ test.describe("Large text (200%) and narrow screen (320 px)",()=>{
     const r=await page.evaluate(()=>{
       const o=[],rng=document.createRange();
       for(const b of document.querySelectorAll("nav button")){
-        const t=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());rng.selectNodeContents(t);const w=rng.getBoundingClientRect().width;
+        const label=b.querySelector("[data-i18n]")||b,t=[...label.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());rng.selectNodeContents(t);const w=rng.getBoundingClientRect().width;
         if(w>b.clientWidth+1)o.push("overflows: "+t.textContent.trim());
         let i=0;for(const word of t.textContent.trim().split(/\s+/)){const s=t.textContent.indexOf(word,i);i=s+word.length;rng.setStart(t,s);rng.setEnd(t,i);
           if(new Set([...rng.getClientRects()].map(q=>Math.round(q.top))).size>1)o.push("splits: "+word)}

@@ -5,6 +5,7 @@ These rules apply to every file under `www/`, `assets/android/`, `scripts/`, `e2
 ## Language
 - **Code is English**: identifiers, comments, commit messages, test titles, file and folder names, persisted data keys and enum values, event names, `data-*` attribute values, CSS class names.
 - **The product UI is Turkish**: every string a user can read (labels, toasts, sheets, notifications, error messages, generated PDF/CSV text, privacy policy text) stays Turkish with full diacritics. Do not change UI wording while renaming code.
+- **Translatable UI text goes through `T()`**: write the Turkish source and wrap it, `T("Kaydet")` or `T`${n} gün`` (values become `{0}`, `{1}` so a translation can reorder them; `"one|many"` picks a plural form by the first numeric value). Static HTML uses `data-i18n` (text) or `data-i18n-aria` (aria-label). The English text lives in `www/kernel/i18n-en.js`; add it in the same change. `scripts/i18n.test.js` checks placeholder parity, stale keys and that converted screens have no untranslated text.
 - Tests may assert Turkish UI strings; the surrounding test code and titles are English.
 
 ## Vocabulary (Turkish stem -> English)

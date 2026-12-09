@@ -29,22 +29,22 @@ if (typeof window.isNative === "undefined") {window.isNative = function() {retur
 if (typeof window.plugin === "undefined") {window.plugin = function(name) {return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[name] ? window.Capacitor.Plugins[name] : null;};}
 </script>
 <div id="app">
-  <header><button id="back" aria-label="Geri" data-ic="back" hidden></button><h1 id="ttl">Bugün</h1><div class="streak" id="streak"></div></header>
+  <header><button id="back" aria-label="Geri" data-i18n-aria="Geri" data-ic="back" hidden></button><h1 id="ttl">Bugün</h1><div class="streak" id="streak"></div></header>
   <main id="view"></main>
 </div>
-<nav aria-label="Ana menü"><div class="in">
-  <button data-tab="today"><span class="ic" data-ic="today"></span>Bugün</button>
-  <button data-tab="gym"><span class="ic" data-ic="gym"></span>Salon</button>
-  <button data-tab="trend"><span class="ic" data-ic="trend"></span>Trend</button>
-  <button data-tab="more"><span class="ic" data-ic="more"></span>Daha fazla</button>
+<nav aria-label="Ana menü" data-i18n-aria="Ana menü"><div class="in">
+  <button data-tab="today"><span class="ic" data-ic="today"></span><span data-i18n="Bugün">Bugün</span></button>
+  <button data-tab="gym"><span class="ic" data-ic="gym"></span><span data-i18n="Salon">Salon</span></button>
+  <button data-tab="trend"><span class="ic" data-ic="trend"></span><span data-i18n="Trend">Trend</span></button>
+  <button data-tab="more"><span class="ic" data-ic="more"></span><span data-i18n="Daha fazla">Daha fazla</span></button>
 </div></nav>
 <script>/* With large text the menu labels wrap and the menu grows; fixed-position parts move up by --nx. */
 {const n=document.querySelector("nav .in");if(window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty("--nx",Math.max(0,n.getBoundingClientRect().height-parseFloat(getComputedStyle(n.firstElementChild).minHeight))+"px")).observe(n)}</script>
 <div id="scrim"></div>
 <div id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div>
-<div id="guide" role="dialog" aria-modal="true" aria-label="Rehberli antrenman" hidden></div>
-<div id="cfm" role="alertdialog" aria-modal="true" aria-labelledby="cfmt" aria-describedby="cfmb" hidden><div class="cfbox"><h3 id="cfmt" tabindex="-1"></h3><p id="cfmb"></p><div class="bgrid"><button class="btn ghost" data-cf="0">Vazgeç</button><button class="btn" data-cf="1">Tamam</button></div></div></div>
-<div id="toast" role="status"><span id="tmsg"></span><button id="tundo" hidden>Geri al</button></div>
+<div id="guide" role="dialog" aria-modal="true" aria-label="Rehberli antrenman" data-i18n-aria="Rehberli antrenman" hidden></div>
+<div id="cfm" role="alertdialog" aria-modal="true" aria-labelledby="cfmt" aria-describedby="cfmb" hidden><div class="cfbox"><h3 id="cfmt" tabindex="-1"></h3><p id="cfmb"></p><div class="bgrid"><button class="btn ghost" data-cf="0" data-i18n="Vazgeç">Vazgeç</button><button class="btn" data-cf="1" data-i18n="Tamam">Tamam</button></div></div></div>
+<div id="toast" role="status"><span id="tmsg"></span><button id="tundo" hidden data-i18n="Geri al">Geri al</button></div>
 
 <script src="kernel/icons.js"></script>
 <script src="kernel/storelib.js"></script>
@@ -53,6 +53,8 @@ if (typeof window.plugin === "undefined") {window.plugin = function(name) {retur
 <script src="kernel/modules.js"></script>
 <script src="kernel/ls.js"></script>
 <script src="kernel/common.js"></script>
+<script src="kernel/i18n.js"></script>
+<script src="kernel/i18n-en.js"></script>
 <script src="kernel/algo.js"></script>
 <script src="kernel/unitlib.js"></script>
 <script src="modules/nutrition/foods.js"></script>

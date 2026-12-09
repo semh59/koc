@@ -147,7 +147,7 @@ ok("steps: a reboot is detected not only by counter<last but also by elapsedReal
   ok("e2e: one retry on CI, none locally; npm test runs every test file and gives a combined result",/retries:CI\?1:0/.test(rd("e2e/playwright.config.js"))&&JSON.parse(rd("package.json")).scripts.test==="node scripts/run-tests.js"&&/failed\.push\(f\)/.test(rd("scripts/run-tests.js"))&&/readdirSync\(dir\)\.filter\(f => f\.endsWith\("\.test\.js"\)\)/.test(rd("scripts/run-tests.js")));
   ok("smoke: a timed condition loop and step headings instead of fixed waits; the startup wait is not a 'sleep 10' loop",/until_ok\(\) \{/.test(sh)&&(sh.match(/^step "/gm)||[]).length>=8&&(sh.match(/sleep (\d+)/g)||[]).every(s=>+s.slice(6)<=3)&&/until_ok\(\) \{/.test(sr));
 }
-ok("version: CI sets versionName 1.0.<number> on every build, the About screen shows it with App.getInfo",/versionName "1\.0\./.test(patch)&&/replace\(\/versionName/.test(patch)&&/plugin\("App"\)\?\.getInfo\?\.\(\)/.test(require("./html").full())&&require("./html").full().includes("<span>Sürüm</span><b class=\"num\">${appVer?esc(appVer)"));
+ok("version: CI sets versionName 1.0.<number> on every build, the About screen shows it with App.getInfo",/versionName "1\.0\./.test(patch)&&/replace\(\/versionName/.test(patch)&&/plugin\("App"\)\?\.getInfo\?\.\(\)/.test(require("./html").full())&&require("./html").full().includes("<span>${T(\"Sürüm\")}</span><b class=\"num\">${appVer?esc(appVer)"));
 { // Play compliance and resilience fixes
   const A=f=>rd("assets/android/"+f),mw=A("MedWakeReceiver.java"),mr=A("MotionReceiver.java"),al=A("Alarms.java"),qm=A("QuickMath.java"),wf=rd(".github/workflows/apk.yml"),qt=rd("scripts/QuickMathTest.java");
   const arm=mw.slice(mw.indexOf("static void arm"));
