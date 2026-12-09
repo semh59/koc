@@ -251,5 +251,14 @@ T.add("en",{
   "Son":"Latest","{0}'den beri":"since {0}","Bel/boy oranı:":"Waist-to-height ratio:","(bel {0} cm, boy {1} cm)":"(waist {0} cm, height {1} cm)",
   "Genel bilgi: bel çevresinin boyun yarısından küçük olması sık anılan bir referanstır; tek başına bir şey söylemez, tanı ya da yorum değildir. Sağlık kararların için hekimine danış.":"General information: a waist under half your height is a commonly cited reference; it says nothing on its own and is not a diagnosis or interpretation. Talk to your doctor for health decisions.",
   "{0} {1} ölçüsünü sil":"Delete the {0} {1} measurement","{0} için ölçü yok.":"No measurements for {0}.",
-  "Son 5 ölçüyü göster":"Show the last 5 measurements","Tümünü göster ({0})":"Show all ({0})"
+  "Son 5 ölçüyü göster":"Show the last 5 measurements","Tümünü göster ({0})":"Show all ({0})",
+
+  /* Trend helper cards (continued) */
+  "Son sonuç: {0}":"Latest result: {0}","PDF'ten okut ya da elle ekle":"Read from a PDF or add it by hand",
+  "son: {0}, {1}":"last: {0}, {1}","Henüz ölçüm yok":"No readings yet",
+  "Henüz belirgin bir bağ görünmüyor.":"No clear connection yet.",
+  "Son 60 günde bir arada görülen örüntüler; neden-sonuç göstermez, tesadüf de olabilir; tıbbi bir değerlendirme sayılmaz. Hesap yalnız bu telefonda yapılır.":"Patterns seen together in the last 60 days; they do not show cause and effect, may be coincidence and are not a medical assessment. The calculation runs on this phone only.",
+  "Kalori (kcal)":"Calories (kcal)","Spor (hafta toplamı, dk)":"Sport (weekly total, min)",
+  "Bu hafta ve geçen hafta":"This week and last week","Günlük ortalama":"Daily average","Geçen hafta":"Last week",
+  "Kalori yalnız öğünleri tam kayıtlı günlerden hesaplanır; diğer değerler kaydı olan günler üzerindendir.":"Calories are calculated only from days with every meal logged; the other values cover days with a record."
 });

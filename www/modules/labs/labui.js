@@ -41,7 +41,7 @@ function viewLabs(){
 }
 function labTrendCard(){
   const n=LabLib.series(S.labs).length,d=S.labs.reduce((m,r)=>r.day>m?r.day:m,"");
-  return navRow('data-tab="labs"',"file","Tahlil takibi",n?`Son sonuç: ${fd(d)}`:"PDF'ten okut ya da elle ekle");
+  return navRow('data-tab="labs"',"file",T("Tahlil takibi"),n?T`Son sonuç: ${fd(d)}`:T("PDF'ten okut ya da elle ekle"));
 }
 
 function labDetail(id){

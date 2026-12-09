@@ -46,8 +46,8 @@ function vTodo(){
 }
 function vTrendCards(mask=false){
   const st=S.settings,c=(tab,ic,t,txt)=>navRow(`data-tab="${tab}"`,ic,t,txt);
-  const one=(k,none)=>{const r=vShown(k);return r?`son: ${mask?"•••":k==="t"?Math.round(r.sys)+"/"+Math.round(r.dia):dg(r.g)}, ${vWhen(r)}`:none};
-  return (st.bpOn?c("bp","heart","Tansiyon",one("t","Henüz ölçüm yok")):"")+(st.bsOn?c("glucose","water","Şeker",one("s","Henüz ölçüm yok")):"");
+  const one=(k,none)=>{const r=vShown(k);return r?T`son: ${mask?"•••":k==="t"?Math.round(r.sys)+"/"+Math.round(r.dia):dg(r.g)}, ${vWhen(r)}`:none};
+  return (st.bpOn?c("bp","heart",T("Tansiyon"),one("t",T("Henüz ölçüm yok"))):"")+(st.bsOn?c("glucose","water",T("Şeker"),one("s",T("Henüz ölçüm yok"))):"");
 }
 
 /* ---- Entry sheets ---- */
