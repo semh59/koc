@@ -20,11 +20,11 @@ const QUOTES=[
 function dailyTip(){
   const t=dayKey(),h=new Date().getHours();
   const sh=S.settings.waterMl,water=sum("water",t,t);
-  if(Algo.dayNum(t)%7===0&&!Object.keys(weights(t,t)).length&&h<12)return "Sabah tartısını gir. Tuvaletten sonra, kahvaltıdan önce en tutarlısı.";
+  if(Algo.dayNum(t)%7===0&&!Object.keys(weights(t,t)).length&&h<12)return T("Sabah tartısını gir. Tuvaletten sonra, kahvaltıdan önce en tutarlısı.");
   const exp=sh*Math.min(Math.max((h-8)/14,0),1);
-  if(water<exp-250)return `Şimdiye kadar ${Math.round(water)} ml içtin; bir bardak su iyi gelir.`;
-  if(!of("exercise",t).length&&h>=17)return "Bugün henüz hareket yok. 20 dakikalık tempolu yürüyüş de sayılır.";
-  return QUOTES[Algo.dayNum(t)%QUOTES.length];
+  if(water<exp-250)return T`Şimdiye kadar ${Math.round(water)} ml içtin; bir bardak su iyi gelir.`;
+  if(!of("exercise",t).length&&h>=17)return T("Bugün henüz hareket yok. 20 dakikalık tempolu yürüyüş de sayılır.");
+  return T(QUOTES[Algo.dayNum(t)%QUOTES.length]);
 }
 
 /* ---------- components ---------- */
@@ -46,10 +46,10 @@ function trendSeries(N){
   return {keys,pts,ma};
 }
 /* The chart's points as a table under it: the same texts as the touch bubble, readable without touching or seeing the chart. "date · value" splits into two cells. */
-const ptsTable=t=>`<details class="acc"><summary>Tüm noktalar (${t.length})</summary><table><tbody>${t.map(s=>{const i=s.indexOf(" · ");return `<tr><th scope="row">${esc(i<0?s:s.slice(0,i))}</th><td class="num">${esc(i<0?"":s.slice(i+3))}</td></tr>`}).join("")}</tbody></table></details>`;
+const ptsTable=t=>`<details class="acc"><summary>${T`Tüm noktalar (${t.length})`}</summary><table><tbody>${t.map(s=>{const i=s.indexOf(" · ");return `<tr><th scope="row">${esc(i<0?s:s.slice(0,i))}</th><td class="num">${esc(i<0?"":s.slice(i+3))}</td></tr>`}).join("")}</tbody></table></details>`;
 function chart(N,mask=false){
   const {keys,pts,ma}=trendSeries(N);
-  if(pts.length<2)return `<p class="hint">Grafik için en az iki gün kilo gir.</p>`;
+  if(pts.length<2)return `<p class="hint">${T("Grafik için en az iki gün kilo gir.")}</p>`;
   const W=340,H=180,pl=52,pr=10,pt=10,pb=24;
   let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v));
   const g=goalWeight(pts[pts.length-1].v);
@@ -63,11 +63,12 @@ function chart(N,mask=false){
   const goal=(g>0&&g>=lo&&g<=hi)?`<line x1="${pl}" x2="${W-pr}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="var(--kcal)" stroke-width="1.6" stroke-dasharray="5 4"/>`:"";
   const edge=g>0&&!goal?`<text x="${W-pr}" y="${g>hi?pt+10:H-pb-4}" text-anchor="end">${g>hi?"▲":"▼"} Hedef ${mask?"•••":dw(g)} ${wlab()}</text>`:"";
   const tm=new Map();for(const e of Log.where(e=>e.type==="weight"))tm.set(e.day,e.time);
-  const tx=pts.map((p,k)=>`${fd(p.k)}${tm.get(p.k)?" "+tm.get(p.k):""} · ${mask?"•••":`${dw(p.v)} ${wlab()} · trend ${dw(ma[k].v)}`}`),
+  const tx=pts.map((p,k)=>`${fd(p.k)}${tm.get(p.k)?" "+tm.get(p.k):""} · ${mask?"•••":`${dw(p.v)} ${wlab()} · ${T("trend")} ${dw(ma[k].v)}`}`),
     tip=esc(JSON.stringify(pts.map((p,k)=>[+X(p.i).toFixed(1),+Y(p.v).toFixed(1),tx[k]]))),a=pts[0],z=pts[pts.length-1];
   const xl=[0,Math.floor((N-1)/2),N-1].map((i,k)=>`<text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="${k==0?"start":k==2?"end":"middle"}">${fd(keys[i])}</text>`).join("");
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kilo grafiği, ${pts.length} ölçüm${mask?". Sayılar gizli.":`, ${fd(a.k)} ${dw(a.v)} ${wlab()}, ${fd(z.k)} ${dw(z.v)} ${wlab()}. Tüm değerler grafiğin altındaki tabloda`}" data-tip="${tip}">${grid}${goal}${edge}${dots}<path d="${line}" fill="none" stroke="var(--prim)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${xl}</svg>
-  <div class="legend"><span><i style="background:var(--prim)"></i>Trend çizgisi</span><span><i style="background:var(--mut);opacity:.6"></i>Günlük tartı</span>${goal?`<span><i style="background:var(--kcal)"></i>Hedef</span>`:""}</div>${ptsTable(tx)}`;
+  const aria=T`Kilo grafiği, ${pts.length} ölçüm${mask?T(". Sayılar gizli."):T`, ${fd(a.k)} ${dw(a.v)} ${wlab()}, ${fd(z.k)} ${dw(z.v)} ${wlab()}. Tüm değerler grafiğin altındaki tabloda`}`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}" data-tip="${tip}">${grid}${goal}${edge}${dots}<path d="${line}" fill="none" stroke="var(--prim)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${xl}</svg>
+  <div class="legend"><span><i style="background:var(--prim)"></i>${T("Trend çizgisi")}</span><span><i style="background:var(--mut);opacity:.6"></i>${T("Günlük tartı")}</span>${goal?`<span><i style="background:var(--kcal)"></i>${T("Hedef")}</span>`:""}</div>${ptsTable(tx)}`;
 }
 
 /* Small bar chart for Trend: the last N days, dashed line = daily goal; touching shows a value bubble (chartTip). */
@@ -75,14 +76,14 @@ function chart(N,mask=false){
 function miniBars(N,val,color,goal,name,unit,f=Math.round,mask=false){
   const W=340,H=110,pt=6,pb=22,keys=[];for(let i=N-1;i>=0;i--)keys.push(keyOff(-i));
   const v=keys.map(val),has=v.filter(x=>x>0);
-  if(!has.length)return `<p class="hint">${name}: bu aralıkta kayıt yok.</p>`;
+  if(!has.length)return `<p class="hint">${T`${name}: bu aralıkta kayıt yok.`}</p>`;
   const step=N>400?30:N>120?7:1,B=Math.ceil(N/step),bk=Array.from({length:B},(_,j)=>{const a=v.slice(j*step,j*step+step).filter(x=>x>0);return a.length?a.reduce((s,x)=>s+x,0)/a.length:0});
   const max=Math.max(goal||0,...bk)*1.08,bw=W/B,Y=x=>pt+(H-pt-pb)*(1-x/max),avg=has.reduce((a,b)=>a+b,0)/has.length;
   const first=j=>keys[j*step],last=j=>keys[Math.min(N-1,j*step+step-1)];
   const bars=bk.map((x,i)=>x>0?`<rect x="${(i*bw+bw*.15).toFixed(1)}" y="${Y(x).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${(H-pb-Y(x)).toFixed(1)}" rx="${bw>8?3:1}" fill="${color}"/>`:"").join("");
   const gl=goal>0?`<line x1="0" x2="${W}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 3" opacity=".6"/>`:"";
   const xl=[0,Math.floor((B-1)/2),B-1].map((i,k)=>`<text x="${k==0?0:k==2?W:((i+.5)*bw).toFixed(1)}" y="${H-5}" text-anchor="${k==0?"start":k==2?"end":"middle"}">${fd(k==2?last(i):first(i))}</text>`).join("");
-  const tx=bk.map((x,i)=>step>1?`${fd(first(i))} - ${fd(last(i))} · ort. ${mask?"•••":`${f(x)} ${unit}`}`:`${fd(keys[i])} · ${mask?"•••":`${f(x)} ${unit}`}`),
+  const tx=bk.map((x,i)=>step>1?`${fd(first(i))} - ${fd(last(i))} · ${T("ort.")} ${mask?"•••":`${f(x)} ${unit}`}`:`${fd(keys[i])} · ${mask?"•••":`${f(x)} ${unit}`}`),
     tip=esc(JSON.stringify(bk.map((x,i)=>[+((i+.5)*bw).toFixed(1),+Y(x).toFixed(1),tx[i]])));
   return `<div class="mb-3"><div class="lhead"><b>${name}</b><span class="mut sm num">kayıtlı gün ort. ${mask?"•••":`${f(avg)} ${unit}`}${goal>0?` · hedef ${mask?"•••":f(goal)}`:""}</span></div><svg class="bars w100" viewBox="0 0 ${W} ${H}" role="img" aria-label="${name}, son ${N} gün${step>1?`, ${step==7?"haftalık":"aylık"} ortalamalar`:""}, ${mask?"sayılar gizli":`kayıtlı gün ortalaması ${f(avg)} ${unit}. Tüm değerler grafiğin altındaki tabloda`}" data-tip="${tip}">${gl}${bars}${xl}</svg>${ptsTable(tx.filter((_,i)=>bk[i]>0))}</div>`;
 }

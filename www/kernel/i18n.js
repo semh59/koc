@@ -28,10 +28,12 @@ const T=(()=>{
   /* Display dates: short month name, the year only when asked (2 Eki / Oct 2). */
   const MON={tr:["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"],en:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]},
     MONF={tr:["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"],en:["January","February","March","April","May","June","July","August","September","October","November","December"]},
-    DAY={tr:["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"],en:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]};
+    DAY={tr:["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"],en:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]},
+    DAYS={tr:["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"],en:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]};
   t.fdate=(k,yr)=>{const d=+k.slice(8,10),m=+k.slice(5,7)-1,y=k.slice(0,4);return lang==="en"?`${MON.en[m]} ${d}${yr?", "+y:""}`:`${d} ${MON.tr[m]}${yr?" "+y:""}`};
   t.monthName=i=>MONF[lang][i];
   t.weekday=i=>DAY[lang][i];
+  t.weekdayShort=i=>DAYS[lang][i];
   /* Static page text: data-i18n replaces the text, data-i18n-aria the aria-label (an icon child stays). */
   t.apply=root=>{
     const r=root||document;

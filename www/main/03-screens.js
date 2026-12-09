@@ -157,39 +157,39 @@ function viewTrend(){
   let stats="";
   if(days.length){
     const cur=wAll[days[days.length-1]],first=wAll[days[0]];
-    const ge=Algo.goalEta(wAll,st.goalKg),cells=[["Başlangıç",`${dw(first)} ${wlab()}`],["Şimdi",`${dw(cur)} ${wlab()}`],["Toplam değişim",`${dwS(cur-first)} ${wlab()}`]];
-    if(ge.slope!=null)cells.push(["Kilo hızı",`${dwS(ge.slope,2)} ${wlab()}/hafta`]);
+    const ge=Algo.goalEta(wAll,st.goalKg),cells=[[T("Başlangıç"),`${dw(first)} ${wlab()}`],[T("Şimdi"),`${dw(cur)} ${wlab()}`],[T("Toplam değişim"),`${dwS(cur-first)} ${wlab()}`]];
+    if(ge.slope!=null)cells.push([T("Kilo hızı"),`${dwS(ge.slope,2)} ${wlab()}/${T("hafta")}`]);
     const gi=goalInfo(cur,first);
-    if(gi)cells.push(["Hedefe kalan",gi.done?"Ulaştın":`${dw(gi.left)} ${wlab()}`]);
+    if(gi)cells.push([T("Hedefe kalan"),gi.done?T("Ulaştın"):`${dw(gi.left)} ${wlab()}`]);
     if(mask)for(const c of cells)c[1]="•••";
     const eta=gi&&!gi.done&&!(gi.dir<0&&risk(cur).block)?ge.weeks:null;
-    const etaTxt=!eta?"":mask?"Hedef tarihi tahmini, sayılar gizliyken gösterilmez.":ge.range?(ge.range[0]===ge.range[1]?`Son 3 haftanın eğimi sürerse ~${ge.range[0]} hafta.`:`Son 3 haftanın eğimi sürerse ${ge.range[0]}–${ge.range[1]} hafta arası.`):"Hızın değişken olduğu için hedef tarihi kestirilemiyor.";
-    stats=`<div class="stats kp">${cells.map(c=>`<div class="stat"><div class="k">${c[0]}</div><div class="v num">${c[1].replace(/ ((?:kg|lb)\/hafta|kg|lb)$/," <small>$1</small>")}</div></div>`).join("")}</div>${st.hideNums?`<button class="lnk" data-act="shownums" aria-pressed="${!mask}">${mask?"Sayıları göster":"Sayıları gizle"}</button>`:""}${etaTxt?`<p class="pt-2 hint">${etaTxt}</p>`:""}${Algo.fastLoss(wAll)?`<p class="pt-2 hint">Kilon son haftalarda haftada %1'den hızlı düşüyor. Nedeni belli değilse hekimine danış; bu bir tanı değildir.</p>`:""}`;
+    const etaTxt=!eta?"":mask?T("Hedef tarihi tahmini, sayılar gizliyken gösterilmez."):ge.range?(ge.range[0]===ge.range[1]?T`Son 3 haftanın eğimi sürerse ~${ge.range[0]} hafta.`:T`Son 3 haftanın eğimi sürerse ${ge.range[0]}–${ge.range[1]} hafta arası.`):T("Hızın değişken olduğu için hedef tarihi kestirilemiyor.");
+    stats=`<div class="stats kp">${cells.map(c=>`<div class="stat"><div class="k">${c[0]}</div><div class="v num">${c[1].replace(/ ((?:kg|lb)\/hafta|kg|lb)$/," <small>$1</small>")}</div></div>`).join("")}</div>${st.hideNums?`<button class="lnk" data-act="shownums" aria-pressed="${!mask}">${mask?T("Sayıları göster"):T("Sayıları gizle")}</button>`:""}${etaTxt?`<p class="pt-2 hint">${etaTxt}</p>`:""}${Algo.fastLoss(wAll)?`<p class="pt-2 hint">${T("Kilon son haftalarda haftada %1'den hızlı düşüyor. Nedeni belli değilse hekimine danış; bu bir tanı değildir.")}</p>`:""}`;
   }
   const waterOf=dayTotal("water"),foodOf=dayTotal("food"),sportOf=dayTotal("exercise"),stepsOf=dayTotal("steps"),wkW=weights(keyOff(-6),t);
   let rows="",hasWeek=false;const hasSteps=st.stepsOn||sum("steps",keyOff(-6),t)>0;
   for(let i=6;i>=0;i--){
     const d=addDays(-i),k=dayKey(d),w=wkW[k],water=waterOf(k),kc=foodOf(k),sp=sportOf(k),as=stepsOf(k);
     if(w!=null||water||kc||sp||as)hasWeek=true;
-    rows+=`<tr><td class="${i==0?"today":""}">${WEEKDAYS_SHORT[d.getDay()]} ${d.getDate()}</td><td class="num">${w!=null?hn(dw(w)):"–"}</td><td class="num">${water?hn(fmt(water/1000,1)):"–"}</td><td class="num">${kc?hn(Math.round(kc)):"–"}</td><td class="num">${sp?hn(Math.round(sp)):"–"}</td>${hasSteps?`<td class="num">${as?hn(fint(as)):"–"}</td>`:""}</tr>`;
+    rows+=`<tr><td class="${i==0?"today":""}">${T.weekdayShort(d.getDay())} ${d.getDate()}</td><td class="num">${w!=null?hn(dw(w)):"–"}</td><td class="num">${water?hn(fmt(water/1000,1)):"–"}</td><td class="num">${kc?hn(Math.round(kc)):"–"}</td><td class="num">${sp?hn(Math.round(sp)):"–"}</td>${hasSteps?`<td class="num">${as?hn(fint(as)):"–"}</td>`:""}</tr>`;
   }
   const sw=sum("exercise",keyOff(-6),t);
   const sd=new Set(Log.where(e=>e.type==="exercise"&&e.day>=keyOff(-6)&&e.day<=t).map(e=>e.day)).size;
-  const empty=`${emptyCard("weight","İlk tartını ekle","Grafik ikinci tartıdan sonra çizilir. Su, yemek, spor ve adımların da burada haftalık tabloda görünür.",`<button class="btn" data-act="weight">${Icons.svg("weight")} Kilo ekle</button>`)}`;
+  const empty=`${emptyCard("weight",T("İlk tartını ekle"),T("Grafik ikinci tartıdan sonra çizilir. Su, yemek, spor ve adımların da burada haftalık tabloda görünür."),`<button class="btn" data-act="weight">${Icons.svg("weight")} ${T("Kilo ekle")}</button>`)}`;
   /* Hierarchy: range picker and weight chart on top, summary below; detail in tabs (all in the DOM, only the selected one visible). */
   const N=days.length?(range===0?trendAll():range):30,bag=linksCard();
-  const tabs=[["weight","Kilo",`${measureCard()}${photoCard()}${hasWeek?`<h2>Son 7 gün</h2><div class="card"><table><thead><tr><th>Gün</th><th>Kilo</th><th>Su (L)</th><th>kcal</th><th>Spor (dk)</th>${hasSteps?"<th>Adım</th>":""}</tr></thead><tbody>${rows}</tbody></table></div>${weekCompareCard()}`:""}`],
-    ["nutrition","Beslenme",`<div class="card">${miniBars(N,foodOf,"var(--kcal)",kcalGoal(t),"Kalori","kcal",Math.round,mask)}${miniBars(N,waterOf,"var(--water)",st.waterMl,"Su","L",x=>fmt(x/1000,1),mask)}</div>${gEnergy()}`],
-    ["motion","Hareket",`<div class="card">${miniBars(N,sportOf,"var(--exercise)",0,"Spor","dk",Math.round,mask)}${hasSteps?miniBars(N,stepsOf,"var(--prim)",st.stepGoal,"Adım","adım",fint,mask):""}</div>${activityCard()}${cardioCard()}`],
-    ...bag?[["bag","Bağlantılar",bag]]:[]];
+  const tabs=[["weight",T("Kilo"),`${measureCard()}${photoCard()}${hasWeek?`<h2>${T("Son 7 gün")}</h2><div class="card"><table><thead><tr><th>${T("Gün")}</th><th>${T("Kilo")}</th><th>${T("Su (L)")}</th><th>kcal</th><th>${T("Spor (dk)")}</th>${hasSteps?`<th>${T("Adım")}</th>`:""}</tr></thead><tbody>${rows}</tbody></table></div>${weekCompareCard()}`:""}`],
+    ["nutrition",T("Beslenme"),`<div class="card">${miniBars(N,foodOf,"var(--kcal)",kcalGoal(t),T("Kalori"),"kcal",Math.round,mask)}${miniBars(N,waterOf,"var(--water)",st.waterMl,T("Su"),"L",x=>fmt(x/1000,1),mask)}</div>${gEnergy()}`],
+    ["motion",T("Hareket"),`<div class="card">${miniBars(N,sportOf,"var(--exercise)",0,T("Spor"),T("dk"),Math.round,mask)}${hasSteps?miniBars(N,stepsOf,"var(--prim)",st.stepGoal,T("Adım"),T("adım"),fint,mask):""}</div>${activityCard()}${cardioCard()}`],
+    ...bag?[["bag",T("Bağlantılar"),bag]]:[]];
   if(!tabs.some(x=>x[0]===tSec))tSec="weight";
   const sub=h=>h.replace(/<h2>(.*?)<\/h2>/g,'<h3 class="grp">$1</h3>');
-  const tabBar=`<div class="seg tabs" role="tablist" aria-label="Trend bölümleri">${tabs.map(([k,l])=>`<button role="tab" id="tt-${k}" data-tsec="${k}" aria-controls="tp-${k}" aria-selected="${k===tSec}">${l}</button>`).join("")}</div>${tabs.map(([k,,h])=>`<div class="tpan" role="tabpanel" id="tp-${k}" aria-labelledby="tt-${k}"${k===tSec?"":" hidden"}>${sub(h)}</div>`).join("")}`;
-  return `${days.length?`<div class="seg" role="group" aria-label="Aralık"><button data-range="30" aria-pressed="${range==30}">30 gün</button><button data-range="90" aria-pressed="${range==90}">90 gün</button><button data-range="365" aria-pressed="${range==365}">1 yıl</button><button data-range="0" aria-pressed="${range==0}">Tümü</button></div>
+  const tabBar=`<div class="seg tabs" role="tablist" aria-label="${T("Trend bölümleri")}">${tabs.map(([k,l])=>`<button role="tab" id="tt-${k}" data-tsec="${k}" aria-controls="tp-${k}" aria-selected="${k===tSec}">${l}</button>`).join("")}</div>${tabs.map(([k,,h])=>`<div class="tpan" role="tabpanel" id="tp-${k}" aria-labelledby="tt-${k}"${k===tSec?"":" hidden"}>${sub(h)}</div>`).join("")}`;
+  return `${days.length?`<div class="seg" role="group" aria-label="${T("Aralık")}"><button data-range="30" aria-pressed="${range==30}">${T("30 gün")}</button><button data-range="90" aria-pressed="${range==90}">${T("90 gün")}</button><button data-range="365" aria-pressed="${range==365}">${T("1 yıl")}</button><button data-range="0" aria-pressed="${range==0}">${T("Tümü")}</button></div>
   <div class="card">${chart(N,mask)}${stats}</div>`:empty}${goalCard(mask)}
   
   ${tabBar}
-  <details class="acc more"><summary>Daha fazla ölçüm</summary><div class="card">${vTrendCards(mask)}${labTrendCard()}${navRow('data-tab="gym"',"exercise","Haftalık spor",mask?"Sayılar gizli":`${Math.round(sw)} / ${st.sportWeek} dk, ${sd} gün aktif`)}${navRow('data-pv="export"',"share","Raporlar ve dışa aktarma","PDF raporları, tablolar, tek paket")}</div></details>
+  <details class="acc more"><summary>${T("Daha fazla ölçüm")}</summary><div class="card">${vTrendCards(mask)}${labTrendCard()}${navRow('data-tab="gym"',"exercise",T("Haftalık spor"),mask?T("Sayılar gizli"):T`${Math.round(sw)} / ${st.sportWeek} dk, ${sd} gün aktif`)}${navRow('data-pv="export"',"share",T("Raporlar ve dışa aktarma"),T("PDF raporları, tablolar, tek paket"))}</div></details>
   <div class="card tipc"><p class="tip">${esc(dailyTip())}</p></div>`;
 }
 
