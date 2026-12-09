@@ -30,6 +30,10 @@ const {boot,listJs,read}=require("./html");
     S.entries=[{id:1,day:dayKey(),time:"09:00",type:"weight",v:82.4,text:""},{id:2,day:dayKey(),time:"08:00",type:"food",v:420,text:"Menemen",p:20,c:30,f:15,fb:5,sg:4,na:300},{id:3,day:dayKey(),time:"10:00",type:"water",v:250,text:""},{id:4,day:dayKey(),time:"07:30",type:"exercise",v:30,text:"Yürüyüş"}];S.nextId=5`);
   ev("T.use('en');tab='today';render()");
   ok("Today shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  for(const [name,code] of [["calendar","hg.seg='cal';hg.ym=null"],["months","hg.seg='months'"],["search","hg.seg='search';hg.q='yürüyüş'"]]){
+    ev(`T.use('en');tab='history';${code};render()`);
+    ok(`History ${name} shows no untranslated text in English`,ev("T.missing()").length===0,ev("T.missing()"));
+  }
   for(const [name,code] of [["weight","sheetWeight()"],["water","sheetWater()"],["sport","sheetExercise()"],["food","S.entries=[];sheetFood()"]]){
     ev(`T.use('en');${code}`);
     ok(`the ${name} sheet shows no untranslated text in English`,ev("T.missing()").length===0,ev("T.missing()"));

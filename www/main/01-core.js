@@ -42,7 +42,7 @@ const ymShift=(ym,n)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7)-1+n,1);ret
 const calGrid=(ym,label,cell)=>{
   let cells="<span></span>".repeat((new Date(+ym.slice(0,4),+ym.slice(5,7)-1,1).getDay()+6)%7);
   for(let d=1,n=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();d<=n;d++)cells+=cell(`${ym}-${pad(d)}`,d);
-  return `<div class="cyg" role="group" aria-label="${label} takvimi">${[...WEEKDAYS_SHORT.slice(1),WEEKDAYS_SHORT[0]].map(w=>`<span class="cyw" aria-hidden="true">${w}</span>`).join("")}${cells}</div>`;
+  return `<div class="cyg" role="group" aria-label="${T`${label} takvimi`}">${[...WEEKDAYS_SHORT.slice(1),WEEKDAYS_SHORT[0]].map(w=>`<span class="cyw" aria-hidden="true">${w}</span>`).join("")}${cells}</div>`;
 };
 /* Display date: the year is left out for the current year. */
 const fd=k=>T.fdate(k,k.slice(0,4)!==dayKey().slice(0,4));

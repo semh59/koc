@@ -134,5 +134,29 @@ T.add("en",{
   "Kalori (isteğe bağlı)":"Calories (optional)","Tarif oluştur":"Create a recipe",
   "Hazır tarif · 1 porsiyon: {0} kcal":"Ready recipe · 1 serving: {0} kcal","{0} tarifini kopyala ve düzenle":"Copy and edit the {0} recipe",
   "Tariflerim":"My recipes","1 porsiyon: {0} kcal":"1 serving: {0} kcal","{0} tarifini düzenle":"Edit the {0} recipe",
-  "Haftalık menü oluştur":"Create a weekly menu","Hazır tarifler":"Ready recipes"
+  "Haftalık menü oluştur":"Create a weekly menu","Hazır tarifler":"Ready recipes",
+
+  /* History */
+  "Aramak için en az {0} harf yaz":"Write at least {0} letters to search","Paylaşılacak kayıt yok":"No records to share",
+  "gün":"day","saat":"time","tür":"kind","açıklama":"description","ayrıntı":"detail","Geçmiş arama sonuçları":"History search results",
+  "diğer kayıtlar":"other records",", bugün":", today","kayıt yok":"no records","{0} {1}, {2}{3}: {4}":"{1} {0}, {2}{3}: {4}",
+  "{0} takvimi":"{0} calendar","Önceki ay":"Previous month","Sonraki ay":"Next month","Ay":"Month","Yıl":"Year","Diğer":"Other","Bu aya dön":"Back to this month",
+  "Kayıt günü":"Days logged","Ort. kalori":"Avg. calories","Ort. su":"Avg. water","Ort. adım":"Avg. steps",
+  "{0} dk":"{0} min",", {0} antr.":", {0} workout|, {0} workouts","kalori":"calories","su":"water","adım":"steps",
+  "{0}: {1} gün düşük":"{0}: {1} day low|{0}: {1} days low","{0}: {1} gün yüksek":"{0}: {1} day high|{0}: {1} days high",
+  "Ortalamalar yalnız o veriyi girdiğin günler üzerinden; kalori için 800 kcal üstü kayıtlı günler.":"Averages cover only the days you entered that data; for calories, days with more than 800 kcal logged.",
+  "Kendi ortancandan belirgin farklı günler (son 8 hafta): {0}. Yalnız bir karşılaştırmadır.":"Days clearly different from your own median (last 8 weeks): {0}. This is only a comparison.",
+  "{0}: kayıt yok.":"{0}: no records.","Henüz kayıt yok":"No records yet","Kayıt ekledikçe aylar burada listelenir.":"Months are listed here as you add records.",
+  "{0} gün":"{0} day|{0} days","{0} kcal ort.":"{0} kcal avg.","{0} dk spor":"{0} min of sport",
+  "En az {0} harf yaz. Yemek, spor, antrenman, hareket, not, kilo, su, uyku, tansiyon ve şeker notu, ruh hali notu ve tahlil adlarında arar.":"Write at least {0} letters. It searches food, sport, workouts, movement, notes, weight, water, sleep, blood pressure and sugar notes, mood notes and lab names.",
+  "Başlangıç günü, bitiş gününden sonra olamaz. Tarihleri düzelt.":"The start day cannot be after the end day. Fix the dates.",
+  "\"{0}\" için kayıt bulunamadı.":"No records found for \"{0}\".",
+  "{0} kayıt, {1} günde{2}.":"{0} result, {1} days{2}.|{0} results, {1} days{2}.",
+  " (ilk {0} gösteriliyor)":" (showing the first {0})","Tüm sonuçları dışa aktar ({0})":"Export all results ({0})",
+  "Geçmiş görünümü":"History view","Takvim":"Calendar","Aylar":"Months","Ara":"Search",
+  "Örn. tavuk, yürüyüş, baş ağrısı":"e.g. chicken, walk, headache","Kayıt türü":"Record type",
+  "Başlangıç günü":"Start day","Bitiş günü":"End day",
+  "Veriler bu telefonda durur. Kayıtların hiçbiri otomatik silinmez.":"Your data stays on this phone. None of your records are deleted automatically.",
+  "+{0} ml eklendi: {1}":"+{0} ml added: {1}",
+  "Hepsi":"All","Yemek":"Food","Hareket":"Movement","Tansiyon, şeker":"Blood pressure, sugar","Tahlil":"Lab"
 });
