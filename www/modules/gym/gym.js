@@ -259,16 +259,16 @@ const GBIG=["Göğüs","Sırt","Omuz","Ön bacak","Arka bacak"];
 /* Rule-based weekly note (no AI): region -> set count. 10-20 sets/week is a general guide range, not a target or a medical claim. */
 function gWeekNote(regs,hasHistory){
   const n=r=>regs[r]||0,low=EXREG.filter(r=>n(r)>0&&n(r)<MuscleMap.LO).sort((a,b)=>n(a)-n(b)).slice(0,3),miss=GBIG.filter(r=>!n(r));
-  if(!EXREG.some(n))return hasHistory?["Son 7 günde antrenman kaydı yok. İstediğinde bir şablonla küçük bir seansla başlayabilirsin."]:[];
+  if(!EXREG.some(n))return hasHistory?[T("Son 7 günde antrenman kaydı yok. İstediğinde bir şablonla küçük bir seansla başlayabilirsin.")]:[];
   const out=[];
-  if(low.length)out.push(`${low.map(r=>`${r} ${n(r)}`).join(", ")} set, önerilen haftalık 10-20 aralığının altında.`);
-  if(miss.length)out.push(`Bu hafta henüz set girmediğin büyük kas grupları: ${miss.join(", ")}.`);
-  return out.length?out:["Kaydettiğin bölgelerin hepsi haftalık 10 set ve üstünde."];
+  if(low.length)out.push(T`${low.map(r=>`${T(r)} ${n(r)}`).join(", ")} set, önerilen haftalık 10-20 aralığının altında.`);
+  if(miss.length)out.push(T`Bu hafta henüz set girmediğin büyük kas grupları: ${miss.map(r=>T(r)).join(", ")}.`);
+  return out.length?out:[T("Kaydettiğin bölgelerin hepsi haftalık 10 set ve üstünde.")];
 }
 const gTimedSec=w=>w.ex.reduce((s,x)=>s+(gTimed(x.id)?gDoneSets(x).reduce((a,t)=>a+(t.sec||0),0):0),0);
-const gSecTx=s=>s>=120?Math.round(s/60)+" dk":s+" sn";
+const gSecTx=s=>s>=120?T`${Math.round(s/60)} dk`:T`${s} sn`;
 const gVolTx=w=>{const v=gWorkVol(w),t=gTimedSec(w);return [v>0&&`${fint(Units.w(v))} ${Units.wu()}`,t>0&&gSecTx(t)].filter(Boolean).join(", ")};
-const gStats=w=>[`${gWorkSets(w)} set`,`${gDur(w)} dk`,gVolTx(w),gSsGroups(w).length&&`${gSsGroups(w).length} süperset`,gDrops(w)&&`${gDrops(w)} drop set`].filter(Boolean).join(" · ");
+const gStats=w=>[T`${gWorkSets(w)} set`,T`${gDur(w)} dk`,gVolTx(w),gSsGroups(w).length&&T`${gSsGroups(w).length} süperset`,gDrops(w)&&T`${gDrops(w)} drop set`].filter(Boolean).join(" · ");
 const gNames=(w,n)=>{const a=w.ex.map(x=>gEx(x.id).n);return a.slice(0,n).join(", ")+(a.length>n?` +${a.length-n}`:"")};
 const gDur=w=>Math.min(WORKOUT_MIN_MAX,Math.max(1,Math.round(((w.t1||Date.now())-w.t0)/60000)));
 /* A workout older than the longest possible one has no running clock: it was added for a past day or left open. */
@@ -287,31 +287,31 @@ function gHome(){
   const done=S.workouts.filter(gDone).sort((a,b)=>b.t0-a.t0),from=Date.now()-WEEK_MS,wk7=done.filter(w=>w.t0>=from),last=done[0];
   const vol=wk7.reduce((s,w)=>s+gWorkVol(w),0),sets=wk7.reduce((s,w)=>s+gWorkSets(w),0);
   // Summary: weekly count and the last workout; one primary action.
-  const sum=`<div class="card"><div class="stats"><div class="stat"><div class="k">Bu hafta</div><div class="v num">${wk7.length} <small>antrenman</small></div></div><div class="stat"><div class="k">Hacim</div><div class="v num">${fint(Units.w(vol))} <small>${Units.wu()}</small></div></div><div class="stat"><div class="k">Set</div><div class="v num">${sets}</div></div></div>
-  <p class="mut sm">${last?`Son antrenman: ${esc(last.name)}, ${fd(last.day)}`:"Henüz antrenman yok. İlk antrenmanını başlat ya da bir şablon seç."}</p><button class="mt-2 btn" data-g="start:">${Icons.svg("play")} Antrenmanı başlat</button><button class="lnk" data-g="startday">Geçmiş bir güne kaydet</button></div>`;
+  const sum=`<div class="card"><div class="stats"><div class="stat"><div class="k">${T("Bu hafta")}</div><div class="v num">${T`${wk7.length} <small>antrenman</small>`}</div></div><div class="stat"><div class="k">${T("Hacim")}</div><div class="v num">${fint(Units.w(vol))} <small>${Units.wu()}</small></div></div><div class="stat"><div class="k">${T("Set")}</div><div class="v num">${sets}</div></div></div>
+  <p class="mut sm">${last?T`Son antrenman: ${esc(last.name)}, ${fd(last.day)}`:T("Henüz antrenman yok. İlk antrenmanını başlat ya da bir şablon seç.")}</p><button class="mt-2 btn" data-g="start:">${Icons.svg("play")} ${T("Antrenmanı başlat")}</button><button class="lnk" data-g="startday">${T("Geçmiş bir güne kaydet")}</button></div>`;
   const tpl=S.templates.map(t=>{
     const lt=done.find(w=>w.tpl===t.id);
-    return `<div class="card trow"><button class="tmain" data-g="startgo:${t.id}"><b>${esc(t.name)}</b><span class="mut tex">${esc(t.ex.map(i=>gEx(i).n).join(", ")||"Egzersiz yok")}</span><span class="mut">${lt?"Son: "+fd(lt.day):"Yeni"}</span></button><span class="tact"><button class="del" data-g="start:${t.id}" aria-label="${esc(t.name)} şablonunu önizle">${Icons.svg("info")}</button><button class="del" data-g="tedit:${t.id}" aria-label="${esc(t.name)} şablonunu düzenle">${Icons.svg("note")}</button><button class="del" data-g="tdel:${t.id}" aria-label="${esc(t.name)} şablonunu sil">${Icons.svg("trash")}</button></span></div>`;
+    return `<div class="card trow"><button class="tmain" data-g="startgo:${t.id}"><b>${esc(t.name)}</b><span class="mut tex">${esc(t.ex.map(i=>gEx(i).n).join(", ")||T("Egzersiz yok"))}</span><span class="mut">${lt?T`Son: ${fd(lt.day)}`:T("Yeni")}</span></button><span class="tact"><button class="del" data-g="start:${t.id}" aria-label="${esc(T`${t.name} şablonunu önizle`)}">${Icons.svg("info")}</button><button class="del" data-g="tedit:${t.id}" aria-label="${esc(T`${t.name} şablonunu düzenle`)}">${Icons.svg("note")}</button><button class="del" data-g="tdel:${t.id}" aria-label="${esc(T`${t.name} şablonunu sil`)}">${Icons.svg("trash")}</button></span></div>`;
   }).join("");
   const recs=gRecords(done),rl=recs.slice(0,gRecMax);
-  const rec=done.length?`<h2>Rekorlar</h2><div class="card">${rl.map(p=>`<div class="row"><span class="grow"><b>${esc(p.ex.n)}</b><span class="mut sm num">${gW(p.kg)||0} ${Units.wu()} × ${p.reps} · tahmini 1TM ${fint(Units.w(p.e1))} ${Units.wu()}</span></span><span class="tag">${fd(p.day)}</span></div>`).join("")||`<p class="m0 hint">Ağırlıklı bir egzersizi tamamlayınca en iyi setin burada görünür.</p>`}${recs.length>rl.length?`<button class="lnk" data-g="recmore">Tüm rekorlar (${recs.length-rl.length} daha)</button>`:""}</div>`:"";
+  const rec=done.length?`<h2>${T("Rekorlar")}</h2><div class="card">${rl.map(p=>`<div class="row"><span class="grow"><b>${esc(p.ex.n)}</b><span class="mut sm num">${gW(p.kg)||0} ${Units.wu()} × ${p.reps} · ${T("tahmini 1TM")} ${fint(Units.w(p.e1))} ${Units.wu()}</span></span><span class="tag">${fd(p.day)}</span></div>`).join("")||`<p class="m0 hint">${T("Ağırlıklı bir egzersizi tamamlayınca en iyi setin burada görünür.")}</p>`}${recs.length>rl.length?`<button class="lnk" data-g="recmore">${T`Tüm rekorlar (${recs.length-rl.length} daha)`}</button>`:""}</div>`:"";
   const wk=gWeekRegions(),rk=Object.keys(wk).sort((a,b)=>wk[b]-wk[a]),mx=Math.max(14,...Object.values(wk));
   const note=gWeekNote(wk,done.length>0).map(l=>`<p class="hint">${l}</p>`).join("");
-  const bars=`<h2>Bu hafta, bölgeye göre set</h2><div class="card">${rk.map(g=>`<div class="gbar"><span>${g}</span><span class="bar"><i style="width:${(wk[g]/mx*100).toFixed(0)}%"></i></span><span class="num">${wk[g]}</span></div>`).join("")||`<p class="m0 hint">Bu hafta set yok.</p>`}${note?`<div id="wknote">${note}</div>`:""}
-  <details class="acc" id="mmacc"><summary>Kas haritası</summary>${MuscleMap.html(wk)}<p class="hint">Bölge başına haftada 10 ile 20 set çoğu kişi için makul bir aralıktır.</p></details></div>`;
+  const bars=`<h2>${T("Bu hafta, bölgeye göre set")}</h2><div class="card">${rk.map(g=>`<div class="gbar"><span>${T(g)}</span><span class="bar"><i style="width:${(wk[g]/mx*100).toFixed(0)}%"></i></span><span class="num">${wk[g]}</span></div>`).join("")||`<p class="m0 hint">${T("Bu hafta set yok.")}</p>`}${note?`<div id="wknote">${note}</div>`:""}
+  <details class="acc" id="mmacc"><summary>${T("Kas haritası")}</summary>${MuscleMap.html(wk)}<p class="hint">${T("Bölge başına haftada 10 ile 20 set çoğu kişi için makul bir aralıktır.")}</p></details></div>`;
   return `${sum}
-  <h2>Şablonlarım</h2>${tpl?`<div class="hscroll">${tpl}</div>`:emptyCard("gym","","Sık yaptığın antrenmanı şablon olarak kaydet, tek dokunuşla başlat.")}<button class="btn ghost" data-g="tedit:">${Icons.svg("plus")} Yeni şablon</button>
-  <div class="mt-3 card">${navRow('data-g="gdpick"',"clock","Rehberli antrenman","Esneme, ısınma ve Tabata; sesli komutla")}${navRow('data-g="lib"',"book","Egzersiz kütüphanesi","Egzersizleri ara, incele, antrenmana ekle")}</div>
+  <h2>${T("Şablonlarım")}</h2>${tpl?`<div class="hscroll">${tpl}</div>`:emptyCard("gym","",T("Sık yaptığın antrenmanı şablon olarak kaydet, tek dokunuşla başlat."))}<button class="btn ghost" data-g="tedit:">${Icons.svg("plus")} ${T("Yeni şablon")}</button>
+  <div class="mt-3 card">${navRow('data-g="gdpick"',"clock",T("Rehberli antrenman"),T("Esneme, ısınma ve Tabata; sesli komutla"))}${navRow('data-g="lib"',"book",T("Egzersiz kütüphanesi"),T("Egzersizleri ara, incele, antrenmana ekle"))}</div>
   ${rec}
-  <details class="acc more"><summary>Haftalık dağılım</summary>${bars}</details>
+  <details class="acc more"><summary>${T("Haftalık dağılım")}</summary>${bars}</details>
   ${gPgHtml()}
-  <details class="acc more"><summary>Antrenman geçmişi</summary><div class="card">${gHistHtml(done)||`<p class="m0 hint">Bitirdiğin antrenmanlar burada listelenir.</p>`}</div>${gQuickHtml()}</details>`;
+  <details class="acc more"><summary>${T("Antrenman geçmişi")}</summary><div class="card">${gHistHtml(done)||`<p class="m0 hint">${T("Bitirdiğin antrenmanlar burada listelenir.")}</p>`}</div>${gQuickHtml()}</details>`;
 }
 /* Sports without a workout record (quick log, a bike ride or walk added by hand, ...): the last 20 entries, newest first. */
 function gQuickHtml(){
   const l=Log.where(e=>e.type==="exercise"&&!e.wid).sort((a,b)=>b.day.localeCompare(a.day)||b.id-a.id).slice(0,20);
   if(!l.length)return "";
-  return `<h2>Diğer sporlar</h2><div class="card">${l.map(e=>`<div class="row"><span class="num mut">${fd(e.day)}</span><span class="grow tx"><b>${esc(e.text||"Spor")}</b></span><span class="num">${e.v} dk${e.kcal!=null?` · ${e.kcal} kcal`:""}</span></div>`).join("")}</div>`;
+  return `<h2>${T("Diğer sporlar")}</h2><div class="card">${l.map(e=>`<div class="row"><span class="num mut">${fd(e.day)}</span><span class="grow tx"><b>${esc(e.text||T("Spor"))}</b></span><span class="num">${T`${e.v} dk`}${e.kcal!=null?` · ${e.kcal} kcal`:""}</span></div>`).join("")}</div>`;
 }
 /* Today screen card: the active workout and today's finished ones. */
 function gTodayCard(){
@@ -326,9 +326,9 @@ function gTodayCard(){
 function gHistHtml(done){
   const rows=done.slice(0,gHistMax);let ym="";
   return rows.map(x=>{
-    const h=x.day.slice(0,7)===ym?"":`<div class="lbl">${MONTHS[+x.day.slice(5,7)-1]} ${x.day.slice(0,4)}</div>`;ym=x.day.slice(0,7);
+    const h=x.day.slice(0,7)===ym?"":`<div class="lbl">${T.monthName(+x.day.slice(5,7)-1)} ${x.day.slice(0,4)}</div>`;ym=x.day.slice(0,7);
     return `${h}<button class="rrow" data-g="sum:${x.id}"><span class="num mut">${fd(x.day)}</span><span class="grow tx"><b>${esc(x.name)}</b><span class="mut sm">${esc(gNames(x,3))}</span><span class="mut sm num">${gStats(x)}</span></span></button>`;
-  }).join("")+(done.length>rows.length?`<button class="lnk" data-g="histmore">Daha fazla göster (${done.length-rows.length})</button>`:"");
+  }).join("")+(done.length>rows.length?`<button class="lnk" data-g="histmore">${T`Daha fazla göster (${done.length-rows.length})`}</button>`:"");
 }
 /* Next set: the first unchecked set of the workout. Its row is highlighted and the ± panel opens below it. */
 function gNext(w){
@@ -549,15 +549,15 @@ function gEditSave(id){
 
 /* ---- ready-made programs (programs.js) ---- */
 const gPgMatch=p=>(!gPgF.d||(gPgF.d>=p.d[0]&&gPgF.d<=p.d[1]))&&(!gPgF.lv||p.lv===gPgF.lv);
-const gPgMeta=p=>`${p.d[0]===p.d[1]?p.d[0]:p.d[0]+"-"+p.d[1]} gün · ${p.q==="Ağırlıksız"?"ekipmansız":"gym"} · ${p.lv.toLowerCase()}`;
+const gPgMeta=p=>{const days=p.d[0]===p.d[1]?p.d[0]:p.d[0]+"-"+p.d[1];return `${T`${days} gün`} · ${p.q==="Ağırlıksız"?T("ekipmansız"):"gym"} · ${T(p.lv).toLocaleLowerCase(T.locale())}`};
 const gPainNote="Ağrı olursa hareketi bırak; sürerse hekime ya da fizyoterapiste danış.";
 const gPgNote="Genel bilgidir, kişisel antrenman ya da tıbbi tavsiye değildir. Ağrın, sakatlığın, gebeliğin, yakın zamanda ameliyatın ya da sağlık sorunun varsa başlamadan hekime ya da fizyoterapiste danış. Antrenmanda ağrı olursa hareketi bırak.";
 function gPgHtml(){
   const chips=(k,vals,lbl)=>`<div class="chips">${vals.map(v=>`<button class="chip" data-g="pgf:${k}:${v}" aria-pressed="${gPgF[k]===v}">${lbl(v)}</button>`).join("")}</div>`;
   const list=PrgLib.PROGRAMS.filter(gPgMatch);
-  return `<div class="card"><details class="acc" id="pgacc"${gPgF.d||gPgF.lv?" open":""}><summary>Hazır programlar</summary><div class="lbl">Haftada gün</div>${chips("d",[0,3,4,5,6],v=>v||"Hepsi")}<div class="lbl">Seviye</div>${chips("lv",["","Başlangıç","Orta"],v=>v||"Hepsi")}
-  ${list.map(p=>`<button class="rrow" data-g="pg:${p.id}"><span class="tx"><b>${p.n}</b><span class="mut sm">${gPgMeta(p)}</span></span><span class="plus">›</span></button>`).join("")||`<p class="hint">Bu seçime uyan program yok.</p>`}
-  <p class="hint">${gPgNote}</p></details></div>`;
+  return `<div class="card"><details class="acc" id="pgacc"${gPgF.d||gPgF.lv?" open":""}><summary>${T("Hazır programlar")}</summary><div class="lbl">${T("Haftada gün")}</div>${chips("d",[0,3,4,5,6],v=>v||T("Hepsi"))}<div class="lbl">${T("Seviye")}</div>${chips("lv",["","Başlangıç","Orta"],v=>v?T(v):T("Hepsi"))}
+  ${list.map(p=>`<button class="rrow" data-g="pg:${p.id}"><span class="tx"><b>${p.n}</b><span class="mut sm">${gPgMeta(p)}</span></span><span class="plus">›</span></button>`).join("")||`<p class="hint">${T("Bu seçime uyan program yok.")}</p>`}
+  <p class="hint">${T(gPgNote)}</p></details></div>`;
 }
 function gPgSheet(id){
   const p=PrgLib.PROGRAMS.find(x=>x.id===id);if(!p)return;

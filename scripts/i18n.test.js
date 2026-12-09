@@ -36,6 +36,8 @@ const {boot,listJs,read}=require("./html");
     ev(`T.use('en');tab='history';${code};render()`);
     ok(`History ${name} shows no untranslated text in English`,ev("T.missing()").length===0,ev("T.missing()"));
   }
+  ev("T.use('en');tab='gym';render()");
+  ok("Gym shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   for(const [name,code] of [["weight","sheetWeight()"],["water","sheetWater()"],["sport","sheetExercise()"],["food","S.entries=[];sheetFood()"]]){
     ev(`T.use('en');${code}`);
     ok(`the ${name} sheet shows no untranslated text in English`,ev("T.missing()").length===0,ev("T.missing()"));
