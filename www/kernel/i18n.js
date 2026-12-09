@@ -21,10 +21,15 @@ const T=(()=>{
     lang=l==="en"?"en":"tr";missing.clear();
     if(typeof document!=="undefined"){document.documentElement.lang=lang;t.apply()}
   };
-  t.add=(l,d)=>{Object.assign(cat[l]??={},d)};
+  t.add=(l,d)=>Object.assign(cat[l]??={},Object.fromEntries(Object.entries(d).map(([k,v])=>[norm(k),v])));
   t.missing=()=>[...missing];
   t.catalog=l=>cat[l]||{};
   t.locale=()=>lang==="en"?"en-US":"tr-TR";
+  /* Display dates: short month name, the year only when asked (2 Eki / Oct 2). */
+  const MON={tr:["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"],en:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]},
+    DAY={tr:["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"],en:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]};
+  t.fdate=(k,yr)=>{const d=+k.slice(8,10),m=+k.slice(5,7)-1,y=k.slice(0,4);return lang==="en"?`${MON.en[m]} ${d}${yr?", "+y:""}`:`${d} ${MON.tr[m]}${yr?" "+y:""}`};
+  t.weekday=i=>DAY[lang][i];
   /* Static page text: data-i18n replaces the text, data-i18n-aria the aria-label (an icon child stays). */
   t.apply=root=>{
     const r=root||document;

@@ -45,7 +45,7 @@ const calGrid=(ym,label,cell)=>{
   return `<div class="cyg" role="group" aria-label="${label} takvimi">${[...WEEKDAYS_SHORT.slice(1),WEEKDAYS_SHORT[0]].map(w=>`<span class="cyw" aria-hidden="true">${w}</span>`).join("")}${cells}</div>`;
 };
 /* Display date: the year is left out for the current year. */
-const fd=k=>Algo.fdate(k,k.slice(0,4)!==dayKey().slice(0,4));
+const fd=k=>T.fdate(k,k.slice(0,4)!==dayKey().slice(0,4));
 const tr=s=>s.replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase();
 
 /* ---------- data ---------- */

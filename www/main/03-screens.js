@@ -16,7 +16,7 @@ for(const t of ["pointerdown","pointermove"])document.addEventListener(t,ev=>{
 /* Entries of today made between 00:00 and 04:00 (after the day start), offered for "Dünkü güne taşı" until the day is over or the user says they belong to today. */
 const lateEntries=()=>{const t=dayKey();return logOff===0&&S.settings.lateOkDay!==t&&(S.settings.dayStart||0)<4?Log.where(e=>e.day===t&&e.type!=="steps"&&e.time<"04:00"&&e.time>=`${pad(S.settings.dayStart||0)}:00`):[]};
 const todoRow=(ic,b,sub,btns)=>`<div class="row"><span>${Icons.svg(ic)} ${b}<small class="mut sm">${sub}</small></span><div class="acts">${btns.map(([a,l])=>`<button class="chip" data-act="${a}" aria-label="${esc(b)}: ${l}">${l}</button>`).join("")}</div></div>`;
-const lateRow=()=>{const n=lateEntries().length;return n?todoRow("clock",`Gece yarısından sonra ${n} kayıt bugüne yazıldı`,"Dünün devamıysa dünkü güne taşıyabilirsin.",[["lateyest","Dünkü güne taşı"],["lateok","Bugüne ait"]]):""};
+const lateRow=()=>{const n=lateEntries().length;return n?todoRow("clock",T`Gece yarısından sonra ${n} kayıt bugüne yazıldı`,T("Dünün devamıysa dünkü güne taşıyabilirsin."),[["lateyest",T("Dünkü güne taşı")],["lateok",T("Bugüne ait")]]):""};
 /* One day's entry list for the Day screen: meal groups, water summary, other entries. */
 function dayLogHtml(lk){
   const items=Log.where(e=>e.day===lk&&e.type!=="steps");
@@ -36,9 +36,9 @@ function dayLogHtml(lk){
 function daySum(){
   const L=Log.where(e=>e.day===dayKey()&&e.type!=="steps"),hn=S.settings.hideNums,cut=t=>t.length>60?t.slice(0,59)+"…":t;
   const e=L.reduce((a,b)=>!a||b.time>a.time||b.time===a.time&&b.id>a.id?b:a,null);
-  const last=!e?"":e.type==="weight"?"Tartı"+(hn?"":` ${dw(e.v)} ${wlab()}`):e.type==="water"?`${e.dr?drinkName(e.dr):"Su"} ${Math.round(e.v)} ml`:e.type==="food"?cut(e.text||"Öğün")+(e.v&&!hn?` ${Math.round(e.v)} kcal`:""):e.type==="exercise"?cut(e.text||"Antrenman")+(hn?"":` ${Math.round(e.v)} dk`):cut(e.text||"Not");
-  const t=L.length?`Bugün: ${L.length} kayıt · son: ${esc(last)}`:"Bugün henüz kayıt yok";
-  return `<button class="rbtn dline" data-hg="focus:" aria-label="${t}, günün kayıtlarını aç"><span>${t}</span><span class="mut" aria-hidden="true">›</span></button>`;
+  const last=!e?"":e.type==="weight"?T("Tartı")+(hn?"":` ${dw(e.v)} ${wlab()}`):e.type==="water"?`${e.dr?drinkName(e.dr):T("Su")} ${Math.round(e.v)} ml`:e.type==="food"?cut(e.text||T("Öğün"))+(e.v&&!hn?` ${Math.round(e.v)} kcal`:""):e.type==="exercise"?cut(e.text||T("Antrenman"))+(hn?"":` ${Math.round(e.v)} ${T("dk")}`):cut(e.text||T("Not"));
+  const t=L.length?T`Bugün: ${L.length} kayıt · son: ${esc(last)}`:T("Bugün henüz kayıt yok");
+  return `<button class="rbtn dline" data-hg="focus:" aria-label="${t}, ${T("günün kayıtlarını aç")}"><span>${t}</span><span class="mut" aria-hidden="true">›</span></button>`;
 }
 /* The sport ring is daily: the day's share of the weekly goal (default 150 min). The weekly total is in Trend and Gym. */
 /* A hard risk flag (minor, eating-disorder sign, pregnancy, low BMI) turns the calorie countdown into a plain total: no "kcal left" that reads as an allowance to restrict. */
@@ -48,7 +48,7 @@ const fastLossNow=w=>Algo.fastLoss(w,undefined,risk().hard.length?7:14);
 const widgetKcal=t=>{const eaten=sum("food",t,t);return S.settings.kcal<=0?{kcalLeft:null}:kcalCount()&&eaten>=Algo.LOW_LOG_KCAL?{kcalLeft:Math.round(kcalGoal(t)-eaten)}:{kcalEaten:Math.round(eaten)}};
 const sportDay=()=>Math.max(1,Math.round(S.settings.sportWeek/7));
 /* A ring is a button: today's detail and the last 14 days' chart are on the Day screen, the calendar from there. */
-const rb=(k,ad,inner,val="")=>`<button class="rbtn" data-hg="focus:${k}" aria-label="${ad}${val?`: ${val}`:""}, ayrıntı ve geçmiş">${inner}</button>`;
+const rb=(k,ad,inner,val="")=>`<button class="rbtn" data-hg="focus:${k}" aria-label="${ad}${val?`: ${val}`:""}, ${T("ayrıntı ve geçmiş")}">${inner}</button>`;
 /* A dose that is due is the most urgent thing on Today: its card goes above the rings. The place is decided when the screen is opened (or the app returns), never while it is open, so a card that appears must not slide a button under a thumb. */
 let todoTopLock=null;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)todoTopLock=null});
@@ -60,86 +60,86 @@ function viewToday(){
   /* The weight card is a shortcut to Trend: the last weight and one line of change; chart and detail live in Trend. */
   let weight;
   if(cur==null){
-    weight=`<button class="stepcard" data-act="weight"><div class="scr"><span class="mut">${Icons.svg("weight")} Kilo</span><span class="mut sm">Ekle <span aria-hidden="true">›</span></span></div><div class="mut sm">İlk tartını ekle; ilerlemen buradan başlar.</div></button>`;
+    weight=`<button class="stepcard" data-act="weight"><div class="scr"><span class="mut">${Icons.svg("weight")} ${T("Kilo")}</span><span class="mut sm">${T("Ekle")} <span aria-hidden="true">›</span></span></div><div class="mut sm">${T("İlk tartını ekle; ilerlemen buradan başlar.")}</div></button>`;
   }else{
     const gi=goalInfo(cur,wAll[days[0]]),sl=Algo.slopePerWeek(wAll);
-    const bits=st.hideNums?[]:[sl!=null?`${dwS(sl,2)} ${wlab()}/hafta`:prev!=null?(dwS(cur-prev)==="0,0"?`öncekiyle aynı (${fd(days[days.length-2])})`:`öncekine göre ${dwS(cur-prev)} ${wlab()} (${fd(days[days.length-2])})`):"",gi?(gi.done?"Hedefe ulaştın":`hedefe ${dw(gi.left)} ${wlab()}`):""].filter(Boolean);
-    const fl=fastLossNow(wAll)?`<p class="hint">Kilon haftada %1'den hızlı düşüyor; hekimine danış.</p>`:"";
-    weight=`<button class="stepcard" data-tab="trend" aria-label="${st.hideNums?"":`Kilo ${dw(cur)} ${wlab()}, `}Kilo grafiğini Trend'de aç"><div class="scr"><span class="mut">${Icons.svg("weight")} ${curDay===t?"Bugünkü tartı":"Son tartı, "+fd(curDay)}</span><span class="num b7 wv">${st.hideNums?"•••":`${dw(cur)} <small>${wlab()}</small>`} <span class="mut" aria-hidden="true">›</span></span></div>${bits.length?`<div class="mut sm num">${bits.join(" · ")}</div>`:""}</button>${fl}`;
+    const bits=st.hideNums?[]:[sl!=null?T`${dwS(sl,2)} ${wlab()}/hafta`:prev!=null?(dwS(cur-prev)==="0,0"?T`öncekiyle aynı (${fd(days[days.length-2])})`:T`öncekine göre ${dwS(cur-prev)} ${wlab()} (${fd(days[days.length-2])})`):"",gi?(gi.done?T("Hedefe ulaştın"):T`hedefe ${dw(gi.left)} ${wlab()}`):""].filter(Boolean);
+    const fl=fastLossNow(wAll)?`<p class="hint">${T("Kilon haftada %1'den hızlı düşüyor; hekimine danış.")}</p>`:"";
+    weight=`<button class="stepcard" data-tab="trend" aria-label="${st.hideNums?"":T`Kilo ${dw(cur)} ${wlab()}, `}${T("Kilo grafiğini Trend'de aç")}"><div class="scr"><span class="mut">${Icons.svg("weight")} ${curDay===t?T("Bugünkü tartı"):T`Son tartı, ${fd(curDay)}`}</span><span class="num b7 wv">${st.hideNums?"•••":`${dw(cur)} <small>${wlab()}</small>`} <span class="mut" aria-hidden="true">›</span></span></div>${bits.length?`<div class="mut sm num">${bits.join(" · ")}</div>`:""}</button>${fl}`;
   }
   const water=sum("water",t,t),sh=st.waterMl,kc=sum("food",t,t),sw=sum("exercise",t,t),sg=sportDay();
   const kgl=kcalGoal(t),kcP=kgl>0&&kcalCount()?kc/kgl:0;
   const sOn=(S.settings.stepsOn||S.settings.hcOn)&&isNative();
   /* The ring centre shows what is left; done / goal below with the unit. */
-  const left=(v,g,u)=>v<g?[null,`${u} kaldı`]:["✓","Hedef tamam"];
-  const [waterC,waterU0]=left(water,sh,"L"),[spC,spU]=left(sw,sg,"dk"),fasting=!waterC&&Habits.fasting(),wr=sh-water,wSm=wr<100,wrT=wSm?String(Math.round(wr)):fmt(wr/1000,1),waterU=fasting?"oruçta":!waterC&&wSm?"ml kaldı":waterU0,spLeft=Math.ceil(sg-sw);
+  const left=(v,g,u)=>v<g?[null,T`${T(u)} kaldı`]:["✓",T("Hedef tamam")];
+  const [waterC,waterU0]=left(water,sh,"L"),[spC,spU]=left(sw,sg,"dk"),fasting=!waterC&&Habits.fasting(),wr=sh-water,wSm=wr<100,wrT=wSm?String(Math.round(wr)):fmt(wr/1000,1),waterU=fasting?T("oruçta"):!waterC&&wSm?T("ml kaldı"):waterU0,spLeft=Math.ceil(sg-sw);
   /* A day with almost nothing logged shows the total, not a remainder that would read as "you may eat this much more". */
-  const lowLog=kgl>0&&(kc<Algo.LOW_LOG_KCAL||!kcalCount()),kcAt=kgl>0&&!lowLog&&!st.hideNums&&Math.round(Math.abs(kgl-kc))===0,kcC=st.hideNums?"•••":kcAt?"✓":kgl>0&&!lowLog?Math.round(Math.abs(kgl-kc)):Math.round(kc),kcU=kcAt?"Hedefte":kgl>0&&!lowLog&&!st.hideNums?(kc>kgl?"kcal hedefin üstünde":"kcal kaldı"):kgl>0&&!st.hideNums?"kcal yedin":"kcal";
+  const lowLog=kgl>0&&(kc<Algo.LOW_LOG_KCAL||!kcalCount()),kcAt=kgl>0&&!lowLog&&!st.hideNums&&Math.round(Math.abs(kgl-kc))===0,kcC=st.hideNums?"•••":kcAt?"✓":kgl>0&&!lowLog?Math.round(Math.abs(kgl-kc)):Math.round(kc),kcU=kcAt?T("Hedefte"):kgl>0&&!lowLog&&!st.hideNums?(kc>kgl?T("kcal hedefin üstünde"):T("kcal kaldı")):kgl>0&&!st.hideNums?T("kcal yedin"):"kcal";
   const meals=Log.where(e=>e.type==="food"&&e.day===t),mac=k=>meals.reduce((s,e)=>s+(e[k]||0),0);
   const pr=cur!=null?Algo.protein(riskInput(cur)):{};
   const goalOf=g=>st[g]?` / ${st[g]}`:"";
-  const macro=meals.some(e=>e.p||e.c||e.f)?`<div class="macro num">Protein <b>${Math.round(mac("p"))}</b>${st.macroP?goalOf("macroP"):pr.range?` / ${pr.range[0]}–${pr.range[1]}`:""} g${pr.doc&&!st.macroP?" (hedefi hekiminle belirle)":""}${meals.some(e=>e.c!=null||e.f!=null)?` · Karbonhidrat <b>${Math.round(mac("c"))}</b>${goalOf("macroC")} g · Yağ <b>${Math.round(mac("f"))}</b>${goalOf("macroF")} g`:""}${pr.range||pr.doc?helpBtn("hpro","Protein"):""}</div>${pr.range||pr.doc?helpBox("hpro",Algo.PROTEIN_NOTE):""}`:"";
+  const macro=meals.some(e=>e.p||e.c||e.f)?`<div class="macro num">${T("Protein")} <b>${Math.round(mac("p"))}</b>${st.macroP?goalOf("macroP"):pr.range?` / ${pr.range[0]}–${pr.range[1]}`:""} g${pr.doc&&!st.macroP?" "+T("(hedefi hekiminle belirle)"):""}${meals.some(e=>e.c!=null||e.f!=null)?` · ${T("Karbonhidrat")} <b>${Math.round(mac("c"))}</b>${goalOf("macroC")} g · ${T("Yağ")} <b>${Math.round(mac("f"))}</b>${goalOf("macroF")} g`:""}${pr.range||pr.doc?helpBtn("hpro",T("Protein")):""}</div>${pr.range||pr.doc?helpBox("hpro",T(Algo.PROTEIN_NOTE)):""}`:"";
   /* The fibre bar only when every meal of the day has fibre data (a partial total would look like the whole day) and for adults. */
   const fibAll=meals.length>0&&meals.every(e=>e.fb!=null)&&S.settings.age>=18;
-  const fiber=fibAll?`<div class="macro num">Lif <b>${Math.round(mac("fb"))}</b> / en az 25 g${helpBtn("hfib","Lif")}</div>${helpBox("hfib","Yetişkinler için Dünya Sağlık Örgütü önerisi günde en az 25 g. Gün bitmeden az görünmesi olağandır. Hedefin farklıysa hekiminin söylediğine uy.")}<div class="bar" aria-hidden="true"><i style="width:${Math.min(100,mac("fb")/25*100).toFixed(0)}%"></i></div>`:"";
-  const mi=(fibAll?["sg","na"]:["fb","sg","na"]).map(k=>[k,meals.filter(e=>e[k]!=null).length]).filter(x=>x[1]).map(([k,n])=>`${k==="sg"?"Besin şekeri":NLBL[k][0].toUpperCase()+NLBL[k].slice(1)} <b>${Math.round(mac(k))}</b> ${NUNIT(k)} (${n}/${meals.length})`);
+  const fiber=fibAll?`<div class="macro num">${T("Lif")} <b>${Math.round(mac("fb"))}</b> / ${T("en az 25 g")}${helpBtn("hfib",T("Lif"))}</div>${helpBox("hfib",T("Yetişkinler için Dünya Sağlık Örgütü önerisi günde en az 25 g. Gün bitmeden az görünmesi olağandır. Hedefin farklıysa hekiminin söylediğine uy."))}<div class="bar" aria-hidden="true"><i style="width:${Math.min(100,mac("fb")/25*100).toFixed(0)}%"></i></div>`:"";
+  const mi=(fibAll?["sg","na"]:["fb","sg","na"]).map(k=>[k,meals.filter(e=>e[k]!=null).length]).filter(x=>x[1]).map(([k,n])=>`${T(k==="sg"?"Besin şekeri":NLBL[k][0].toUpperCase()+NLBL[k].slice(1))} <b>${Math.round(mac(k))}</b> ${NUNIT(k)} (${n}/${meals.length})`);
   const nc=meals.filter(e=>e.c!=null).length,nf=meals.filter(e=>e.f!=null).length;
-  const macroNote=macro&&meals.some(e=>e.c!=null||e.f!=null)&&(nc<meals.length||nf<meals.length)?`<div class="mut sm macro">Karbonhidrat ${nc}/${meals.length}, yağ ${nf}/${meals.length} öğünde veri var; toplam eksik olabilir. <button class="lnk" data-act="missmacro">Eksikleri tamamla</button></div>`:"";
-  const dr=LogLib.dayRange(meals),rangeNote=dr?`<p class="pt-2 hint">Porsiyon tahminleri yaklaşık olduğu için bugünün toplamı ~${fint(dr.lo)}–${fint(dr.hi)} kcal arasında olabilir.</p>`:"";
-  const micro=mi.length?`<div class="macro num">${mi.join(" · ")} <span class="mut sm">öğünde veri var</span></div>`:"";
-  const cmg=caffeineMg(Log.where(e=>e.type==="water"&&e.day===t)),caff=cmg?`<div class="macro num">Kafein ~<b>${cmg}</b> mg <span class="mut sm">içeceklerden, tahmin</span></div>`:"";
+  const macroNote=macro&&meals.some(e=>e.c!=null||e.f!=null)&&(nc<meals.length||nf<meals.length)?`<div class="mut sm macro">${T`Karbonhidrat ${nc}/${meals.length}, yağ ${nf}/${meals.length} öğünde veri var; toplam eksik olabilir.`} <button class="lnk" data-act="missmacro">${T("Eksikleri tamamla")}</button></div>`:"";
+  const dr=LogLib.dayRange(meals),rangeNote=dr?`<p class="pt-2 hint">${T`Porsiyon tahminleri yaklaşık olduğu için bugünün toplamı ~${fint(dr.lo)}–${fint(dr.hi)} kcal arasında olabilir.`}</p>`:"";
+  const micro=mi.length?`<div class="macro num">${mi.join(" · ")} <span class="mut sm">${T("öğünde veri var")}</span></div>`:"";
+  const cmg=caffeineMg(Log.where(e=>e.type==="water"&&e.day===t)),caff=cmg?`<div class="macro num">${T("Kafein")} ~<b>${cmg}</b> mg <span class="mut sm">${T("içeceklerden, tahmin")}</span></div>`:"";
   /* Every note of the summary card sits in one folded "Ayrıntı" line, so the first screen keeps the rings and the quick chips. */
-  const mAdd=moveAdd(t),notesIn=[Habits.ramWaterNote(),lowLog&&kcalCount()&&!st.hideNums?`<p class="pt-2 hint">Bugün az yemek kayıtlı; kayıtlar tamamlanınca kalanı gösteririm.</p>`:"",...st.hideNums?[]:[macro,caff,macroNote,fiber,micro,rangeNote,kgl>0&&kcalCount()?`<p class="pt-2 hint"><button class="lnk" data-act="goalhow">Hedefin nasıl hesaplandı?</button></p>`:"",mAdd&&kcalCount()?`<p class="pt-2 hint">Hedefe hareketten +${mAdd} kcal eklendi (kayıtlı antrenman ve yürüyüşün yarısı, tahmindir).</p>`:""]].join("");
-  const notes=notesIn?`<details class="acc" ${keepOpen("tnotes")}><summary>Ayrıntı</summary>${notesIn}</details>`:"";
+  const mAdd=moveAdd(t),notesIn=[Habits.ramWaterNote(),lowLog&&kcalCount()&&!st.hideNums?`<p class="pt-2 hint">${T("Bugün az yemek kayıtlı; kayıtlar tamamlanınca kalanı gösteririm.")}</p>`:"",...st.hideNums?[]:[macro,caff,macroNote,fiber,micro,rangeNote,kgl>0&&kcalCount()?`<p class="pt-2 hint"><button class="lnk" data-act="goalhow">${T("Hedefin nasıl hesaplandı?")}</button></p>`:"",mAdd&&kcalCount()?`<p class="pt-2 hint">${T`Hedefe hareketten +${mAdd} kcal eklendi (kayıtlı antrenman ve yürüyüşün yarısı, tahmindir).`}</p>`:""]].join("");
+  const notes=notesIn?`<details class="acc" ${keepOpen("tnotes")}><summary>${T("Ayrıntı")}</summary>${notesIn}</details>`:"";
   /* Summary card: the chosen metric is the big ring; the others stay small. Default "kcal" keeps the old layout. */
-  const kcalArgs=[st.hideNums?0:kcP,"var(--kcal)",kcC,"Kalori",st.hideNums?"sayılar gizli":kgl>0?kcalCount()?`${Math.round(kc)} / ${kgl} kcal`:`${Math.round(kc)} kcal`:"hedef yok",kcU];
+  const kcalArgs=[st.hideNums?0:kcP,"var(--kcal)",kcC,T("Kalori"),st.hideNums?T("sayılar gizli"):kgl>0?kcalCount()?`${Math.round(kc)} / ${kgl} kcal`:`${Math.round(kc)} kcal`:T("hedef yok"),kcU];
   const kcalVal=st.hideNums?"":kgl>0&&kcalCount()?`${kcC} ${kcU}, ${Math.round(kc)} / ${kgl} kcal`:`${kcC} ${kcU}`;
   const stepMode=st.todayBig==="steps"&&sOn;
   const rings=`<div class="card"><div class="rings">
-    ${stepMode?stepCard("main"):rb("kcal","Kalori",ring(...kcalArgs,"main"),kcalVal)}
-    <div class="rmini">${rb("water","Su",ring(water/sh,"var(--water)",waterC||wrT,"Su",`${fmt(water/1000,1)} / ${fmt(sh/1000,1)} L${fasting?", oruç saatinde":""}`,waterU,"mini"+(waterC?" done":"")),`${waterC?"hedef tamam":`${wrT} ${waterU}`}, ${fmt(water/1000,1)} / ${fmt(sh/1000,1)} L`)}
-    ${rb("exercise","Spor",ring(sw/sg,"var(--exercise)",spC||spLeft,"Spor",`${Math.round(sw)} / ${sg} dk`,spU,"mini"+(spC?" done":"")),`${spC?"hedef tamam":`${spLeft} ${spU}`}, ${Math.round(sw)} / ${sg} dk`)}${stepMode?rb("kcal","Kalori",ring(...kcalArgs,"mini"),kcalVal):sOn?stepCard():""}</div>
+    ${stepMode?stepCard("main"):rb("kcal",T("Kalori"),ring(...kcalArgs,"main"),kcalVal)}
+    <div class="rmini">${rb("water",T("Su"),ring(water/sh,"var(--water)",waterC||wrT,T("Su"),`${fmt(water/1000,1)} / ${fmt(sh/1000,1)} L${fasting?T(", oruç saatinde"):""}`,waterU,"mini"+(waterC?" done":"")),`${waterC?T("hedef tamam"):`${wrT} ${waterU}`}, ${fmt(water/1000,1)} / ${fmt(sh/1000,1)} L`)}
+    ${rb("exercise",T("Spor"),ring(sw/sg,"var(--exercise)",spC||spLeft,T("Spor"),`${Math.round(sw)} / ${sg} dk`,spU,"mini"+(spC?" done":"")),`${spC?T("hedef tamam"):`${spLeft} ${spU}`}, ${Math.round(sw)} / ${sg} dk`)}${stepMode?rb("kcal",T("Kalori"),ring(...kcalArgs,"mini"),kcalVal):sOn?stepCard():""}</div>
   </div>${notes}${daySum()}</div>`;
   /* The chips sit in a fixed three-column grid, so a thumb never lands on another chip: a value on a chip, or a walk in progress, changes its text, not its place; the drink type sits right beside the water chip. */
   const chip=([k,a,ic,l,al])=>`<button class="chip${a.startsWith("data-act")?" act":""}" data-chip="${k}" ${a}${al?` aria-label="${al}"`:""}>${Icons.svg(ic)} ${l}</button>`;
-  const Q=[["weight",'data-act="weight"',"weight","Kilo"],["exercise",'data-act="exercise"',"exercise","Spor"],
-    ...st.bpOn?[["bp",'data-vt="addbp"',"heart","Tansiyon"+vChipTxt("t")]]:[],...st.bsOn?[["bs",'data-vt="addbs"',"glucose","Şeker"+vChipTxt("s")]]:[],["note",'data-act="note"',"note","Not"],["walk",Motion.walk()?'data-act="walkgo"':'data-w="start"',"steps",Motion.walk()?"Yürüyüş sürüyor":"Yürüyüş"]];
-  const chips=`<span class="qpair">${chip(["water",'data-act="water"',"water",`+${st.glass} ml`,`${st.glass} ml su ekle`])}${chip(["drink",'data-dk="open"',"water","İçecek türü"])}</span>`+Q.map(chip).join("");
-  const actions=`<div class="actions"><button class="btn act" data-act="food">${Icons.svg("plus")} Yemek ekle</button><div class="qa">${chips}</div>${vAskToday()?`<p class="hint">Bugünkü bir ölçümün için hekimine danış; bu bir tanı değildir.</p>`:""}</div>`;
+  const Q=[["weight",'data-act="weight"',"weight",T("Kilo")],["exercise",'data-act="exercise"',"exercise",T("Spor")],
+    ...st.bpOn?[["bp",'data-vt="addbp"',"heart",T("Tansiyon")+vChipTxt("t")]]:[],...st.bsOn?[["bs",'data-vt="addbs"',"glucose",T("Şeker")+vChipTxt("s")]]:[],["note",'data-act="note"',"note",T("Not")],["walk",Motion.walk()?'data-act="walkgo"':'data-w="start"',"steps",Motion.walk()?T("Yürüyüş sürüyor"):T("Yürüyüş")]];
+  const chips=`<span class="qpair">${chip(["water",'data-act="water"',"water",`+${st.glass} ml`,T`${st.glass} ml su ekle`])}${chip(["drink",'data-dk="open"',"water",T("İçecek türü")])}</span>`+Q.map(chip).join("");
+  const actions=`<div class="actions"><button class="btn act" data-act="food">${Icons.svg("plus")} ${T("Yemek ekle")}</button><div class="qa">${chips}</div>${vAskToday()?`<p class="hint">${T("Bugünkü bir ölçümün için hekimine danış; bu bir tanı değildir.")}</p>`:""}</div>`;
   const lb=st.lastBackup,old=lb?Algo.dayNum(t)-Algo.dayNum(lb):null;
   const a7=(a,b)=>sum("steps",calOff(a),calOff(b)); // steps are stored by calendar day
   const row=todoRow;
   /* One list instead of separate cards: only pending jobs of enabled modules; no card when empty. */
-  const walkRow=Motion.walk()?row("steps",Motion.walk().t1?"Yürüyüş kaydedilmedi":"Yürüyüş sürüyor",Motion.walk().t1?"Adım raporunda kaydet ya da sil.":"Adım raporunda bitir.",[["walkgo","Aç"]]):"";
+  const walkRow=Motion.walk()?row("steps",Motion.walk().t1?T("Yürüyüş kaydedilmedi"):T("Yürüyüş sürüyor"),Motion.walk().t1?T("Adım raporunda kaydet ya da sil."):T("Adım raporunda bitir."),[["walkgo",T("Aç")]]):"";
   const fastRun=st.fastOn&&Habits.fasting()?fastTodo():[];
-  const first=[...medTodo(),...vTodo(),walkRow,...fastRun].filter(Boolean),medBudget=isNative()&&medBudgetMsg&&st.medOn&&Meds.count()?[row("clock","İlaç hatırlatmaların sınırlı",medBudgetMsg,[["medsgo","İlaçlar"]])]:[];
-  const firstWater=st.obNudge&&!Log.where(e=>e.type==="water").length?row("water","İlk suyunu ekle","Bir bardak su kaydı günlük ilerlemeni başlatır.",[["water",`+${st.glass} ml`]]):"";
-  const goalRow=st.obDone&&st.obSkipped&&!st.kcal?row("weight","Hedefini hesapla","Boy, kilo ve yaşınla günlük kalori ve protein hedefini hesaplarım.",[["obredo","Hesapla"]]):"";
-  const ageRow=st.obDone&&!(st.age>0)&&!goalRow?row("user","Yaşını gir","Yaşa göre korumalar ve öneriler ayarlanır.",[["agego","Gir"]]):"";
-  const modRow=st.obDone&&!st.modAsked&&st.obAt&&st.obAt<t&&Algo.dayNum(t)-Algo.dayNum(st.obAt)<=7?row("more","Hangilerini takip edelim?","İlaç, oruç, tansiyon, şeker ve adım takibini istediğin gibi aç.",[["obmods","Seç"],["obmodsno","Şimdi değil"]]):"";
-  const comfyRow=st.obDone&&st.age>=65&&!st.comfy&&!st.comfyAsked?row("user","Yazıyı büyütelim mi?","Yazılar ve düğmeler büyür. Ayarlar > Görünüm'den değiştirirsin.",[["comfyon","Büyüt"],["comfyno","Şimdi değil"]]):"";
-  const saveRow=storeMsg()?row("save",storeMsg()[0],storeMsg()[1],[["databackup","Yedek al"]]):"";
-  const abRow=abErr?row("cloud","Otomatik yedek alınamadı",abErr,[["abfix","Düzelt"]]):"";
+  const first=[...medTodo(),...vTodo(),walkRow,...fastRun].filter(Boolean),medBudget=isNative()&&medBudgetMsg&&st.medOn&&Meds.count()?[row("clock",T("İlaç hatırlatmaların sınırlı"),medBudgetMsg,[["medsgo",T("İlaçlar")]])]:[];
+  const firstWater=st.obNudge&&!Log.where(e=>e.type==="water").length?row("water",T("İlk suyunu ekle"),T("Bir bardak su kaydı günlük ilerlemeni başlatır."),[["water",`+${st.glass} ml`]]):"";
+  const goalRow=st.obDone&&st.obSkipped&&!st.kcal?row("weight",T("Hedefini hesapla"),T("Boy, kilo ve yaşınla günlük kalori ve protein hedefini hesaplarım."),[["obredo",T("Hesapla")]]):"";
+  const ageRow=st.obDone&&!(st.age>0)&&!goalRow?row("user",T("Yaşını gir"),T("Yaşa göre korumalar ve öneriler ayarlanır."),[["agego",T("Gir")]]):"";
+  const modRow=st.obDone&&!st.modAsked&&st.obAt&&st.obAt<t&&Algo.dayNum(t)-Algo.dayNum(st.obAt)<=7?row("more",T("Hangilerini takip edelim?"),T("İlaç, oruç, tansiyon, şeker ve adım takibini istediğin gibi aç."),[["obmods",T("Seç")],["obmodsno",T("Şimdi değil")]]):"";
+  const comfyRow=st.obDone&&st.age>=65&&!st.comfy&&!st.comfyAsked?row("user",T("Yazıyı büyütelim mi?"),T("Yazılar ve düğmeler büyür. Ayarlar > Görünüm'den değiştirirsin."),[["comfyon",T("Büyüt")],["comfyno",T("Şimdi değil")]]):"";
+  const saveRow=storeMsg()?row("save",T(storeMsg()[0]),T(storeMsg()[1]),[["databackup",T("Yedek al")]]):"";
+  const abRow=abErr?row("cloud",T("Otomatik yedek alınamadı"),abErr,[["abfix",T("Düzelt")]]):"";
   /* A calorie target below maintenance with a soft risk flag (medication, health note, readings) that the user has not talked through with a doctor: a gentle reminder, cleared with "Hekimime danıştım". */
   const softBrake=(()=>{
     if(!(st.kcal>0))return false;
     const w=weights(),ks=Object.keys(w).sort(),kg=ks.length?w[ks[ks.length-1]]:0,r=risk(kg||null),p={kg,cm:st.heightCm,age:st.age,sex:st.sex,act:st.act};
     return !!r.block&&!r.hard.length&&!r.cleared&&kg>0&&p.cm>0&&p.age>0&&st.kcal<Math.round(Algo.formulaTdee(p)/10)*10;
   })();
-  const brakeRow=softBrake?row("save","Kalori hedefini hekiminle gözden geçir","Sağlık notun, ilaç kaydın ya da ölçümlerin var; bakım düzeyinin altındaki hedef için önce hekimine danış.",[["riskok","Hekimime danıştım"]]):"";
+  const brakeRow=softBrake?row("save",T("Kalori hedefini hekiminle gözden geçir"),T("Sağlık notun, ilaç kaydın ya da ölçümlerin var; bakım düzeyinin altındaki hedef için önce hekimine danış."),[["riskok",T("Hekimime danıştım")]]):"";
   /* Never fold: medication rows and lines (due doses, yesterday's, the next dose) and measurement jobs, a running walk or fast, the save-failed and backup-failed notices, the night-entries offer. Setup rows: the first-water row plus at most one other; of the rest the first 3 rows (counting the pinned ones) are visible, so the quick records stay near the top. */
   const pinned=[...first,saveRow,abRow,lateRow(),...medBudget].filter(Boolean),setup=[firstWater,...[goalRow,ageRow,comfyRow,modRow,brakeRow].filter(Boolean).slice(0,1)].filter(Boolean);
   const bkSnoozed=st.bkSnoozeAt&&Algo.dayNum(t)-Algo.dayNum(st.bkSnoozeAt)<7;
   const todo=[...pinned,...setup,...pmTodo(),...(fastRun.length?[]:fastTodo()),...ramadanTodo(),...trialTodo(),
-    sOn&&stepsRead&&st.stepWarnDay!==calKey()&&LogLib.stalled(stepSnapAt,Date.now(),a7(-1,-1),a7(-8,-2)/7,{at:st.stepMoveAt&&calKey(new Date(st.stepMoveAt))===calKey()?st.stepMoveAt:0,ph:stepsStallPhone(),hour:new Date().getHours()})?row("steps","Adım sayımı durmuş olabilir","Bir süredir yeni adım yok. Telefonu taşımıyorsan sorun yok; pil kısıtlaması sayımı durdurmuş olabilir.",[["stepsfix","Ayarla"],["stepshide","Bugün gizle"]]):"",
-    !pmMany()&&isNative()&&!exactOk&&st.medOn&&Meds.count()?row("clock","İlaç alarmı birkaç dakika gecikebilir",PM_TEXT.exact.warn,[["fullalarm","İzin ver"]]):"",
-    !pmMany()&&isNative()&&!fsiOk&&st.medOn&&Meds.count()?row("clock","İlaç alarmı kilitli ekranı açmayabilir",PM_TEXT.fsi.warn,[["fullscreen","İzin ver"]]):"",
-    !pmMany()&&!bg.miss&&pmMissing().some(i=>i.id==="bat")?row("bell",oemXiaomi()?"Hatırlatmalar için bir kez ayar gerekli":"Pil kısıtlaması alarmı geciktiriyor",oemXiaomi()?"İki izin verince hatırlatmalar kaçmaz.":"Pil ayarında NeoWell'e kısıtlama koyma.",[["bat","Ayarla"]]):"",
-    isNative()&&SC()&&!st.stepsOn&&!st.stepsAsked?row("steps","Adım sayarı aç","Telefonun sensörü sayar, hesap gerekmez.",[["stepsopen","Aç"],["stepsno","Şimdi değil"]]):"",
-    Log.all().length>=10&&(old==null||old>14)&&!bkSnoozed?row("cloud","Verilerini yedekle",old==null?"Henüz yedek dosyası almadın.":`Son yedek dosyası ${old} gün önce.`,[["drive","Yedekle"],["bksnooze","Şimdi değil"]]):""].filter(Boolean);
-  const missed=first.some(r=>/data-md="(take|dday):/.test(r)),vis=Math.max(3,pinned.length),todoCard=todo.length?`<div class="card todo"><h2 class="grp">Bugün yapılacaklar</h2>${todo.slice(0,vis).join("")}${missed?`<p class="hint">Kaçırdığın dozu ikiye katlama; emin değilsen eczacına sor.</p>`:""}${todo.length>vis?`<details class="acc" ${keepOpen("todo")}><summary>${todo.length-vis} iş daha</summary>${todo.slice(vis).join("")}</details>`:""}</div>`:"";
+    sOn&&stepsRead&&st.stepWarnDay!==calKey()&&LogLib.stalled(stepSnapAt,Date.now(),a7(-1,-1),a7(-8,-2)/7,{at:st.stepMoveAt&&calKey(new Date(st.stepMoveAt))===calKey()?st.stepMoveAt:0,ph:stepsStallPhone(),hour:new Date().getHours()})?row("steps",T("Adım sayımı durmuş olabilir"),T("Bir süredir yeni adım yok. Telefonu taşımıyorsan sorun yok; pil kısıtlaması sayımı durdurmuş olabilir."),[["stepsfix",T("Ayarla")],["stepshide",T("Bugün gizle")]]):"",
+    !pmMany()&&isNative()&&!exactOk&&st.medOn&&Meds.count()?row("clock",T("İlaç alarmı birkaç dakika gecikebilir"),T(PM_TEXT.exact.warn),[["fullalarm",T("İzin ver")]]):"",
+    !pmMany()&&isNative()&&!fsiOk&&st.medOn&&Meds.count()?row("clock",T("İlaç alarmı kilitli ekranı açmayabilir"),T(PM_TEXT.fsi.warn),[["fullscreen",T("İzin ver")]]):"",
+    !pmMany()&&!bg.miss&&pmMissing().some(i=>i.id==="bat")?row("bell",oemXiaomi()?T("Hatırlatmalar için bir kez ayar gerekli"):T("Pil kısıtlaması alarmı geciktiriyor"),oemXiaomi()?T("İki izin verince hatırlatmalar kaçmaz."):T("Pil ayarında NeoWell'e kısıtlama koyma."),[["bat",T("Ayarla")]]):"",
+    isNative()&&SC()&&!st.stepsOn&&!st.stepsAsked?row("steps",T("Adım sayarı aç"),T("Telefonun sensörü sayar, hesap gerekmez."),[["stepsopen",T("Aç")],["stepsno",T("Şimdi değil")]]):"",
+    Log.all().length>=10&&(old==null||old>14)&&!bkSnoozed?row("cloud",T("Verilerini yedekle"),old==null?T("Henüz yedek dosyası almadın."):T`Son yedek dosyası ${old} gün önce.`,[["drive",T("Yedekle")],["bksnooze",T("Şimdi değil")]]):""].filter(Boolean);
+  const missed=first.some(r=>/data-md="(take|dday):/.test(r)),vis=Math.max(3,pinned.length),todoCard=todo.length?`<div class="card todo"><h2 class="grp">${T("Bugün yapılacaklar")}</h2>${todo.slice(0,vis).join("")}${missed?`<p class="hint">${T("Kaçırdığın dozu ikiye katlama; emin değilsen eczacına sor.")}</p>`:""}${todo.length>vis?`<details class="acc" ${keepOpen("todo")}><summary>${T`${todo.length-vis} iş daha`}</summary>${todo.slice(vis).join("")}</details>`:""}</div>`:"";
   if(todoTopLock===null)todoTopLock=missed;
-  const minor=S.settings.age>0&&S.settings.age<18?`<div class="banner"><b>NeoWell 18 yaş ve üzeri için</b><p>Profilindeki yaş 18'in altında. Kalori açığı ve oruç önerisi kapalı. Beslenme ve kilo konusunda bir yetişkinle ve hekiminle ya da diyetisyeninle konuş. Yaş yanlışsa Ayarlar > Profil'den düzelt.</p></div>`:"";
+  const minor=S.settings.age>0&&S.settings.age<18?`<div class="banner"><b>${T("NeoWell 18 yaş ve üzeri için")}</b><p>${T("Profilindeki yaş 18'in altında. Kalori açığı ve oruç önerisi kapalı. Beslenme ve kilo konusunda bir yetişkinle ve hekiminle ya da diyetisyeninle konuş. Yaş yanlışsa Ayarlar > Profil'den düzelt.")}</p></div>`:"";
   /* .bg2 has no effect in portrait; in landscape the left column holds the summary and quick records, the right one jobs and shortcuts. */
   return `<div class="bg2">${todoTopLock?`<div class="bgtop">${todoCard}</div>`:""}<div class="bgL">${minor}${rings}${actions}</div><div class="bgR">${todoTopLock?"":todoCard}${habitRow()}${gTodayCard()}${weight}</div></div>`;
 }
@@ -319,8 +319,8 @@ function render(){
   if(sb&&render.sb!==st){render.sb=st;sb.setStyle({style:st}).catch(()=>{})}
   document.body.classList.toggle("ob",onb);$("#back").hidden=onb||!UP(tab);
   if(onb){$("#ttl").innerHTML='<img class="brand" src="logo.svg" alt="" width="28" height="28">NeoWell';$("#streak").innerHTML="";v.innerHTML=recovery?recView():obView();widgetPush();return}
-  const ttl={today:`${fd(dayKey())}, ${WEEKDAYS[addDays(0).getDay()]}`,gym:"Salon",trend:"Trend",more:"Daha fazla",settings:"Ayarlar",exlib:"Egzersiz kütüphanesi",steps:"Adım raporu",labs:"Tahlil takibi",bp:"Tansiyon",glucose:"Şeker",meds:"İlaçlar",cycle:"Döngü",history:"Geçmiş",day:"Gün",...Object.fromEntries(SETTINGS_TABS.map(([k,t])=>["settings-"+k,t]))}[tab];
-  $("#ttl").textContent=T(ttl);
+  const ttl={today:"",gym:"Salon",trend:"Trend",more:"Daha fazla",settings:"Ayarlar",exlib:"Egzersiz kütüphanesi",steps:"Adım raporu",labs:"Tahlil takibi",bp:"Tansiyon",glucose:"Şeker",meds:"İlaçlar",cycle:"Döngü",history:"Geçmiş",day:"Gün",...Object.fromEntries(SETTINGS_TABS.map(([k,t])=>["settings-"+k,t]))}[tab];
+  $("#ttl").textContent=tab==="today"?`${fd(dayKey())}, ${T.weekday(addDays(0).getDay())}`:T(ttl);
   const n=tab==="today"&&!S.settings.hideStreak?streak():0,sOn=n>0;$("#streak").innerHTML=sOn?T`${Icons.svg("flame")}<b class="num">${n}</b> gün`:"";$("#streak").setAttribute("aria-label",sOn?T`${n} günlük seri`:"");
   v.innerHTML=(saveFail&&tab!=="today"&&tab!=="settings-data"?`<div class="card todo" role="alert"><div class="row"><span>${Icons.svg("save")} <b>${storeMsg()[0]}</b><small class="mut sm">${storeMsg()[1]}</small></span><button class="chip" data-act="databackup">Yedek al</button></div></div>`:"")+(tab==="today"?viewToday():tab==="gym"?viewGym():tab==="trend"?viewTrend():tab==="steps"?viewSteps():tab==="labs"?viewLabs():tab==="bp"?viewBp():tab==="glucose"?viewGlucose():tab==="exlib"?viewExlib():tab==="meds"?viewMeds():tab==="cycle"?viewCycle():tab==="history"?viewHistory():tab==="day"?viewDay():tab==="more"?viewMore():viewSettings());
   document.body.classList.toggle("bg",tab==="today");

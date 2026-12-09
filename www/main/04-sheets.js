@@ -10,9 +10,9 @@ function openSheet(html){
   
   Units.reset();sheetDone(false);$("#toast").classList.remove("on");const s=$("#sheet");
   if(!s.classList.contains("on"))sheetFrom=document.activeElement;
-  s.innerHTML=`<div class="grab"></div><button class="shx" data-shx aria-label="Pencereyi kapat">${Icons.svg("x")}</button>${html}`;
+  s.innerHTML=`<div class="grab"></div><button class="shx" data-shx aria-label="${T("Pencereyi kapat")}">${Icons.svg("x")}</button>${html}`;
   const h=s.querySelector("h3");
-  if(h){h.id="sht";h.tabIndex=-1;s.setAttribute("aria-labelledby","sht")}else{s.removeAttribute("aria-labelledby");s.setAttribute("aria-label","Pencere")}
+  if(h){h.id="sht";h.tabIndex=-1;s.setAttribute("aria-labelledby","sht")}else{s.removeAttribute("aria-labelledby");s.setAttribute("aria-label",T("Pencere"))}
   s.classList.add("on");$("#scrim").classList.add("on");trap();
   const f=s.querySelector("[autofocus]");if(f)setTimeout(()=>{const a=document.activeElement;if(f.isConnected&&!(a&&a!==f&&s.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))f.focus()},220);else(h||s).focus({preventScroll:true});
 }
@@ -35,7 +35,7 @@ function confirmSheet({title,body="",ok="Tamam",no="Vazgeç",danger=false}){
   const d=$("#cfm"),from=document.activeElement;
   $("#cfmt").textContent=title;$("#cfmb").textContent=body;$("#cfmb").hidden=!body;
   const y=d.querySelector('[data-cf="1"]'),n=d.querySelector('[data-cf="0"]');
-  y.textContent=ok;y.className=danger?"btn danger":"btn";n.textContent=no;
+  y.textContent=T(ok);y.className=danger?"btn danger":"btn";n.textContent=T(no);
   d.hidden=false;trap();n.focus();
   return new Promise(res=>{cfmDone=v=>{cfmDone=null;d.hidden=true;trap();if(from&&from.isConnected)from.focus({preventScroll:true});res(v)}});
 }
@@ -67,9 +67,9 @@ function undoLast(){
 /* `sel` is the day an open record belongs to; on the Day screen an older day is preselected for new records. */
 function dayOptions(inl,sel=tab==="day"&&logOff>0?keyOff(-logOff):""){
   const ks=Array.from({length:7},(_,i)=>dayKey(addDays(-i)));
-  let o=ks.map((k,i)=>`<option value="${k}"${k===sel?" selected":""}>${i==0?"Bugün":i==1?"Dün":WEEKDAYS[addDays(-i).getDay()]+" "+fd(k)}</option>`).join("");
+  let o=ks.map((k,i)=>`<option value="${k}"${k===sel?" selected":""}>${i==0?T("Bugün"):i==1?T("Dün"):T.weekday(addDays(-i).getDay())+" "+fd(k)}</option>`).join("");
   if(sel&&!ks.includes(sel))o=`<option value="${sel}" selected>${fd(sel)}</option>`+o;
-  const f=`<label class="lbl" for="fday">Gün</label><select class="in" id="fday">${o}</select>`,b=!sel||sel===dayKey()?`<details class="acc"><summary>Bugün</summary>${f}</details>`:f;
+  const f=`<label class="lbl" for="fday">${T("Gün")}</label><select class="in" id="fday">${o}</select>`,b=!sel||sel===dayKey()?`<details class="acc"><summary>${T("Bugün")}</summary>${f}</details>`:f;
   return inl?`<div class="inl">${b}</div>`:b;
 }
 const fday=()=>($("#fday")||{}).value||dayKey();
@@ -89,24 +89,24 @@ let weightOk=null;
 function sheetWeight(){
   const m=weights(),ds=Object.keys(m).sort(),last=ds.length?dw(m[ds[ds.length-1]]):"";
   /* The last weigh-in comes prefilled; it is selected on focus and on the first tap so the typed number is not appended to the old one. */
-  weightOk=null;openSheet(`<h3>Kilo ekle</h3><div class="lbl"><span id="kul">Kilo (${wlab()})</span> <button class="chip" data-tu="w" data-for="fv" data-lbl="kul" aria-label="Birimi bu kayıt için değiştir">kg ⇄ lb</button></div><div class="kstep"><button class="chip" data-kd="-1" aria-label="0,1 ${wlab()} azalt">−0,1</button><input class="in num" id="fv" inputmode="decimal" placeholder="${wlab()==="lb"?"185,4":"84,3"}" value="${last}" aria-describedby="kerr" autocomplete="off" autofocus onfocus="this.select()" onclick="if(!this.dataset.s){this.dataset.s=1;this.select()}"><button class="chip" data-kd="1" aria-label="0,1 ${wlab()} artır">+0,1</button></div><div class="ferr" id="kerr" role="alert"></div>${dayOptions()}<div id="kwarn" role="alert"></div><button class="btn" data-go="weight">Kaydet</button>`);
+  weightOk=null;openSheet(`<h3>${T("Kilo ekle")}</h3><div class="lbl"><span id="kul">${T`Kilo (${wlab()})`}</span> <button class="chip" data-tu="w" data-for="fv" data-lbl="kul" aria-label="${T("Birimi bu kayıt için değiştir")}">kg ⇄ lb</button></div><div class="kstep"><button class="chip" data-kd="-1" aria-label="${T`0,1 ${wlab()} azalt`}">−0,1</button><input class="in num" id="fv" inputmode="decimal" placeholder="${wlab()==="lb"?"185,4":"84,3"}" value="${last}" aria-describedby="kerr" autocomplete="off" autofocus onfocus="this.select()" onclick="if(!this.dataset.s){this.dataset.s=1;this.select()}"><button class="chip" data-kd="1" aria-label="${T`0,1 ${wlab()} artır`}">+0,1</button></div><div class="ferr" id="kerr" role="alert"></div>${dayOptions()}<div id="kwarn" role="alert"></div><button class="btn" data-go="weight">${T("Kaydet")}</button>`);
 }
 function weightStep(d){const f=$("#fv"),v=num(f.value),k=Units.wIn(v);if(k>=20&&k<=400)f.value=fmt(Math.round(v*10+d)/10)}
 function goWeight(){
   const raw=$("#fv").value,v=unitVal($("#fv"),Units.wIn);
   $("#fv").removeAttribute("aria-invalid");
   /* If the selection is lost on the phone, "85" typed after "86,0" becomes 86.085; a scale gives at most 2 decimals. */
-  if(!(v>=20&&v<=400)||/[.,]\d{3}/.test(raw))return fieldBad("kerr","fv",`Kiloyu ${wlab()} olarak yaz, örneğin ${wlab()==="lb"?"185,4":"84,3"}`);
+  if(!(v>=20&&v<=400)||/[.,]\d{3}/.test(raw))return fieldBad("kerr","fv",T`Kiloyu ${wlab()} olarak yaz, örneğin ${wlab()==="lb"?"185,4":"84,3"}`);
   const day=fday(),m=weights(),ds=Object.keys(m).filter(k=>k<day).sort(),prev=ds.length?m[ds[ds.length-1]]:null;
   /* A jump against a weigh-in older than two weeks is not a typo signal. */
   const fresh=prev!=null&&Algo.dayNum(day)-Algo.dayNum(ds[ds.length-1])<=14;
   const lb=prev==null&&wlab()==="kg"&&Algo.lbSuspect(v,S.settings.heightCm);
-  if((lb||fresh&&Math.round(Math.abs(v-prev)*10)>=30)&&weightOk!==v){weightOk=v;$("#kerr").textContent="";$("#kwarn").innerHTML=`<div class="banner"><b>${lb?`${fmt(v)} kg çok yüksek görünüyor`:`${dwS(v-prev)} ${wlab()} fark var`}</b><p>${lb?`Libre (lb) yazmış olabilirsin: ${fmt(v)} lb ≈ ${fmt(v*0.45359237)} kg. Doğruysa devam et.`:`Son tartın ${dw(prev)} ${wlab()} idi. Yanlış yazmış olabilir misin?`}</p><button class="btn" data-go="weight">Yine de kaydet</button></div>`;return}
+  if((lb||fresh&&Math.round(Math.abs(v-prev)*10)>=30)&&weightOk!==v){weightOk=v;$("#kerr").textContent="";$("#kwarn").innerHTML=`<div class="banner"><b>${lb?T`${fmt(v)} kg çok yüksek görünüyor`:T`${dwS(v-prev)} ${wlab()} fark var`}</b><p>${lb?T`Libre (lb) yazmış olabilirsin: ${fmt(v)} lb ≈ ${fmt(v*0.45359237)} kg. Doğruysa devam et.`:T`Son tartın ${dw(prev)} ${wlab()} idi. Yanlış yazmış olabilir misin?`}</p><button class="btn" data-go="weight">${T("Yine de kaydet")}</button></div>`;return}
   const e=add("weight",v,"",day);closeSheet();render();
   const hide=S.settings.hideNums;
-  let msg=hide?"Tartı kaydedildi":`${dw(v)} ${wlab()} kaydedildi`;
-  if(prev!=null&&!hide)msg+=`, öncekine göre ${dwS(v-prev)} ${wlab()}`;
-  if(fastLossNow(weights()))msg+=". Kilon haftada %1'den hızlı düşüyor; hekimine danış";
+  let msg=hide?T("Tartı kaydedildi"):T`${dw(v)} ${wlab()} kaydedildi`;
+  if(prev!=null&&!hide)msg+=T`, öncekine göre ${dwS(v-prev)} ${wlab()}`;
+  if(fastLossNow(weights()))msg+=T`. Kilon haftada %1'den hızlı düşüyor; hekimine danış`;
   toast(msg,e.id);
 }
 /* Yesterday's entry carries its own meal; favourites and templates have none, so the selected chip applies. */
@@ -127,7 +127,7 @@ function favHtml(){
   const tp=Nutrition.tpl().length?`<div class="lbl">Şablonlar</div><div class="chips">${Nutrition.tpl().map((t,i)=>`<span class="chip tchip"><button data-tp="${i}">${esc(t.n)} · ${t.items.length}</button><button class="del" data-tpd="${i}" aria-label="Şablonu sil">✕</button></span>`).join("")}</div>`:"";
   return recipeListHtml()+tp+(Nutrition.fav().length?`<div class="lbl">Sık kullanılanlar</div>${Nutrition.fav().map((x,i)=>row(x,i,"fv","fvd","★","Sık kullanılanlardan çıkar")).join("")}`:"")+(recList.length?`<div class="lbl">Son yediklerin</div>${Nutrition.fav().length?"":`<div class="p0 hint">☆ ile sık kullanılanlara ekle, + ile bugüne ekle.</div>`}${recList.map((x,i)=>row(x,i,"rc","fva",fk.has(LogLib.key(x.text))?"★":"☆",fk.has(LogLib.key(x.text))?"Sık kullanılanlarda":"Sık kullanılanlara ekle")).join("")}`:"");
 }
-const mealChips=()=>{const d=LogLib.mealOf({time:`${pad(new Date().getHours())}:00`});return `<div class="lbl" id="fmll">Öğün</div><div class="chips" id="fml" role="group" aria-labelledby="fmll">${LogLib.MEALS.map(([k,n])=>`<button class="chip" data-ml="${k}" aria-pressed="${k===d}">${n}</button>`).join("")}</div>`};
+const mealChips=()=>{const d=LogLib.mealOf({time:`${pad(new Date().getHours())}:00`});return `<div class="lbl" id="fmll">${T("Öğün")}</div><div class="chips" id="fml" role="group" aria-labelledby="fmll">${LogLib.MEALS.map(([k,n])=>`<button class="chip" data-ml="${k}" aria-pressed="${k===d}">${T(n)}</button>`).join("")}</div>`};
 const fmeal=()=>{const b=document.querySelector("#fml [aria-pressed=true]");return b?b.dataset.ml:undefined};
 const ownOpen=()=>{$("#fown").hidden=false;const b=$("[data-act=\"own\"]");if(b)b.remove()};
 let foodVoiceCleanup=null,foodVoiceRecognizer=null;
@@ -141,14 +141,14 @@ function foodVoiceStart(){if(!foodVoiceAllowed())return foodVoiceConsent();foodV
 function foodVoiceAccept(){Object.assign(S.settings,{foodVoiceConsent:true,foodVoiceConsentVersion:1,foodVoiceConsentAt:new Date().toISOString()});save();sheetFood();foodVoiceStart()}
 function sheetFood(){
   const dn=of("food",keyOff(-1)).length;
-  openSheet(`<h3>Yemek ekle</h3><div class="srch food-search"><input class="in" id="fq" type="search" enterkeyhint="search" aria-label="Besin ara" placeholder="Besin ara: mercimek çorbası, simit…" autocomplete="off"><button class="btn ghost food-mic" data-fvoice="start" aria-label="Yemek aramak için mikrofonu aç" title="Yemek aramak için mikrofonu aç">${Icons.svg("mic")}<span>Mikrofon</span></button></div><div id="flist" class="plist"></div>${mealChips()}${dayOptions(true)}<div class="qrow">${dn?`<button class="btn ghost" data-act="yesterday">↺ Dünkünü tekrarla (${dn})</button>`:""}<button class="btn ghost" data-act="own">Kendin yaz</button>${quickBtn()}${isNative()&&BS()?`<button class="btn ghost" data-act="barcode">${Icons.svg("camera")} Barkod okut</button>`:""}${ocrBtn("label",Icons.svg("tag")+" Etiket oku")}</div>
-  <div id="fown" hidden><input class="in" id="ft" aria-label="Yemeğin adı" placeholder="Ne yedin?" autocomplete="off"><input class="in num" id="fv" aria-label="Kalori, isteğe bağlı" inputmode="numeric" placeholder="Kalori (isteğe bağlı)"><div class="ferr" id="yerr" role="alert"></div><button class="btn" data-go="food">Kaydet</button><button class="mt-2 btn ghost" data-rp="new">Tarif oluştur</button></div><div id="frl" class="plist">${favHtml()}</div>`);
+  openSheet(`<h3>${T("Yemek ekle")}</h3><div class="srch food-search"><input class="in" id="fq" type="search" enterkeyhint="search" aria-label="${T("Besin ara")}" placeholder="${T("Besin ara: mercimek çorbası, simit…")}" autocomplete="off"><button class="btn ghost food-mic" data-fvoice="start" aria-label="${T("Yemek aramak için mikrofonu aç")}" title="${T("Yemek aramak için mikrofonu aç")}">${Icons.svg("mic")}<span>${T("Mikrofon")}</span></button></div><div id="flist" class="plist"></div>${mealChips()}${dayOptions(true)}<div class="qrow">${dn?`<button class="btn ghost" data-act="yesterday">${T`↺ Dünkünü tekrarla (${dn})`}</button>`:""}<button class="btn ghost" data-act="own">${T("Kendin yaz")}</button>${quickBtn()}${isNative()&&BS()?`<button class="btn ghost" data-act="barcode">${Icons.svg("camera")} ${T("Barkod okut")}</button>`:""}${ocrBtn("label",Icons.svg("tag")+" "+T("Etiket oku"))}</div>
+  <div id="fown" hidden><input class="in" id="ft" aria-label="${T("Yemeğin adı")}" placeholder="${T("Ne yedin?")}" autocomplete="off"><input class="in num" id="fv" aria-label="${T("Kalori, isteğe bağlı")}" inputmode="numeric" placeholder="${T("Kalori (isteğe bağlı)")}"><div class="ferr" id="yerr" role="alert"></div><button class="btn" data-go="food">${T("Kaydet")}</button><button class="mt-2 btn ghost" data-rp="new">${T("Tarif oluştur")}</button></div><div id="frl" class="plist">${favHtml()}</div>`);
 }
 function sheetWater(){
   const L=Log.where(e=>e.type==="water"&&e.day===keyOff(-logOff));
   if(!L.length)return closeSheet();
   const sh=$("#sheet"),y=sh.classList.contains("on")?sh.scrollTop:0;
-  openSheet(`<h3>Su kayıtları</h3>${L.map(e=>`<div class="prow"><button class="tx grow" data-edit="${e.id}" aria-label="${e.time}, ${e.v} ml, düzenle"><b class="num">${e.time}</b></button><span class="num">${e.v} ml${e.dr?` · ${drinkName(e.dr)}`:""}</span><button class="del" data-del="${e.id}" aria-label="Kaydı sil">✕</button></div>`).join("")}`);
+  openSheet(`<h3>${T("Su kayıtları")}</h3>${L.map(e=>`<div class="prow"><button class="tx grow" data-edit="${e.id}" aria-label="${e.time}, ${e.v} ml, ${T("düzenle")}"><b class="num">${e.time}</b></button><span class="num">${e.v} ml${e.dr?` · ${drinkName(e.dr)}`:""}</span><button class="del" data-del="${e.id}" aria-label="${T("Kaydı sil")}">✕</button></div>`).join("")}`);
   sh.scrollTop=y;
 }
 /* Copy a meal (scope = meal key) or the whole day to another day; each food keeps its own meal on a day copy. */
@@ -357,18 +357,18 @@ const EXERCISE=["Yürüyüş","Koşu","Ağırlık","Bisiklet","Yüzme","Yoga","D
 const EXERCISE_MET={Yürüyüş:3.5,Koşu:8.3,Ağırlık:5,Bisiklet:6.8,Yüzme:6,Yoga:2.5,Diğer:4};
 function sheetExercise(){
   const {exLast,exMin}=S.settings,last=EXERCISE.includes(exLast)?exLast:EXERCISE[0];
-  openSheet(`<h3>Spor ekle</h3><div class="lbl" id="spl">Tür</div><div class="chips" id="sp" role="group" aria-labelledby="spl">${EXERCISE.map(s=>`<button class="chip" data-sp="${s}" aria-pressed="${s===last}">${s}</button>`).join("")}</div>
-  <label class="lbl" for="fv">Süre (dakika)</label><input class="in num" id="fv" inputmode="numeric" placeholder="Örneğin 40" value="${exMin||""}" aria-describedby="serr" onfocus="this.select()" autocomplete="off" autofocus><div class="ferr" id="serr" role="alert"></div>${dayOptions()}<button class="btn" data-go="exercise">Kaydet</button>`);
+  openSheet(`<h3>${T("Spor ekle")}</h3><div class="lbl" id="spl">${T("Tür")}</div><div class="chips" id="sp" role="group" aria-labelledby="spl">${EXERCISE.map(s=>`<button class="chip" data-sp="${s}" aria-pressed="${s===last}">${T(s)}</button>`).join("")}</div>
+  <label class="lbl" for="fv">${T("Süre (dakika)")}</label><input class="in num" id="fv" inputmode="numeric" placeholder="${T("Örneğin 40")}" value="${exMin||""}" aria-describedby="serr" onfocus="this.select()" autocomplete="off" autofocus><div class="ferr" id="serr" role="alert"></div>${dayOptions()}<button class="btn" data-go="exercise">${T("Kaydet")}</button>`);
 }
 function goExercise(){
   const dk=num($("#fv").value,true);
   $("#fv").removeAttribute("aria-invalid");
-  if(!(dk>0&&dk<=600))return fieldBad("serr","fv","Süreyi dakika olarak yaz (1-600), örneğin 40");
+  if(!(dk>0&&dk<=600))return fieldBad("serr","fv",T("Süreyi dakika olarak yaz (1-600), örneğin 40"));
   const pr=document.querySelector("#sp [aria-pressed=true]"),name=pr?pr.dataset.sp:"Antrenman";
   const e=add("exercise",dk,name,fday()),kc=Algo.netKcal(EXERCISE_MET[name],motionKg(),dk);if(kc)e.kcal=kc;
   Object.assign(S.settings,{exLast:name,exMin:dk});save();closeSheet();render();
   const w=sum("exercise",keyOff(-6),dayKey());
-  toast(`${name} ${Math.round(dk)} dk kaydedildi. Hafta: ${Math.round(w)} / ${S.settings.sportWeek} dk`,e.id);
+  toast(T`${name} ${Math.round(dk)} dk kaydedildi. Hafta: ${Math.round(w)} / ${S.settings.sportWeek} dk`,e.id);
 }
 function sheetNote(){openSheet(`<h3>Not ekle</h3><textarea class="in" id="fv" placeholder="Bugün nasıl hissediyorsun?" autofocus></textarea>${dayOptions()}<button class="btn" data-go="note">Kaydet</button>`)}
 function goNote(){const t=$("#fv").value.trim();if(!t)return toast("Önce notunu yaz");const e=add("note",null,t,fday());closeSheet();render();toast("Not kaydedildi",e.id)}

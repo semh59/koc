@@ -1,7 +1,7 @@
 "use strict";
 /* Food sheet > "Birden çok yemek yaz": one text box, a preview you can correct, and one add with one undo. Nothing is saved before "Hepsini ekle". */
 let qkSt=null;
-const quickBtn=()=>`<button class="btn ghost" data-qk="open">Birden çok yemek yaz</button>`;
+const quickBtn=()=>`<button class="btn ghost" data-qk="open">${T("Birden çok yemek yaz")}</button>`;
 const qkR=r=>r.miss?null:QuickLib.calc(qkSt.list[r.f],r,NUTR);
 function qkInput(){
   openSheet(`<h3>Birden çok yemek yaz</h3>

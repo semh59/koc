@@ -16,7 +16,7 @@ function hbSet(key,val,msg){
 function habitRow(){
   const t=dayKey(),sl=S.sleep.find(x=>x.day===t),mo=S.mood.find(x=>x.day===t);
   const tile=(a,ic,name,val)=>`<button class="hbt" data-hb="${a}">${Icons.svg(ic)}<span class="grow"><b>${name}</b> <span class="mut num">${val}</span></span></button>`;
-  return `<div class="bgrid mb-3">${tile("sleep","moon","Uyku",sl?hbDur(sl.min):"Ekle")}${tile("mood","smile","Ruh hali",mo?MOODN[mo.v-1]:"Ekle")}</div>`;
+  return `<div class="bgrid mb-3">${tile("sleep","moon",T("Uyku"),sl?hbDur(sl.min):T("Ekle"))}${tile("mood","smile",T("Ruh hali"),mo?MOODN[mo.v-1]:T("Ekle"))}</div>`;
 }
 /* Today row: shows the running fast or the start button when fasting is on; plan and history are in Settings. Brake: a hard risk flag blocks starting (a running fast can still be ended),
    a soft one only after "Hekimime danıştım". */
