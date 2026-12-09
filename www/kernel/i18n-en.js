@@ -243,5 +243,13 @@ T.add("en",{
   "Kuvvet çalışması":"Strength training","{0} / 2 gün":"{0} / 2 days",
   "Telefonun algıladığı yürüyüşler bu süreye eklenmez; salon süresi dinlenmeyi de içerir. Genel kılavuz (WHO): haftada 150-300 dk orta tempolu hareket ve 2 gün kuvvet çalışması.":"Walks detected by the phone are not added to this time; gym time includes rest. General guidance (WHO): 150-300 min of moderate activity a week and strength training on 2 days.",
   "65 yaş üstü için kılavuz, haftada 3 gün denge ve kuvvet çalışmasını da önerir.":"For people over 65, the guidance also suggests balance and strength work on 3 days a week.",
-  "Kişisel tavsiye değildir; bir rahatsızlığın varsa hekimine danış.":"This is not personal advice; if you have a health condition, talk to your doctor."
+  "Kişisel tavsiye değildir; bir rahatsızlığın varsa hekimine danış.":"This is not personal advice; if you have a health condition, talk to your doctor.",
+
+  /* Body measurements card */
+  "Ölçü ekle":"Add measurement","İlk ölçünü ekle":"Add your first measurement",
+  "Kilo sabit kalsa da bel, kalça, göğüs, kol, uyluk ölçülerin ve yağ oranın ilerlemeyi gösterebilir.":"Even if your weight stays the same, waist, hip, chest, arm and thigh measurements and body fat can show progress.",
+  "Son":"Latest","{0}'den beri":"since {0}","Bel/boy oranı:":"Waist-to-height ratio:","(bel {0} cm, boy {1} cm)":"(waist {0} cm, height {1} cm)",
+  "Genel bilgi: bel çevresinin boyun yarısından küçük olması sık anılan bir referanstır; tek başına bir şey söylemez, tanı ya da yorum değildir. Sağlık kararların için hekimine danış.":"General information: a waist under half your height is a commonly cited reference; it says nothing on its own and is not a diagnosis or interpretation. Talk to your doctor for health decisions.",
+  "{0} {1} ölçüsünü sil":"Delete the {0} {1} measurement","{0} için ölçü yok.":"No measurements for {0}.",
+  "Son 5 ölçüyü göster":"Show the last 5 measurements","Tümünü göster ({0})":"Show all ({0})"
 });
