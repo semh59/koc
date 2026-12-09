@@ -235,5 +235,13 @@ T.add("en",{
   "Tüm noktalar ({0})":"All points ({0})","Kilo grafiği, {0} ölçüm{1}":"Weight chart, {0} measurements{1}",". Sayılar gizli.":". Numbers are hidden.",
   ", {0} {1} {2}, {3} {4} {5}. Tüm değerler grafiğin altındaki tabloda":", {0} {1} {2}, {3} {4} {5}. All values are in the table below the chart",
   "Trend çizgisi":"Trend line","Günlük tartı":"Daily weigh-in","Hedef":"Goal","Grafik için en az iki gün kilo gir.":"Enter a weight on at least two days for the chart.",
-  "trend":"trend","{0}: bu aralıkta kayıt yok.":"{0}: no records in this range","ort.":"avg."
+  "trend":"trend","{0}: bu aralıkta kayıt yok.":"{0}: no records in this range","ort.":"avg.",
+
+  /* Trend helper cards */
+  "Haftalık hareket":"Weekly movement","Bu hafta henüz spor kaydı yok.":"No sport logged this week yet.",
+  "Bu hafta spor (yaklaşık)":"Sport this week (approx.)","{0} / {1} dk":"{0} / {1} min",
+  "Kuvvet çalışması":"Strength training","{0} / 2 gün":"{0} / 2 days",
+  "Telefonun algıladığı yürüyüşler bu süreye eklenmez; salon süresi dinlenmeyi de içerir. Genel kılavuz (WHO): haftada 150-300 dk orta tempolu hareket ve 2 gün kuvvet çalışması.":"Walks detected by the phone are not added to this time; gym time includes rest. General guidance (WHO): 150-300 min of moderate activity a week and strength training on 2 days.",
+  "65 yaş üstü için kılavuz, haftada 3 gün denge ve kuvvet çalışmasını da önerir.":"For people over 65, the guidance also suggests balance and strength work on 3 days a week.",
+  "Kişisel tavsiye değildir; bir rahatsızlığın varsa hekimine danış.":"This is not personal advice; if you have a health condition, talk to your doctor."
 });
