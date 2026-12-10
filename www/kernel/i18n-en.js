@@ -154,6 +154,10 @@ T.add("en",{
   "Ekle":"Add","Tarifi düzenle":"Edit the recipe","Bu besini listemden sil":"Delete this food from my list",
   "Aralık ~{0}-{1} kcal; ortalama kaydedilir":"Range ~{0}-{1} kcal; the average is saved",
   "protein":"protein","karbonhidrat":"carbs","yağ":"fat","lif":"fibre","şeker":"sugar","sodyum":"sodium",
+  "Eksik besin verisi: {0}.":"Missing nutrition data: {0}.","Besin değerleri (g)":"Nutrition values (g)",
+  "Protein (g)":"Protein (g)","Karbonhidrat (g)":"Carbs (g)","Yağ (g)":"Fat (g)",
+  "Eksik besin verisi":"Missing nutrition data","Birine dokun, protein, karbonhidrat ve yağı yazıp kaydet.":"Touch one, enter protein, carbs and fat, then save.",
+  "Eksik: {0}":"Missing: {0}",
 
   /* History */
   "Aramak için en az {0} harf yaz":"Write at least {0} letters to search","Paylaşılacak kayıt yok":"No records to share",

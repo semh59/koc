@@ -167,16 +167,16 @@ async function goCopy(){
   addFoods(src.map(e=>({...e,meal:cpScope==="day"?LogLib.mealOf(e):m})),to,`${src.length} yemek ${to===dayKey()?"bugüne":fd(to)+" gününe"} kopyalandı`);
 }
 /* Tap on a meal: the calories and macros it carries, what is missing, and fields to complete the macros. */
-const MACRO_IDS=[["p","epr"],["c","ech"],["f","efa"]];
+const MACRO_IDS=[["p","epr"],["c","ech"],["f","efa"]],MACRO_LBL={p:"Protein (g)",c:"Karbonhidrat (g)",f:"Yağ (g)"};
 const foodDetail=e=>{
   const miss=MACRO_IDS.filter(([k])=>e[k]==null).map(([k])=>NLBL[k]);
-  return `${e.v>0?`<div class="my-2">${nutrBlock({k:e.v,lo:e.lo,hi:e.hi,p:e.p,c:e.c,f:e.f,fb:e.fb,sg:e.sg,na:e.na})}</div>`:""}${miss.length?`<p class="m0 mut sm">Eksik besin verisi: ${miss.join(", ")}.</p>`:""}
-  <details class="acc" ${miss.length?"open":""}><summary>Besin değerleri (g)</summary>${MACRO_IDS.map(([k,id])=>`<label class="lbl" for="${id}">${NLBL[k][0].toUpperCase()+NLBL[k].slice(1)} (g)</label><input class="in num" id="${id}" inputmode="decimal" value="${e[k]!=null?fmt(e[k],e[k]%1?1:0):""}" aria-describedby="eerr" autocomplete="off">`).join("")}</details>`;
+  return `${e.v>0?`<div class="my-2">${nutrBlock({k:e.v,lo:e.lo,hi:e.hi,p:e.p,c:e.c,f:e.f,fb:e.fb,sg:e.sg,na:e.na})}</div>`:""}${miss.length?`<p class="m0 mut sm">${T`Eksik besin verisi: ${miss.join(", ")}.`}</p>`:""}
+  <details class="acc" ${miss.length?"open":""}><summary>${T("Besin değerleri (g)")}</summary>${MACRO_IDS.map(([k,id])=>`<label class="lbl" for="${id}">${T(MACRO_LBL[k])}</label><input class="in num" id="${id}" inputmode="decimal" value="${e[k]!=null?fmt(e[k],e[k]%1?1:0):""}" aria-describedby="eerr" autocomplete="off">`).join("")}</details>`;
 };
 function sheetMissing(){
   const L=Log.where(e=>e.type==="food"&&e.day===keyOff(-logOff)&&MACRO_IDS.some(([k])=>e[k]==null));
   if(!L.length)return closeSheet();
-  openSheet(`<h3>Eksik besin verisi</h3><p class="hint">Birine dokun, protein, karbonhidrat ve yağı yazıp kaydet.</p>${L.map(e=>`<div class="prow"><button class="grow pbtn" data-edit="${e.id}"><span class="grow"><b>${esc(e.text||"Öğün")}</b><span class="mut sm">Eksik: ${MACRO_IDS.filter(([k])=>e[k]==null).map(([k])=>NLBL[k]).join(", ")}</span></span><span class="aic" aria-hidden="true">›</span></button></div>`).join("")}`);
+  openSheet(`<h3>${T("Eksik besin verisi")}</h3><p class="hint">${T("Birine dokun, protein, karbonhidrat ve yağı yazıp kaydet.")}</p>${L.map(e=>`<div class="prow"><button class="grow pbtn" data-edit="${e.id}"><span class="grow"><b>${esc(e.text||T("Öğün"))}</b><span class="mut sm">${T`Eksik: ${MACRO_IDS.filter(([k])=>e[k]==null).map(([k])=>NLBL[k]).join(", ")}`}</span></span><span class="aic" aria-hidden="true">›</span></button></div>`).join("")}`);
 }
 /* One edit sheet for a log entry: value, name or note, day and time, and the meal for food. */
 let editId=0;
