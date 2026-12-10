@@ -194,6 +194,10 @@ T.add("en",{
   "Bir kutuda kaç tane var?":"How many in one box?","Kaç gün kala haber vereyim? (yazmazsan {0})":"How many days ahead should I warn you? ({0} if empty)",
   "Tansiyon ilacı (ölçümlerde son dozdan beri geçen süre yazsın)":"Blood pressure medication (show the time since the last dose on readings)",
   "Aynı ilaçtan bir tane daha":"Another one of the same medication",
+  "Tüm ilaçlarda ad görünsün; kilit ekranında görünmesi için 'Kilit ekranında ayrıntı' da açık olmalı":"Show the name on all medications; 'Show details on the lock screen' must also be on for it to appear there",
+  "Kilit ekranında ayrıntı ayarı":"Lock screen detail setting",
+  "Uygulama kilidi açıkken ilaç adı kilit ekranında hiç görünmez.":"While the app lock is on, the medication name never appears on the lock screen.",
+  "Aç karnına":"On an empty stomach","Tok karnına":"After a meal","Yemekle":"With food",
 
   /* History */
   "Aramak için en az {0} harf yaz":"Write at least {0} letters to search","Paylaşılacak kayıt yok":"No records to share",

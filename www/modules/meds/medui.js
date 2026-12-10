@@ -15,7 +15,7 @@ const medDue=(slot,now)=>medMins(slot)>medMins(now)?"Yaklaşıyor":medMins(now)-
 
 /* ---- Settings ---- */
 const MED_NAME_LABEL="Tüm ilaçlarda ad görünsün; kilit ekranında görünmesi için 'Kilit ekranında ayrıntı' da açık olmalı";
-const medLockLink=()=>S.settings.lockOn?`<p class="hint">Uygulama kilidi açıkken ilaç adı kilit ekranında hiç görünmez.</p>`:S.settings.lockDetail?"":`<p class="hint"><button class="lnk" data-tab="settings-data">Kilit ekranında ayrıntı ayarı</button></p>`;
+const medLockLink=()=>S.settings.lockOn?`<p class="hint">${T("Uygulama kilidi açıkken ilaç adı kilit ekranında hiç görünmez.")}</p>`:S.settings.lockDetail?"":`<p class="hint"><button class="lnk" data-tab="settings-data">${T("Kilit ekranında ayrıntı ayarı")}</button></p>`;
 function medSettingsHtml(){
   const st=S.settings;
   return modRow('data-md="toggle"',st.medOn,T("İlaç hatırlatıcı"),T("Saati gelince bildirim, tek dokunuşla kayıt."),"hlpmd",T("İlaçlarını ve saatlerini gir, zamanı gelince bildirim al. Bildirimdeki 'Aldım' düğmesiyle uygulamayı açmadan kaydet. Uygulama doz önermez ve ilaç etkileşimlerini denetlemez: doktorunun ve eczacının söylediği gibi kullan."),
@@ -94,7 +94,7 @@ function medRows(day=calKey()){
     const tail=st==="t"?`<button class="chip num" data-md="at:${tag}:${day}" aria-label="${r?.at?`${esc(m.n)}: alındı ${r.at}, saati değiştir`:`${esc(m.n)}${wh}: alındı, saat ekle`}">✓ ${r.at||"saat ekle"}</button>${undo}`
       :st==="s"?`<span class="mut">Atlandı</span><button class="b7 chip" data-md="take:${tag}${sfx}" aria-label="${isToday?"Şimdi aldım":"Aldım"}: ${esc(m.n)}${wh}">${isToday?"Şimdi aldım":"Aldım"}</button>${undo}`
       :`<button class="chip go" data-md="take:${tag}${sfx}" aria-label="Aldım: ${esc(m.n)}${wh}">${Icons.svg("check")} Aldım</button><button class="chip skip" data-md="skip:${tag}${sfx}" aria-label="Atla: ${esc(m.n)}${wh}">Atla</button>${all(slot)}`;
-    const sub=[esc(MedLib.doseText(m,slot,day)),MED_FED[m.fed]].filter(Boolean).join(" · ");
+    const sub=[esc(MedLib.doseText(m,slot,day)),T(MED_FED[m.fed])].filter(Boolean).join(" · ");
     return `<div class="wrap row mdose"><b class="num tm">${slot}</b><span class="grow"><b>${esc(m.n)}</b>${sub||late?`<small class="sub">${sub}${late?` <span class="tag">${late}</span>`:""}</small>`:""}</span><span class="mda">${tail}</span></div>`;
   }).join("");
 }
@@ -137,7 +137,7 @@ function medTodo(){
   let near=0;
   const night=S.settings.dayStart>0&&new Date().getHours()<S.settings.dayStart; // before the day start, last evening's unmarked dose is still "late", not "yesterday's"
   const allT=medAllBtn(t,rec);
-  const row=(day,{m,slot},tag,sfx)=>`<div class="row mrow"><span><b class="num tm">${slot}</b> ${esc(m.n)}<small class="sub">${[esc(MedLib.doseText(m,slot,day)),MED_FED[m.fed],tag].filter(Boolean).join(" · ")}</small></span><div class="acts"><button class="chip go" data-md="take:${m.id}:${slot}${sfx}" aria-label="Aldım: ${esc(m.n)}, ${slot}${day===t?"":", dün"}">${Icons.svg("check")} Aldım</button><button class="chip skip" data-md="skip:${m.id}:${slot}${sfx}" aria-label="Atla: ${esc(m.n)}, ${slot}${day===t?"":", dün"}">Atla</button>${day===t&&S.settings.medNear&&tag==="Gecikti"&&!near++?`<button class="chip" data-md="nearsend">Yakınıma haber ver</button>`:""}</div></div>`;
+  const row=(day,{m,slot},tag,sfx)=>`<div class="row mrow"><span><b class="num tm">${slot}</b> ${esc(m.n)}<small class="sub">${[esc(MedLib.doseText(m,slot,day)),T(MED_FED[m.fed]),tag].filter(Boolean).join(" · ")}</small></span><div class="acts"><button class="chip go" data-md="take:${m.id}:${slot}${sfx}" aria-label="Aldım: ${esc(m.n)}, ${slot}${day===t?"":", dün"}">${Icons.svg("check")} Aldım</button><button class="chip skip" data-md="skip:${m.id}:${slot}${sfx}" aria-label="Atla: ${esc(m.n)}, ${slot}${day===t?"":", dün"}">Atla</button>${day===t&&S.settings.medNear&&tag==="Gecikti"&&!near++?`<button class="chip" data-md="nearsend">Yakınıma haber ver</button>`:""}</div></div>`;
   const due=MedLib.dosesOn(S.meds,t).filter(({m,slot})=>medMins(slot)<=medMins(now)&&!rec(m.id,t,slot)),yd=MedLib.dosesOn(S.meds,y).filter(({m,slot})=>!rec(m.id,y,slot));
   /* "Hepsini aldım" is a row of its own under the doses of its minute, so it is not taken for one dose's button. */
   const allRow=slot=>{const b=allT(slot);return b&&`<div class="row mrow"><span class="mut">Saat ${slot}, ${due.filter(d=>d.slot===slot).length} ilaç</span>${b}</div>`};
@@ -231,7 +231,7 @@ function medWhen(m){
   const t=calKey(),next=m.iv&&Array.from({length:m.iv},(_,i)=>MedLib.addDay(t,i)).find(x=>MedLib.dosesOn([m],x).length);
   const days=m.prn?`gerektiğinde${m.gap?`, en az ${m.gap} saat arayla`:""}`:m.iv?`her ${m.iv} günde bir${next?`, sıradaki: ${next===t?"bugün":fd(next)}`:""}`:m.w?m.w.map(d=>WEEKDAYS_SHORT[d]).join(", "):"her gün";
   const course=m.e?`, ${fd(m.e)} ${m.e<t?"tarihinde bitti":"tarihine kadar"}`:"";
-  return `${m.prn?"":m.t.join(", ")+" · "}${days}${course}${m.fed?" · "+MED_FED[m.fed].toLowerCase():""}${!m.on&&m.ou?`, ara verildi, ${fd(m.ou)} günü sana sorarım`:""}`;
+  return `${m.prn?"":m.t.join(", ")+" · "}${days}${course}${m.fed?" · "+T(MED_FED[m.fed]).toLowerCase():""}${!m.on&&m.ou?`, ara verildi, ${fd(m.ou)} günü sana sorarım`:""}`;
 }
 function viewMeds(){
   const t=calKey(),nowT=medNowHM(),per=MedLib.adherenceDays(S.meds,S.medLog,calOff(-29),t,t,nowT),last7=per.slice(-7);
@@ -284,14 +284,14 @@ function medRender(){
   <label class="lbl" for="mia">${T("İlk doz günü")}</label><input class="in" type="date" id="mia" value="${esc(d.ia||calKey())}" max="${calKey()}"></div>
   <div${hid(d.fq==="p")}><label class="lbl" for="mgap">${T("En az kaç saat arayla? (isteğe bağlı)")}</label><input class="in num" id="mgap" inputmode="numeric" placeholder="${T("örn. 6")}" value="${esc(d.gap)}">
   <p class="hint">${T("Saati yok, bildirim gelmez, uyuma girmez. Bu süre dolmadan yeniden kaydedersen önce sorarım (yazmazsan 1 saat). Süreyi sen yazarsın, uygulama önermez.")}</p></div>
-  ${swRow('id="mshow"',!!d.sh,MED_NAME_LABEL)}${medLockLink()}
+  ${swRow('id="mshow"',!!d.sh,T(MED_NAME_LABEL))}${medLockLink()}
   ${d.id?`${swRow('id="mon"',d.on,T("Hatırlatma açık"))}<label class="lbl" for="mou">${T("Ara verme bitiş günü (o gün sana sorarım)")}</label><input class="in" type="date" id="mou" value="${esc(d.ou)}" min="${calKey()}">`:""}
   <div class="ferr" id="mwarn" role="alert"></div>
   <button class="mb-3 btn" data-md="save">${T("Kaydet")}</button>
   <details class="acc" id="mmore"${d.more?" open":""}><summary>${T("Daha fazla seçenek")}</summary>
   <div${hid(d.fq!=="p")}><div class="lbl">${T("Saate göre doz (isteğe bağlı)")}</div>
   ${d.t.map((v,i)=>`<div class="g2"><label class="labf"><span>${T`${i+1}. saatin dozu`}</span><input class="in" id="mq${i}" maxlength="30" placeholder="${esc(d.d)}" value="${esc(d.q[i].d)}" autocomplete="off"></label><label class="labf"><span>${T`${i+1}. saatte kaç tane?`}</span><input class="in num" id="mpa${i}" inputmode="decimal" value="${esc(d.q[i].p)}"></label></div>`).join("")}</div>
-  <div class="lbl" id="mfedl">${T("Yemekle birlikte mi? (isteğe bağlı)")}</div><div class="chips" role="group" aria-labelledby="mfedl">${MedLib.FED.map(k=>`<button class="chip" data-md="fed:${k}" aria-pressed="${d.fed===k}">${MED_FED[k]}</button>`).join("")}</div>
+  <div class="lbl" id="mfedl">${T("Yemekle birlikte mi? (isteğe bağlı)")}</div><div class="chips" role="group" aria-labelledby="mfedl">${MedLib.FED.map(k=>`<button class="chip" data-md="fed:${k}" aria-pressed="${d.fed===k}">${T(MED_FED[k])}</button>`).join("")}</div>
   ${d.id?`<label class="lbl" for="me">${T("Kullanım bitiş günü (boş bırakırsan sürekli)")}</label><input class="in" type="date" id="me" value="${esc(d.e||"")}">`:`<label class="lbl" for="mc">${T("Kaç gün kullanılacak? (boş bırakırsan sürekli)")}</label><input class="in num" id="mc" inputmode="numeric" placeholder="${T("örn. 7")}" value="${esc(d.mc)}">`}
   <div class="lbl">${T("Stok takibi (isteğe bağlı)")}</div>
   <div class="g2"><label class="labf"><span>${T("Elinde kaç tane var?")}</span><input class="in num" id="mk" inputmode="decimal" placeholder="${T("örn. 30")}" value="${esc(d.k)}"></label><label class="labf"><span>${T("Her seferde kaç tane?")}</span><input class="in num" id="mp" inputmode="decimal" placeholder="${T("örn. 1")}" value="${esc(d.p)}">${d.k&&!d.p?`<small class="mut sm">${T("Boşsa her dozda 1 adet sayılır")}</small>`:""}</label></div>
