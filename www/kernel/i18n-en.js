@@ -354,5 +354,17 @@ T.add("en",{
   "Son otomatik yedek: {0}.":"Last automatic backup: {0}.","İlk yedek birazdan yazılır.":"The first backup will be written shortly.",
   "Seçtiğin klasöre haftada bir şifreli yedek yazar, en son 4 otomatik yedeği tutar. ":"Writes an encrypted backup to the folder you chose once a week and keeps the last 4 automatic backups. ",
   "Arka planda çalışmaz: uygulamayı en az haftada bir açtığında yedek alınır.":"It does not run in the background: the backup is taken when you open the app at least once a week.",
-  "Otomatik yedek alınamadı.":"The automatic backup could not be taken.","Klasörü yeniden seç":"Choose the folder again","Otomatik yedeği kapat":"Turn off the automatic backup"
+  "Otomatik yedek alınamadı.":"The automatic backup could not be taken.","Klasörü yeniden seç":"Choose the folder again","Otomatik yedeği kapat":"Turn off the automatic backup",
+
+  /* Settings > Modules (page frame) */
+  "Açtığın takipler ilgili ekranlarda görünür. Kapatınca kayıtların silinmez.":"Trackers you turn on appear on their screens. Turning one off does not delete your records.",
+  "Takipler":"Trackers","Adım sayar":"Step counter","Günlük adımını telefon sayar.":"Counts your daily steps with the phone.",
+  "Telefonun adım sayacını kullanır; ilk açılışta fiziksel aktivite izni istenir. Adımlar yalnız bu telefonda durur.":"Uses the phone's step counter; physical activity permission is asked on first use. Steps stay on this phone only.",
+  "Salon antrenmanı":"Gym workout","Antrenmanda ekranı açık tut":"Keep the screen on during a workout",
+  "Antrenman sürerken Salon açıkken ekran kararmaz. Başka sekmeye geçince, uygulamadan çıkınca ya da antrenman bitince normale döner.":"While a workout runs and Gym is open, the screen does not dim. It returns to normal when you switch tabs, leave the app or finish the workout.",
+  "Zorluk (RPE) alanı":"Difficulty (RPE) field",
+  "Set satırına isteğe bağlı 6-10 zorluk alanı ekler (10 en zor). Çok zorlandığın seanslarda (9,5 ve üstü) öneri ağırlığı artırmaz.":"Adds an optional 6-10 difficulty field to the set row (10 is hardest). On sessions where you struggled (9.5 and up) it does not raise the suggested weight.",
+  "Rehberli modda sesli komut":"Voice prompts in guided mode",
+  "Sesli komut telefonun metin okuma (TTS) sesiyle çalışır; Türkçe ses yoksa telefonun varsayılan dili kullanılır, ses hiç yoksa sessiz devam eder. Müzik çalarken kısa süre kısılır.":"Voice prompts use the phone's text-to-speech (TTS) voice; if there is no Turkish voice, the phone's default language is used, and if there is no voice at all it continues silently. Music is briefly lowered while it speaks.",
+  "Rehberli modda titreşim":"Vibration in guided mode","Dambıl ve plakalar":"Dumbbells and plates"
 });
