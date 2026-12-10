@@ -297,6 +297,21 @@ T.add("en",{
   "{0} yemek eklendi":"{0} meal added|{0} meals added",
   "Yemek bulunamadı, yazıp tekrar dene":"No food found; write it and try again",
 
+  /* Food sheet > voice search */
+  "Sesle yemek ara":"Search food by voice",
+  "Mikrofon yalnızca bu ekrandaki yerel yemek aramasını doldurur. Ham ses NeoWell'e kaydedilmez; telefonun konuşma tanıma hizmeti sesi çevrimiçi işleyebilir.":"The microphone only fills the local food search on this screen. NeoWell does not save the raw audio; your phone's speech recognition service may process the sound online.",
+  "İzin vermezsen arama alanına yazarak devam edebilirsin.":"If you do not give permission, you can keep going by typing in the search field.",
+  "Mikrofonu kullan":"Use the microphone",
+  "Dinliyorum…":"Listening…",
+  "Bir yemek adı söyle. Sonuçlar yalnız bu telefondaki yemek listesinde aranır.":"Say a food name. Results are searched only in the food list on this phone.",
+  "Durdur":"Stop",
+  "Bir yemek adı duyamadım. Yazıyla aramayı sürdürebilirsin.":"I could not hear a food name. You can keep searching by typing.",
+  "Arama hazır: “{0}”. Listeden yemeği seç.":"Search ready: “{0}”. Pick the food from the list.",
+  "Mikrofon açılamadı. Bu pencere açık; yazarak arayabilirsin.":"The microphone could not be opened. This window stays open; you can search by typing.",
+  "Sesli arama kullanılamadı; yazıyla devam edebilirsin":"Voice search is not available; you can continue by typing",
+  "Bu cihazda sesli arama yok. Yazarak ara.":"There is no voice search on this device. Search by typing.",
+  "Durduruldu. Yazıyla aramaya devam edebilirsin.":"Stopped. You can continue searching by typing.",
+
   /* Weekly menu and shopping list */
   "Yarın":"Tomorrow",
   "Haftalık menü":"Weekly menu","~{0} kcal/gün":"~{0} kcal/day","gizli":"hidden",

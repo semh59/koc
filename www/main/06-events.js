@@ -8,7 +8,7 @@ document.addEventListener("click",ev=>{
   }
   if(!el)return;
   const d=el.dataset;
-  if(d.fvoice){if(d.fvoice==="start")return foodVoiceStart();if(d.fvoice==="consent")return foodVoiceAccept();if(d.fvoice==="stop"){foodVoiceStop();foodVoiceSetStatus("Durduruldu. Yazıyla aramaya devam edebilirsin.");return}if(d.fvoice==="cancel")return closeSheet();}
+  if(d.fvoice){if(d.fvoice==="start")return foodVoiceStart();if(d.fvoice==="consent")return foodVoiceAccept();if(d.fvoice==="stop"){foodVoiceStop();foodVoiceSetStatus(T("Durduruldu. Yazıyla aramaya devam edebilirsin."));return}if(d.fvoice==="cancel")return closeSheet();}
   if(d.tab){via=!PARENT[tab]&&!PARENT[d.tab]?null:!PARENT[tab]&&PARENT[d.tab]?{t:d.tab,p:tab}:null;tab=d.tab;render();window.scrollTo(0,0);return}
 
   if(d.g){gClick(d.g,el);return}
