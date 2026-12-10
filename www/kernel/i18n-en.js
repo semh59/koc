@@ -399,5 +399,21 @@ T.add("en",{
   "Konum izni yok: mesafe boyuna göre tahmin edilir.":"No location permission: distance is estimated from your height.",
   "Hareket algılama":"Movement detection","Yürüyüş ve koşuyu kendisi algılar.":"Detects walks and runs by itself.",
   "Yürüyüş ve koşuyu kendisi algılar, süre, mesafe, hız ve kaloriyi (boy ve kilona göre) Adım ekranında listeler. Konum yalnız elle başlattığın yürüyüşlerde kullanılır: ölçüm uygulama açıkken başlar, sürdüğü kısa süre bildirim görünür. Arka planda konum kullanılmaz. Rota ve konum noktası kaydedilmez, her şey telefonda kalır.":"It detects walks and runs by itself and lists the time, distance, speed and calories (from your height and weight) on the Steps screen. Location is used only for walks you start yourself: the measurement starts while the app is open and a notification shows for the short time it runs. Location is not used in the background. No route or location point is saved; everything stays on the phone.",
-  "Yürüyüşte konumu kullan":"Use location while walking"
+  "Yürüyüşte konumu kullan":"Use location while walking",
+
+  /* Meds screen */
+  "{0} dozdan {1} alındı":"{1} of {0} doses taken","doz yok":"no doses",
+  "Yaklaşık {0} günlük stok kaldı, tahmini bitiş {1}. Yenisini almayı unutma.":"About {0} days of stock left, estimated end {1}. Do not forget to buy more.",
+  "Stok bitti, yenisini al.":"Out of stock; buy more.","Kutu ekle: {0}":"Add a box: {0}","Kutu ekle":"Add box","Stoğu güncelle: {0}":"Update stock: {0}","Stoğu güncelle":"Update stock",
+  "işaretlenmedi":"not marked","bekliyor":"pending","hepsi alındı":"all taken","bazıları atlandı":"some skipped",
+  "(kapalı)":"(off)","(bitti)":"(finished)"," · son 30 gün %{0}":" · last 30 days {0}%"," · Stok: {0} adet{1}":" · Stock: {0} units{1}",", yaklaşık {0} gün":", about {0} days",
+  "Düzenle: {0}":"Edit: {0}","Düzenle":"Edit","Hatırlatıcı kapalı":"Reminder is off",
+  "İlaç bildirimi gelmez, Bugün'de doz satırı çıkmaz.":"No medication notification arrives and no dose row appears on Today.",
+  "Dozlar":"Doses","İlaç ekle":"Add medication","Önceki gün":"Previous day","Sonraki gün":"Next day","Bugüne dön":"Back to today",
+  "Stok":"Stock","Uyum":"Adherence","Son 30 gün":"Last 30 days",
+  "Uyum: alınan / (alınan + atlanan + işaretlenmeyen). Bugün saati gelip bekleyenler sayılmaz.":"Adherence: taken / (taken + skipped + unmarked). Doses that are due and pending today are not counted.",
+  "✓ hepsi alındı · – işaretlenmedi · ! bekliyor · • bazıları atlandı":"✓ all taken · – not marked · ! pending · • some skipped",
+  "İlaçlarım":"My medications","Henüz ilaç eklenmemiş":"No medication added yet",
+  "İlk ilacını ekle; zamanı gelince hatırlatırım.":"Add your first medication; I remind you when it is due.",
+  "Uygulama doz önermez, ilaç etkileşimlerini denetlemez, tıbbi yorum yapmaz. Kayıt yalnızca senin hatırlatıcın ve günlüğündür. İlaçlarını doktorunun ve eczacının söylediği gibi kullan.":"The app does not suggest doses, check drug interactions or make medical interpretations. The record is only your reminder and diary. Take your medications as your doctor and pharmacist say."
 });
