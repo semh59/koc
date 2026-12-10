@@ -712,6 +712,20 @@ T.add("en",{
   "{0} saatlik adımları; {1} saatte kayıt var. Tüm değerler tabloda.":"{0} hourly steps; records in {1} hours. All values are in the table.",
   "Adımlar okunduğu saate yazılır. Telefon uzun süre okunmadıysa o aralığın adımları sonraki okumanın saatine geçer; boş saat yürümediğini kanıtlamaz. Saatten gelen adımlar ayrı kaynaktır. Son 8 gün saklanır.":"Steps are written to the hour they are read. If the phone is not read for a long time, that interval's steps go to the next reading's hour; an empty hour does not prove you did not walk. Steps from a watch are a separate source. The last 8 days are kept.",
 
+  /* Health Connect card (the watch's steps, sleep and pulse) */
+  "Saatten veri":"Watch data","Bu özellik Android 14 ve üstünde, Health Connect ile çalışır.":"This feature works on Android 14 and above with Health Connect.",
+  "uyku":"sleep","nabız":"pulse","Health Connect izni verilmedi: {0}.":"Health Connect permission not given: {0}.",
+  "Health Connect ayarlarını aç":"Open Health Connect settings",
+  "Health Connect'te bugün için adım yok. Saatin Samsung Health ile eşleşip eşleşmediğine ve Samsung Health > Ayarlar > Health Connect'te adımın açık olduğuna bak.":"There are no steps for today in Health Connect. Check that your watch is paired with Samsung Health and that steps are on in Samsung Health > Settings > Health Connect.",
+  "Health Connect bugün: {0} adım.":"Health Connect today: {0} steps.",
+  "Saat verilerini al (Health Connect)":"Take watch data (Health Connect)",
+  "Adım, uyku ve nabız Samsung Health üzerinden okunur. Adımda telefon ve saatin büyük olanı alınır, toplanmaz. Uyku süresi yatakta geçen süredir. NeoWell Health Connect'e yazmaz.":"Steps, sleep and pulse are read through Samsung Health. For steps the larger of the phone and watch values is taken, not the sum. Sleep duration is time in bed. NeoWell does not write to Health Connect.",
+  "saat verisine ulaşılamıyor":"watch data could not be reached",
+  "Yalnız telefondaki uygulamada çalışır":"Only works in the app on the phone",
+  "Bu telefonda Health Connect yok (Android 14 ve üstü gerekir)":"This phone has no Health Connect (Android 14 or above is required)",
+  "Bazı izinler verilmedi. Health Connect ayarlarından NeoWell'e adım, uyku ve nabız izinlerini aç":"Some permissions were not given. In the Health Connect settings, allow NeoWell steps, sleep and pulse",
+  "Ayar ekranı açılamadı":"The settings screen could not be opened",
+
   /* Labs screen */
   "Raporda yazan aralığın dışında ({0})":"Outside the range written on the report ({0})","Diğer sonuçlar":"Other results",
   "Tahlil sonuçları":"Lab results",

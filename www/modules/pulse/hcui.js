@@ -2,7 +2,7 @@
 /* Health Connect: the watch's steps (through Samsung Health) are read. Read only; not added to the phone counter, the larger value of the day wins (setSteps/setHc). */
 let hcToday=null,hcDay="",hcAt=0,hcBusy=false,hcInfo=null,hcAsked=false,hcErr="";
 /* Neutral status: an unavailable watch reading is not an error the user caused. */
-const hcStatusText=()=>hcErr?"saat verisine ulaşılamıyor":"";
+const hcStatusText=()=>hcErr?T("saat verisine ulaşılamıyor"):"";
 const HC_EVERY=60000,HC_RETRY=5000,HC_DAYS=8;
 const HP=()=>plugin("Health");
 /* After midnight yesterday's value must not count as today's (even when the read fails). */
@@ -56,17 +56,17 @@ function hcCard(){
   if(!HP()||!isNative())return "";
   if(!hcInfo&&!hcAsked){hcAsked=true;hcStatus().then(()=>{if(tab==="steps")render()})}
   const st=S.settings,i=hcInfo;
-  if(i&&!i.available)return `<div class="card"><div class="lbl">Saatten veri</div><p class="hint">Bu özellik Android 14 ve üstünde, Health Connect ile çalışır.</p></div>`;
-  const need=st.hcOn&&i&&(!i.granted||!i.sleep||!i.hr),miss=i&&[!i.granted&&"adım",!i.sleep&&"uyku",!i.hr&&"nabız"].filter(Boolean).join(", ");
-  const body=need?`<p class="hint">Health Connect izni verilmedi: ${miss}.</p><button class="btn" data-hc="perm">İzin ver</button><button class="lnk" data-hc="manage">Health Connect ayarlarını aç</button>`
-    :st.hcOn&&i?`<p class="hint">${hcNow()==null?"Health Connect'te bugün için adım yok. Saatin Samsung Health ile eşleşip eşleşmediğine ve Samsung Health > Ayarlar > Health Connect'te adımın açık olduğuna bak.":`Health Connect bugün: ${fint(hcNow())} adım.`}</p>`:"";
-  return `<div class="card"><div class="lbl">Saatten veri</div>${swRow('data-hc="toggle"',st.hcOn,"Saat verilerini al (Health Connect)","Adım, uyku ve nabız Samsung Health üzerinden okunur. Adımda telefon ve saatin büyük olanı alınır, toplanmaz. Uyku süresi yatakta geçen süredir. NeoWell Health Connect'e yazmaz.")}${body}${hcErr?`<p class="hint">${hcStatusText()}.</p>`:""}</div>`;
+  if(i&&!i.available)return `<div class="card"><div class="lbl">${T("Saatten veri")}</div><p class="hint">${T("Bu özellik Android 14 ve üstünde, Health Connect ile çalışır.")}</p></div>`;
+  const need=st.hcOn&&i&&(!i.granted||!i.sleep||!i.hr),miss=i&&[!i.granted&&T("adım"),!i.sleep&&T("uyku"),!i.hr&&T("nabız")].filter(Boolean).join(", ");
+  const body=need?`<p class="hint">${T`Health Connect izni verilmedi: ${miss}.`}</p><button class="btn" data-hc="perm">${T("İzin ver")}</button><button class="lnk" data-hc="manage">${T("Health Connect ayarlarını aç")}</button>`
+    :st.hcOn&&i?`<p class="hint">${hcNow()==null?T("Health Connect'te bugün için adım yok. Saatin Samsung Health ile eşleşip eşleşmediğine ve Samsung Health > Ayarlar > Health Connect'te adımın açık olduğuna bak."):T`Health Connect bugün: ${fint(hcNow())} adım.`}</p>`:"";
+  return `<div class="card"><div class="lbl">${T("Saatten veri")}</div>${swRow('data-hc="toggle"',st.hcOn,T("Saat verilerini al (Health Connect)"),T("Adım, uyku ve nabız Samsung Health üzerinden okunur. Adımda telefon ve saatin büyük olanı alınır, toplanmaz. Uyku süresi yatakta geçen süredir. NeoWell Health Connect'e yazmaz."))}${body}${hcErr?`<p class="hint">${hcStatusText()}.</p>`:""}</div>`;
 }
 async function hcToggle(el){
   if(!el.checked){S.settings.hcOn=false;hcToday=null;save();render();return}
-  if(!HP()){el.checked=false;return toast("Yalnız telefondaki uygulamada çalışır")}
+  if(!HP()){el.checked=false;return toast(T("Yalnız telefondaki uygulamada çalışır"))}
   const i=await hcStatus();
-  if(!i?.available){el.checked=false;return toast("Bu telefonda Health Connect yok (Android 14 ve üstü gerekir)")}
+  if(!i?.available){el.checked=false;return toast(T("Bu telefonda Health Connect yok (Android 14 ve üstü gerekir)"))}
   S.settings.hcOn=true;save();
   if(!i.granted||!i.sleep||!i.hr)await hcAsk();
   hcAt=0;await hcSync(true);render();
@@ -75,11 +75,11 @@ async function hcAsk(){
   const p=HP();if(!p)return;
   try{await p.request()}catch(e){}
   const i=await hcStatus();
-  if(i&&!(i.granted&&i.sleep&&i.hr))toast("Bazı izinler verilmedi. Health Connect ayarlarından NeoWell'e adım, uyku ve nabız izinlerini aç");
+  if(i&&!(i.granted&&i.sleep&&i.hr))toast(T("Bazı izinler verilmedi. Health Connect ayarlarından NeoWell'e adım, uyku ve nabız izinlerini aç"));
 }
 document.addEventListener("change",ev=>{const el=ev.target.closest?.("[data-hc=toggle]");if(el)hcToggle(el)});
 document.addEventListener("click",async ev=>{
   const b=ev.target.closest?.("[data-hc=perm],[data-hc=manage]");if(!b)return;
-  if(b.dataset.hc==="manage"){HP()?.manage().catch(()=>toast("Ayar ekranı açılamadı"));return}
+  if(b.dataset.hc==="manage"){HP()?.manage().catch(()=>toast(T("Ayar ekranı açılamadı")));return}
   await hcAsk();hcAt=0;await hcSync(true);render();
 });

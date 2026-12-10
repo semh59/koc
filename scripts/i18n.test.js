@@ -55,6 +55,21 @@ const {boot,listJs,read}=require("./html");
   ev(`S.settings.stepHours={[dayKey()]:Array.from({length:24},(_,i)=>i===9?500:0)};S.entries.push({id:9,day:dayKey(),time:"11:00",type:"steps",v:5000,text:"manual"});S.nextId=10`);
   ev("T.use('en');tab='steps';render()");
   ok("Steps with records shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Health Connect card: a fake Health plugin on a native platform, then the card states. */
+  ev(`window.__hcStatus={available:true,granted:true,sleep:true,hr:true};window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:{Health:{status:async()=>window.__hcStatus,steps:async()=>({days:{}}),daily:async()=>({}),request:async()=>({}),manage:async()=>({})}}};
+    globalThis.__hcOn=S.settings.hcOn;globalThis.__hcInfo=hcInfo;globalThis.__hcAsked=hcAsked;globalThis.__hcAt=hcAt;S.settings.hcOn=true`);
+  for(const [name,status,state] of [
+    ["the Health Connect card",`{available:true,granted:true,sleep:true,hr:true}`,"hcToday=null;hcDay=''"],
+    ["the Health Connect today value",`{available:true,granted:true,sleep:true,hr:true}`,"hcDay=calKey();hcToday=4321"],
+    ["the Health Connect permission card",`{available:true,granted:false,sleep:false,hr:false}`,"hcToday=null;hcDay=''"],
+    ["the Health Connect unavailable card",`{available:false,granted:false}`,"hcToday=null;hcDay=''"]
+  ]){
+    ev(`window.__hcStatus=${status};hcInfo=null;hcAsked=false;hcAt=Date.now();${state};T.use('en');tab='steps';render()`);
+    await new Promise(r=>setTimeout(r,20));
+    if(!ev(`[...document.querySelectorAll('.card .lbl')].some(e=>e.textContent==='Saatten veri'||e.textContent==='Watch data')`))throw new Error(`${name} did not render`);
+    ok(`${name} shows no untranslated text in English`,ev("T.missing()").length===0,ev("T.missing()"));
+  }
+  ev(`delete window.Capacitor;delete window.__hcStatus;S.settings.hcOn=globalThis.__hcOn;hcInfo=globalThis.__hcInfo;hcAsked=globalThis.__hcAsked;hcAt=globalThis.__hcAt;delete globalThis.__hcOn;delete globalThis.__hcInfo;delete globalThis.__hcAsked;delete globalThis.__hcAt;T.use('en')`);
   ev("S.entries=S.entries.filter(e=>e.type!=='steps')");
   ev("T.use('en');tab='labs';render()");
   ok("Labs shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
