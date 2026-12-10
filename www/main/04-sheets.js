@@ -374,13 +374,13 @@ function sheetNote(){openSheet(`<h3>${T("Not ekle")}</h3><textarea class="in" id
 function goNote(){const t=$("#fv").value.trim();if(!t)return toast(T("Önce notunu yaz"));const e=add("note",null,t,fday());closeSheet();render();toast(T("Not kaydedildi"),e.id)}
 
 function sheetBackup(){
-  openSheet(`<h3>Yedek al</h3><p class="m0 mb-3 mut sm">${BK_PHOTOS} Yedek her zaman şifrelenir. ${bkLast()}.</p>
-  <label class="lbl" for="bkpw">Yedek parolası (en az ${BackupLib.MINPW} karakter). Parolayı unutursan yedeğini kimse açamaz, kurtarma yolu yoktur. Parolayı güvenli bir yere yaz.</label>
-  <input class="in" id="bkpw" type="password" autocomplete="new-password" placeholder="Parola"><input class="in" id="bkpw2" type="password" autocomplete="new-password" placeholder="Parolayı tekrar yaz" aria-label="Parolayı tekrar yaz">
-  <div class="lbl">Kopyala'ya basınca yedek metni burada çıkar.</div><textarea class="in" id="bk" spellcheck="false" readonly></textarea>
+  openSheet(`<h3>${T("Yedek al")}</h3><p class="m0 mb-3 mut sm">${T(BK_PHOTOS)} ${T("Yedek her zaman şifrelenir.")} ${bkLast()}.</p>
+  <label class="lbl" for="bkpw">${T`Yedek parolası (en az ${BackupLib.MINPW} karakter). Parolayı unutursan yedeğini kimse açamaz, kurtarma yolu yoktur. Parolayı güvenli bir yere yaz.`}</label>
+  <input class="in" id="bkpw" type="password" autocomplete="new-password" placeholder="${T("Parola")}"><input class="in" id="bkpw2" type="password" autocomplete="new-password" placeholder="${T("Parolayı tekrar yaz")}" aria-label="${T("Parolayı tekrar yaz")}">
+  <div class="lbl">${T("Kopyala'ya basınca yedek metni burada çıkar.")}</div><textarea class="in" id="bk" spellcheck="false" readonly></textarea>
   <div class="hint" id="bkw" role="alert"></div>
-  <div class="two"><button class="btn ghost" data-go="copy">Kopyala</button><button class="btn" data-go="${isNative()?"share":"download"}">${isNative()?"Dosya olarak paylaş":"Dosya indir"}</button></div>
-  <button class="mt-2 btn ghost" data-obr="open">Yedekten geri yükle</button>`);
+  <div class="two"><button class="btn ghost" data-go="copy">${T("Kopyala")}</button><button class="btn" data-go="${isNative()?"share":"download"}">${isNative()?T("Dosya olarak paylaş"):T("Dosya indir")}</button></div>
+  <button class="mt-2 btn ghost" data-obr="open">${T("Yedekten geri yükle")}</button>`);
 }
 function markBackup(soft){S.settings.lastBackup=dayKey();save(soft)}
 async function backupText(){

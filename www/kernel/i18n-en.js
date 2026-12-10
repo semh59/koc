@@ -605,6 +605,11 @@ T.add("en",{
   "Fotoğraf telefonda küçültülür (en uzun kenar {0} px); galerideki orijinal olduğu gibi kalır.":"The photo is shrunk on the phone (longest side {0} px); the original in the gallery stays as it is.",
   "Kilo etiketi {0} ile {1} {2} arası olmalı ya da boş bırak":"The weight label must be between {0} and {1} {2}, or left empty",
   "En fazla {0} fotoğraf tutulur":"At most {0} photos are kept",
+  "Yedek her zaman şifrelenir.":"The backup is always encrypted.",
+  "Yedek parolası (en az {0} karakter). Parolayı unutursan yedeğini kimse açamaz, kurtarma yolu yoktur. Parolayı güvenli bir yere yaz.":"Backup password (at least {0} characters). If you forget it, nobody can open your backup; there is no recovery. Write it somewhere safe.",
+  "Parola":"Password","Parolayı tekrar yaz":"Type the password again",
+  "Kopyala'ya basınca yedek metni burada çıkar.":"The backup text appears here when you press Copy.",
+  "Dosya olarak paylaş":"Share as a file","Dosya indir":"Download file",
   "{0} sonuç":"{0} result|{0} results","başlangıç seviyesi":"beginner level","{0} seviye":"{0} level","İleri":"Advanced",
   "{0} sonucu göster":"Show {0} results","Filtreleri temizle":"Clear filters",
   "Eşleşen egzersiz yok. Başka bir ad dene ya da filtreleri temizle.":"No matching exercise. Try another name or clear the filters."
