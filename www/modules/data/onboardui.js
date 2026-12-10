@@ -2,7 +2,7 @@
 /* First run: welcome (step -1) and one form (step 0) that shows the target in place before it is saved. Inputs are written to the existing profile and settings fields; the draft lives only in memory. */
 /* Fixed start-up notice: shown on the welcome screen and, for an existing install, once in a sheet until acknowledged. */
 const NOTICE="NeoWell bir tıbbi cihaz değildir ve hekim yerine geçmez. Acil bir durumda 112'yi ara.";
-const noticeGate=()=>{if(!S.settings.noticeOk)openSheet(`<h3>Önemli uyarı</h3><div class="banner"><p>${NOTICE}</p></div><button class="btn" data-notice>Anladım</button>`)};
+const noticeGate=()=>{if(!S.settings.noticeOk)openSheet(`<h3>${T("Önemli uyarı")}</h3><div class="banner"><p>${T(NOTICE)}</p></div><button class="btn" data-notice>${T("Anladım")}</button>`)};
 /* The one restore page, opened from the welcome screen and from Settings: a file or pasted backup text, the password, and a check that loads nothing. */
 async function sheetObRestore(){
   const keep=!!KV()&&true&&await bkRemembered()==null;
@@ -47,14 +47,14 @@ function obParse(){
   for(const [k,lbl,lo,hi,int] of [["cm","Boy",...RANGES.heightCm],["kg","Kilo",20,400,false],["age","Yaş",...RANGES.age]]){
     const v=num(ob[k],int);
     if(k==="age"&&v>0&&v<18)return {minor:true};
-    if(isNaN(v)||v<lo||v>hi)return {err:`${lbl} ${lo} ile ${hi} arasında${int?" tam sayı":""} olmalı`,bad:k};
+    if(isNaN(v)||v<lo||v>hi)return {err:int?T`${T(lbl)} ${lo} ile ${hi} arasında tam sayı olmalı`:T`${T(lbl)} ${lo} ile ${hi} arasında olmalı`,bad:k};
     o[k]=v;
   }
   o.goal=0;
   if(ob.dir!=="keep"){
     const g=num(ob.goal,false),lose=ob.dir==="lose";
-    if(isNaN(g)||g<20||g>400)return {err:"Hedef kilo 20 ile 400 arasında olmalı",bad:"goal"};
-    if(lose?g>=o.kg:g<=o.kg)return {err:`Hedef kilo şimdiki kilodan ${lose?"düşük":"yüksek"} olmalı`,bad:"goal"};
+    if(isNaN(g)||g<20||g>400)return {err:T("Hedef kilo 20 ile 400 arasında olmalı"),bad:"goal"};
+    if(lose?g>=o.kg:g<=o.kg)return {err:lose?T("Hedef kilo şimdiki kilodan düşük olmalı"):T("Hedef kilo şimdiki kilodan yüksek olmalı"),bad:"goal"};
     const why=Algo.goalWhy(g,o.cm,o.kg);if(why)return {err:why,bad:"goal"};
     o.goal=g;
   }
@@ -76,29 +76,30 @@ function obView(){
   const err=`<div class="ferr" id="oberr" role="alert">${esc(ob.err)}</div>`;
   /* The error text sits right under the faulty field, inside the card. */
   const fld=(k,lbl,val,small,mode)=>`<div class="field"><label for="ob${k}">${lbl}${small?`<small>${small}</small>`:""}</label><input id="ob${k}" type="text" inputmode="${mode}" value="${esc(val)}" autocomplete="off"${bad(k)}></div>${ob.bad===k?err:""}`;
-  const seg=(attr,opts,sel)=>`<div class="seg2" role="group">${opts.map(([v,l])=>`<button data-ob="${attr}:${v}" aria-pressed="${sel===v}">${l}</button>`).join("")}</div>`;
-  if(ob.step<0&&!ob.minor)return `<div class="about"><img src="logo.svg" alt="" width="96" height="96"><h2 class="m0">NeoWell'e hoş geldin</h2><p class="tc mut m0">Yemek, su, hareket ve sağlık ölçümlerini tek yerde tut; hedefini sana göre hesaplayalım.</p></div>
-  <p class="tc hint">Verilerin yalnızca bu telefonda durur.</p><div class="banner"><p>${NOTICE}</p></div><div class="card">${swRow("data-comfy",S.settings.comfy,"Yazıyı büyüt?","Yazılar ve düğmeler büyür. Sonra Ayarlar'dan değiştirirsin.")}</div><button class="btn" data-ob="next">Başla</button><button class="mt-2 btn ghost" data-obr="open">Yedeğim var</button><button class="mt-2 lnk" data-ob="skip">Şimdilik geç</button>`;
+  const seg=(attr,opts,sel)=>`<div class="seg2" role="group">${opts.map(([v,l])=>`<button data-ob="${attr}:${v}" aria-pressed="${sel===v}">${T(l)}</button>`).join("")}</div>`;
+  if(ob.step<0&&!ob.minor)return `<div class="about"><img src="logo.svg" alt="" width="96" height="96"><h2 class="m0">${T("NeoWell'e hoş geldin")}</h2><p class="tc mut m0">${T("Yemek, su, hareket ve sağlık ölçümlerini tek yerde tut; hedefini sana göre hesaplayalım.")}</p></div>
+  <p class="tc hint">${T("Verilerin yalnızca bu telefonda durur.")}</p><div class="banner"><p>${T(NOTICE)}</p></div><div class="card">${swRow("data-comfy",S.settings.comfy,T("Yazıyı büyüt?"),T("Yazılar ve düğmeler büyür. Sonra Ayarlar'dan değiştirirsin."))}</div><button class="btn" data-ob="next">${T("Başla")}</button><button class="mt-2 btn ghost" data-obr="open">${T("Yedeğim var")}</button><button class="mt-2 lnk" data-ob="skip">${T("Şimdilik geç")}</button>`;
   /* Under 18: setup does not continue and the draft is gone; there is no skip or back, only correcting the age. */
-  if(ob.minor)return `<h2>NeoWell 18 yaş ve üzeri için</h2><div class="card"><p>Büyüme çağında kalori ve kilo hedefleri farklıdır; bu uygulama onları hesaplamaz.</p><p>Beslenme, kilo ya da spor konusunda bir yetişkinle ve hekiminle ya da diyetisyeninle konuş.</p><p class="hint">Girdiğin bilgiler kaydedilmedi.</p></div><button class="btn ghost" data-ob="fixage">Yaşımı yanlış girdim</button>`;
+  if(ob.minor)return `<h2>${T("NeoWell 18 yaş ve üzeri için")}</h2><div class="card"><p>${T("Büyüme çağında kalori ve kilo hedefleri farklıdır; bu uygulama onları hesaplamaz.")}</p><p>${T("Beslenme, kilo ya da spor konusunda bir yetişkinle ve hekiminle ya da diyetisyeninle konuş.")}</p><p class="hint">${T("Girdiğin bilgiler kaydedilmedi.")}</p></div><button class="btn ghost" data-ob="fixage">${T("Yaşımı yanlış girdim")}</button>`;
   const p=ob.shown===obSig()?obParse():null,ok=p&&!p.err&&!p.minor,pl=ok?obPlan(p):null;
-  const target=ok?`<div class="card" id="obtarget"><h2 class="m0">Günlük hedefin</h2><div class="lbl">Kalori</div><div class="pc sumv num">${fint(pl.kcal)} <small>kcal</small></div>
-    <div class="lbl">Protein</div><div class="t-h1 b7 num">${pl.protein?`${pl.protein[0]}–${pl.protein[1]} <small class="mut">g</small>`:"Hekiminle belirle"}</div><p class="p0 hint">${Algo.PROTEIN_NOTE}</p>
-    <p class="hint">Verilerin yalnızca telefonunda durur. ${MED_NOTE} <button class="wa ib lnk" data-pv="open">Gizlilik ve veri</button></p>
-    ${pl.risk.block?riskBox(pl.risk,"Kalori açığı önermiyorum")+(p.goal>p.kg?"":`<p class="hint">Yukarıdaki değer kilonu koruma düzeyidir.</p>`):`<p class="hint">${pl.note==="Kilo verme"?"Yavaş ve güvenli kilo verme hızına göre":pl.note==="Kilo alma"?"Yavaş kilo alma hızına göre":"Kilonu koruma düzeyine göre"} hesaplandı. Kayıt girdikçe gerçek verine göre güncellenir. Tahmindir, tıbbi tavsiye değildir.</p>`}${energyHowAcc({kg:p.kg,cm:p.cm,age:p.age,sex:ob.sex,act:obAct()})}</div>`:"";
-  const body=`<h2>Seni tanıyalım</h2><p class="m0 mb-2 hint">Günlük kalori ve protein hedefini buna göre hesaplarız.</p><div class="card">
-    ${fld("cm","Boy (cm)",ob.cm,"","numeric")}${fld("kg","Kilo (kg)",ob.kg,"","decimal")}${fld("age","Yaş",ob.age,"","numeric")}
-    <div class="mt-3 lbl">Cinsiyet (isteğe bağlı)</div>${seg("sex",[["m","Erkek"],["f","Kadın"],["","Belirtmem"]],ob.sex)}
-    <div class="mt-3 lbl">Hedefin</div>${seg("dir",OB_DIRS,ob.dir)}
-    ${ob.dir!=="keep"?fld("goal","Hedef kilo (kg)",ob.goal,"","decimal"):""}
-    <div class="mt-3 lbl">Gününü nasıl geçiriyorsun?</div>${seg("job",[["0","Oturarak"],["1","Ayakta"],["2","Fiziksel iş"]],ob.job)}
-    <div class="mt-3 lbl">Günlük yürüyüşün</div>${seg("walk",[["0","5 bin adımdan az"],["1","5-9 bin"],["2","10 bin+"]],ob.walk)}
-    <p class="hint">Planlı antrenmanı sayma, onu ayrıca kaydedersin. Kalori hedefin buna göre başlar; birkaç hafta kayıttan sonra gerçek harcamandan düzelir.</p>${ob.bad?"":err}</div>
-    <div class="card"><details class="acc"${ob.pg||ob.nu||ob.ed||ob.hn?" open":""}><summary>Sağlık notu ekle</summary><p class="hint flush">Önerilerin sana göre ihtiyatlı olması için. Hamilelik, yeme bozukluğu geçmişi, hekim kontrolü ya da ilaç varsa işaretle.</p>
-    ${swRow('id="obpg"',ob.pg,"Hamileyim")}${swRow('id="obnu"',ob.nu,"Emziriyorum")}${swRow('id="obed"',ob.ed,"Yeme bozukluğu geçmişim var")}${swRow('id="obhn"',ob.hn,"Hekim kontrolündeyim ya da düzenli ilaç kullanıyorum")}</details></div>
-    ${AL()?`<div class="card">${swRow('id="oblk"',ob.lk,"Uygulama kilidi açılsın mı?","Uygulamayı açarken telefonun ekran kilidi (parmak izi, yüz, PIN, desen) sorulur. Sonra Ayarlar'dan değiştirirsin.")}</div>`:""}${target}`;
-  return `<div class="ta-r"><button class="lnk wa" data-ob="skip">Şimdilik geç</button></div>${body}
-  <button class="btn" data-ob="next">${ok?"Başla":"Devam"}</button>`;
+  const rate=pl?pl.note==="Kilo verme"?T("Yavaş ve güvenli kilo verme hızına göre"):pl.note==="Kilo alma"?T("Yavaş kilo alma hızına göre"):T("Kilonu koruma düzeyine göre"):"";
+  const target=ok?`<div class="card" id="obtarget"><h2 class="m0">${T("Günlük hedefin")}</h2><div class="lbl">${T("Kalori")}</div><div class="pc sumv num">${fint(pl.kcal)} <small>kcal</small></div>
+    <div class="lbl">${T("Protein")}</div><div class="t-h1 b7 num">${pl.protein?`${pl.protein[0]}–${pl.protein[1]} <small class="mut">g</small>`:T("Hekiminle belirle")}</div><p class="p0 hint">${T(Algo.PROTEIN_NOTE)}</p>
+    <p class="hint">${T("Verilerin yalnızca telefonunda durur.")} ${T(MED_NOTE)} <button class="wa ib lnk" data-pv="open">${T("Gizlilik ve veri")}</button></p>
+    ${pl.risk.block?riskBox(pl.risk,T("Kalori açığı önermiyorum"))+(p.goal>p.kg?"":`<p class="hint">${T("Yukarıdaki değer kilonu koruma düzeyidir.")}</p>`):`<p class="hint">${T`${rate} hesaplandı. Kayıt girdikçe gerçek verine göre güncellenir. Tahmindir, tıbbi tavsiye değildir.`}</p>`}${energyHowAcc({kg:p.kg,cm:p.cm,age:p.age,sex:ob.sex,act:obAct()})}</div>`:"";
+  const body=`<h2>${T("Seni tanıyalım")}</h2><p class="m0 mb-2 hint">${T("Günlük kalori ve protein hedefini buna göre hesaplarız.")}</p><div class="card">
+    ${fld("cm",T("Boy (cm)"),ob.cm,"","numeric")}${fld("kg",T("Kilo (kg)"),ob.kg,"","decimal")}${fld("age",T("Yaş"),ob.age,"","numeric")}
+    <div class="mt-3 lbl">${T("Cinsiyet (isteğe bağlı)")}</div>${seg("sex",[["m","Erkek"],["f","Kadın"],["","Belirtmem"]],ob.sex)}
+    <div class="mt-3 lbl">${T("Hedefin")}</div>${seg("dir",OB_DIRS,ob.dir)}
+    ${ob.dir!=="keep"?fld("goal",T("Hedef kilo (kg)"),ob.goal,"","decimal"):""}
+    <div class="mt-3 lbl">${T("Gününü nasıl geçiriyorsun?")}</div>${seg("job",[["0","Oturarak"],["1","Ayakta"],["2","Fiziksel iş"]],ob.job)}
+    <div class="mt-3 lbl">${T("Günlük yürüyüşün")}</div>${seg("walk",[["0","5 bin adımdan az"],["1","5-9 bin"],["2","10 bin+"]],ob.walk)}
+    <p class="hint">${T("Planlı antrenmanı sayma, onu ayrıca kaydedersin. Kalori hedefin buna göre başlar; birkaç hafta kayıttan sonra gerçek harcamandan düzelir.")}</p>${ob.bad?"":err}</div>
+    <div class="card"><details class="acc"${ob.pg||ob.nu||ob.ed||ob.hn?" open":""}><summary>${T("Sağlık notu ekle")}</summary><p class="hint flush">${T("Önerilerin sana göre ihtiyatlı olması için. Hamilelik, yeme bozukluğu geçmişi, hekim kontrolü ya da ilaç varsa işaretle.")}</p>
+    ${swRow('id="obpg"',ob.pg,T("Hamileyim"))}${swRow('id="obnu"',ob.nu,T("Emziriyorum"))}${swRow('id="obed"',ob.ed,T("Yeme bozukluğu geçmişim var"))}${swRow('id="obhn"',ob.hn,T("Hekim kontrolündeyim ya da düzenli ilaç kullanıyorum"))}</details></div>
+    ${AL()?`<div class="card">${swRow('id="oblk"',ob.lk,T("Uygulama kilidi açılsın mı?"),T("Uygulamayı açarken telefonun ekran kilidi (parmak izi, yüz, PIN, desen) sorulur. Sonra Ayarlar'dan değiştirirsin."))}</div>`:""}${target}`;
+  return `<div class="ta-r"><button class="lnk wa" data-ob="skip">${T("Şimdilik geç")}</button></div>${body}
+  <button class="btn" data-ob="next">${ok?T("Başla"):T("Devam")}</button>`;
 }
 function obDone(){Object.assign(ob,obFresh());S.settings.obDone=S.settings.noticeOk=true;S.settings.obAt=dayKey();tab="today";logOff=0;save();render();window.scrollTo(0,0)}
 function obFinish(){
@@ -130,12 +131,12 @@ document.addEventListener("click",ev=>{
   if(p.minor){Object.assign(ob,obFresh(),{minor:true});return render()}
   ob.err=p.err||"";ob.bad=p.bad||"";
   if(p.err){render();const f=$("#ob"+p.bad);if(f)f.focus();return}
-  if(Algo.lbSuspect(p.kg,p.cm)&&ob.kgOk!==ob.kg){ob.kgOk=ob.kg;ob.err=`${fmt(p.kg)} kg çok yüksek görünüyor. Libre (lb) yazmış olabilirsin: ${fmt(p.kg)} lb ≈ ${fmt(p.kg*0.45359237)} kg. Doğruysa Devam'a bir kez daha dokun.`;ob.bad="kg";render();$("#obkg").focus();return}
+  if(Algo.lbSuspect(p.kg,p.cm)&&ob.kgOk!==ob.kg){ob.kgOk=ob.kg;ob.err=T`${fmt(p.kg)} kg çok yüksek görünüyor. Libre (lb) yazmış olabilirsin: ${fmt(p.kg)} lb ≈ ${fmt(p.kg*0.45359237)} kg. Doğruysa Devam'a bir kez daha dokun.`;ob.bad="kg";render();$("#obkg").focus();return}
   if(ob.shown!==obSig()){ob.shown=obSig();render();$("#obtarget")?.scrollIntoView({block:"nearest"});return}
   obFinish();
 });
-Act.on("obmods",()=>openSheet(`<h3>Hangilerini takip edelim?</h3><p class="hint flush">Kapalı olanlar ekranında görünmez. İstediğini sonra Ayarlar'dan açarsın.</p>
-  <div class="chips" id="omc">${OB_MODS.map(([k,l,ic])=>`<button class="chip" data-om="${k}" aria-pressed="false">${Icons.svg(ic)} ${l}</button>`).join("")}</div><button class="mt-3 btn" data-om="save">Kaydet</button>`));
+Act.on("obmods",()=>openSheet(`<h3>${T("Hangilerini takip edelim?")}</h3><p class="hint flush">${T("Kapalı olanlar ekranında görünmez. İstediğini sonra Ayarlar'dan açarsın.")}</p>
+  <div class="chips" id="omc">${OB_MODS.map(([k,l,ic])=>`<button class="chip" data-om="${k}" aria-pressed="false">${Icons.svg(ic)} ${T(l)}</button>`).join("")}</div><button class="mt-3 btn" data-om="save">${T("Kaydet")}</button>`));
 Act.on("obmodsno",()=>{S.settings.modAsked=true;save();render()});
 document.addEventListener("click",ev=>{
   const b=ev.target.closest("[data-om]");if(!b)return;
