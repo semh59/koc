@@ -251,7 +251,7 @@ let curFood=null,curPor=0,foodAskQ="";
 const allFoods=()=>Nutrition.my().map(m=>Object.assign({n:m.n,k:m.k,u:m.u||[["1 porsiyon",100]],portion:m.portion===true,my:true,b:m.b,src:m.src},...NUTR.map(k=>({[k]:m[k]==null?null:m[k]})))).concat(Nutrition.recipes().map(LogLib.recipeFood),FOODS);
 const foodListHtml=q=>{
   const L=allFoods();
-  return foodSearch(q,8,L).map(i=>{const f=L[i];return `<div class="prow"><button class="grow pbtn" data-food="${i}"><span class="grow"><b>${esc(f.n)}</b><span class="mut sm">${f.rec?`Tarifim, 1 porsiyon: ${Math.round(f.k*f.u[0][1]/100)} kcal`:f.o?`Öğün, ${esc(f.u[0][0])}: ${Math.round(f.k*f.u[0][1]/100)} kcal`:f.my?(f.u.length>1||f.u[0][1]!==100?`Benim ürünüm, 100 g: ${f.k} kcal`:`Benim besinim, 1 porsiyon: ${f.k} kcal`):`100 g: ${f.k} kcal, protein ${fmt(f.p,0)} g`}</span></span></button><button class="plus aic" data-fadd="${i}" aria-label="${esc(f.n)}, ilk porsiyonla ekle" title="İlk porsiyonla ekle">${Icons.svg("plus")}</button></div>`}).join("");
+  return foodSearch(q,8,L).map(i=>{const f=L[i];return `<div class="prow"><button class="grow pbtn" data-food="${i}"><span class="grow"><b>${esc(f.n)}</b><span class="mut sm">${f.rec?T`Tarifim, 1 porsiyon: ${Math.round(f.k*f.u[0][1]/100)} kcal`:f.o?T`Öğün, ${esc(f.u[0][0])}: ${Math.round(f.k*f.u[0][1]/100)} kcal`:f.my?(f.u.length>1||f.u[0][1]!==100?T`Benim ürünüm, 100 g: ${f.k} kcal`:T`Benim besinim, 1 porsiyon: ${f.k} kcal`):T`100 g: ${f.k} kcal, protein ${fmt(f.p,0)} g`}</span></span></button><button class="plus aic" data-fadd="${i}" aria-label="${T`${f.n}, ilk porsiyonla ekle`}" title="${T("İlk porsiyonla ekle")}">${Icons.svg("plus")}</button></div>`}).join("");
 };
 function sheetPortion(i,food){
   curFood=food||allFoods()[i];curPor=0;
@@ -278,7 +278,7 @@ function quickFood(i){
 }
 function foodPreview(){
   const x=foodCalc();
-  if(x.g)$("#fprev").innerHTML=nutrBlock(x);else $("#fprev").textContent="Miktarı 0,1 ile 20 arasında yaz";
+  if(x.g)$("#fprev").innerHTML=nutrBlock(x);else $("#fprev").textContent=T("Miktarı 0,1 ile 20 arasında yaz");
 }
 const BS=()=>plugin("BarcodeScanner");
 async function barcodeRead(){

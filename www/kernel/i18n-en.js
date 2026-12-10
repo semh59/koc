@@ -139,6 +139,11 @@ T.add("en",{
   "Sık kullanılanlardan çıkar":"Remove from favourites","Son yediklerin":"Recently eaten",
   "☆ ile sık kullanılanlara ekle, + ile bugüne ekle.":"Add to favourites with ☆, add to today with +.",
   "Sık kullanılanlarda":"In favourites","Sık kullanılanlara ekle":"Add to favourites",
+  "Tarifim, 1 porsiyon: {0} kcal":"My recipe, 1 serving: {0} kcal","Öğün, {0}: {1} kcal":"Meal, {0}: {1} kcal",
+  "Benim ürünüm, 100 g: {0} kcal":"My product, 100 g: {0} kcal","Benim besinim, 1 porsiyon: {0} kcal":"My food, 1 serving: {0} kcal",
+  "100 g: {0} kcal, protein {1} g":"100 g: {0} kcal, protein {1} g",
+  "{0}, ilk porsiyonla ekle":"{0}, add with the first serving","İlk porsiyonla ekle":"Add with the first serving",
+  "Miktarı 0,1 ile 20 arasında yaz":"Write the amount between 0.1 and 20",
 
   /* History */
   "Aramak için en az {0} harf yaz":"Write at least {0} letters to search","Paylaşılacak kayıt yok":"No records to share",
