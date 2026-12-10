@@ -272,33 +272,33 @@ const medMore=m=>!!(m.fed||m.e||m.k!=null||m.p||m.kb||m.sd||m.bp||m.q&&Object.ke
 function medRender(){
   /* Every choice redraws the sheet; the focus goes back to the control that was used. */
   const d=medDraft,hid=on=>on?"":" hidden",a=document.activeElement,k=a?.closest?.("#sheet")&&(a.dataset.md?`[data-md="${a.dataset.md}"]`:a.id&&"#"+a.id);
-  openSheet(`<h3>${d.id?"İlacı düzenle":"İlaç ekle"}</h3>
-  <label class="lbl" for="mn">İlaç adı</label><input class="in" id="mn" maxlength="${MedLib.NAME_MAX}" value="${esc(d.n)}" autocomplete="off">
-  <label class="lbl" for="md">Doz (isteğe bağlı)</label><input class="in" id="md" placeholder="örn. 1 tablet, 10 mg" maxlength="30" value="${esc(d.d)}" autocomplete="off">
-  <div${hid(d.fq!=="p")}><div class="lbl">Saatler (günde en çok ${MedLib.MAXT})</div>
-  ${d.t.map((v,i)=>`<div class="dl"><input class="grow in" type="time" id="mt${i}" value="${esc(v)}" aria-label="${i+1}. saat">${d.t.length>1?`<button class="del" data-md="rmtime:${i}" aria-label="${i+1}. saati kaldır">${Icons.svg("x")}</button>`:""}</div>`).join("")}
-  ${d.t.length<MedLib.MAXT?`<button class="mb-3 chip" data-md="addtime">${Icons.svg("plus")} Saat ekle</button>`:""}</div>
-  <div class="lbl" id="mfql">Sıklık</div><div class="chips" role="group" aria-labelledby="mfql">${MED_FQ.map(([k,t])=>`<button class="chip" data-md="fq:${k}" aria-pressed="${d.fq===k}">${t}</button>`).join("")}</div>
-  <div${hid(d.fq==="w")}><div class="chips days" role="group" aria-label="Günler">${[1,2,3,4,5,6,0].map(w=>`<button class="chip" data-md="wd:${w}" aria-pressed="${d.w.includes(w)}">${WEEKDAYS_SHORT[w]}</button>`).join("")}</div></div>
-  <div${hid(d.fq==="n")}><label class="lbl" for="miv">Her kaç günde bir?</label><input class="in num" id="miv" inputmode="numeric" placeholder="örn. 2" value="${esc(d.iv)}">
-  <label class="lbl" for="mia">İlk doz günü</label><input class="in" type="date" id="mia" value="${esc(d.ia||calKey())}" max="${calKey()}"></div>
-  <div${hid(d.fq==="p")}><label class="lbl" for="mgap">En az kaç saat arayla? (isteğe bağlı)</label><input class="in num" id="mgap" inputmode="numeric" placeholder="örn. 6" value="${esc(d.gap)}">
-  <p class="hint">Saati yok, bildirim gelmez, uyuma girmez. Bu süre dolmadan yeniden kaydedersen önce sorarım (yazmazsan 1 saat). Süreyi sen yazarsın, uygulama önermez.</p></div>
+  openSheet(`<h3>${d.id?T("İlacı düzenle"):T("İlaç ekle")}</h3>
+  <label class="lbl" for="mn">${T("İlaç adı")}</label><input class="in" id="mn" maxlength="${MedLib.NAME_MAX}" value="${esc(d.n)}" autocomplete="off">
+  <label class="lbl" for="md">${T("Doz (isteğe bağlı)")}</label><input class="in" id="md" placeholder="${T("örn. 1 tablet, 10 mg")}" maxlength="30" value="${esc(d.d)}" autocomplete="off">
+  <div${hid(d.fq!=="p")}><div class="lbl">${T`Saatler (günde en çok ${MedLib.MAXT})`}</div>
+  ${d.t.map((v,i)=>`<div class="dl"><input class="grow in" type="time" id="mt${i}" value="${esc(v)}" aria-label="${T`${i+1}. saat`}">${d.t.length>1?`<button class="del" data-md="rmtime:${i}" aria-label="${T`${i+1}. saati kaldır`}">${Icons.svg("x")}</button>`:""}</div>`).join("")}
+  ${d.t.length<MedLib.MAXT?`<button class="mb-3 chip" data-md="addtime">${Icons.svg("plus")} ${T("Saat ekle")}</button>`:""}</div>
+  <div class="lbl" id="mfql">${T("Sıklık")}</div><div class="chips" role="group" aria-labelledby="mfql">${MED_FQ.map(([k,t])=>`<button class="chip" data-md="fq:${k}" aria-pressed="${d.fq===k}">${T(t)}</button>`).join("")}</div>
+  <div${hid(d.fq==="w")}><div class="chips days" role="group" aria-label="${T("Günler")}">${[1,2,3,4,5,6,0].map(w=>`<button class="chip" data-md="wd:${w}" aria-pressed="${d.w.includes(w)}">${T.weekdayShort(w)}</button>`).join("")}</div></div>
+  <div${hid(d.fq==="n")}><label class="lbl" for="miv">${T("Her kaç günde bir?")}</label><input class="in num" id="miv" inputmode="numeric" placeholder="${T("örn. 2")}" value="${esc(d.iv)}">
+  <label class="lbl" for="mia">${T("İlk doz günü")}</label><input class="in" type="date" id="mia" value="${esc(d.ia||calKey())}" max="${calKey()}"></div>
+  <div${hid(d.fq==="p")}><label class="lbl" for="mgap">${T("En az kaç saat arayla? (isteğe bağlı)")}</label><input class="in num" id="mgap" inputmode="numeric" placeholder="${T("örn. 6")}" value="${esc(d.gap)}">
+  <p class="hint">${T("Saati yok, bildirim gelmez, uyuma girmez. Bu süre dolmadan yeniden kaydedersen önce sorarım (yazmazsan 1 saat). Süreyi sen yazarsın, uygulama önermez.")}</p></div>
   ${swRow('id="mshow"',!!d.sh,MED_NAME_LABEL)}${medLockLink()}
-  ${d.id?`${swRow('id="mon"',d.on,"Hatırlatma açık")}<label class="lbl" for="mou">Ara verme bitiş günü (o gün sana sorarım)</label><input class="in" type="date" id="mou" value="${esc(d.ou)}" min="${calKey()}">`:""}
+  ${d.id?`${swRow('id="mon"',d.on,T("Hatırlatma açık"))}<label class="lbl" for="mou">${T("Ara verme bitiş günü (o gün sana sorarım)")}</label><input class="in" type="date" id="mou" value="${esc(d.ou)}" min="${calKey()}">`:""}
   <div class="ferr" id="mwarn" role="alert"></div>
-  <button class="mb-3 btn" data-md="save">Kaydet</button>
-  <details class="acc" id="mmore"${d.more?" open":""}><summary>Daha fazla seçenek</summary>
-  <div${hid(d.fq!=="p")}><div class="lbl">Saate göre doz (isteğe bağlı)</div>
-  ${d.t.map((v,i)=>`<div class="g2"><label class="labf"><span>${i+1}. saatin dozu</span><input class="in" id="mq${i}" maxlength="30" placeholder="${esc(d.d)}" value="${esc(d.q[i].d)}" autocomplete="off"></label><label class="labf"><span>${i+1}. saatte kaç tane?</span><input class="in num" id="mpa${i}" inputmode="decimal" value="${esc(d.q[i].p)}"></label></div>`).join("")}</div>
-  <div class="lbl" id="mfedl">Yemekle birlikte mi? (isteğe bağlı)</div><div class="chips" role="group" aria-labelledby="mfedl">${MedLib.FED.map(k=>`<button class="chip" data-md="fed:${k}" aria-pressed="${d.fed===k}">${MED_FED[k]}</button>`).join("")}</div>
-  ${d.id?`<label class="lbl" for="me">Kullanım bitiş günü (boş bırakırsan sürekli)</label><input class="in" type="date" id="me" value="${esc(d.e||"")}">`:`<label class="lbl" for="mc">Kaç gün kullanılacak? (boş bırakırsan sürekli)</label><input class="in num" id="mc" inputmode="numeric" placeholder="örn. 7" value="${esc(d.mc)}">`}
-  <div class="lbl">Stok takibi (isteğe bağlı)</div>
-  <div class="g2"><label class="labf"><span>Elinde kaç tane var?</span><input class="in num" id="mk" inputmode="decimal" placeholder="örn. 30" value="${esc(d.k)}"></label><label class="labf"><span>Her seferde kaç tane?</span><input class="in num" id="mp" inputmode="decimal" placeholder="örn. 1" value="${esc(d.p)}">${d.k&&!d.p?`<small class="mut sm">Boşsa her dozda 1 adet sayılır</small>`:""}</label></div>
-  <div class="g2"><label class="labf"><span>Bir kutuda kaç tane var?</span><input class="in num" id="mkb" inputmode="decimal" placeholder="örn. 30" value="${esc(d.kb)}"></label><label class="labf"><span>Kaç gün kala haber vereyim? (yazmazsan ${MedLib.STOCK_DAYS})</span><input class="in num" id="msd" inputmode="numeric" placeholder="${MedLib.STOCK_DAYS}" value="${esc(d.sd)}"></label></div>
-  <button class="mb-3 chip" data-md="box">${Icons.svg("plus")} Kutu ekle</button>
-  ${swRow('id="mbp"',!!d.bp,"Tansiyon ilacı (ölçümlerde son dozdan beri geçen süre yazsın)")}</details>
-  <div class="btns">${d.id?`<button class="btn ghost" data-md="dup">Aynı ilaçtan bir tane daha</button><button class="btn danger" data-md="del">Sil</button>`:""}<button class="btn ghost" data-md="close">Vazgeç</button></div>`);
+  <button class="mb-3 btn" data-md="save">${T("Kaydet")}</button>
+  <details class="acc" id="mmore"${d.more?" open":""}><summary>${T("Daha fazla seçenek")}</summary>
+  <div${hid(d.fq!=="p")}><div class="lbl">${T("Saate göre doz (isteğe bağlı)")}</div>
+  ${d.t.map((v,i)=>`<div class="g2"><label class="labf"><span>${T`${i+1}. saatin dozu`}</span><input class="in" id="mq${i}" maxlength="30" placeholder="${esc(d.d)}" value="${esc(d.q[i].d)}" autocomplete="off"></label><label class="labf"><span>${T`${i+1}. saatte kaç tane?`}</span><input class="in num" id="mpa${i}" inputmode="decimal" value="${esc(d.q[i].p)}"></label></div>`).join("")}</div>
+  <div class="lbl" id="mfedl">${T("Yemekle birlikte mi? (isteğe bağlı)")}</div><div class="chips" role="group" aria-labelledby="mfedl">${MedLib.FED.map(k=>`<button class="chip" data-md="fed:${k}" aria-pressed="${d.fed===k}">${MED_FED[k]}</button>`).join("")}</div>
+  ${d.id?`<label class="lbl" for="me">${T("Kullanım bitiş günü (boş bırakırsan sürekli)")}</label><input class="in" type="date" id="me" value="${esc(d.e||"")}">`:`<label class="lbl" for="mc">${T("Kaç gün kullanılacak? (boş bırakırsan sürekli)")}</label><input class="in num" id="mc" inputmode="numeric" placeholder="${T("örn. 7")}" value="${esc(d.mc)}">`}
+  <div class="lbl">${T("Stok takibi (isteğe bağlı)")}</div>
+  <div class="g2"><label class="labf"><span>${T("Elinde kaç tane var?")}</span><input class="in num" id="mk" inputmode="decimal" placeholder="${T("örn. 30")}" value="${esc(d.k)}"></label><label class="labf"><span>${T("Her seferde kaç tane?")}</span><input class="in num" id="mp" inputmode="decimal" placeholder="${T("örn. 1")}" value="${esc(d.p)}">${d.k&&!d.p?`<small class="mut sm">${T("Boşsa her dozda 1 adet sayılır")}</small>`:""}</label></div>
+  <div class="g2"><label class="labf"><span>${T("Bir kutuda kaç tane var?")}</span><input class="in num" id="mkb" inputmode="decimal" placeholder="${T("örn. 30")}" value="${esc(d.kb)}"></label><label class="labf"><span>${T`Kaç gün kala haber vereyim? (yazmazsan ${MedLib.STOCK_DAYS})`}</span><input class="in num" id="msd" inputmode="numeric" placeholder="${MedLib.STOCK_DAYS}" value="${esc(d.sd)}"></label></div>
+  <button class="mb-3 chip" data-md="box">${Icons.svg("plus")} ${T("Kutu ekle")}</button>
+  ${swRow('id="mbp"',!!d.bp,T("Tansiyon ilacı (ölçümlerde son dozdan beri geçen süre yazsın)"))}</details>
+  <div class="btns">${d.id?`<button class="btn ghost" data-md="dup">${T("Aynı ilaçtan bir tane daha")}</button><button class="btn danger" data-md="del">${T("Sil")}</button>`:""}<button class="btn ghost" data-md="close">${T("Vazgeç")}</button></div>`);
   const f=k&&document.querySelector("#sheet "+k);if(f)f.focus();
 }
 /* The message stands under the form and the field it is about gets the focus, opened out of the fold first (a closed details cannot take focus). */
