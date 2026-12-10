@@ -19,12 +19,12 @@ function exFiltered(){
 }
 function exListHtml(){
   const all=exFiltered(),list=all.slice(0,gLN);
-  return (gLQ||exFilterN()?`<p class="hint flush">${all.length} sonuç</p>`:"")+list.map(e=>`<button class="prow exrow" data-g="exinfo:${e.id}"><span class="exthumb" aria-hidden="true">${e.tp?exFig(e,false):""}</span><span class="grow"><b>${esc(e.n)}</b><span class="mut sm">${e.r||e.g}${e.q?" · "+e.q.toLowerCase():""}${e.l?" · "+exLv(e.l):""}</span></span><span class="plus">›</span></button>`).join("")
-    +(all.length>list.length?`<button class="lnk" data-g="lmore">Daha fazla göster</button>`:"")+(all.length?"":`<p class="hint">Eşleşen egzersiz yok. Başka bir ad dene ya da filtreleri temizle.</p>`);
+  return (gLQ||exFilterN()?`<p class="hint flush">${T`${all.length} sonuç`}</p>`:"")+list.map(e=>`<button class="prow exrow" data-g="exinfo:${e.id}"><span class="exthumb" aria-hidden="true">${e.tp?exFig(e,false):""}</span><span class="grow"><b>${esc(e.n)}</b><span class="mut sm">${T(e.r||e.g)}${e.q?" · "+T(e.q.toLowerCase()):""}${e.l?" · "+exLv(e.l):""}</span></span><span class="plus">›</span></button>`).join("")
+    +(all.length>list.length?`<button class="lnk" data-g="lmore">${T("Daha fazla göster")}</button>`:"")+(all.length?"":`<p class="hint">${T("Eşleşen egzersiz yok. Başka bir ad dene ya da filtreleri temizle.")}</p>`);
 }
-const exChips=(arr,cur,act)=>arr.map(x=>`<button class="chip" data-g="${act}:${x}" aria-pressed="${x===cur}">${x}</button>`).join("");
+const exChips=(arr,cur,act)=>arr.map(x=>`<button class="chip" data-g="${act}:${x}" aria-pressed="${x===cur}">${T(x)}</button>`).join("");
 /* A bare level ("başlangıç") reads ambiguously, so the word for level is added. */
-const exLv=l=>l==="Başlangıç"?"başlangıç seviyesi":l.toLowerCase()+" seviye";
+const exLv=l=>l==="Başlangıç"?T("başlangıç seviyesi"):T`${T(l)} seviye`;
 function viewExlib(){
   return `<div class="srch"><input class="in" id="glq" type="search" enterkeyhint="search" aria-label="${T("Egzersiz ara")}" placeholder="${T("Egzersiz ara")}" autocomplete="off" value="${esc(gLQ)}"><span id="glfb">${exFilterBtn()}</span></div>
   <div id="gllist" class="card exlist">${exListHtml()}</div>
@@ -35,8 +35,8 @@ const exFilterBtn=()=>{const n=exFilterN();return `<button class="btn ghost" dat
 /* [label, container id, action, options, current value] of the three filter chip groups. */
 const exFilters=()=>[["Bölge","glreg","lreg",["Tümü",...EXREG],gLReg],["Tür","glcat","lcat",["Tümü",...Object.values(EXCAT)],gLCat],["Ekipman","gleq","leq",["Tümü",...GNEWQ],gLEq]];
 function exFilterSheet(){
-  openSheet(`<h3>Filtre</h3>${exFilters().map(([lbl,id,act,arr,cur])=>`<div class="lbl">${lbl}</div><div class="chips" id="${id}">${exChips(arr,cur,act)}</div>`).join("")}
-  <button class="btn" data-g="closesheet" id="glok">${exFiltered().length} sonucu göster</button><button class="lnk" data-g="lclear">Filtreleri temizle</button>`);
+  openSheet(`<h3>${T("Filtre")}</h3>${exFilters().map(([lbl,id,act,arr,cur])=>`<div class="lbl">${T(lbl)}</div><div class="chips" id="${id}">${exChips(arr,cur,act)}</div>`).join("")}
+  <button class="btn" data-g="closesheet" id="glok">${T`${exFiltered().length} sonucu göster`}</button><button class="lnk" data-g="lclear">${T("Filtreleri temizle")}</button>`);
 }
 const exRefreshChips=()=>{
   const fb=$("#glfb");if(fb)fb.innerHTML=exFilterBtn();const ok=$("#glok");if(ok)ok.textContent=`${exFiltered().length} sonucu göster`;

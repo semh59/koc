@@ -475,5 +475,8 @@ T.add("en",{
   /* Exercise library screen */
   "Egzersiz ara":"Search exercises",
   "Egzersiz bilgileri genel bilgi amaçlıdır, kişisel antrenman ya da tıbbi tavsiye değildir. Fotoğraflar free-exercise-db (kamu malı) kaynaklıdır.":"Exercise information is general; it is not personal training or medical advice. The photos come from free-exercise-db (public domain).",
-  "Filtre":"Filter",", {0} etkin":", {0} active"
+  "Filtre":"Filter",", {0} etkin":", {0} active",
+  "{0} sonuç":"{0} result|{0} results","başlangıç seviyesi":"beginner level","{0} seviye":"{0} level","İleri":"Advanced",
+  "{0} sonucu göster":"Show {0} results","Filtreleri temizle":"Clear filters",
+  "Eşleşen egzersiz yok. Başka bir ad dene ya da filtreleri temizle.":"No matching exercise. Try another name or clear the filters."
 });
