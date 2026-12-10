@@ -20,16 +20,16 @@ const lateRow=()=>{const n=lateEntries().length;return n?todoRow("clock",T`Gece 
 /* One day's entry list for the Day screen: meal groups, water summary, other entries. */
 function dayLogHtml(lk){
   const items=Log.where(e=>e.day===lk&&e.type!=="steps");
-  const hn=S.settings.hideNums,vtxt=e=>hn?(e.type==="weight"||e.type==="food"&&e.v||e.type==="exercise"?"•••":""):e.type==="weight"?`${dw(e.v)} ${wlab()}`:e.type==="food"?(e.v?e.lo!=null?`~${Math.round(e.v)} kcal<small class="db mut sm">${e.lo}-${e.hi}</small>`:`${Math.round(e.v)} kcal`:""):e.type==="exercise"?`${Math.round(e.v)} dk`:"";
-  const ttx=e=>e.type==="weight"?"Tartı":esc(e.text||(e.type==="food"?"Öğün":"Antrenman"))+(e.kcal&&!hn?` · ~${e.kcal} kcal tahmini`:"");
-  const li=e=>`<li class="row"><span class="t num">${e.time}</span><span class="ic">${Icons.svg(e.type)}</span><button class="tx" data-edit="${e.id}" aria-label="${esc(ttx(e))}, düzenle">${ttx(e)}</button><span class="vl num">${vtxt(e)}</span><button class="del" data-del="${e.id}" aria-label="${esc(ttx(e))}, sil">${Icons.svg("x")}</button></li>`;
+  const hn=S.settings.hideNums,vtxt=e=>hn?(e.type==="weight"||e.type==="food"&&e.v||e.type==="exercise"?"•••":""):e.type==="weight"?`${dw(e.v)} ${wlab()}`:e.type==="food"?(e.v?e.lo!=null?`~${Math.round(e.v)} kcal<small class="db mut sm">${e.lo}-${e.hi}</small>`:`${Math.round(e.v)} kcal`:""):e.type==="exercise"?`${Math.round(e.v)} ${T("dk")}`:"";
+  const ttx=e=>e.type==="weight"?T("Tartı"):esc(e.text||(e.type==="food"?T("Öğün"):T("Antrenman")))+(e.kcal&&!hn?" · "+T`~${e.kcal} kcal tahmini`:"");
+  const li=e=>`<li class="row"><span class="t num">${e.time}</span><span class="ic">${Icons.svg(e.type)}</span><button class="tx" data-edit="${e.id}" aria-label="${esc(ttx(e))}, ${T("düzenle")}">${ttx(e)}</button><span class="vl num">${vtxt(e)}</span><button class="del" data-del="${e.id}" aria-label="${esc(ttx(e))}, ${T("sil")}">${Icons.svg("x")}</button></li>`;
   const dl=LogLib.dayLog(items);
   const waterTxt=dl.waterTotal<1000?`${Math.round(dl.waterTotal)} ml`:`${fmt(dl.waterTotal/1000,1)} L`;
-  const blocks=[...dl.groups.map(g=>`<li class="gh"><b role="heading" aria-level="3">${g.n}</b><span class="num">${hn?"•••":Math.round(g.kcal)+" kcal"}</span><button class="lnk" data-act="cp:${g.k}" aria-label="${g.n} öğününü kopyala">Kopyala</button></li>`+g.items.map(li).join("")),
-    ...dl.water.length?[`<li class="row"><span class="t num">${dl.water[dl.water.length-1].time}</span><span class="ic">${Icons.svg("water")}</span><button class="tx" data-waterall="1">Su: ${hn?"•••":`${waterTxt}, ${dl.water.length} kez`}</button><span class="vl" aria-hidden="true">${Icons.svg("chev")}</span></li>`]:[],
-    ...dl.dr.length?[`<li class="row"><span class="t num">${dl.dr[dl.dr.length-1].time}</span><span class="ic">${Icons.svg("water")}</span><button class="tx" data-waterall="1">Diğer içecekler: ${hn?"•••":`${Math.round(dl.drMl)} ml, ${dl.dr.length} kez${caffeineMg(dl.dr)?`, ~${caffeineMg(dl.dr)} mg kafein`:""}`}</button><span class="vl" aria-hidden="true">${Icons.svg("chev")}</span></li>`]:[],
+  const blocks=[...dl.groups.map(g=>`<li class="gh"><b role="heading" aria-level="3">${T(g.n)}</b><span class="num">${hn?"•••":Math.round(g.kcal)+" kcal"}</span><button class="lnk" data-act="cp:${g.k}" aria-label="${T`${T(g.n)} öğününü kopyala`}">${T("Kopyala")}</button></li>`+g.items.map(li).join("")),
+    ...dl.water.length?[`<li class="row"><span class="t num">${dl.water[dl.water.length-1].time}</span><span class="ic">${Icons.svg("water")}</span><button class="tx" data-waterall="1">${T`Su: ${hn?"•••":waterTxt}, ${dl.water.length} kez`}</button><span class="vl" aria-hidden="true">${Icons.svg("chev")}</span></li>`]:[],
+    ...dl.dr.length?[`<li class="row"><span class="t num">${dl.dr[dl.dr.length-1].time}</span><span class="ic">${Icons.svg("water")}</span><button class="tx" data-waterall="1">${T`Diğer içecekler: ${hn?"•••":T`${Math.round(dl.drMl)} ml, ${dl.dr.length} kez${caffeineMg(dl.dr)?T`, ~${caffeineMg(dl.dr)} mg kafein`:""}`}`}</button><span class="vl" aria-hidden="true">${Icons.svg("chev")}</span></li>`]:[],
     ...dl.rest.sort((a,b)=>b.id-a.id).map(li)];
-  const log=items.length?`<ul class="log">${blocks.join("")}</ul>`:`<p class="mut my-2">${lk===dayKey()?"Bugün henüz kayıt yok. Bir bardak suyla başlayabilirsin.":"Bu güne ait bir şey yok."}</p>`;
+  const log=items.length?`<ul class="log">${blocks.join("")}</ul>`:`<p class="mut my-2">${lk===dayKey()?T("Bugün henüz kayıt yok. Bir bardak suyla başlayabilirsin."):T("Bu güne ait bir şey yok.")}</p>`;
   return {items,log};
 }
 /* Today keeps one line of the day: how many entries and the latest; the list with its edit, delete, copy and template is on the Day screen. */

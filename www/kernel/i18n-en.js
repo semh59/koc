@@ -507,6 +507,12 @@ T.add("en",{
   "Gün başlangıcın {0}:00. O saate kadar \"bugün\" dünün tarihidir; farklı bir gün için tarihi değiştir.":"Your day starts at {0}:00. Until that hour \"today\" is yesterday's date; change the date for a different day.",
   "Bugünkü belirtiler":"Today's symptoms","{0} belirtileri":"symptoms on {0}","{0} belirtilerini sil":"Delete the symptoms on {0}",
   "Yalnız not tutar; yorum ya da tanı değildir.":"It only keeps a note; it is not an interpretation or a diagnosis.",
+  "~{0} kcal tahmini":"~{0} kcal estimated","sil":"delete","{0} öğününü kopyala":"Copy the {0} meal","Kopyala":"Copy",
+  "Su: {0}, {1} kez":"Water: {0}, {1} time|Water: {0}, {1} times",
+  "Diğer içecekler: {0}":"Other drinks: {0}","{0} ml, {1} kez{2}":"{0} ml, {1} time{2}|{0} ml, {1} times{2}",
+  ", ~{0} mg kafein":", ~{0} mg caffeine",
+  "Bugün henüz kayıt yok. Bir bardak suyla başlayabilirsin.":"Nothing logged today yet. You can start with a glass of water.",
+  "Bu güne ait bir şey yok.":"There is nothing for this day.",
 
   /* Day screen */
   "{0} · son 14 gün":"{0} · last 14 days","Tüm geçmiş ve takvim":"All history and calendar",
