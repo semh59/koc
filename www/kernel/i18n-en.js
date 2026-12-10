@@ -445,5 +445,14 @@ T.add("en",{
   "PDF'ten okut ya da elle ekle. Veriler yalnızca bu telefonda kalır. Raporda yazan aralık olduğu gibi gösterilir; uygulama yorum yapmaz. Bu değerleri hekiminle değerlendir.":"Read from a PDF or add by hand. The data stays on this phone only. The range written on the report is shown as it is; the app does not interpret it. Review these values with your doctor.",
   "PDF'ten oku":"Read from a PDF","Fotoğraftan oku":"Read from a photo","Elle ekle":"Add by hand",
   "Henüz tahlil sonucu yok":"No lab result yet","İlk PDF'ini okutarak başla.":"Start by scanning your first PDF.",
-  "Tüm tahlil kayıtlarını sil":"Delete all lab records"
+  "Tüm tahlil kayıtlarını sil":"Delete all lab records",
+
+  /* Blood pressure screen */
+  "Sistolik (büyük)":"Systolic (upper)","Diyastolik (küçük)":"Diastolic (lower)","Sistolik":"Systolic","Diyastolik":"Diastolic",
+  "nabız {0}":"pulse {0}","{0} ölçüm":"{0} reading|{0} readings","Ev ortalaması (son 7 gün)":"Home average (last 7 days)",
+  "{0} ölçüm, {1} gün":"{0} readings, {1} days",
+  "Ortalama için en az 3 gün, tercihen 7 gün sabah ve akşam ölçüm gerekir.":"For an average, measure on at least 3 days, ideally 7, morning and evening.",
+  "Sabah ortalaması":"Morning average","Akşam ortalaması":"Evening average",
+  "Günde 2 kez (sabah ve akşam), her seferinde 2 ölçüm, 3-7 gün ölçersen anlamlı bir ortalama çıkar.":"Measure twice a day (morning and evening), 2 readings each time; over 3-7 days you get a meaningful average.",
+  "Ölçümler (son {0} gün)":"Readings (last {0} days)","Bu değerleri hekiminle değerlendir.":"Review these values with your doctor."
 });

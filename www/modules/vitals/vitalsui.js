@@ -219,16 +219,16 @@ function viewBp(){
   const session=VitalsLib.sessions(S.vitals).filter(s=>s.day>=from&&s.day<=end);
   const pt=(rows,f)=>rows.map(r=>({day:r.day,time:r.time,v:r[f]}));
   const raw=S.vitals.filter(r=>r.k==="t"&&r.day>=from&&r.day<=end);
-  const bpSeries=[{pts:pt(raw,"sys"),color:"var(--ink)",shape:"c",label:"Sistolik (büyük)",short:"Sistolik"},{pts:pt(raw,"dia"),color:"var(--water)",shape:"s",dash:true,below:true,label:"Diyastolik (küçük)",short:"Diyastolik"}];
+  const bpSeries=[{pts:pt(raw,"sys"),color:"var(--ink)",shape:"c",label:T("Sistolik (büyük)"),short:T("Sistolik")},{pts:pt(raw,"dia"),color:"var(--water)",shape:"s",dash:true,below:true,label:T("Diyastolik (küçük)"),short:T("Diyastolik")}];
   const avgTxt=a=>a?`${Math.round(a.sys)}/${Math.round(a.dia)}`:"–";
-  const rows=session.slice().reverse().map(s=>`<div class="prow"><button class="grow pbtn" data-vt="edit:${s.raw.map(x=>x.id)}"><span class="grow"><b class="num">${Math.round(s.sys)}/${Math.round(s.dia)}</b>${s.pulse?`<span class="mut num"> · nabız ${s.pulse}</span>`:""}<small class="db mut num">${fd(s.day)} ${s.time} · ${VitalsLib.sessionName(s.session)}${s.n>1?`, ${s.n} ölçüm`:""}</small>${(d=>d?`<small class="db mut">${d}</small>`:"")(Meds.bpSince(s.day,s.time))}</span></button>${vDel(s.raw.map(x=>x.id))}</div>`);
+  const rows=session.slice().reverse().map(s=>`<div class="prow"><button class="grow pbtn" data-vt="edit:${s.raw.map(x=>x.id)}"><span class="grow"><b class="num">${Math.round(s.sys)}/${Math.round(s.dia)}</b>${s.pulse?`<span class="mut num"> · ${T`nabız ${s.pulse}`}</span>`:""}<small class="db mut num">${fd(s.day)} ${s.time} · ${VitalsLib.sessionName(s.session)}${s.n>1?T`, ${s.n} ölçüm`:""}</small>${(d=>d?`<small class="db mut">${d}</small>`:"")(Meds.bpSince(s.day,s.time))}</span></button>${vDel(s.raw.map(x=>x.id))}</div>`);
   return `${vBtns("addbp")}
-  ${h.all?`<div class="card"><div class="lbl">Ev ortalaması (son 7 gün)</div>
-    <div class="ink sumv num">${avgTxt(h.all)} <small>mmHg</small></div><div class="mut sm">${h.all.n} ölçüm, ${h.days} gün</div>${h.enough?"":`<div class="mut sm">Ortalama için en az 3 gün, tercihen 7 gün sabah ve akşam ölçüm gerekir.</div>`}
-    <div class="mt-2 stats"><div class="stat"><div class="k">Sabah ortalaması</div><div class="v num">${avgTxt(h.morning)}</div></div><div class="stat"><div class="k">Akşam ortalaması</div><div class="v num">${avgTxt(h.evening)}</div></div></div></div>`:emptyCard("heart","Henüz ölçüm yok","Günde 2 kez (sabah ve akşam), her seferinde 2 ölçüm, 3-7 gün ölçersen anlamlı bir ortalama çıkar.")}
+  ${h.all?`<div class="card"><div class="lbl">${T("Ev ortalaması (son 7 gün)")}</div>
+    <div class="ink sumv num">${avgTxt(h.all)} <small>mmHg</small></div><div class="mut sm">${T`${h.all.n} ölçüm, ${h.days} gün`}</div>${h.enough?"":`<div class="mut sm">${T("Ortalama için en az 3 gün, tercihen 7 gün sabah ve akşam ölçüm gerekir.")}</div>`}
+    <div class="mt-2 stats"><div class="stat"><div class="k">${T("Sabah ortalaması")}</div><div class="v num">${avgTxt(h.morning)}</div></div><div class="stat"><div class="k">${T("Akşam ortalaması")}</div><div class="v num">${avgTxt(h.evening)}</div></div></div></div>`:emptyCard("heart",T("Henüz ölçüm yok"),T("Günde 2 kez (sabah ve akşam), her seferinde 2 ölçüm, 3-7 gün ölçersen anlamlı bir ortalama çıkar."))}
   ${vSeg()}<div class="card">${vSvg(bpSeries,from,end,320,220)}${vLegend(bpSeries)}</div>
-  <div class="card"><div class="lbl">Ölçümler (son ${vRange} gün)</div>${vList(rows)}</div>
-  <p class="hint">Bu değerleri hekiminle değerlendir.</p>`;
+  <div class="card"><div class="lbl">${T`Ölçümler (son ${vRange} gün)`}</div>${vList(rows)}</div>
+  <p class="hint">${T("Bu değerleri hekiminle değerlendir.")}</p>`;
 }
 const G_COLOR={fasting:"var(--prim)",before:"var(--prim)",after:"var(--kcal)",bedtime:"var(--water)",random:"var(--mut)"};
 const G_SHAPE={fasting:"c",before:"d",after:"t",bedtime:"s",random:"c"};
