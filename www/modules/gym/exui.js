@@ -26,12 +26,12 @@ const exChips=(arr,cur,act)=>arr.map(x=>`<button class="chip" data-g="${act}:${x
 /* A bare level ("başlangıç") reads ambiguously, so the word for level is added. */
 const exLv=l=>l==="Başlangıç"?"başlangıç seviyesi":l.toLowerCase()+" seviye";
 function viewExlib(){
-  return `<div class="srch"><input class="in" id="glq" type="search" enterkeyhint="search" aria-label="Egzersiz ara" placeholder="Egzersiz ara" autocomplete="off" value="${esc(gLQ)}"><span id="glfb">${exFilterBtn()}</span></div>
+  return `<div class="srch"><input class="in" id="glq" type="search" enterkeyhint="search" aria-label="${T("Egzersiz ara")}" placeholder="${T("Egzersiz ara")}" autocomplete="off" value="${esc(gLQ)}"><span id="glfb">${exFilterBtn()}</span></div>
   <div id="gllist" class="card exlist">${exListHtml()}</div>
-  <p class="hint">Egzersiz bilgileri genel bilgi amaçlıdır, kişisel antrenman ya da tıbbi tavsiye değildir. Fotoğraflar free-exercise-db (kamu malı) kaynaklıdır.</p>`;
+  <p class="hint">${T("Egzersiz bilgileri genel bilgi amaçlıdır, kişisel antrenman ya da tıbbi tavsiye değildir. Fotoğraflar free-exercise-db (kamu malı) kaynaklıdır.")}</p>`;
 }
 const exFilterN=()=>[gLReg,gLCat,gLEq].filter(x=>x!=="Tümü").length;
-const exFilterBtn=()=>{const n=exFilterN();return `<button class="btn ghost" data-g="lfilter" aria-label="Filtre${n?`, ${n} etkin`:""}">Filtre${n?` <span class="badge num">${n}</span>`:""}</button>`};
+const exFilterBtn=()=>{const n=exFilterN();return `<button class="btn ghost" data-g="lfilter" aria-label="${T("Filtre")}${n?T`, ${n} etkin`:""}">${T("Filtre")}${n?` <span class="badge num">${n}</span>`:""}</button>`};
 /* [label, container id, action, options, current value] of the three filter chip groups. */
 const exFilters=()=>[["Bölge","glreg","lreg",["Tümü",...EXREG],gLReg],["Tür","glcat","lcat",["Tümü",...Object.values(EXCAT)],gLCat],["Ekipman","gleq","leq",["Tümü",...GNEWQ],gLEq]];
 function exFilterSheet(){

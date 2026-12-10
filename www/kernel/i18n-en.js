@@ -470,5 +470,10 @@ T.add("en",{
   "{0} · son 14 gün":"{0} · last 14 days","Tüm geçmiş ve takvim":"All history and calendar",
   "Bu güne ait kayıt yok":"No records for this day","Yukarıdan ekleyebilirsin; unuttuğun bir günü de tamamlayabilirsin.":"You can add from above; you can also fill in a day you forgot.",
   "Bu günü başka güne kopyala":"Copy this day to another day","Bu günün yemeklerinden şablon yap":"Make a template from this day's meals",
-  "Diğer kayıtlar":"Other records","Takvime dön":"Back to the calendar"
+  "Diğer kayıtlar":"Other records","Takvime dön":"Back to the calendar",
+
+  /* Exercise library screen */
+  "Egzersiz ara":"Search exercises",
+  "Egzersiz bilgileri genel bilgi amaçlıdır, kişisel antrenman ya da tıbbi tavsiye değildir. Fotoğraflar free-exercise-db (kamu malı) kaynaklıdır.":"Exercise information is general; it is not personal training or medical advice. The photos come from free-exercise-db (public domain).",
+  "Filtre":"Filter",", {0} etkin":", {0} active"
 });
