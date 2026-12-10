@@ -464,5 +464,11 @@ T.add("en",{
 
   /* Cycle screen (empty state) */
   "Döngü takibi kapalı":"Cycle tracking is off","Açarsan dönem günlerini kaydedip tahmini sonraki dönemi görebilirsin.":"When you turn it on, you can record period days and see the estimated next period.",
-  "Döngü takibini aç":"Turn on cycle tracking","Veriler yalnız telefonda durur.":"Data stays on the phone only."
+  "Döngü takibini aç":"Turn on cycle tracking","Veriler yalnız telefonda durur.":"Data stays on the phone only.",
+
+  /* Day screen */
+  "{0} · son 14 gün":"{0} · last 14 days","Tüm geçmiş ve takvim":"All history and calendar",
+  "Bu güne ait kayıt yok":"No records for this day","Yukarıdan ekleyebilirsin; unuttuğun bir günü de tamamlayabilirsin.":"You can add from above; you can also fill in a day you forgot.",
+  "Bu günü başka güne kopyala":"Copy this day to another day","Bu günün yemeklerinden şablon yap":"Make a template from this day's meals",
+  "Diğer kayıtlar":"Other records","Takvime dön":"Back to the calendar"
 });
