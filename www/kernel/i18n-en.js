@@ -389,6 +389,9 @@ T.add("en",{
   "Bu hafta":"This week","{0} <small>antrenman</small>":"{0} <small>workout</small>|{0} <small>workouts</small>","Hacim":"Volume","Set":"Sets",
   "Son antrenman: {0}, {1}":"Last workout: {0}, {1}","Henüz antrenman yok. İlk antrenmanını başlat ya da bir şablon seç.":"No workouts yet. Start your first workout or pick a template.",
   "Antrenmanı başlat":"Start workout","Geçmiş bir güne kaydet":"Log to a past day","Egzersiz yok":"No exercises",
+  /* Past-day START sheet */
+  "Geçmiş bir güne antrenman":"Workout for a past day","Başlat":"Start","Şablon":"Template","Boş antrenman":"Empty workout",
+  "Geçerli bir gün seç, gelecek günler olmaz":"Choose a valid day; future days are not allowed",
   "Son: {0}":"Last: {0}","Yeni":"New","{0} şablonunu önizle":"Preview the {0} template","{0} şablonunu düzenle":"Edit the {0} template","{0} şablonunu sil":"Delete the {0} template",
   "Rekorlar":"Records","tahmini 1TM":"estimated 1RM","Ağırlıklı bir egzersizi tamamlayınca en iyi setin burada görünür.":"Finish a weighted exercise and your best set appears here.",
   "Tüm rekorlar ({0} daha)":"All records ({0} more)","Bu hafta, bölgeye göre set":"This week, sets by region","Bu hafta set yok.":"No sets this week.",

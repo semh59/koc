@@ -161,6 +161,14 @@ const {boot,listJs,read}=require("./html");
   }
   ev("T.use('en');tab='gym';render()");
   ok("Gym shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Past-day START sheet: open through the real gym home button with no active workout, check the future-day validation, then restore all state. */
+  ev(`globalThis.__gdW=S.workouts.slice();globalThis.__gdT=S.templates.slice();globalThis.__gdGid=S.gid;globalThis.__gdTab=tab;
+     T.use('en');tab='gym';render();document.querySelector('[data-g="startday"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("gdday")`))throw new Error("the gym past-day sheet did not open");
+  ok("the gym past-day sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ev(`document.getElementById("gdday").value=keyOff(1);document.querySelector('[data-g="startdaygo"]').click()`);
+  ok("the gym past-day validation is English",ev(`document.getElementById("gdderr").textContent`)==="Choose a valid day; future days are not allowed"&&ev("T.missing()").length===0,ev(`document.getElementById("gdderr").textContent`));
+  ev(`closeSheet();S.workouts=globalThis.__gdW;S.templates=globalThis.__gdT;S.gid=globalThis.__gdGid;tab=globalThis.__gdTab;delete globalThis.__gdW;delete globalThis.__gdT;delete globalThis.__gdGid;delete globalThis.__gdTab;T.use('en')`);
   ev(`globalThis.__gw=S.workouts;globalThis.__ggid=S.gid;globalThis.__grpe=S.settings.rpeOn;
     S.workouts=[{id:1,day:keyOff(-2),t0:Date.now()-2*864e5,t1:Date.now()-2*864e5+3e6,name:"A",tpl:null,ex:[{id:"bench",note:"",sets:[{kg:50,reps:8,done:true},{kg:50,reps:8,done:true},{kg:50,reps:8,done:true}]}]}];
     S.gid=2;S.settings.rpeOn=true;restEnd=0;restTx="";tab='gym';render()`);

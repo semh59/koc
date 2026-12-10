@@ -657,13 +657,13 @@ function gStart(tplId,day=dayKey()){
 }
 const gOpenAsk=(open,y,n)=>`<p>${open} set işaretlenmemiş. Sayılsın mı, yoksa antrenmandan çıkarılsın mı?</p><button class="btn" data-g="${y}">Sayılsın, bitir</button><button class="mt-2 btn ghost" data-g="${n}">İşaretsizleri at, bitir</button><button class="mt-2 btn ghost" data-g="closesheet">Antrenmana dön</button>`;
 function gDaySheet(){
-  openSheet(`<h3>Geçmiş bir güne antrenman</h3><label class="lbl" for="gdday">Gün</label><input class="in" type="date" id="gdday" value="${keyOff(-1)}" max="${dayKey()}">
-  <label class="lbl" for="gdtpl">Şablon</label><select class="in" id="gdtpl"><option value="">Boş antrenman</option>${S.templates.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select>
-  <div class="ferr" id="gdderr" role="alert"></div><button class="btn" data-g="startdaygo">Başlat</button><button class="mt-2 btn ghost" data-g="closesheet">Vazgeç</button>`);
+  openSheet(`<h3>${T("Geçmiş bir güne antrenman")}</h3><label class="lbl" for="gdday">${T("Gün")}</label><input class="in" type="date" id="gdday" value="${keyOff(-1)}" max="${dayKey()}">
+  <label class="lbl" for="gdtpl">${T("Şablon")}</label><select class="in" id="gdtpl"><option value="">${T("Boş antrenman")}</option>${S.templates.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select>
+  <div class="ferr" id="gdderr" role="alert"></div><button class="btn" data-g="startdaygo">${T("Başlat")}</button><button class="mt-2 btn ghost" data-g="closesheet">${T("Vazgeç")}</button>`);
 }
 function gDayGo(){
   const day=$("#gdday").value,t=+$("#gdtpl").value||null;
-  if(!/^\d{4}-\d\d-\d\d$/.test(day)||!dayOk(day)||day>dayKey())return ferr("gdderr","Geçerli bir gün seç, gelecek günler olmaz");
+  if(!/^\d{4}-\d\d-\d\d$/.test(day)||!dayOk(day)||day>dayKey())return ferr("gdderr",T("Geçerli bir gün seç, gelecek günler olmaz"));
   closeSheet();gStart(t,day);
 }
 function gFinish(){
