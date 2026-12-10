@@ -95,6 +95,18 @@ const {boot,listJs,read}=require("./html");
   }
   ev("T.use('en');tab='gym';render()");
   ok("Gym shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ev(`globalThis.__gw=S.workouts;globalThis.__ggid=S.gid;globalThis.__grpe=S.settings.rpeOn;
+    S.workouts=[{id:1,day:keyOff(-2),t0:Date.now()-2*864e5,t1:Date.now()-2*864e5+3e6,name:"A",tpl:null,ex:[{id:"bench",note:"",sets:[{kg:50,reps:8,done:true},{kg:50,reps:8,done:true},{kg:50,reps:8,done:true}]}]}];
+    S.gid=2;S.settings.rpeOn=true;restEnd=0;restTx="";tab='gym';render()`);
+  ev(`document.querySelector('[data-g="start:"]').click()`);
+  if(!ev("!!gActive()")||!ev(`!!document.querySelector('[data-g="finish"]')`))throw new Error("the live workout screen did not open");
+  ev(`gAddEx(gActive(),'bench');gAddEx(gActive(),'plank');save();render()`);
+  ev(`document.querySelector('[data-g="done:0:0"]').click()`);
+  ok("the live workout screen shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ev(`document.querySelector('[data-g="menu:0"]').click()`);
+  ok("the exercise menu of the live workout shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ev(`closeSheet();gClick('cancel')`);
+  ev(`S.workouts=globalThis.__gw;S.gid=globalThis.__ggid;S.settings.rpeOn=globalThis.__grpe;delete globalThis.__gw;delete globalThis.__ggid;delete globalThis.__grpe;gTim=null;restEnd=0;restTx="";tab='gym';save();render()`);
   ev("T.use('en');tab='trend';render()");
   ok("Trend shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("T.use('en');tab='trend';tSec='weight';render();document.querySelector('[data-ms=\"open\"]').click();if(!document.querySelector('#sheet').classList.contains('on'))throw new Error('the measurement sheet did not open')");

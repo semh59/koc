@@ -102,7 +102,7 @@ function gSheetHistSimple(exId,h){
   const ex=gEx(exId);
   openSheet(`<h3>${esc(ex.n)}</h3>${h.length?`<table><thead><tr><th>Tarih</th><th>Setler</th></tr></thead><tbody>${h.slice(0,gExHist).map(x=>`<tr><td>${fd(x.w.day)}</td><td class="num">${x.sets.map(s=>gSetLine(exId,s)).join(" · ")}</td></tr>`).join("")}</tbody></table>${h.length>gExHist?`<button class="lnk" data-g="hmore:${exId}">Daha fazla göster (${h.length-gExHist})</button>`:""}`:`<p class="hint">Bu egzersizle tamamladığın setler burada görünür.</p>`}<button class="btn" data-g="closesheet">Kapat</button>`);
 }
-const exKindSec=(id,sec)=>gKind(id)==="c"?Math.round(sec/60)+" dk":sec+" sn";
+const exKindSec=(id,sec)=>gKind(id)==="c"?T`${Math.round(sec/60)} dk`:T`${sec} sn`;
 
 /* ---- timed-set timer ---- */
 /* Queued so that a quick ✓ followed by Skip cannot run its cancel before the previous schedule and leave the notification armed. */
@@ -113,12 +113,12 @@ const gNotifyCancel=(id=9001)=>gLn(ln=>ln.cancel({notifications:[{id}]}));
 function gTimStop(){if(gTim){gTim=null;gNotifyCancel()}}
 /* A set or exercise moved or was removed: the running set timer follows its own set and stops only when that set is gone. f(ei,si) returns the new position fields, or null to stop. */
 function gTimMap(f){if(gTim){const r=f(gTim.ei,gTim.si);if(r)Object.assign(gTim,r);else gTimStop()}}
-const gTimNotify=(t,name)=>gNotify(t.end,t.phase==="rest"?"Sıradaki tur başlıyor":"⏱ Süre doldu",name);
+const gTimNotify=(t,name)=>gNotify(t.end,t.phase==="rest"?T("Sıradaki tur başlıyor"):T("⏱ Süre doldu"),name);
 function gTimStart(ei,si){
   const w=gActive();if(!w)return;
   const x=w.ex[ei],s=x&&x.sets[si];if(!s)return;
   if(gTim&&gTim.ei===ei&&gTim.si===si&&gTim.phase==="work"){gTimStop();return render()}
-  if(!(s.sec>0))return toast("Önce süreyi yaz");
+  if(!(s.sec>0))return toast(T("Önce süreyi yaz"));
   gTimStop();gRestSet(0);
   gTim={ei,si,end:Date.now()+s.sec*1000,total:s.sec,phase:"work"};
   gTimNotify(gTim,gEx(x.id).n);
@@ -126,12 +126,12 @@ function gTimStart(ei,si){
 }
 function gTimBar(){
   const t=gTim;
-  if(!t)return `<div class="rest tim" id="gtim" hidden><div><span class="mut" id="gtl"></span><b class="num" id="gtv"></b></div><button data-g="tadd:-10">−10</button><button data-g="tadd:10">+10</button><button data-g="tstop">Bitir</button></div>`;
-  return `<div class="rest tim" id="gtim"><div><span class="mut" id="gtl">${exTimLabel()}</span><b class="num" id="gtv">${gClock(t.end-Date.now())}</b></div><button data-g="tadd:-10">−10</button><button data-g="tadd:10">+10</button><button data-g="tstop">${t.phase==="rest"?"Atla":"Bitir"}</button></div>`;
+  if(!t)return `<div class="rest tim" id="gtim" hidden><div><span class="mut" id="gtl"></span><b class="num" id="gtv"></b></div><button data-g="tadd:-10">−10</button><button data-g="tadd:10">+10</button><button data-g="tstop">${T("Bitir")}</button></div>`;
+  return `<div class="rest tim" id="gtim"><div><span class="mut" id="gtl">${exTimLabel()}</span><b class="num" id="gtv">${gClock(t.end-Date.now())}</b></div><button data-g="tadd:-10">−10</button><button data-g="tadd:10">+10</button><button data-g="tstop">${t.phase==="rest"?T("Atla"):T("Bitir")}</button></div>`;
 }
 function exTimLabel(){
   const t=gTim,w=gActive(),x=w&&w.ex[t.ei];
-  return t.phase==="rest"?"Dinlenme":`${x?gEx(x.id).n:""}, ${t.si+1}. set`;
+  return t.phase==="rest"?T("Dinlenme"):T`${x?gEx(x.id).n:""}, ${t.si+1}. set`;
 }
 function gTimDone(skip){
   const w=gActive(),t=gTim;gTim=null;
@@ -146,7 +146,7 @@ function gTimDone(skip){
       gTim={ei:t.ei,si:t.si+1,end:Date.now()+20000,total:20,phase:"rest"};
       gTimNotify(gTim,gEx(x.id).n);
     }else{gNotifyCancel();gRestStart(w,t.ei)}
-    toast(`${gEx(x.id).n}: ${t.si+1}. set tamamlandı`);
+    toast(T`${gEx(x.id).n}: ${t.si+1}. set tamamlandı`);
   }else{
     const nx=x.sets[t.si];
     if(nx&&!nx.done&&nx.sec>0){gTim={ei:t.ei,si:t.si,end:Date.now()+nx.sec*1000,total:nx.sec,phase:"work"};gTimNotify(gTim,gEx(x.id).n)}

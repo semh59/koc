@@ -22,7 +22,7 @@ function ramShift(day,t,kind,k){const d=ramDay(day);return d?RamadanLib.shift(d,
 const ramFastWindow=()=>{const n=ramNow();if(!n)return null;const day=RamadanLib.tr(Date.now()).day;return [RamadanLib.dayAt(day,n.imsak),RamadanLib.dayAt(day,n.iftar)]};
 const ramAge=at=>{const d=Math.floor((Date.now()-at)/864e5);return d<1?"bugün":`${d} gün önce`};
 const ramPerHour=n=>Math.round(S.settings.waterMl/(RamadanLib.nightMin([n.imsak,n.iftar])/60)/10)*10;
-const ramFastNote=()=>ramNow()?.kind==="iftar"?`<p class="hint">Oruçluyken baş dönmesi olursa bırak, hekimine danış.</p>`:"";
+const ramFastNote=()=>ramNow()?.kind==="iftar"?`<p class="hint">${T("Oruçluyken baş dönmesi olursa bırak, hekimine danış.")}</p>`:"";
 function ramWaterNote(){
   const n=ramNow();if(!n)return "";
   const t=[n.kind==="iftar"?"Oruç saatinde su içilmiyor.":"",S.settings.ramWater?`Su planın iftar ile sahur arası: saatte yaklaşık ${ramPerHour(n)} ml; su hatırlatmaları da akşama alındı.`:""].filter(Boolean);

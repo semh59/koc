@@ -44,7 +44,7 @@ const gDone=w=>w.t1!=null;
 const GREST_BIG=new Set(["squat","lunge","legpress","hinge","bench","incline","ohp","row","seatedrow","pullup","pulldown","dips"]);
 const gRestDef=id=>{const e=gEx(id),k=gKind(id);return k==="c"?0:"ti".includes(k)?30:!e.tp?REST_SEC:GREST_BIG.has(e.tp)?150:75};
 const gRestSec=id=>{const c=S.exCfg[id];return c&&c.rest!=null?c.rest:gRestDef(id)};
-const gRestTx=s=>s?gClock(s*1000):"kapalı";
+const gRestTx=s=>s?gClock(s*1000):T("kapalı");
 function gCfg(id,patch){
   const c=Object.assign({},S.exCfg[id],patch);for(const k in c)if(c[k]==null)delete c[k];
   if(Object.keys(c).length)S.exCfg[id]=c;else delete S.exCfg[id];
@@ -56,7 +56,7 @@ const gRestGo=(w,ei)=>{if(gSsLast(w,ei))gRestStart(w,ei)};
 /* What the rest notification names: the first exercise with a set left, counted from this one (a superset round goes back to its first exercise), or the end. */
 function gNextTx(w,ei){
   const g=gGrp(w,ei),a=g?g.a:ei,x=[...w.ex.slice(a),...w.ex.slice(0,a)].find(e=>e.sets.some(s=>!s.done));
-  return x?`Sıradaki: ${gEx(x.id).n}`:"Tüm setler tamam, antrenmanı bitirebilirsin";
+  return x?T`Sıradaki: ${gEx(x.id).n}`:T("Tüm setler tamam, antrenmanı bitirebilirsin");
 }
 /* A set or exercise was deleted or moved while the counter runs: the notification names the exercise that is next now, and ends with the last set. */
 const gRestRefresh=w=>{if(restEnd)gRestSet(gNext(w)?restEnd:0,gNextTx(w,0))};
@@ -64,7 +64,7 @@ const gRestRefresh=w=>{if(restEnd)gRestSet(gNext(w)?restEnd:0,gNextTx(w,0))};
 function gRestSet(end,tx){
   restEnd=end>Date.now()?end:0;
   if(tx!=null)restTx=tx;
-  if(restEnd)gNotify(restEnd,"⏱ Dinlenme bitti",restTx||"Sıradaki sete geç",9002);else{restTx="";gNotifyCancel(9002)}
+  if(restEnd)gNotify(restEnd,T("⏱ Dinlenme bitti"),restTx||T("Sıradaki sete geç"),9002);else{restTx="";gNotifyCancel(9002)}
   const w=gActive(),r=restEnd?{end:restEnd,tx:restTx}:null;
   if(w&&(w.rest?.end!==r?.end||w.rest?.tx!==r?.tx)){if(r)w.rest=r;else delete w.rest;save()}
 }
@@ -93,7 +93,7 @@ function gField(f,raw,s,id){
   return v>=1&&v<=REPS_MAX?{v}:{err:"Tekrar 1 ile 200 arasında olmalı"};
 }
 /* One done set as text: "60 × 8", "8 tekrar" (no weight), "45 sn" / "20 dk" (timed). */
-const gSetLine=(id,s)=>gTimed(id)?exKindSec(id,s.sec):s.kg?`${gW(s.kg)} × ${s.reps}`:`${s.reps} tekrar`;
+const gSetLine=(id,s)=>gTimed(id)?exKindSec(id,s.sec):s.kg?`${gW(s.kg)} × ${s.reps}`:T`${s.reps} tekrar`;
 const gSetsLine=x=>gDoneSets(x).map(s=>gSetLine(x.id,s)).join(", ");
 
 /* ---- validation (load and restore) ---- */
@@ -275,7 +275,7 @@ const gDur=w=>Math.min(WORKOUT_MIN_MAX,Math.max(1,Math.round(((w.t1||Date.now())
 /* Undo of a deletion must not add sets to a workout that was finished or discarded in the meantime. */
 const gStillLive=w=>{if(w.t1==null&&S.workouts.includes(w))return true;toast("Antrenman bitti, silinen geri konulamadı");return false};
 const gAged=w=>Date.now()-w.t0>WORKOUT_MIN_MAX*6e4;
-const gStat=w=>`${gAged(w)?fd(w.day)+" günü":gClock(Date.now()-w.t0)+" süre"}, ${fint(Units.w(gWorkVol(w)))} ${Units.wu()} hacim`;
+const gStat=w=>gAged(w)?T`${fd(w.day)} günü, ${fint(Units.w(gWorkVol(w)))} ${Units.wu()} hacim`:T`${gClock(Date.now()-w.t0)} süre, ${fint(Units.w(gWorkVol(w)))} ${Units.wu()} hacim`;
 const gClock=ms=>{const s=Math.max(0,Math.floor(ms/1000));return `${pad(Math.floor(s/60))}:${pad(s%60)}`};
 
 /* ---- screens ---- */
@@ -351,20 +351,24 @@ function gTplPreview(id){
 /* ✓ with an empty kg or reps: offer the previous session's value, otherwise warn clearly; never write a silent 0. */
 function gEmptySet(w,ei,si,kgIn,repsIn,kind){
   const x=w.ex[ei],ps=gPrevSet(w,x,si);
-  const need=[!repsIn&&"tekrar",!kgIn&&kind==="w"&&"kg"].filter(Boolean);
+  const noReps=!repsIn,noKg=!kgIn&&kind==="w",need=[noReps&&T("tekrar"),noKg&&Units.wu()].filter(Boolean);
   if(!need.length)return false;
-  if(!ps||(need.includes("tekrar")&&!ps.reps)||(need.includes("kg")&&ps.kg==null)){toast(need.includes("tekrar")?"Önce tekrar sayısını yaz":"Ağırlığı yaz, ağırlıksızsa 0 yaz");return true}
-  openSheet(`<h3>Set boş</h3><p>${need.join(" ve ")} girilmedi. Önceki seansta bu set: <b class="num">${ps.kg?gW(ps.kg)+" "+Units.wu()+" × ":""}${ps.reps} tekrar</b>.</p><button class="btn" data-g="fillok:${ei}:${si}">Bu değerle tamamla</button><button class="mt-2 btn ghost" data-g="closesheet">Kendim yazayım</button>`);
+  if(!ps||(noReps&&!ps.reps)||(noKg&&ps.kg==null)){toast(noReps?T("Önce tekrar sayısını yaz"):T("Ağırlığı yaz, ağırlıksızsa 0 yaz"));return true}
+  const pv=`<b class="num">${ps.kg?gW(ps.kg)+" "+Units.wu()+" × ":""}${ps.reps} ${T("tekrar")}</b>`;
+  openSheet(`<h3>${T("Set boş")}</h3><p>${T`${need.join(" "+T("ve")+" ")} girilmedi. Önceki seansta bu set: ${pv}.`}</p><button class="btn" data-g="fillok:${ei}:${si}">${T("Bu değerle tamamla")}</button><button class="mt-2 btn ghost" data-g="closesheet">${T("Kendim yazayım")}</button>`);
   return true;
 }
 /* Panel: ± for kg and reps (step = the exercise's inc) and one-tap fill from the same set of the previous session. */
 function gStepPanel(w,ei,si,prev){
-  const x=w.ex[ei],s=x.sets[si],st=(f,l,v)=>`<div class="stp"><button data-g="${f}m:${ei}:${si}" aria-label="${l} azalt">−</button><span class="num" aria-label="${l}">${v}</span><button data-g="${f}p:${ei}:${si}" aria-label="${l} artır">+</button></div>`;
+  const x=w.ex[ei],s=x.sets[si],st=(f,l,v)=>`<div class="stp"><button data-g="${f}m:${ei}:${si}" aria-label="${T`${l} azalt`}">−</button><span class="num" aria-label="${l}">${v}</span><button data-g="${f}p:${ei}:${si}" aria-label="${T`${l} artır`}">+</button></div>`;
   const ps=gPrevSet(w,x,si,prev);
   const same=ps&&(ps.kg||0)!==(s.kg||0)||ps&&ps.reps!==s.reps;
-  return `<div class="sx">${st("kg","Ağırlık",s.kg==null?"–":gW(s.kg))}${st("rp","Tekrar",s.reps==null?"–":s.reps)}
-  ${same?`<button class="lnk sxs" data-g="same:${ei}:${si}">Önceki seansla aynı: ${ps.kg?gW(ps.kg)+" × ":""}${ps.reps}</button>`:""}</div>`;
+  const pv=ps&&(ps.kg?gW(ps.kg)+" × ":"")+ps.reps;
+  return `<div class="sx">${st("kg",T("ağırlık"),s.kg==null?"–":gW(s.kg))}${st("rp",T("tekrar"),s.reps==null?"–":s.reps)}
+  ${same?`<button class="lnk sxs" data-g="same:${ei}:${si}">${T`Önceki seansla aynı: ${pv}`}</button>`:""}</div>`;
 }
+/* The suggestion's reason is a ready sentence from Algo; the one carrying a number is filled back into its template. */
+const gTxWhy=s=>{const m=/^Uzun ara verdin \((\d+) gün\), ilk setlerde %10 hafif başla$/.exec(s);return m?T`Uzun ara verdin (${+m[1]} gün), ilk setlerde %10 hafif başla`:T(s)};
 function gLive(w){
   gRestLoad();
   const nx=gNext(w);
@@ -373,28 +377,28 @@ function gLive(w){
     const kind=gKind(x.id),tm=gTimed(x.id),unit=kind==="c"?60:1,rpe=S.settings.rpeOn&&!tm;
     let wi=0;
     const g=gGrp(w,ei),rows=x.sets.map((s,si)=>{
-      const ps=!s.w&&prev&&prev.sets[wi++],p=s.w?"ısınma":!ps?"–":tm?`${kind==="c"?Math.round(ps.sec/60)+" dk":ps.sec+" sn"}`:`${ps.kg?gW(ps.kg)+" × ":""}${ps.reps}`;
-      const tick=`<button class="ok${s.done?" on":""}" data-g="done:${ei}:${si}" aria-label="${si+1}. set ${s.done?"geri al":"tamamlandı"}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`;
+      const ps=!s.w&&prev&&prev.sets[wi++],p=s.w?T("ısınma"):!ps?"–":tm?`${kind==="c"?T`${Math.round(ps.sec/60)} dk`:T`${ps.sec} sn`}`:`${ps.kg?gW(ps.kg)+" × ":""}${ps.reps}`;
+      const tick=`<button class="ok${s.done?" on":""}" data-g="done:${ei}:${si}" aria-label="${T`${si+1}. set ${s.done?T("geri al"):T("tamamlandı")}`}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`;
       const on=nx&&nx.ei===ei&&nx.si===si;
-      if(tm)return `<div class="srow${s.done?" dn":""}${on?" nx":""}"><button class="sn tb" data-g="stype:${ei}:${si}" aria-label="${si+1}. set seçenekleri">${si+1}</button><span class="sp num">${p}</span>
-      <input class="sin num" inputmode="numeric" aria-label="${si+1}. set ${kind==="c"?"dakika":"saniye"}" data-gi="sec:${ei}:${si}" value="${gShow("sec",s,x.id)}" placeholder="${kind==="c"?"dk":"sn"}">
-      <button class="sin tgo" data-g="tstart:${ei}:${si}" aria-label="${si+1}. set zamanlayıcıyı başlat">${Icons.svg(gTim&&gTim.ei===ei&&gTim.si===si?"pause":"play")}</button>${tick}</div>`;
-      return `<div class="srow${rpe?" r":""}${s.done?" dn":""}${on?" nx":""}"><button class="sn tb" data-g="stype:${ei}:${si}" aria-label="${si+1}. set türü: ${gSetTx(s)}">${si+1}${s.t?`<b class="tbd">${s.t.toUpperCase()}</b>`:""}</button><span class="sp num">${rpe&&!s.w?"Önceki: "+p:p}</span>
-      <input class="sin num" inputmode="decimal" aria-label="${si+1}. set ağırlık (${Units.wu()})" data-gi="kg:${ei}:${si}" value="${gShow("kg",s,x.id)}" placeholder="${kind==="b"?"ek "+Units.wu():Units.wu()}">
-      <input class="sin num" inputmode="numeric" aria-label="${si+1}. set tekrar" data-gi="reps:${ei}:${si}" value="${gShow("reps",s,x.id)}" placeholder="tekrar">${rpe?`<input class="sin num" inputmode="decimal" aria-label="${si+1}. set zorluk (RPE)" data-gi="rpe:${ei}:${si}" value="${gShow("rpe",s,x.id)}" placeholder="RPE">`:""}${tick}</div>${on?gStepPanel(w,ei,si,prev):""}`;
+      if(tm)return `<div class="srow${s.done?" dn":""}${on?" nx":""}"><button class="sn tb" data-g="stype:${ei}:${si}" aria-label="${T`${si+1}. set seçenekleri`}">${si+1}</button><span class="sp num">${p}</span>
+      <input class="sin num" inputmode="numeric" aria-label="${T`${si+1}. set ${kind==="c"?T("dakika"):T("saniye")}`}" data-gi="sec:${ei}:${si}" value="${gShow("sec",s,x.id)}" placeholder="${kind==="c"?T("dk"):T("sn")}">
+      <button class="sin tgo" data-g="tstart:${ei}:${si}" aria-label="${T`${si+1}. set zamanlayıcıyı başlat`}">${Icons.svg(gTim&&gTim.ei===ei&&gTim.si===si?"pause":"play")}</button>${tick}</div>`;
+      return `<div class="srow${rpe?" r":""}${s.done?" dn":""}${on?" nx":""}"><button class="sn tb" data-g="stype:${ei}:${si}" aria-label="${T`${si+1}. set türü: ${gSetTx(s)}`}">${si+1}${s.t?`<b class="tbd">${s.t.toUpperCase()}</b>`:""}</button><span class="sp num">${rpe&&!s.w?T`Önceki: ${p}`:p}</span>
+      <input class="sin num" inputmode="decimal" aria-label="${T`${si+1}. set ağırlık (${Units.wu()})`}" data-gi="kg:${ei}:${si}" value="${gShow("kg",s,x.id)}" placeholder="${kind==="b"?T`ek ${Units.wu()}`:Units.wu()}">
+      <input class="sin num" inputmode="numeric" aria-label="${T`${si+1}. set tekrar`}" data-gi="reps:${ei}:${si}" value="${gShow("reps",s,x.id)}" placeholder="${T("tekrar")}">${rpe?`<input class="sin num" inputmode="decimal" aria-label="${T`${si+1}. set zorluk (RPE)`}" data-gi="rpe:${ei}:${si}" value="${gShow("rpe",s,x.id)}" placeholder="RPE">`:""}${tick}</div>${on?gStepPanel(w,ei,si,prev):""}`;
     }).join("");
-    return `<div class="card ex${g?" ssg":""}"><div class="exh"><button class="exn" data-g="hist:${x.id}"><b>${esc(ex.n)}</b><span class="mut">${ex.r||ex.g}${g?` · Süperset ${g.i}/${g.n}`:""}</span></button><button class="del" data-g="exinfo:${x.id}" aria-label="Egzersiz bilgisi">ⓘ</button><button class="del" data-g="menu:${ei}" aria-label="Egzersiz menüsü">⋮</button></div>
-    ${sug?`<div class="sug">Öneri: ${gW(sug.kg)||0} ${Units.wu()} × ${sug.reps}. ${sug.why}.${sug.note?` <span class="mut">${sug.note}</span>`:""}</div>`:""}${x.note?`<div class="note">${esc(x.note)}</div>`:""}
-    <div class="shead${rpe?" r":""}"><span>Set</span><span>Önceki</span>${tm?`<span>${kind==="c"?"Dakika":"Süre (sn)"}</span><span>Süre</span>`:`<span>${kind==="b"?"Ek "+Units.wu():Units.wu()}</span><span>Tekrar</span>${rpe?"<span>RPE</span>":""}`}<span></span></div>${rows}
-    <button class="lnk" data-g="addset:${ei}">Set ekle</button></div>`;
+    return `<div class="card ex${g?" ssg":""}"><div class="exh"><button class="exn" data-g="hist:${x.id}"><b>${esc(ex.n)}</b><span class="mut">${T(ex.r||ex.g)}${g?` · ${T`Süperset ${g.i}/${g.n}`}`:""}</span></button><button class="del" data-g="exinfo:${x.id}" aria-label="${T("Egzersiz bilgisi")}">ⓘ</button><button class="del" data-g="menu:${ei}" aria-label="${T("Egzersiz menüsü")}">⋮</button></div>
+    ${sug?`<div class="sug">${T`Öneri: ${gW(sug.kg)||0} ${Units.wu()} × ${sug.reps}. ${gTxWhy(sug.why)}.`}${sug.note?` <span class="mut">${T(sug.note)}</span>`:""}</div>`:""}${x.note?`<div class="note">${esc(x.note)}</div>`:""}
+    <div class="shead${rpe?" r":""}"><span>${T("Set")}</span><span>${T("Önceki")}</span>${tm?`<span>${kind==="c"?T("Dakika"):T("Süre (sn)")}</span><span>${T("Süre")}</span>`:`<span>${kind==="b"?T`ek ${Units.wu()}`:Units.wu()}</span><span>${T("Tekrar")}</span>${rpe?"<span>RPE</span>":""}`}<span></span></div>${rows}
+    <button class="lnk" data-g="addset:${ei}">${T("Set ekle")}</button></div>`;
   }).join("");
-  return `<div class="livetop"><div class="livebar"><button class="chip" data-g="cancel" aria-label="Antrenmanı sil, kaydetmeden vazgeç">${Icons.svg("trash")} Antrenmanı sil</button><div><b>${esc(w.name)}</b><div class="mut num" id="gstat">${gStat(w)}</div></div><button class="btn fin" data-g="finish">Bitir</button></div>
+  return `<div class="livetop"><div class="livebar"><button class="chip" data-g="cancel" aria-label="${T("Antrenmanı sil, kaydetmeden vazgeç")}">${Icons.svg("trash")} ${T("Antrenmanı sil")}</button><div><b>${esc(w.name)}</b><div class="mut num" id="gstat">${gStat(w)}</div></div><button class="btn fin" data-g="finish">${T("Bitir")}</button></div>
   ${gTimBar()}</div>
-  <div class="rest" id="grest" role="timer" aria-label="Dinlenme"${restEnd>Date.now()?"":" hidden"}><div><span class="mut sm">Dinlenme</span><b class="num" id="gr">${restEnd>Date.now()?gClock(restEnd-Date.now()):""}</b></div><button data-g="rest:-15" aria-label="15 saniye azalt">−15</button><button data-g="rest:15" aria-label="15 saniye ekle">+15</button><button class="rsk" data-g="rest:0">Atla</button></div>
+  <div class="rest" id="grest" role="timer" aria-label="${T("Dinlenme")}"${restEnd>Date.now()?"":" hidden"}><div><span class="mut sm">${T("Dinlenme")}</span><b class="num" id="gr">${restEnd>Date.now()?gClock(restEnd-Date.now()):""}</b></div><button data-g="rest:-15" aria-label="${T("15 saniye azalt")}">−15</button><button data-g="rest:15" aria-label="${T("15 saniye ekle")}">+15</button><button class="rsk" data-g="rest:0">${T("Atla")}</button></div>
   ${Habits.fastNote()}
-  ${cards||`<p class="hint">Aşağıdan egzersiz ekleyerek başla.</p>`}
-  <button class="btn ghost" data-g="pick">Egzersiz ekle</button>
-  <p class="hint">${gPainNote}</p>`;
+  ${cards||`<p class="hint">${T("Aşağıdan egzersiz ekleyerek başla.")}</p>`}
+  <button class="btn ghost" data-g="pick">${T("Egzersiz ekle")}</button>
+  <p class="hint">${T(gPainNote)}</p>`;
 }
 /* Native window flag (DeviceHelp.keepAwake): the Android WebView support of navigator.wakeLock is only inferred from Chrome documentation. */
 let gAwakeOn=false;
@@ -448,21 +452,21 @@ function gNewHtml(){
 function gMenu(ei){
   const w=gActive(),x=w.ex[ei];
   openSheet(`<h3>${esc(gEx(x.id).n)}</h3><div class="plist">
-   <button class="prow" data-g="note:${ei}"><span><b>Egzersiz notu</b><span class="mut sm">Örn. bar yüksekliği, ağrı</span></span></button>
-   ${gKind(x.id)==="w"?`<button class="prow" data-g="plate:${ei}"><span><b>Plaka ve ısınma</b><span class="mut sm">Bar başına plaka, ısınma setleri</span></span></button>`:""}
-   ${gKind(x.id)==="w"?`<button class="prow" data-g="rng:${ei}"><span><b>Tekrar aralığı</b><span class="mut sm">${(c=>c.lo+"-"+c.hi)(Object.assign({lo:8,hi:12},S.exCfg[x.id]))}, öneri bu aralığa göre</span></span></button>`:""}
-   <button class="prow" data-g="flag:${ei}"><span><b>${gFlagged(x.id)?"Rahatsızlık işaretini kaldır":"Bu egzersiz rahatsız etti"}</b><span class="mut sm">${gFlagged(x.id)?"İşaret 14 gün sonra kendiliğinden kalkar":"14 gün ağırlık artırma önerisi kapanır"}</span></span></button>
-   ${gFlagged(x.id)?`<button class="prow" data-g="alt:${ei}"><span><b>Benzer egzersizler</b><span class="mut sm">Aynı bölge ve ekipman</span></span></button>`:""}
-   <button class="prow" data-g="rst:${ei}"><span><b>Dinlenme süresi</b><span class="mut sm">${gRestTx(gRestSec(x.id))}, set ✓ sonrası sayaç ve bildirim</span></span></button>
-   ${ei>0?(x.ss&&w.ex[ei-1].ss===x.ss?`<button class="prow" data-g="ssu:${ei}"><span><b>Süpersetten çıkar</b></span></button>`:`<button class="prow" data-g="ssl:${ei}"><span><b>Önceki egzersizle süperset yap</b><span class="mut sm">${esc(gEx(w.ex[ei-1].id).n)} ile arka arkaya, dinlenme grubun sonunda</span></span></button>`):""}
-   <button class="prow" data-g="mv:${ei}:-1"><span><b>Yukarı taşı</b></span></button>
-   <button class="prow" data-g="mv:${ei}:1"><span><b>Aşağı taşı</b></span></button>
-   <button class="prow dng" data-g="rmex:${ei}"><span><b>Egzersizi sil</b><span class="mut sm">${x.sets.length} set silinir</span></span></button></div>
-   <button class="btn ghost" data-g="closesheet">Kapat</button>`);
+   <button class="prow" data-g="note:${ei}"><span><b>${T("Egzersiz notu")}</b><span class="mut sm">${T("Örn. bar yüksekliği, ağrı")}</span></span></button>
+   ${gKind(x.id)==="w"?`<button class="prow" data-g="plate:${ei}"><span><b>${T("Plaka ve ısınma")}</b><span class="mut sm">${T("Bar başına plaka, ısınma setleri")}</span></span></button>`:""}
+   ${gKind(x.id)==="w"?`<button class="prow" data-g="rng:${ei}"><span><b>${T("Tekrar aralığı")}</b><span class="mut sm">${T`${(c=>c.lo+"-"+c.hi)(Object.assign({lo:8,hi:12},S.exCfg[x.id]))}, öneri bu aralığa göre`}</span></span></button>`:""}
+   <button class="prow" data-g="flag:${ei}"><span><b>${gFlagged(x.id)?T("Rahatsızlık işaretini kaldır"):T("Bu egzersiz rahatsız etti")}</b><span class="mut sm">${gFlagged(x.id)?T("İşaret 14 gün sonra kendiliğinden kalkar"):T("14 gün ağırlık artırma önerisi kapanır")}</span></span></button>
+   ${gFlagged(x.id)?`<button class="prow" data-g="alt:${ei}"><span><b>${T("Benzer egzersizler")}</b><span class="mut sm">${T("Aynı bölge ve ekipman")}</span></span></button>`:""}
+   <button class="prow" data-g="rst:${ei}"><span><b>${T("Dinlenme süresi")}</b><span class="mut sm">${T`${gRestTx(gRestSec(x.id))}, set ✓ sonrası sayaç ve bildirim`}</span></span></button>
+   ${ei>0?(x.ss&&w.ex[ei-1].ss===x.ss?`<button class="prow" data-g="ssu:${ei}"><span><b>${T("Süpersetten çıkar")}</b></span></button>`:`<button class="prow" data-g="ssl:${ei}"><span><b>${T("Önceki egzersizle süperset yap")}</b><span class="mut sm">${T`${esc(gEx(w.ex[ei-1].id).n)} ile arka arkaya, dinlenme grubun sonunda`}</span></span></button>`):""}
+   <button class="prow" data-g="mv:${ei}:-1"><span><b>${T("Yukarı taşı")}</b></span></button>
+   <button class="prow" data-g="mv:${ei}:1"><span><b>${T("Aşağı taşı")}</b></span></button>
+   <button class="prow dng" data-g="rmex:${ei}"><span><b>${T("Egzersizi sil")}</b><span class="mut sm">${T`${x.sets.length} set silinir`}</span></span></button></div>
+   <button class="btn ghost" data-g="closesheet">${T("Kapat")}</button>`);
 }
 function gSheetNote(ei){
   const x=gActive().ex[ei];
-  openSheet(`<h3>Egzersiz notu</h3><textarea class="in" id="gnote" maxlength="300" autofocus>${esc(x.note)}</textarea><button class="btn" data-g="savenote:${ei}">Kaydet</button><button class="mt-2 btn ghost" data-g="closesheet">Vazgeç</button>`);
+  openSheet(`<h3>${T("Egzersiz notu")}</h3><textarea class="in" id="gnote" maxlength="300" autofocus>${esc(x.note)}</textarea><button class="btn" data-g="savenote:${ei}">${T("Kaydet")}</button><button class="mt-2 btn ghost" data-g="closesheet">${T("Vazgeç")}</button>`);
 }
 function gSheetHist(exId){
   const ex=gEx(exId),h=gHistory(exId);
@@ -647,7 +651,7 @@ function gTeSave(){
 function gStart(tplId,day=dayKey()){
   if(gActive()){tab="gym";return render()}
   const t=tplId?S.templates.find(x=>x.id===tplId):null;
-  const w={id:S.gid++,day,t0:day===dayKey()?Date.now():new Date(day+"T12:00:00").getTime(),t1:null,name:t?t.name:"Antrenman",tpl:t?t.id:null,ex:[]};
+  const w={id:S.gid++,day,t0:day===dayKey()?Date.now():new Date(day+"T12:00:00").getTime(),t1:null,name:t?t.name:T("Antrenman"),tpl:t?t.id:null,ex:[]};
   if(t)for(const i of t.ex)gAddEx(w,i,t.tg&&t.tg[i]);
   S.workouts.push(w);save();tab="gym";render();
 }
