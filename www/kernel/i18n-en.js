@@ -602,6 +602,9 @@ T.add("en",{
   "Gün başlangıcın {0}:00. O saate kadar \"bugün\" dünün tarihidir; farklı bir gün için tarihi değiştir.":"Your day starts at {0}:00. Until that hour \"today\" is yesterday's date; change the date for a different day.",
   "Bugünkü belirtiler":"Today's symptoms","{0} belirtileri":"symptoms on {0}","{0} belirtilerini sil":"Delete the symptoms on {0}",
   "Yalnız not tutar; yorum ya da tanı değildir.":"It only keeps a note; it is not an interpretation or a diagnosis.",
+  /* Cycle period add/edit sheet (flow and symptom labels are data values, translated only for display) */
+  "Dönemi düzenle":"Edit period","Bitiş (isteğe bağlı)":"End (optional)","Akış (isteğe bağlı)":"Flow (optional)","Belirtiler (isteğe bağlı)":"Symptoms (optional)",
+  "Hafif":"Light","Yoğun":"Heavy","Kramp":"Cramp","Baş ağrısı":"Headache",
   "~{0} kcal tahmini":"~{0} kcal estimated","sil":"delete","{0} öğününü kopyala":"Copy the {0} meal","Kopyala":"Copy",
   "Su: {0}, {1} kez":"Water: {0}, {1} time|Water: {0}, {1} times",
   "Diğer içecekler: {0}":"Other drinks: {0}","{0} ml, {1} kez{2}":"{0} ml, {1} time{2}|{0} ml, {1} times{2}",

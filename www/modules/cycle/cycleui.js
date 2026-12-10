@@ -90,17 +90,17 @@ function viewCycle(){
 }
 
 /* ---- Adding a record ---- */
-const cycChips=(attr,list,on)=>`<div class="chips">${list.map(([v,l])=>`<button class="chip" data-${attr}="${v}" aria-pressed="${on.includes(v)}">${l}</button>`).join("")}</div>`;
+const cycChips=(attr,list,on)=>`<div class="chips">${list.map(([v,l])=>`<button class="chip" data-${attr}="${v}" aria-pressed="${on.includes(v)}">${T(l)}</button>`).join("")}</div>`;
 /* `r` is the record being edited; without it a new period starts today. */
 function sheetCycle(r){
   const t=dayKey();cycEditId=r?r.id:0;cycFlow=r?.flow||"";cycSym=r?.sym?[...r.sym]:[];
-  openSheet(`<h3>${r?"Dönemi düzenle":"Dönem ekle"}</h3>
-  <label class="lbl" for="cys">Başlangıç</label><input class="in" type="date" id="cys" max="${t}" value="${r?r.s:t}">${cycDsNote()}
-  <label class="lbl" for="cye">Bitiş (isteğe bağlı)</label><input class="in" type="date" id="cye" max="${r?.s&&CycleLib.addDays(r.s,CycleLib.MAXLEN-1)<t?CycleLib.addDays(r.s,CycleLib.MAXLEN-1):t}" value="${r?.e||""}">
-  <div class="lbl">Akış (isteğe bağlı)</div>${cycChips("cyf",CycleLib.FLOW,[cycFlow])}
-  <div class="lbl">Belirtiler (isteğe bağlı)</div>${cycChips("cyb",CycleLib.SYM,cycSym)}
-  <label class="lbl" for="cynot">Not (isteğe bağlı)</label><input class="in" id="cynot" maxlength="${CycleLib.NOTE_MAX}" value="${esc(r?.note||"")}" autocomplete="off">
-  <div class="ferr" id="cywarn" role="alert"></div><button class="btn" data-cy="save">Kaydet</button>`);
+  openSheet(`<h3>${T(r?"Dönemi düzenle":"Dönem ekle")}</h3>
+  <label class="lbl" for="cys">${T("Başlangıç")}</label><input class="in" type="date" id="cys" max="${t}" value="${r?r.s:t}">${cycDsNote()}
+  <label class="lbl" for="cye">${T("Bitiş (isteğe bağlı)")}</label><input class="in" type="date" id="cye" max="${r?.s&&CycleLib.addDays(r.s,CycleLib.MAXLEN-1)<t?CycleLib.addDays(r.s,CycleLib.MAXLEN-1):t}" value="${r?.e||""}">
+  <div class="lbl">${T("Akış (isteğe bağlı)")}</div>${cycChips("cyf",CycleLib.FLOW,[cycFlow])}
+  <div class="lbl">${T("Belirtiler (isteğe bağlı)")}</div>${cycChips("cyb",CycleLib.SYM,cycSym)}
+  <label class="lbl" for="cynot">${T("Not (isteğe bağlı)")}</label><input class="in" id="cynot" maxlength="${CycleLib.NOTE_MAX}" value="${esc(r?.note||"")}" autocomplete="off">
+  <div class="ferr" id="cywarn" role="alert"></div><button class="btn" data-cy="save">${T("Kaydet")}</button>`);
 }
 /* Stores a new list; on a failed save the old list stays and the user is told. */
 function cycPut(next,msg,del){
