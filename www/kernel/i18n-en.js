@@ -415,5 +415,15 @@ T.add("en",{
   "✓ hepsi alındı · – işaretlenmedi · ! bekliyor · • bazıları atlandı":"✓ all taken · – not marked · ! pending · • some skipped",
   "İlaçlarım":"My medications","Henüz ilaç eklenmemiş":"No medication added yet",
   "İlk ilacını ekle; zamanı gelince hatırlatırım.":"Add your first medication; I remind you when it is due.",
-  "Uygulama doz önermez, ilaç etkileşimlerini denetlemez, tıbbi yorum yapmaz. Kayıt yalnızca senin hatırlatıcın ve günlüğündür. İlaçlarını doktorunun ve eczacının söylediği gibi kullan.":"The app does not suggest doses, check drug interactions or make medical interpretations. The record is only your reminder and diary. Take your medications as your doctor and pharmacist say."
+  "Uygulama doz önermez, ilaç etkileşimlerini denetlemez, tıbbi yorum yapmaz. Kayıt yalnızca senin hatırlatıcın ve günlüğündür. İlaçlarını doktorunun ve eczacının söylediği gibi kullan.":"The app does not suggest doses, check drug interactions or make medical interpretations. The record is only your reminder and diary. Take your medications as your doctor and pharmacist say.",
+
+  /* Steps screen (the empty state and its cards) */
+  "Grafik aralığı":"Chart range","7 gün":"7 days","14 gün":"14 days","30 gün":"30 days","Bu ay":"This month",
+  "{0} adım":"{0} steps","kayıt yok":"no record",
+  "Son {0} günün adımları, günlük ortalama {1}, hedef {2}. Tüm değerler grafiğin altındaki tabloda":"Steps for the last {0} days, daily average {1}, goal {2}. All values are in the table below the chart",
+  "Kesik çizgi hedef. {0} çubuk: hedefe ulaşılan gün.":"Dashed line is the goal. {0} bar: a day the goal was reached.",
+  "✓ ve koyu":"✓ and dark","Koyu":"Dark","Bu aralıkta adım kaydı yok.":"No step records in this range.",
+  "Yaklaşık mesafe":"Approximate distance","Yaklaşık enerji":"Approximate energy","{0}, {1} adım, düzenle":"{0}, {1} steps, edit",
+  "Elle eklenenler":"Added by hand","Elle eklediğin adım yok.":"You have no manually added steps.","Adım ekle (elle)":"Add steps (manually)",
+  "Henüz adım kaydı yok":"No step records yet","Telefonu yanında taşıdıkça adımların burada görünür.":"Your steps appear here as you carry the phone with you.","Yürüyüş başlat":"Start a walk"
 });
