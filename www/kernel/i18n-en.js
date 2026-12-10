@@ -135,6 +135,10 @@ T.add("en",{
   "Hazır tarif · 1 porsiyon: {0} kcal":"Ready recipe · 1 serving: {0} kcal","{0} tarifini kopyala ve düzenle":"Copy and edit the {0} recipe",
   "Tariflerim":"My recipes","1 porsiyon: {0} kcal":"1 serving: {0} kcal","{0} tarifini düzenle":"Edit the {0} recipe",
   "Haftalık menü oluştur":"Create a weekly menu","Hazır tarifler":"Ready recipes",
+  "kalori yok":"no calories","Şablonlar":"Templates","Şablonu sil":"Delete template","Sık kullanılanlar":"Favourites",
+  "Sık kullanılanlardan çıkar":"Remove from favourites","Son yediklerin":"Recently eaten",
+  "☆ ile sık kullanılanlara ekle, + ile bugüne ekle.":"Add to favourites with ☆, add to today with +.",
+  "Sık kullanılanlarda":"In favourites","Sık kullanılanlara ekle":"Add to favourites",
 
   /* History */
   "Aramak için en az {0} harf yaz":"Write at least {0} letters to search","Paylaşılacak kayıt yok":"No records to share",

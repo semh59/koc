@@ -72,10 +72,11 @@ const {boot,listJs,read}=require("./html");
   ok("Gym shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("T.use('en');tab='trend';render()");
   ok("Trend shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
-  for(const [name,code] of [["weight","sheetWeight()"],["water","sheetWater()"],["sport","sheetExercise()"],["food","S.entries=[];sheetFood()"]]){
+  for(const [name,code] of [["weight","sheetWeight()"],["water","sheetWater()"],["sport","sheetExercise()"],["food","S.entries=[{id:2,day:dayKey(),time:'08:00',type:'food',v:420,text:'Menemen'}];sheetFood()"]]){
     ev(`T.use('en');${code}`);
     ok(`the ${name} sheet shows no untranslated text in English`,ev("T.missing()").length===0,ev("T.missing()"));
   }
+  ev("S.entries=[]");
   ok("the language setting is kept only with a known value",ev("cleanSettings({lang:'en'}).lang")==="en"&&ev("cleanSettings({lang:'xx'}).lang")==="tr"&&ev("DEF.settings.lang")==="tr");
   finish();
 })();
