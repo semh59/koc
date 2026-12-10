@@ -196,9 +196,9 @@ function gSuggest(exId){
   return r;
 }
 function gGearHtml(){
-  return `<div class="mt-2 lbl">Dambıl adımı</div><div class="chips">${[0,1,2,2.5].map(v=>`<button class="chip" data-g="gdb:${v}" aria-pressed="${S.dbStep===v}">${v?fkg(v)+" kg":"Varsayılan"}</button>`).join("")}</div>
-  <div class="lbl">Eldeki plakalar (kg)</div><div class="chips">${GPLATE_ALL.map(v=>`<button class="chip" data-g="gpl:${v}" aria-pressed="${S.plates.includes(v)}">${fkg(v)}</button>`).join("")}</div>
-  <p class="hint">Ağırlık önerileri ve plaka hesabı eldeki dambıl adımına ve plakalara yuvarlanır. Bar ağırlığı plaka hesabı sayfasında ayarlanır.</p>`;
+  return `<div class="mt-2 lbl">${T("Dambıl adımı")}</div><div class="chips">${[0,1,2,2.5].map(v=>`<button class="chip" data-g="gdb:${v}" aria-pressed="${S.dbStep===v}">${v?fkg(v)+" kg":T("Varsayılan")}</button>`).join("")}</div>
+  <div class="lbl">${T("Eldeki plakalar (kg)")}</div><div class="chips">${GPLATE_ALL.map(v=>`<button class="chip" data-g="gpl:${v}" aria-pressed="${S.plates.includes(v)}">${fkg(v)}</button>`).join("")}</div>
+  <p class="hint">${T("Ağırlık önerileri ve plaka hesabı eldeki dambıl adımına ve plakalara yuvarlanır. Bar ağırlığı plaka hesabı sayfasında ayarlanır.")}</p>`;
 }
 const GSEC={t:30,i:30,c:600},GSETS={t:3,i:4,c:1};
 /* tg: template target {sets,reps,sec}. When present it sets the set count, reps and duration; kg still comes from the previous session or the suggestion. */
