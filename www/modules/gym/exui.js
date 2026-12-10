@@ -92,10 +92,10 @@ function exSheet(id){
   const photos=e.im>0?`<span class="exph" aria-hidden="true"><img src="ex/${e.id}/0.webp" alt="" loading="lazy">${e.im>1?`<img class="b" src="ex/${e.id}/1.webp" alt="" loading="lazy">`:""}</span>`:"";
   const cues=(EXCUE[e.tp]||[]).map(c=>`<li>${esc(c)}</li>`).join("");
   const w=gActive(),inW=w&&w.ex.some(x=>x.id===id);
-  openSheet(`<h3>${esc(e.n)}</h3><div class="mut sm">${e.r||e.g}${e.q?" · "+e.q:""}${e.l?" · "+exLv(e.l):""}${e.c?" · "+EXCAT[e.c]:""}</div>
+  openSheet(`<h3>${esc(e.n)}</h3><div class="mut sm">${T(e.r||e.g)}${e.q?" · "+T(e.q):""}${e.l?" · "+exLv(e.l):""}${e.c?" · "+T(EXCAT[e.c]):""}</div>
   ${d||photos?`<div class="exvis">${d?`<div class="exfig">${FigLib.svg(d,{anim:true,label:e.n})}</div>`:""}${photos}</div>`:""}
   ${cues?`<ul class="cues">${cues}</ul>`:""}
-  <div class="mut sm">Kayıt türü: ${EXKIND[e.k||"w"]}</div>${exHistLine(e)}${exCharts(id)}
+  <div class="mut sm">${T("Kayıt türü:")} ${EXKIND[e.k||"w"]}</div>${exHistLine(e)}${exCharts(id)}
   <div class="mt-3 btns"><button class="btn" data-g="exadd:${id}">${inW?T("Antrenmanda ekli"):T("Antrenmana ekle")}</button><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button></div>`);
 }
 function gSheetHistSimple(exId,h){
