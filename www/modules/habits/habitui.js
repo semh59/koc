@@ -29,11 +29,11 @@ function fastTodo(){
     :`<div class="row"><span>${Icons.svg("fast")} Oruç ${f.plan}:${24-f.plan}${warn||`<small class="mut sm">Plan Ayarlar > Modüller'de değişir</small>`}</span>${hard?"":r.block?`<button class="chip" data-act="riskok">Hekimime danıştım</button>`:`<button class="chip" data-hb="fastgo">Orucu başlat</button>`}</div>`];
 }
 function fastInfo(){
-  openSheet(`<h3>Oruç zamanlayıcısı</h3><div class="banner"><b>Aralıklı oruç herkes için uygun değildir.</b><p>Şu durumlarda yapma ya da önce hekimine danış: Hamilelik ya da emzirme, 18 yaş altı, yeme bozukluğu geçmişi, diyabet, insülin ya da şeker düşüren ilaç kullanımı, düşük kilo. Baş dönmesi, halsizlik ya da çarpıntı olursa orucu bitir ve hekimine danış.</p></div>
-  <p class="hint">${MED_NOTE}</p>${swRow('id="fic"',false,"Okudum; bu durumlar bende yok ya da hekimime danıştım")}
-  <div class="lbl" id="edq">Yeme bozukluğu geçmişin ya da yemeyi kısıtlama eğilimin var mı?</div>
-  <button class="btn" data-hb="fastinfo">Hayır, oruç zamanlayıcısını aç</button>
-  <p class="hint mt-2">"Evet ya da emin değilim" yeme düzeniyle ilgili işareti açar; oruç ve kalori açığı önerileri kapanır.</p><button class="btn ghost" data-hb="fastedyes">Evet ya da emin değilim</button>`);
+  openSheet(`<h3>${T("Oruç zamanlayıcısı")}</h3><div class="banner"><b>${T("Aralıklı oruç herkes için uygun değildir.")}</b><p>${T("Şu durumlarda yapma ya da önce hekimine danış: Hamilelik ya da emzirme, 18 yaş altı, yeme bozukluğu geçmişi, diyabet, insülin ya da şeker düşüren ilaç kullanımı, düşük kilo. Baş dönmesi, halsizlik ya da çarpıntı olursa orucu bitir ve hekimine danış.")}</p></div>
+  <p class="hint">${T(MED_NOTE)}</p>${swRow('id="fic"',false,T("Okudum; bu durumlar bende yok ya da hekimime danıştım"))}
+  <div class="lbl" id="edq">${T("Yeme bozukluğu geçmişin ya da yemeyi kısıtlama eğilimin var mı?")}</div>
+  <button class="btn" data-hb="fastinfo">${T("Hayır, oruç zamanlayıcısını aç")}</button>
+  <p class="hint mt-2">${T("\"Evet ya da emin değilim\" yeme düzeniyle ilgili işareti açar; oruç ve kalori açığı önerileri kapanır.")}</p><button class="btn ghost" data-hb="fastedyes">${T("Evet ya da emin değilim")}</button>`);
 }
 function fastGo(){
   const st=S.settings;

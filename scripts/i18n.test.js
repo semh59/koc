@@ -131,6 +131,12 @@ const {boot,listJs,read}=require("./html");
   if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the mood sheet did not open");
   ok("the mood sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("closeSheet();S.sleep=globalThis.__hbSleep;S.mood=globalThis.__hbMood;S.settings.obDone=globalThis.__hbOb;delete globalThis.__hbSleep;delete globalThis.__hbMood;delete globalThis.__hbOb");
+  ev(`globalThis.__fs={on:S.settings.fastOn,info:S.settings.fastInfoOk,ed:S.settings.fastEdOk,t0:S.fast.t0};
+    S.settings.fastOn=false;S.settings.fastInfoOk=false;S.settings.fastEdOk=false;S.fast.t0=0;
+    T.use('en');tab='settings-modules';render();document.querySelector('[data-hb="fasttoggle"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the fasting info sheet did not open");
+  ok("the fasting info sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ev(`closeSheet();Object.assign(S.settings,{fastOn:globalThis.__fs.on,fastInfoOk:globalThis.__fs.info,fastEdOk:globalThis.__fs.ed});S.fast.t0=globalThis.__fs.t0;delete globalThis.__fs;render()`);
   for(const [name,code] of [["calendar","hg.seg='cal';hg.ym=null"],["months","hg.seg='months'"],["search","hg.seg='search';hg.q='yürüyüş'"]]){
     ev(`T.use('en');tab='history';${code};render()`);
     ok(`History ${name} shows no untranslated text in English`,ev("T.missing()").length===0,ev("T.missing()"));
