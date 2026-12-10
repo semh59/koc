@@ -48,7 +48,7 @@ const exRefreshChips=()=>{
 function exHistLine(e){
   const h=gHistory(e.id).slice(0,3);if(!h.length)return "";
   const t=gTimed(e.id);
-  return `<div class="my-2 mut sm">Son: ${h.map(x=>`${fd(x.w.day)} ${t?x.sets.map(s=>s.sec).join("/")+" sn":x.sets.map(s=>(s.kg?gW(s.kg)+"×":"")+s.reps+gRpeTx(s)).join(", ")}`).join(" · ")}</div>`;
+  return `<div class="my-2 mut sm">${T`Son: ${h.map(x=>`${fd(x.w.day)} ${t?T`${x.sets.map(s=>s.sec).join("/")} sn`:x.sets.map(s=>(s.kg?gW(s.kg)+"×":"")+s.reps+gRpeTx(s)).join(", ")}`).join(" · ")}`}</div>`;
 }
 /* Whole-history charts: one point per session, x axis proportional to the real date. Warm-up and unchecked sets are already excluded by gHistory. */
 const EXMET={e:["Tahmini 1TM","kg"],t:["En ağır set","kg"],v:["Hacim","kg"]};
@@ -85,7 +85,7 @@ function exChartBody(id){
 function exCharts(id){
   if(gKind(id)!=="w"||!gHistory(id).length)return "";
   exChM="e";exChI=null;exChId=id;
-  return `<div id="xch">${exChartBody(id)}</div><p class="hint">Tüm geçmiş. 1TM setten hesaplanan bir tahmindir (Epley). Grafiğe dokununca o seansın değeri görünür.</p>`;
+  return `<div id="xch">${exChartBody(id)}</div><p class="hint">${T("Tüm geçmiş. 1TM setten hesaplanan bir tahmindir (Epley). Grafiğe dokununca o seansın değeri görünür.")}</p>`;
 }
 function exSheet(id){
   const e=gEx(id),d=e.tp?exDef(e):null;

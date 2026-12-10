@@ -625,5 +625,7 @@ T.add("en",{
   "Dosya okunamadı":"The file could not be read","Önce yedek dosyasını seç ya da yedek metnini yapıştır":"First choose a backup file or paste the backup text","Açılıyor…":"Opening…",
   "{0} sonuç":"{0} result|{0} results","başlangıç seviyesi":"beginner level","{0} seviye":"{0} level","İleri":"Advanced",
   "{0} sonucu göster":"Show {0} results","Filtreleri temizle":"Clear filters",
-  "Eşleşen egzersiz yok. Başka bir ad dene ya da filtreleri temizle.":"No matching exercise. Try another name or clear the filters."
+  "Eşleşen egzersiz yok. Başka bir ad dene ya da filtreleri temizle.":"No matching exercise. Try another name or clear the filters.",
+  "Son: {0}":"Last: {0}","{0} sn":"{0} s",
+  "Tüm geçmiş. 1TM setten hesaplanan bir tahmindir (Epley). Grafiğe dokununca o seansın değeri görünür.":"All history. 1RM is an estimate calculated from a set (Epley). Touch the chart to see that session's value.",
 });
