@@ -561,6 +561,14 @@ T.add("en",{
   "Kaydedildi: {0}/{1}":"Saved: {0}/{1}","(ortalama)":"(average)",
   "{0} Yanlış yazmış olabilir misin? Doğruysa tekrar Kaydet'e dokun.":"{0} Could you have typed it wrong? If it is right, touch Save again.",
 
+  /* Blood sugar entry sheet */
+  "Şeker ekle":"Add blood sugar","Şeker ({0})":"Blood sugar ({0})","örn. {0}":"e.g. {0}",
+  "Ne zaman ölçtün?":"When did you measure?",
+  "Gün ve saati seç":"Choose a day and time",
+  "Şeker {0}-{1} {2} arasında olmalı":"Blood sugar must be between {0} and {1} {2}",
+  "Şekeri {0} olarak yaz, örneğin {1}":"Write the blood sugar in {0}, for example {1}",
+  "Kaydedildi: {0} {1} ({2})":"Saved: {0} {1} ({2})",
+
   /* Cycle screen (empty state) */
   "Döngü takibi kapalı":"Cycle tracking is off","Açarsan dönem günlerini kaydedip tahmini sonraki dönemi görebilirsin.":"When you turn it on, you can record period days and see the estimated next period.",
   "Döngü takibini aç":"Turn on cycle tracking","Veriler yalnız telefonda durur.":"Data stays on the phone only.",

@@ -8,7 +8,7 @@ const vNow=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinut
 const vToMin=t=>+t.slice(0,2)*60+ +t.slice(3,5);
 const vFy=k=>Algo.fdate(k,true);
 const VT_REMINDERS={bp:[7,8],bs:[9]};
-const vErrText=c=>c.err==="date"?"Gün ve saati seç":c.err==="glucose"?`Şeker ${dg(VitalsLib.LIM.g[0])}-${dg(VitalsLib.LIM.g[1])} ${glab()} arasında olmalı`:c.err;
+const vErrText=c=>c.err==="date"?T("Gün ve saati seç"):c.err==="glucose"?T`Şeker ${dg(VitalsLib.LIM.g[0])}-${dg(VitalsLib.LIM.g[1])} ${glab()} arasında olmalı`:c.err;
 
 /* ---- Settings ---- */
 function vitalsSettingsHtml(){
@@ -69,12 +69,12 @@ function sheetBp(){
 }
 function sheetBs(){
   vConfirm="";vCtx=S.settings.vCtx||(new Date().getHours()<10?"fasting":"random");
-  openSheet(`<h3>Şeker ekle</h3>
-  <div class="lbl"><label for="gv" id="gul">Şeker (${glab()})</label> <button class="chip" data-tu="g" data-for="gv" data-lbl="gul" aria-label="Birimi bu kayıt için değiştir">mg/dL ⇄ mmol/L</button></div><input class="in num" id="gv" inputmode="${vMmol()?"decimal":"numeric"}" placeholder="örn. ${vMmol()?"5,3":"95"}" autocomplete="off" autofocus>
-  <div class="lbl">Ne zaman ölçtün?</div>${vChips("vctx",VitalsLib.CTX,vCtx)}
-  ${dayOptions()}<label class="lbl" for="vtime">Saat</label><input class="in" type="time" id="vtime" value="${vNow()}">
+  openSheet(`<h3>${T("Şeker ekle")}</h3>
+  <div class="lbl"><label for="gv" id="gul">${T`Şeker (${glab()})`}</label> <button class="chip" data-tu="g" data-for="gv" data-lbl="gul" aria-label="${T("Birimi bu kayıt için değiştir")}">mg/dL ⇄ mmol/L</button></div><input class="in num" id="gv" inputmode="${vMmol()?"decimal":"numeric"}" placeholder="${T`örn. ${vMmol()?"5,3":"95"}`}" autocomplete="off" autofocus>
+  <div class="lbl">${T("Ne zaman ölçtün?")}</div>${vChips("vctx",VitalsLib.CTX,vCtx)}
+  ${dayOptions()}<label class="lbl" for="vtime">${T("Ölçüm saati")}</label><input class="in" type="time" id="vtime" value="${vNow()}">
   ${vNote()}
-  <div class="ferr" id="vwarn" role="alert"></div><button class="btn" data-vt="savebs">Kaydet</button>`);
+  <div class="ferr" id="vwarn" role="alert"></div><button class="btn" data-vt="savebs">${T("Kaydet")}</button>`);
 }
 const vGet=id=>{const e=document.getElementById(id);return e?e.value:""};
 function vWarn(msg){const e=document.getElementById("vwarn");if(e)e.textContent=msg}
@@ -185,12 +185,12 @@ function vSaveBp(){
 }
 function vSaveBs(){
   const day=vGet("fday"),time=vGet("vtime"),g0=LabLib.optNum(vGet("gv")),g=g0==null?g0:unitVal($("#gv"),Units.gIn);
-  if(g==null)return toast(`Şekeri ${glab()} olarak yaz, örneğin ${vMmol()?"5,3":"95"}`);
+  if(g==null)return toast(T`Şekeri ${glab()} olarak yaz, örneğin ${vMmol()?"5,3":"95"}`);
   const c=VitalsLib.check({k:"s",day,time,g,ctx:vCtx,note:vGet("vnot")});
   if(!c.row)return toast(vErrText(c));
   if(vConfirmAgain(VitalsLib.needsConfirm(S.vitals,c.row,Units.gu()),JSON.stringify([c.row.g,c.row.day,c.row.time,c.row.ctx])))return;
   S.settings.vCtx=vCtx;
-  vFinish([c.row],`Kaydedildi: ${dg(c.row.g)} ${glab()} (${VitalsLib.ctxName(c.row.ctx).toLowerCase()})`);
+  vFinish([c.row],T`Kaydedildi: ${dg(c.row.g)} ${glab()} (${T(VitalsLib.ctxName(c.row.ctx)).toLowerCase()})`);
 }
 
 /* ---- Charts (SVG) ---- */
