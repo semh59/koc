@@ -9,7 +9,7 @@ const BK_PHOTOS="Fotoğraflar yedeğe girmez; yeni telefona ayrıca taşı.";
 const BK_SENT="Yedek paylaşıldı. Ulaştığını denetle: dosyayı yeni telefonda Geri yükle > Yalnız denetle ile sına";
 const BK_MAX=2e7;
 /* The share sheet closing is not proof of arrival, so the date says "shared" and asks for a check. */
-const bkLast=()=>{const lb=S.settings.lastBackup;return lb?`Son yedek: ${fd(lb)} (paylaşıldı, ulaştığını denetle)`:"Hiç yedek alınmadı"};
+const bkLast=()=>{const lb=S.settings.lastBackup;return lb?T`Son yedek: ${fd(lb)} (paylaşıldı, ulaştığını denetle)`:T("Hiç yedek alınmadı")};
 const bkTooBig=f=>f.size>BK_MAX&&(toast("Dosya 20 MB'tan büyük, bir NeoWell yedeği olmayabilir"),true);
 async function bkRemembered(){
   const kv=KV(),e=lsGet(BKPW_LS);
