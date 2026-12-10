@@ -460,5 +460,9 @@ T.add("en",{
   "Son ölçüm":"Last reading","İlk şeker ölçümünü ekle; ortalama ve grafik burada görünür.":"Add your first blood sugar reading; the average and chart appear here.",
   "Ortalama":"Average","Ölçüm sayısı":"Number of readings","En düşük / en yüksek":"Lowest / highest",
   "Bağlama göre ortalama":"Average by context","Tahlil sonucun":"Your lab result",
-  "Tahlil takibinden alındı, ölçümlerle karıştırılmaz.":"Taken from lab tracking; not mixed with your readings."
+  "Tahlil takibinden alındı, ölçümlerle karıştırılmaz.":"Taken from lab tracking; not mixed with your readings.",
+
+  /* Cycle screen (empty state) */
+  "Döngü takibi kapalı":"Cycle tracking is off","Açarsan dönem günlerini kaydedip tahmini sonraki dönemi görebilirsin.":"When you turn it on, you can record period days and see the estimated next period.",
+  "Döngü takibini aç":"Turn on cycle tracking","Veriler yalnız telefonda durur.":"Data stays on the phone only."
 });

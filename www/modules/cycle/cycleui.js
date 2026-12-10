@@ -60,7 +60,7 @@ function cycDaily(today){
 }
 function viewCycle(){
   const st=S.settings,today=dayKey();
-  if(!st.cycleOn)return `${emptyCard("data","Döngü takibi kapalı","Açarsan dönem günlerini kaydedip tahmini sonraki dönemi görebilirsin.",`<button class="btn" data-cy="toggle">Döngü takibini aç</button>`)}<p class="hint">Veriler yalnız telefonda durur. ${cycNote}</p>`;
+  if(!st.cycleOn)return `${emptyCard("data",T("Döngü takibi kapalı"),T("Açarsan dönem günlerini kaydedip tahmini sonraki dönemi görebilirsin."),`<button class="btn" data-cy="toggle">${T("Döngü takibini aç")}</button>`)}<p class="hint">${T("Veriler yalnız telefonda durur.")} ${cycNote}</p>`;
   const preg=risk().pregnant,p=preg?{ok:false}:CycleLib.predict(S.cycle),f=CycleLib.fertile(p,today),dn=CycleLib.dayOfPeriod(S.cycle,today),lastRow=S.cycle[S.cycle.length-1],openRow=!dn&&lastRow&&!lastRow.e&&lastRow.s<=today?lastRow:null;
   let pred;
   if(preg)pred=`<p class="mut">Hamilelik işareti olduğu için tahmin gösterilmiyor. Sorularını hekimine danış. Kayıtların durur.</p><button class="lnk" data-act="health">İşareti Sağlık notların'dan kaldırabilirsin</button>`;

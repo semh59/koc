@@ -44,6 +44,8 @@ const {boot,listJs,read}=require("./html");
   ok("Blood pressure shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("T.use('en');tab='glucose';render()");
   ok("Blood sugar shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ev("T.use('en');tab='cycle';render()");
+  ok("Cycle shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev(`S.settings.obDone=true;S.settings.heightCm=178;S.settings.age=35;S.settings.sex="m";S.settings.kcal=2200;S.settings.goalKg=78;S.settings.waterMl=2000;S.settings.sportWeek=150;S.settings.stepsAsked=true;S.settings.lastBackup=dayKey();
     S.entries=[{id:1,day:dayKey(),time:"09:00",type:"weight",v:82.4,text:""},{id:2,day:dayKey(),time:"08:00",type:"food",v:420,text:"Menemen",p:20,c:30,f:15,fb:5,sg:4,na:300},{id:3,day:dayKey(),time:"10:00",type:"water",v:250,text:""},{id:4,day:dayKey(),time:"07:30",type:"exercise",v:30,text:"Yürüyüş"}];S.nextId=5`);
   ev("T.use('en');tab='today';render()");
