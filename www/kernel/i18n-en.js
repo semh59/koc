@@ -218,6 +218,27 @@ T.add("en",{
   "{0} yemek eklendi":"{0} meal added|{0} meals added",
   "Yemek bulunamadı, yazıp tekrar dene":"No food found; write it and try again",
 
+  /* Weekly menu and shopping list */
+  "Yarın":"Tomorrow",
+  "Haftalık menü":"Weekly menu","~{0} kcal/gün":"~{0} kcal/day","gizli":"hidden",
+  "Hedefin {0}. Tarifler yerel besin değerlerinden hesaplanır; porsiyon ve pişirme farkı gerçek değeri değiştirir. Tıbbi öneri değildir.":"Your goal is {0}. Recipes are calculated from local nutrition values; a difference in portion or cooking changes the real value. This is not medical advice.",
+  "{0}. günü değiştir":"Change day {0}",
+  "Önce Ayarlar'dan kalori hedefini hesapla":"Calculate your calorie goal in Settings first",
+  "Menü için yeterli tarif yok":"There are not enough recipes for a menu",
+  "PDF":"PDF","Yeniden oluştur":"Regenerate","Alışveriş listesi":"Shopping list",
+  "Liste için menüde tarif yok":"There are no recipes in the menu for a list",
+  "7 günlük menüdeki ham malzemelerin porsiyon başı toplamı. Pişmiş ağırlık değildir; marka ve tarife göre değişir. İşaretler telefonda saklanır.":"The total per portion of the raw ingredients in the 7-day menu. It is not cooked weight; it varies by brand and recipe. The check marks are kept on the phone.",
+  "İşaretleri temizle":"Clear the check marks","Paylaş":"Share",
+  "Süt ve yumurta":"Milk and eggs","Et ve balık":"Meat and fish","Bakliyat ve tahıl":"Legumes and grains","Sebze ve meyve":"Vegetables and fruit","Yağ ve baharat":"Oil and spices","Ekmek":"Bread",
+  "PDF hazırlanamadı":"The PDF could not be prepared",
+  "Alışveriş listesi panoya kopyalandı":"Shopping list copied to the clipboard",
+  "Pano açılamadı; listeyi paylaşarak kaydet":"The clipboard could not be opened; share the list to save it",
+  "Haftalık alışveriş listesi":"Weekly shopping list","NeoWell haftalık alışveriş listesi":"NeoWell weekly shopping list",
+  "1 porsiyon":"1 serving",
+  "Menüdeki tarif bulunamadı":"The recipe in the menu was not found",
+  "Menüden 3 öğün eklendi":"3 meals added from the menu",
+  "Bu gün için başka tarif yok":"There is no other recipe for this day",
+
   /* History */
   "Aramak için en az {0} harf yaz":"Write at least {0} letters to search","Paylaşılacak kayıt yok":"No records to share",
   "gün":"day","saat":"time","tür":"kind","açıklama":"description","ayrıntı":"detail","Geçmiş arama sonuçları":"History search results",
