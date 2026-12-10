@@ -599,6 +599,12 @@ T.add("en",{
   "Egzersiz bilgileri genel bilgi amaçlıdır, kişisel antrenman ya da tıbbi tavsiye değildir. Fotoğraflar free-exercise-db (kamu malı) kaynaklıdır.":"Exercise information is general; it is not personal training or medical advice. The photos come from free-exercise-db (public domain).",
   "Filtre":"Filter",", {0} etkin":", {0} active",
   "Antrenmanda ekli":"Added to the workout","Antrenmana ekle":"Add to workout",
+  "En fazla {0} fotoğraf tutulur. Yenisi için birini sil":"At most {0} photos are kept. Delete one for a new one",
+  "İlerleme fotoğrafı ekle":"Add a progress photo","Kilo etiketi ({0}, isteğe bağlı)":"Weight label ({0}, optional)",
+  "Fotoğraf çek":"Take a photo","Galeriden seç":"Choose from the gallery",
+  "Fotoğraf telefonda küçültülür (en uzun kenar {0} px); galerideki orijinal olduğu gibi kalır.":"The photo is shrunk on the phone (longest side {0} px); the original in the gallery stays as it is.",
+  "Kilo etiketi {0} ile {1} {2} arası olmalı ya da boş bırak":"The weight label must be between {0} and {1} {2}, or left empty",
+  "En fazla {0} fotoğraf tutulur":"At most {0} photos are kept",
   "{0} sonuç":"{0} result|{0} results","başlangıç seviyesi":"beginner level","{0} seviye":"{0} level","İleri":"Advanced",
   "{0} sonucu göster":"Show {0} results","Filtreleri temizle":"Clear filters",
   "Eşleşen egzersiz yok. Başka bir ad dene ya da filtreleri temizle.":"No matching exercise. Try another name or clear the filters."

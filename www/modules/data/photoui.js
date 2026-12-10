@@ -64,22 +64,22 @@ function photoCard(){
   return `<h2>${T("İlerleme fotoğrafları")}</h2><div class="card">${grid}${btns}${T(phNote)}</div>`;
 }
 function sheetPhoto(){
-  if(!PhotoLib.canAdd(phList.length))return toast(`En fazla ${PhotoLib.MAX} fotoğraf tutulur. Yenisi için birini sil`);
+  if(!PhotoLib.canAdd(phList.length))return toast(T`En fazla ${PhotoLib.MAX} fotoğraf tutulur. Yenisi için birini sil`);
   const w=weights(keyOff(-7)),ds=Object.keys(w).sort(),last=ds.length?dw(w[ds[ds.length-1]]).replace(/,0$/,""):"";
-  openSheet(`<h3>İlerleme fotoğrafı ekle</h3>${dayOptions()}
-  <label class="lbl" for="phkg">Kilo etiketi (${wlab()}, isteğe bağlı)</label><input class="in num" id="phkg" inputmode="decimal" value="${last}" autocomplete="off">
+  openSheet(`<h3>${T("İlerleme fotoğrafı ekle")}</h3>${dayOptions()}
+  <label class="lbl" for="phkg">${T`Kilo etiketi (${wlab()}, isteğe bağlı)`}</label><input class="in num" id="phkg" inputmode="decimal" value="${last}" autocomplete="off">
   <div class="ferr" id="pherr" role="alert"></div>
-  <div class="two"><label class="tc btn">Fotoğraf çek<input type="file" accept="image/*" capture="environment" data-phf="1" hidden></label><label class="tc btn ghost">Galeriden seç<input type="file" accept="image/*" data-phf="1" hidden></label></div>
-  <p class="hint">Fotoğraf telefonda küçültülür (en uzun kenar ${PhotoLib.LONG} px); galerideki orijinal olduğu gibi kalır. ${phTxt}</p>`);
+  <div class="two"><label class="tc btn">${T("Fotoğraf çek")}<input type="file" accept="image/*" capture="environment" data-phf="1" hidden></label><label class="tc btn ghost">${T("Galeriden seç")}<input type="file" accept="image/*" data-phf="1" hidden></label></div>
+  <p class="hint">${T`Fotoğraf telefonda küçültülür (en uzun kenar ${PhotoLib.LONG} px); galerideki orijinal olduğu gibi kalır.`} ${T(phTxt)}</p>`);
 }
 async function phAdd(file){
   if(phBusy)return;
   const kr=$("#phkg").value.trim(),kg=kr?PhotoLib.kgLabel(Units.wIn(num(kr))):null,day=fday();
-  if(kg===undefined)return ferr("pherr",`Kilo etiketi ${dw(PhotoLib.KG[0],0)} ile ${dw(PhotoLib.KG[1],0)} ${wlab()} arası olmalı ya da boş bırak`);
+  if(kg===undefined)return ferr("pherr",T`Kilo etiketi ${dw(PhotoLib.KG[0],0)} ile ${dw(PhotoLib.KG[1],0)} ${wlab()} arası olmalı ya da boş bırak`);
   phBusy=true;
   try{
     const r=await phShrink(file);
-    if(!PhotoLib.canAdd(phList.length))return ferr("pherr",`En fazla ${PhotoLib.MAX} fotoğraf tutulur`);
+    if(!PhotoLib.canAdd(phList.length))return ferr("pherr",T`En fazla ${PhotoLib.MAX} fotoğraf tutulur`);
     const m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),day,t:Date.now(),kg,thumb:r.thumb};
     await phPut(m,r.blob);
     phList=PhotoLib.order([...phList,m]);closeSheet();render();toast("Fotoğraf eklendi");
