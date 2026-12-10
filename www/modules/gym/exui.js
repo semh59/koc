@@ -96,7 +96,7 @@ function exSheet(id){
   ${d||photos?`<div class="exvis">${d?`<div class="exfig">${FigLib.svg(d,{anim:true,label:e.n})}</div>`:""}${photos}</div>`:""}
   ${cues?`<ul class="cues">${cues}</ul>`:""}
   <div class="mut sm">Kayıt türü: ${EXKIND[e.k||"w"]}</div>${exHistLine(e)}${exCharts(id)}
-  <div class="mt-3 btns"><button class="btn" data-g="exadd:${id}">${inW?"Antrenmanda ekli":"Antrenmana ekle"}</button><button class="btn ghost" data-g="closesheet">Kapat</button></div>`);
+  <div class="mt-3 btns"><button class="btn" data-g="exadd:${id}">${inW?T("Antrenmanda ekli"):T("Antrenmana ekle")}</button><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button></div>`);
 }
 function gSheetHistSimple(exId,h){
   const ex=gEx(exId);
