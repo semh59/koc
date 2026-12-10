@@ -175,6 +175,7 @@ T.add("en",{
   "Besin listen dolu (en çok 200) olduğu için listene kaydedilmedi.":"It was not saved to your list because it is full (at most 200).",
   "Bazı besin değerleri eksik olduğu için listene kaydedilmedi.":"It was not saved to your list because some nutrition values are missing.",
   "Kaynak: Open Food Facts.":"Source: Open Food Facts.",
+  "Not ekle":"Add a note","Bugün nasıl hissediyorsun?":"How do you feel today?","Önce notunu yaz":"Write your note first","Not kaydedildi":"Note saved",
 
   /* History */
   "Aramak için en az {0} harf yaz":"Write at least {0} letters to search","Paylaşılacak kayıt yok":"No records to share",

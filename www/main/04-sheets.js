@@ -370,8 +370,8 @@ function goExercise(){
   const w=sum("exercise",keyOff(-6),dayKey());
   toast(T`${name} ${Math.round(dk)} dk kaydedildi. Hafta: ${Math.round(w)} / ${S.settings.sportWeek} dk`,e.id);
 }
-function sheetNote(){openSheet(`<h3>Not ekle</h3><textarea class="in" id="fv" placeholder="Bugün nasıl hissediyorsun?" autofocus></textarea>${dayOptions()}<button class="btn" data-go="note">Kaydet</button>`)}
-function goNote(){const t=$("#fv").value.trim();if(!t)return toast("Önce notunu yaz");const e=add("note",null,t,fday());closeSheet();render();toast("Not kaydedildi",e.id)}
+function sheetNote(){openSheet(`<h3>${T("Not ekle")}</h3><textarea class="in" id="fv" placeholder="${T("Bugün nasıl hissediyorsun?")}" autofocus></textarea>${dayOptions()}<button class="btn" data-go="note">${T("Kaydet")}</button>`)}
+function goNote(){const t=$("#fv").value.trim();if(!t)return toast(T("Önce notunu yaz"));const e=add("note",null,t,fday());closeSheet();render();toast(T("Not kaydedildi"),e.id)}
 
 function sheetBackup(){
   openSheet(`<h3>Yedek al</h3><p class="m0 mb-3 mut sm">${BK_PHOTOS} Yedek her zaman şifrelenir. ${bkLast()}.</p>
