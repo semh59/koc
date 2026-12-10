@@ -456,5 +456,9 @@ T.add("en",{
   "Günde 2 kez (sabah ve akşam), her seferinde 2 ölçüm, 3-7 gün ölçersen anlamlı bir ortalama çıkar.":"Measure twice a day (morning and evening), 2 readings each time; over 3-7 days you get a meaningful average.",
   "Ölçümler (son {0} gün)":"Readings (last {0} days)","Bu değerleri hekiminle değerlendir.":"Review these values with your doctor.",
   "Ölçüm ekle":"Add reading","Doktora PDF":"PDF for the doctor","Ölçümü sil":"Delete reading",
-  "Tüm ölçümler ({0})":"All readings ({0})","Bu dönemde ölçüm yok.":"No readings in this period."
+  "Tüm ölçümler ({0})":"All readings ({0})","Bu dönemde ölçüm yok.":"No readings in this period.",
+  "Son ölçüm":"Last reading","İlk şeker ölçümünü ekle; ortalama ve grafik burada görünür.":"Add your first blood sugar reading; the average and chart appear here.",
+  "Ortalama":"Average","Ölçüm sayısı":"Number of readings","En düşük / en yüksek":"Lowest / highest",
+  "Bağlama göre ortalama":"Average by context","Tahlil sonucun":"Your lab result",
+  "Tahlil takibinden alındı, ölçümlerle karıştırılmaz.":"Taken from lab tracking; not mixed with your readings."
 });

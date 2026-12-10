@@ -239,13 +239,13 @@ function viewGlucose(){
   const rows=a.slice().reverse().map(r=>`<div class="prow"><button class="grow pbtn" data-vt="edit:${r.id}"><span class="grow"><b class="num">${dg(r.g)}</b><span class="mut"> ${glab()}</span><small class="db mut num">${fd(r.day)} ${r.time} · ${esc(VitalsLib.ctxName(r.ctx))}</small></span></button>${vDel([r.id])}</div>`);
   const labA1c=Labs.latest("hba1c");
   return `${vBtns("addbs")}
-  ${last?`<div class="card"><div class="lbl">Son ölçüm</div><div class="ink sumv num">${dg(last.g)} <small>${glab()}</small></div><div class="mut sm">${esc(VitalsLib.ctxName(last.ctx))}, ${vWhen(last)}</div></div>`:emptyCard("water","Henüz ölçüm yok","İlk şeker ölçümünü ekle; ortalama ve grafik burada görünür.")}
-  ${vSeg()}${gs?`<div class="stats"><div class="stat"><div class="k">Ortalama</div><div class="v num">${vAvg(gs.avg)}</div></div><div class="stat"><div class="k">Ölçüm sayısı</div><div class="v num">${gs.n}</div></div><div class="stat"><div class="k">En düşük / en yüksek</div><div class="v num">${vMmol()?`${dg(gs.min)} / ${dg(gs.max)}`:`${gs.min} / ${gs.max}`}</div></div></div>
-  <div class="card"><div class="lbl">Bağlama göre ortalama</div>${Object.entries(gs.byCtx).map(([c,x])=>`<div class="row"><span class="grow">${esc(VitalsLib.ctxName(c))}</span><b class="num">${vAvg(x.avg)} <small class="mut">(${x.n})</small></b></div>`).join("")}</div>`:""}
+  ${last?`<div class="card"><div class="lbl">${T("Son ölçüm")}</div><div class="ink sumv num">${dg(last.g)} <small>${glab()}</small></div><div class="mut sm">${esc(VitalsLib.ctxName(last.ctx))}, ${vWhen(last)}</div></div>`:emptyCard("water",T("Henüz ölçüm yok"),T("İlk şeker ölçümünü ekle; ortalama ve grafik burada görünür."))}
+  ${vSeg()}${gs?`<div class="stats"><div class="stat"><div class="k">${T("Ortalama")}</div><div class="v num">${vAvg(gs.avg)}</div></div><div class="stat"><div class="k">${T("Ölçüm sayısı")}</div><div class="v num">${gs.n}</div></div><div class="stat"><div class="k">${T("En düşük / en yüksek")}</div><div class="v num">${vMmol()?`${dg(gs.min)} / ${dg(gs.max)}`:`${gs.min} / ${gs.max}`}</div></div></div>
+  <div class="card"><div class="lbl">${T("Bağlama göre ortalama")}</div>${Object.entries(gs.byCtx).map(([c,x])=>`<div class="row"><span class="grow">${esc(VitalsLib.ctxName(c))}</span><b class="num">${vAvg(x.avg)} <small class="mut">(${x.n})</small></b></div>`).join("")}</div>`:""}
   <div class="card">${vSvg(series,from,end,320,200,vDec())}${vLegend(series)}</div>
-  <div class="card"><div class="lbl">Ölçümler (son ${vRange} gün)</div>${vList(rows)}</div>
-  ${labA1c?`<div class="card"><div class="lbl">Tahlil sonucun</div><div class="row"><span class="grow">HbA1c (${vFy(labA1c.day)})</span><b class="num">${LabLib.fmtN(labA1c.v)} ${esc(labA1c.u||"")}</b></div><div class="mut sm">Tahlil takibinden alındı, ölçümlerle karıştırılmaz.</div></div>`:""}
-  <p class="hint">Bu değerleri hekiminle değerlendir.</p>`;
+  <div class="card"><div class="lbl">${T`Ölçümler (son ${vRange} gün)`}</div>${vList(rows)}</div>
+  ${labA1c?`<div class="card"><div class="lbl">${T("Tahlil sonucun")}</div><div class="row"><span class="grow">HbA1c (${vFy(labA1c.day)})</span><b class="num">${LabLib.fmtN(labA1c.v)} ${esc(labA1c.u||"")}</b></div><div class="mut sm">${T("Tahlil takibinden alındı, ölçümlerle karıştırılmaz.")}</div></div>`:""}
+  <p class="hint">${T("Bu değerleri hekiminle değerlendir.")}</p>`;
 }
 
 /* ---- Doctor report ---- */
