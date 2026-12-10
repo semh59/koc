@@ -202,7 +202,7 @@ function macroSuggest(k){
   const kc=S.settings.kcal,[a,b,d]=k==="c"?[.45,.6,4]:[.2,.35,9];
   return kc>0?`Öneri: ${Math.round(kc*a/d)}–${Math.round(kc*b/d)} g (kalorinin %${a*100}–${b*100}'i)`:"";
 }
-const macroFld=(k,lab)=>fld("macro"+k.toUpperCase(),`${lab} hedefi (g)`,S.settings["macro"+k.toUpperCase()]||"",macroSuggest(k)||"Boş bırakırsan kapalı","numeric");
+const macroFld=(k,lab)=>fld("macro"+k.toUpperCase(),T`${lab} hedefi (g)`,S.settings["macro"+k.toUpperCase()]||"",macroSuggest(k)||T("Boş bırakırsan kapalı"),"numeric");
 const segb=(attr,opts,sel)=>`<div class="seg2" role="group">${opts.map(([v,l])=>`<button data-${attr}="${v}" aria-pressed="${sel===v}">${l}</button>`).join("")}</div>`;
 /* A reminder of a disabled module is not listed. */
 const remShown=r=>{const st=S.settings;return !(PREG_OFF.includes(r.id)&&risk().pregnant)&&!((r.id===7||r.id===8)&&!st.bpOn)&&!(r.id===9&&!st.bsOn)&&!(r.id===11&&!st.fastOn)};
@@ -251,28 +251,28 @@ function viewSettings(){
     ${grp("Veri ve uygulama",["data","about"])}`;
   }
   
-  if(sub==="profile")return `<p class="hint">Kalori, su ve protein hedeflerin bu bilgilerle hesaplanır.</p><h2>Profil</h2><div class="card">
-    ${fld("heightCm","Boy (cm)",st.heightCm||"","Enerji hesabı için","numeric")}
-    ${fld("age","Yaş",st.age||"","","numeric")}
-    <div class="mt-3 lbl">Cinsiyet (isteğe bağlı)</div>${segb("sex",[["m","Erkek"],["f","Kadın"],["","Belirtmem"]],st.sex)}
-    <div class="mt-3 lbl">Günlük hareket düzeyi</div>${segb("actl",[["0","Az"],["1","Orta"],["2","Çok"]],String(st.act))}
-    <p class="hint">Az: çoğunlukla oturarak, günde 5 bin adımdan az. Orta: ayakta çalışıyor ya da 5-9 bin adım atıyorsun. Çok: fiziksel iş ya da 10 bin+ adım. Planlı antrenmanı sayma, onu ayrıca kaydedersin.</p>
+  if(sub==="profile")return `<p class="hint">${T("Kalori, su ve protein hedeflerin bu bilgilerle hesaplanır.")}</p><h2>${T("Profil")}</h2><div class="card">
+    ${fld("heightCm",T("Boy (cm)"),st.heightCm||"",T("Enerji hesabı için"),"numeric")}
+    ${fld("age",T("Yaş"),st.age||"","","numeric")}
+    <div class="mt-3 lbl">${T("Cinsiyet (isteğe bağlı)")}</div>${segb("sex",[["m",T("Erkek")],["f",T("Kadın")],["",T("Belirtmem")]],st.sex)}
+    <div class="mt-3 lbl">${T("Günlük hareket düzeyi")}</div>${segb("actl",[["0",T("Az")],["1",T("Orta")],["2",T("Çok")]],String(st.act))}
+    <p class="hint">${T("Az: çoğunlukla oturarak, günde 5 bin adımdan az. Orta: ayakta çalışıyor ya da 5-9 bin adım atıyorsun. Çok: fiziksel iş ya da 10 bin+ adım. Planlı antrenmanı sayma, onu ayrıca kaydedersin.")}</p>
     ${unitsHtml()}
-    <div class="row"><button class="btn ghost grow" data-act="health">Sağlık notların${st.healthNote?" (var)":""}</button>${helpBtn("hlpsn","Sağlık notların")}</div>
-    ${helpBox("hlpsn","Hamilelik, yeme bozukluğu geçmişi, hastalık ya da ilaç varsa buraya yaz. Öneriler bunlara göre ihtiyatlı olmalı, hekim kontrolü gerekebilir.")}${risk().block&&risk().hard.length?`<div class="row"><span>${esc(risk().hard.join(". "))}: kalori açığı, oruç ve program önerileri kapalı. Hamilelik ve emzirme işaretini "Sağlık notların"dan kaldırabilirsin; sağlık durumunu bir hekimle konuşmanı öneririz.</span></div>`:""}</div>
-  <h2>Hedefler</h2><div class="card">
-    ${fld("goalKg",`Hedef kilo (${wlab()})`,st.goalKg?dw(st.goalKg).replace(/,0$/,""):"",Algo.goalWhy(st.goalKg,st.heightCm,weightNow())||"Boş bırakırsan kapalı")}
-    ${fld("kcal","Günlük kalori (kcal)",st.kcal||"","Boş bırakırsan kapalı","numeric")}${energyHowAcc({kg:weightNow(),cm:st.heightCm,age:st.age,sex:st.sex||"",act:st.act})}
-    ${fld("waterMl","Günlük su (ml)",st.waterMl,"","numeric")}
-    ${fld("glass","Bir bardak (ml)",st.glass,"Su düğmesinin eklediği miktar","numeric")}
-    ${fld("sportWeek","Haftalık spor (dk)",st.sportWeek,"","numeric")}
-    ${fld("dayStart","Gün başlangıcı (saat)",st.dayStart,"0 = gece yarısı. Gün bu saatte başlar; adım sensörü ve ilaç saatleri takvim gününe göre kalır; eski kayıtlar taşınmaz","numeric")}
-    ${macroFld("p","Protein")}${macroFld("c","Karbonhidrat")}${macroFld("f","Yağ")}
-    <p class="hint">Makro hedefleri isteğe bağlıdır ve tıbbi tavsiye değildir; öneri yalnız genel bir başlangıç aralığıdır.</p>
-    ${fld("stepGoal","Günlük adım",st.stepGoal,"Adım sayar açıksa","numeric")}
-    ${fld("stepLengthCm","Adım uzunluğu (cm)",st.stepLengthCm,"0 = boydan tahmin. Mesafe yalnızca tahmindir.","numeric")}<button class="lnk" data-act="steplen">20 adımla ölç</button>
-    ${st.hcOn?`<div class="lbl" id="stsrcl">Adım kaynağı</div>${segb("stsrc",[["max","Büyük olan"],["watch","Saat önceliği"]],st.stepSource).replace('role="group"','role="group" aria-labelledby="stsrcl"')}<p class="hint">Saat önceliğinde saatin adım verdiği gün telefon sayacı kullanılmaz; saat veri vermezse telefona dönülür. Geçmiş günler de bu seçime göre yeniden hesaplanır.</p>`:""}
-    ${swHelp("data-mk",st.moveKcalOn,"Hareket kalorisini hedefe ekle","Kilo vermek istiyorsan kapalı bırak.","hlpmk","Açıkken günlük kalori hedefine, kayıtlı antrenman, yürüyüş ve koşuların tahmini enerjisinin %50'si eklenir. Adımlar sayılmaz: hareket düzeyin ve kilo trendin günlük adımı zaten içerir, bu yüzden yarısı eklenir; yine de tahmin hatalıdır ve fazla yemene yol açabilir. Hedefi yalnız artırır, azaltmaz. Kilo vermek istiyorsan kapalı bırakman daha güvenlidir.")}
+    <div class="row"><button class="btn ghost grow" data-act="health">${T("Sağlık notların")}${st.healthNote?" "+T("(var)"):""}</button>${helpBtn("hlpsn",T("Sağlık notların"))}</div>
+    ${helpBox("hlpsn",T("Hamilelik, yeme bozukluğu geçmişi, hastalık ya da ilaç varsa buraya yaz. Öneriler bunlara göre ihtiyatlı olmalı, hekim kontrolü gerekebilir."))}${risk().block&&risk().hard.length?`<div class="row"><span>${esc(risk().hard.join(". "))}: ${T("kalori açığı, oruç ve program önerileri kapalı. Hamilelik ve emzirme işaretini \"Sağlık notların\"dan kaldırabilirsin; sağlık durumunu bir hekimle konuşmanı öneririz.")}</span></div>`:""}</div>
+  <h2>${T("Hedefler")}</h2><div class="card">
+    ${fld("goalKg",T`Hedef kilo (${wlab()})`,st.goalKg?dw(st.goalKg).replace(/,0$/,""):"",Algo.goalWhy(st.goalKg,st.heightCm,weightNow())||T("Boş bırakırsan kapalı"))}
+    ${fld("kcal",T("Günlük kalori (kcal)"),st.kcal||"",T("Boş bırakırsan kapalı"),"numeric")}${energyHowAcc({kg:weightNow(),cm:st.heightCm,age:st.age,sex:st.sex||"",act:st.act})}
+    ${fld("waterMl",T("Günlük su (ml)"),st.waterMl,"","numeric")}
+    ${fld("glass",T("Bir bardak (ml)"),st.glass,T("Su düğmesinin eklediği miktar"),"numeric")}
+    ${fld("sportWeek",T("Haftalık spor (dk)"),st.sportWeek,"","numeric")}
+    ${fld("dayStart",T("Gün başlangıcı (saat)"),st.dayStart,T("0 = gece yarısı. Gün bu saatte başlar; adım sensörü ve ilaç saatleri takvim gününe göre kalır; eski kayıtlar taşınmaz"),"numeric")}
+    ${macroFld("p",T("Protein"))}${macroFld("c",T("Karbonhidrat"))}${macroFld("f",T("Yağ"))}
+    <p class="hint">${T("Makro hedefleri isteğe bağlıdır ve tıbbi tavsiye değildir; öneri yalnız genel bir başlangıç aralığıdır.")}</p>
+    ${fld("stepGoal",T("Günlük adım"),st.stepGoal,T("Adım sayar açıksa"),"numeric")}
+    ${fld("stepLengthCm",T("Adım uzunluğu (cm)"),st.stepLengthCm,T("0 = boydan tahmin. Mesafe yalnızca tahmindir."),"numeric")}<button class="lnk" data-act="steplen">${T("20 adımla ölç")}</button>
+    ${st.hcOn?`<div class="lbl" id="stsrcl">${T("Adım kaynağı")}</div>${segb("stsrc",[["max",T("Büyük olan")],["watch",T("Saat önceliği")]],st.stepSource).replace('role="group"','role="group" aria-labelledby="stsrcl"')}<p class="hint">${T("Saat önceliğinde saatin adım verdiği gün telefon sayacı kullanılmaz; saat veri vermezse telefona dönülür. Geçmiş günler de bu seçime göre yeniden hesaplanır.")}</p>`:""}
+    ${swHelp("data-mk",st.moveKcalOn,T("Hareket kalorisini hedefe ekle"),T("Kilo vermek istiyorsan kapalı bırak."),"hlpmk",T("Açıkken günlük kalori hedefine, kayıtlı antrenman, yürüyüş ve koşuların tahmini enerjisinin %50'si eklenir. Adımlar sayılmaz: hareket düzeyin ve kilo trendin günlük adımı zaten içerir, bu yüzden yarısı eklenir; yine de tahmin hatalıdır ve fazla yemene yol açabilir. Hedefi yalnız artırır, azaltmaz. Kilo vermek istiyorsan kapalı bırakman daha güvenlidir."))}
   </div>`;
   if(sub==="modules")return `<p class="hint">Açtığın takipler ilgili ekranlarda görünür. Kapatınca kayıtların silinmez.</p>
   <h2 class="grp">Takipler</h2><div class="card">${medSettingsHtml()}${vitalsSettingsHtml()}${cycSettingsHtml()}${fastSettingsHtml()}${ramadanSettingsHtml()}

@@ -177,8 +177,8 @@ const Algo=(()=>{
   /* Why a goal weight is not accepted or shown, or "". The BMI check needs the height. Below BMI 18.5 only a gain from the current weight passes. */
   function goalWhy(goalKg,cm,kg){
     if(!(goalKg>0))return "";
-    if(!(cm>0))return "Hedef kilo için önce boyunu gir; boy-kilo oranı (BMI) buna göre kontrol edilir";
-    return goalKg/Math.pow(cm/100,2)<18.5&&!(kg>0&&goalKg>=kg)?"Bu hedef kilo boyuna göre çok düşük (BMI 18,5 altı). Hekimine ya da diyetisyenine danış":"";
+    if(!(cm>0))return T("Hedef kilo için önce boyunu gir; boy-kilo oranı (BMI) buna göre kontrol edilir");
+    return goalKg/Math.pow(cm/100,2)<18.5&&!(kg>0&&goalKg>=kg)?T("Bu hedef kilo boyuna göre çok düşük (BMI 18,5 altı). Hekimine ya da diyetisyenine danış"):"";
   }
   /* Pound/kilogram mix-up on the first weigh-in: suspicious above BMI 45 when the height is known, above 160 kg otherwise. */
   const lbSuspect=(kg,cm)=>cm>0?kg/Math.pow(cm/100,2)>=45:kg>=160;

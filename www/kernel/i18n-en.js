@@ -281,5 +281,31 @@ T.add("en",{
   "Kayıt":"Entries","Süre":"Duration","Mesafe":"Distance","Tahmini enerji":"Estimated energy",
   "Bu hafta kardiyo kaydı yok.":"No cardio logged this week.","Son kayıtlar":"Recent entries","Tüm geçmiş ({0})":"All history ({0})",
   "Enerji MET ile tahmindir. Aynı antrenmanı hem hızlı Spor'dan hem buradan ekleme; yoksa iki kez sayılır.":"Energy is a MET estimate. Do not add the same session from both quick Sport and here, or it is counted twice.",
-  "Eliptik":"Elliptical"
+  "Eliptik":"Elliptical",
+
+  /* Settings > Profile */
+  "Kalori, su ve protein hedeflerin bu bilgilerle hesaplanır.":"Your calorie, water and protein goals are calculated from this information.",
+  "Profil":"Profile","Boy (cm)":"Height (cm)","Enerji hesabı için":"For the energy calculation","Yaş":"Age",
+  "Cinsiyet (isteğe bağlı)":"Sex (optional)","Erkek":"Male","Kadın":"Female","Belirtmem":"Prefer not to say",
+  "Günlük hareket düzeyi":"Daily activity level","Az":"Low","Orta":"Moderate","Çok":"High",
+  "Az: çoğunlukla oturarak, günde 5 bin adımdan az. Orta: ayakta çalışıyor ya da 5-9 bin adım atıyorsun. Çok: fiziksel iş ya da 10 bin+ adım. Planlı antrenmanı sayma, onu ayrıca kaydedersin.":"Low: mostly sitting, under 5,000 steps a day. Moderate: you work on your feet or walk 5-9 thousand steps. High: physical work or 10,000+ steps. Do not count planned workouts; you log those separately.",
+  "Kilo birimi":"Weight unit","Kan şekeri birimi":"Blood sugar unit",
+  "Yalnız girişi ve gösterimi değiştirir. Kayıtlar kg ve mg/dL olarak saklanır; birimi değiştirmek hiçbir kaydı bozmaz.":"Changes input and display only. Records are stored in kg and mg/dL; changing the unit does not corrupt any record.",
+  "Sağlık notların":"Health notes","(var)":"(present)",
+  "Hamilelik, yeme bozukluğu geçmişi, hastalık ya da ilaç varsa buraya yaz. Öneriler bunlara göre ihtiyatlı olmalı, hekim kontrolü gerekebilir.":"Write here if you are pregnant, have a history of an eating disorder, an illness or take medication. Suggestions stay cautious because of it and a doctor's check may be needed.",
+  "kalori açığı, oruç ve program önerileri kapalı. Hamilelik ve emzirme işaretini \"Sağlık notların\"dan kaldırabilirsin; sağlık durumunu bir hekimle konuşmanı öneririz.":"calorie deficit, fasting and program suggestions are off. You can remove the pregnancy and breastfeeding sign in \"Health notes\"; we suggest talking your health situation over with a doctor.",
+  "Hedefler":"Goals","Hedef kilo ({0})":"Goal weight ({0})","Boş bırakırsan kapalı":"Off if you leave it empty",
+  "Günlük kalori (kcal)":"Daily calories (kcal)","Günlük su (ml)":"Daily water (ml)","Bir bardak (ml)":"One glass (ml)",
+  "Su düğmesinin eklediği miktar":"The amount the water button adds","Haftalık spor (dk)":"Weekly sport (min)",
+  "Gün başlangıcı (saat)":"Day start (hour)","0 = gece yarısı. Gün bu saatte başlar; adım sensörü ve ilaç saatleri takvim gününe göre kalır; eski kayıtlar taşınmaz":"0 = midnight. The day starts at this hour; the step sensor and medication times stay on the calendar day; old records are not moved",
+  "Makro hedefleri isteğe bağlıdır ve tıbbi tavsiye değildir; öneri yalnız genel bir başlangıç aralığıdır.":"Macro goals are optional and are not medical advice; the suggestion is only a general starting range.",
+  "Günlük adım":"Daily steps","Adım sayar açıksa":"If step counting is on","Adım uzunluğu (cm)":"Step length (cm)",
+  "0 = boydan tahmin. Mesafe yalnızca tahmindir.":"0 = estimated from height. Distance is only an estimate.","20 adımla ölç":"Measure with 20 steps",
+  "Adım kaynağı":"Step source","Büyük olan":"The larger one","Saat önceliği":"Watch first",
+  "Saat önceliğinde saatin adım verdiği gün telefon sayacı kullanılmaz; saat veri vermezse telefona dönülür. Geçmiş günler de bu seçime göre yeniden hesaplanır.":"With watch first, the phone counter is not used on days the watch gives steps; if the watch gives no data, the phone is used. Past days are recalculated with this choice too.",
+  "Hareket kalorisini hedefe ekle":"Add movement calories to the goal","Kilo vermek istiyorsan kapalı bırak.":"Leave it off if you want to lose weight.",
+  "Açıkken günlük kalori hedefine, kayıtlı antrenman, yürüyüş ve koşuların tahmini enerjisinin %50'si eklenir. Adımlar sayılmaz: hareket düzeyin ve kilo trendin günlük adımı zaten içerir, bu yüzden yarısı eklenir; yine de tahmin hatalıdır ve fazla yemene yol açabilir. Hedefi yalnız artırır, azaltmaz. Kilo vermek istiyorsan kapalı bırakman daha güvenlidir.":"When on, 50% of the estimated energy of logged workouts, walks and runs is added to your daily calorie goal. Steps are not counted: your activity level and weight trend already include daily steps, which is why half is added; the estimate can still be wrong and lead you to eat more. It only raises the goal, never lowers it. Leaving it off is safer if you want to lose weight.",
+  "{0} hedefi (g)":"{0} goal (g)",
+  "Hedef kilo için önce boyunu gir; boy-kilo oranı (BMI) buna göre kontrol edilir":"Enter your height first for a goal weight; the height-weight ratio (BMI) is checked against it",
+  "Bu hedef kilo boyuna göre çok düşük (BMI 18,5 altı). Hekimine ya da diyetisyenine danış":"This goal weight is very low for your height (BMI under 18.5). Talk to your doctor or dietitian"
 });
