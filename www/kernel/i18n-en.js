@@ -333,6 +333,20 @@ T.add("en",{
   "{0} {1} ölçüsünü sil":"Delete the {0} {1} measurement","{0} için ölçü yok.":"No measurements for {0}.",
   "Son 5 ölçüyü göster":"Show the last 5 measurements","Tümünü göster ({0})":"Show all ({0})",
 
+  /* Body measurements sheet (add/edit) */
+  "Ölçüyü düzenle":"Edit measurement","Bölge":"Region","Ölçü (cm)":"Measurement (cm)","Yağ oranı (%)":"Body fat (%)",
+  "örn. 86,5":"e.g. 86.5",
+  "Bel çevresi":"Waist","Kalça çevresi":"Hips","Göğüs çevresi":"Chest","Kol çevresi":"Arm","Uyluk çevresi":"Thigh","Yağ oranı":"Body fat",
+  "Yağ oranını yüzde olarak yaz ({0} ile {1} arası), örneğin 24,5":"Write the body fat as a percentage ({0} to {1}), for example 24.5",
+  "Ölçüyü santimetre olarak yaz (20 ile 250 arası), örneğin 86,5":"Write the measurement in centimetres (20 to 250), for example 86.5",
+  "Bu günün ölçümü değişsin mi?":"Change this day's measurement?",
+  "{0} gününde {1} ölçümü var. Devam edersen o gün bu değerle değişir.":"There is a {1} measurement on {0}. If you continue, that day is replaced with this value.",
+  "Değiştir":"Change",
+  "{0} {1} {2} kaydedildi":"{0} {1} {2} saved",
+  "Grafik için aynı bölgeden en az iki ölçü gir.":"Enter at least two measurements of the same region for the chart.",
+  "{0} ölçü grafiği, {1} ölçüm, son değer {2} {3}. Tüm değerler grafiğin altındaki tabloda":"{0} measurement chart, {1} readings, latest value {2} {3}. All values are in the table below the chart",
+  "Ölçü silindi":"Measurement deleted",
+
   /* Trend helper cards (continued) */
   "Son sonuç: {0}":"Latest result: {0}","PDF'ten okut ya da elle ekle":"Read from a PDF or add it by hand",
   "son: {0}, {1}":"last: {0}, {1}","Henüz ölçüm yok":"No readings yet",
