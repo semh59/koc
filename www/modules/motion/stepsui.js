@@ -123,13 +123,13 @@ function hourlyView(){
   const W=320,H=90,pl=8,gap=2,bw=(W-2*pl-gap*23)/24,max=Math.max(...a,1),Y=v=>H-16-(H-26)*(v/max);
   const bars=a.map((v,i)=>{const x=pl+i*(bw+gap),y=Y(v);return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,H-16-y).toFixed(1)}" rx="1" fill="var(--prim)" opacity="${v?1:.2}"/>`}).join("");
   const ticks=[0,6,12,18,23].map(i=>`<text x="${(pl+i*(bw+gap)+bw/2).toFixed(1)}" y="${H-3}" text-anchor="middle">${pad(i)}</text>`).join("");
-  const tx=a.map((v,i)=>`${pad(i)}:00 · ${v?fint(v)+" adım":"0"}`);
+  const tx=a.map((v,i)=>`${pad(i)}:00 · ${v?T`${fint(v)} adım`:"0"}`);
   const tip=esc(JSON.stringify(a.map((v,i)=>[+(pl+i*(bw+gap)+bw/2).toFixed(1),+Y(v).toFixed(1),tx[i]])));
-  const dayLabel=k=>k===calKey()?"Bugün":k===keyOff(-1)?"Dün":fd(k);
-  const picker=`<div class="seg tight" role="group" aria-label="Saatlik adım günü">${days.slice().reverse().map(k=>`<button data-hday="${k}" aria-pressed="${k===hourDay}">${dayLabel(k)}</button>`).join("")}</div>`;
-  return `<details class="acc" ${keepOpen("hourly")}><summary>Saatlik adımlar</summary><div class="card"><div class="lbl">Saatlere göre</div>${picker}<div class="mut sm">${dayLabel(hourDay)} · ${a.filter(n=>n>0).length} saatte kayıt var</div>
-    <svg class="w100 bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="${dayLabel(hourDay)} saatlik adımları; ${a.filter(n=>n>0).length} saatte kayıt var. Tüm değerler tabloda." data-tip="${tip}">${bars}${ticks}</svg>${ptsTable(tx)}
-    <p class="hint">Adımlar okunduğu saate yazılır. Telefon uzun süre okunmadıysa o aralığın adımları sonraki okumanın saatine geçer; boş saat yürümediğini kanıtlamaz. Saatten gelen adımlar ayrı kaynaktır. Son 8 gün saklanır.</p></div></details>`;
+  const dayLabel=k=>k===calKey()?T("Bugün"):k===keyOff(-1)?T("Dün"):fd(k);
+  const picker=`<div class="seg tight" role="group" aria-label="${T("Saatlik adım günü")}">${days.slice().reverse().map(k=>`<button data-hday="${k}" aria-pressed="${k===hourDay}">${dayLabel(k)}</button>`).join("")}</div>`;
+  return `<details class="acc" ${keepOpen("hourly")}><summary>${T("Saatlik adımlar")}</summary><div class="card"><div class="lbl">${T("Saatlere göre")}</div>${picker}<div class="mut sm">${T`${dayLabel(hourDay)} · ${a.filter(n=>n>0).length} saatte kayıt var`}</div>
+    <svg class="w100 bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T`${dayLabel(hourDay)} saatlik adımları; ${a.filter(n=>n>0).length} saatte kayıt var. Tüm değerler tabloda.`}" data-tip="${tip}">${bars}${ticks}</svg>${ptsTable(tx)}
+    <p class="hint">${T("Adımlar okunduğu saate yazılır. Telefon uzun süre okunmadıysa o aralığın adımları sonraki okumanın saatine geçer; boş saat yürümediğini kanıtlamaz. Saatten gelen adımlar ayrı kaynaktır. Son 8 gün saklanır.")}</p></div></details>`;
 }
 function viewSteps(){
   const st=S.settings,L=120,stepsOf=dayTotal("steps");

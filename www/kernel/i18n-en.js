@@ -444,6 +444,10 @@ T.add("en",{
   "Ölçtüğün uzunluk kullanılıyor.":"Your measured length is used.",
   "Boyuna göre tahmin edildi; Ayarlar > Profil'den 20 adımla ölçebilirsin.":"Estimated from your height; you can measure it with 20 steps in Settings > Profile.",
   "Cihazlar arası sayım farkı olabilir; bu bir tıbbi ölçüm değildir.":"Counts can differ between devices; this is not a medical measurement.",
+  "Saatlik adım günü":"Hourly step day","Saatlik adımlar":"Hourly steps","Saatlere göre":"By hour","Günler":"Days",
+  "{0} · {1} saatte kayıt var":"{0} · records in {1} hours",
+  "{0} saatlik adımları; {1} saatte kayıt var. Tüm değerler tabloda.":"{0} hourly steps; records in {1} hours. All values are in the table.",
+  "Adımlar okunduğu saate yazılır. Telefon uzun süre okunmadıysa o aralığın adımları sonraki okumanın saatine geçer; boş saat yürümediğini kanıtlamaz. Saatten gelen adımlar ayrı kaynaktır. Son 8 gün saklanır.":"Steps are written to the hour they are read. If the phone is not read for a long time, that interval's steps go to the next reading's hour; an empty hour does not prove you did not walk. Steps from a watch are a separate source. The last 8 days are kept.",
 
   /* Labs screen */
   "Raporda yazan aralığın dışında ({0})":"Outside the range written on the report ({0})","Diğer sonuçlar":"Other results",
