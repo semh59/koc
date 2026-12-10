@@ -109,6 +109,19 @@ T.add("en",{
   "günün kayıtlarını aç":"open the day's entries",
   "Böbrek ya da karaciğer sorunun varsa hekimine danış.":"If you have a kidney or liver problem, talk to your doctor.",
 
+  /* Sleep and mood entry sheets */
+  "Kalkış günü":"Wake-up day","Yattığın saat":"Bedtime","Kalktığın saat":"Wake time",
+  "Ya da toplam süre (saat)":"Or the total duration (hours)","örn. 7,5":"e.g. 7.5",
+  "Uyku kalitesi (isteğe bağlı)":"Sleep quality (optional)","Seçilmedi":"Not selected",
+  "Çok kötü":"Very bad","Kötü":"Bad","İyi":"Good","Çok iyi":"Very good",
+  "{0} sa {1} dk":"{0} h {1} min","Kalite: {0}":"Quality: {0}",
+  "Süreyi kontrol et: {0} ile {1} saat arası olmalı":"Check the duration: it must be between {0} and {1} hours",
+  "Uyku kaydedildi: {0}":"Sleep saved: {0}","Uyku güncellendi: {0}":"Sleep updated: {0}","Uyku kaydı silindi":"Sleep entry deleted",
+  "Ruh halin":"Your mood","Nasıl hissediyorsun?":"How do you feel?",
+  "Kısa not (isteğe bağlı)":"Short note (optional)","örn. Yoğun bir gündü":"e.g. It was a busy day",
+  "Önce nasıl hissettiğini seç":"Choose how you feel first",
+  "Ruh hali kaydedildi":"Mood saved","Ruh hali güncellendi":"Mood updated","Ruh hali kaydı silindi":"Mood entry deleted",
+
   /* Sheets (common parts and the weight, water, sport and food frames) */
   "Pencereyi kapat":"Close the window","Pencere":"Window","Kaydet":"Save","Dün":"Yesterday",
   "Kahvaltı":"Breakfast","Öğle":"Lunch","Akşam":"Dinner","Atıştırmalık":"Snack",
