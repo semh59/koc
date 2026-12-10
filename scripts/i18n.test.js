@@ -45,6 +45,13 @@ const {boot,listJs,read}=require("./html");
   ev("closeSheet();S.settings.obDone=globalThis.__pvOb;delete globalThis.__pvOb");
   ev("T.use('en');tab='settings-modules';render()");
   ok("Settings > Modules shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Medication notify-close-one: open through the real Settings > Modules button, check the validation message, then restore the number without saving. */
+  ev(`globalThis.__near=S.settings.medNear;globalThis.__nearOn=S.settings.medOn;globalThis.__nearOb=S.settings.obDone;S.settings.medNear="";S.settings.medOn=true;T.use('en');S.settings.obDone=true;tab='settings-modules';render();document.querySelector('[data-md="near"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the medication notify-close-one sheet did not open");
+  ok("the medication notify-close-one sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ev(`document.getElementById("mdnear").value="123";document.querySelector('[data-md="nearsave"]').click()`);
+  ok("the medication notify-close-one validation is English",ev(`document.getElementById("mdnearerr").textContent`)==="The number must be 7-15 digits and may start with +."&&ev("T.missing()").length===0,ev(`document.getElementById("mdnearerr").textContent`));
+  ev(`closeSheet();S.settings.medNear=globalThis.__near;S.settings.medOn=globalThis.__nearOn;S.settings.obDone=globalThis.__nearOb;delete globalThis.__near;delete globalThis.__nearOn;delete globalThis.__nearOb;T.use('en')`);
   ev("T.use('en');tab='meds';render()");
   ok("Meds shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("T.use('en');S.settings.obDone=true;tab='meds';render();document.querySelector('[data-md=\"new\"]').click()");

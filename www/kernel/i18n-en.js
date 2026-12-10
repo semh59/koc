@@ -657,6 +657,16 @@ T.add("en",{
   "İlaç hatırlatıcı":"Medication reminder","Saati gelince bildirim, tek dokunuşla kayıt.":"A notification when it is due, logged with one touch.",
   "İlaçlarını ve saatlerini gir, zamanı gelince bildirim al. Bildirimdeki 'Aldım' düğmesiyle uygulamayı açmadan kaydet. Uygulama doz önermez ve ilaç etkileşimlerini denetlemez: doktorunun ve eczacının söylediği gibi kullan.":"Enter your medications and their times and get a notification when due. Use the 'Taken' button in the notification to log it without opening the app. The app does not suggest doses or check drug interactions: use them as your doctor and pharmacist say.",
   "Yakınım: {0} · değiştir":"My contact: {0} · change","Yakınıma haber ver: numara ekle":"Alert my contact: add a number",
+
+  /* Medication: notify a close one (sheet, validation, messages) */
+  "Yakınıma haber ver":"Alert my contact",
+  "Geciken bir dozda Bugün'de 'Yakınıma haber ver' düğmesi çıkar. Mesaj uygulaması numara ve kısa bir metinle açılır, göndermek sana kalır. Mesajda ilaç adı yazmaz. Numara yalnız bu telefonda durur.":"When a dose is late, an 'Alert my contact' button appears on Today. Your messaging app opens with the number and a short text; sending is up to you. The message does not include the medicine name. The number stays on this phone only.",
+  "Örn. +905551112233":"E.g. +905551112233","Yakınının telefon numarası":"Your contact's phone number","Numarayı sil":"Delete number",
+  "Numara 7-15 rakam olmalı, başında + olabilir.":"The number must be 7-15 digits and may start with +.","Kaydedildi":"Saved","Numara silindi":"Number deleted",
+  "Mesaj yalnızca telefondaki uygulamada açılır":"The message opens only in the app on the phone","Mesaj uygulaması açılamadı":"The messaging app could not be opened",
+  "Merhaba, ilaç saatimi kaçırmış olabilirim. Müsait olunca beni arar mısın?":"Hello, I may have missed my medication time. Could you call me when you can?",
+
+  "Tüm ilaçlarda ad görünsün; kilit ekranında görünmesi için 'Kilit ekranında ayrıntı' da açık olmalı":"Show the name on all medications; it also needs 'Details on lock screen' to be on to appear there",
   "İlaçlarımı düzenle":"Edit my medications","Bildirim sorun giderme":"Notification troubleshooting",
   "Kilitli ekran testinde düğmeye bas, telefonu kilitle ve ekranı kapat. 15 saniye sonra ekran yanıp ilaç ekranı açılmalı. Açılmazsa telefon ayarlarından uygulamaya kilit ekranında gösterme ve tam ekran bildirim izni ver.":"In the lock screen test, press the button, lock the phone and turn the screen off. After 15 seconds the screen should light up and the medication screen should open. If it does not, allow the app to show on the lock screen and grant full-screen notification permission in the phone settings.",
   "Kilitli ekran testi":"Lock screen test","Gerçek doz testi (1 dk)":"Real dose test (1 min)","Alarm kayıtları":"Alarm logs",

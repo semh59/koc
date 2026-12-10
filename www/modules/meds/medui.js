@@ -19,20 +19,20 @@ const medLockLink=()=>S.settings.lockOn?`<p class="hint">${T("Uygulama kilidi a�
 function medSettingsHtml(){
   const st=S.settings;
   return modRow('data-md="toggle"',st.medOn,T("İlaç hatırlatıcı"),T("Saati gelince bildirim, tek dokunuşla kayıt."),"hlpmd",T("İlaçlarını ve saatlerini gir, zamanı gelince bildirim al. Bildirimdeki 'Aldım' düğmesiyle uygulamayı açmadan kaydet. Uygulama doz önermez ve ilaç etkileşimlerini denetlemez: doktorunun ve eczacının söylediği gibi kullan."),
-    `${swRow('data-md="shown"',st.medShowName,MED_NAME_LABEL)}${medLockLink()}<button class="btn ghost" data-md="near">${Icons.svg("heart")} ${T(st.medNear?`Yakınım: ${esc(st.medNear)} · değiştir`:`Yakınıma haber ver: numara ekle`)}</button><button class="btn ghost" data-tab="meds">${Icons.svg("meds")} ${T("İlaçlarımı düzenle")}</button>${isNative()?`<details class="acc mt-2"><summary>${T("Bildirim sorun giderme")}</summary><p class="m0 hint">${T("Kilitli ekran testinde düğmeye bas, telefonu kilitle ve ekranı kapat. 15 saniye sonra ekran yanıp ilaç ekranı açılmalı. Açılmazsa telefon ayarlarından uygulamaya kilit ekranında gösterme ve tam ekran bildirim izni ver.")}</p><div class="btns"><button class="btn ghost" data-md="locktest">${T("Kilitli ekran testi")}</button><button class="btn ghost" data-md="realtest">${T("Gerçek doz testi (1 dk)")}</button><button class="btn ghost" data-md="wakelog">${T("Alarm kayıtları")}</button></div></details>`:""}`);
+    `${swRow('data-md="shown"',st.medShowName,T(MED_NAME_LABEL))}${medLockLink()}<button class="btn ghost" data-md="near">${Icons.svg("heart")} ${T(st.medNear?`Yakınım: ${esc(st.medNear)} · değiştir`:`Yakınıma haber ver: numara ekle`)}</button><button class="btn ghost" data-tab="meds">${Icons.svg("meds")} ${T("İlaçlarımı düzenle")}</button>${isNative()?`<details class="acc mt-2"><summary>${T("Bildirim sorun giderme")}</summary><p class="m0 hint">${T("Kilitli ekran testinde düğmeye bas, telefonu kilitle ve ekranı kapat. 15 saniye sonra ekran yanıp ilaç ekranı açılmalı. Açılmazsa telefon ayarlarından uygulamaya kilit ekranında gösterme ve tam ekran bildirim izni ver.")}</p><div class="btns"><button class="btn ghost" data-md="locktest">${T("Kilitli ekran testi")}</button><button class="btn ghost" data-md="realtest">${T("Gerçek doz testi (1 dk)")}</button><button class="btn ghost" data-md="wakelog">${T("Alarm kayıtları")}</button></div></details>`:""}`);
 }
 /* "Yakınıma haber ver": the messaging app opens with the number and a short text (no medicine name); the person presses send. The number stays on the phone. */
 const MED_NEAR_TEXT="Merhaba, ilaç saatimi kaçırmış olabilirim. Müsait olunca beni arar mısın?";
 function medNearSheet(){
   const v=S.settings.medNear;
-  openSheet(`<h3>Yakınıma haber ver</h3><p class="mut sm">Geciken bir dozda Bugün'de 'Yakınıma haber ver' düğmesi çıkar. Mesaj uygulaması numara ve kısa bir metinle açılır, göndermek sana kalır. Mesajda ilaç adı yazmaz. Numara yalnız bu telefonda durur.</p>
-  <input class="in" id="mdnear" type="tel" inputmode="tel" placeholder="Örn. +905551112233" aria-label="Yakınının telefon numarası" value="${esc(v)}"><div id="mdnearerr" class="ferr" role="alert"></div>
-  <div class="btns"><button class="btn" data-md="nearsave">Kaydet</button>${v?'<button class="btn ghost" data-md="nearclear">Numarayı sil</button>':""}<button class="btn ghost" data-md="nearclose">Vazgeç</button></div>`);
+  openSheet(`<h3>${T("Yakınıma haber ver")}</h3><p class="mut sm">${T("Geciken bir dozda Bugün'de 'Yakınıma haber ver' düğmesi çıkar. Mesaj uygulaması numara ve kısa bir metinle açılır, göndermek sana kalır. Mesajda ilaç adı yazmaz. Numara yalnız bu telefonda durur.")}</p>
+  <input class="in" id="mdnear" type="tel" inputmode="tel" placeholder="${T("Örn. +905551112233")}" aria-label="${T("Yakınının telefon numarası")}" value="${esc(v)}"><div id="mdnearerr" class="ferr" role="alert"></div>
+  <div class="btns"><button class="btn" data-md="nearsave">${T("Kaydet")}</button>${v?`<button class="btn ghost" data-md="nearclear">${T("Numarayı sil")}</button>`:""}<button class="btn ghost" data-md="nearclose">${T("Vazgeç")}</button></div>`);
 }
 function medNearSave(){
   const v=$("#mdnear").value.replace(/[\s()-]/g,"");
-  if(!/^\+?\d{7,15}$/.test(v))return medWarn("Numara 7-15 rakam olmalı, başında + olabilir.","#mdnear","mdnearerr");
-  medNearSet(v,"Kaydedildi");
+  if(!/^\+?\d{7,15}$/.test(v))return medWarn(T("Numara 7-15 rakam olmalı, başında + olabilir."),"#mdnear","mdnearerr");
+  medNearSet(v,T("Kaydedildi"));
 }
 function medNearSet(v,msg){
   const prev=S.settings.medNear;S.settings.medNear=v;
@@ -40,8 +40,8 @@ function medNearSet(v,msg){
   closeSheet();render();toast(msg);
 }
 function medNearSend(){
-  const p=DH();if(!p||!p.sms)return toast("Mesaj yalnızca telefondaki uygulamada açılır");
-  p.sms({to:S.settings.medNear,body:MED_NEAR_TEXT}).then(r=>{if(r.opened==="none")toast("Mesaj uygulaması açılamadı")},()=>toast("Mesaj uygulaması açılamadı"));
+  const p=DH();if(!p||!p.sms)return toast(T("Mesaj yalnızca telefondaki uygulamada açılır"));
+  p.sms({to:S.settings.medNear,body:T(MED_NEAR_TEXT)}).then(r=>{if(r.opened==="none")toast(T("Mesaj uygulaması açılamadı"))},()=>toast(T("Mesaj uygulaması açılamadı")));
 }
 function medToggle(){
   const st=S.settings;st.medOn=!st.medOn;
@@ -137,7 +137,7 @@ function medTodo(){
   let near=0;
   const night=S.settings.dayStart>0&&new Date().getHours()<S.settings.dayStart; // before the day start, last evening's unmarked dose is still "late", not "yesterday's"
   const allT=medAllBtn(t,rec);
-  const row=(day,{m,slot},tag,sfx)=>`<div class="row mrow"><span><b class="num tm">${slot}</b> ${esc(m.n)}<small class="sub">${[esc(MedLib.doseText(m,slot,day)),T(MED_FED[m.fed]),tag].filter(Boolean).join(" · ")}</small></span><div class="acts"><button class="chip go" data-md="take:${m.id}:${slot}${sfx}" aria-label="Aldım: ${esc(m.n)}, ${slot}${day===t?"":", dün"}">${Icons.svg("check")} Aldım</button><button class="chip skip" data-md="skip:${m.id}:${slot}${sfx}" aria-label="Atla: ${esc(m.n)}, ${slot}${day===t?"":", dün"}">Atla</button>${day===t&&S.settings.medNear&&tag==="Gecikti"&&!near++?`<button class="chip" data-md="nearsend">Yakınıma haber ver</button>`:""}</div></div>`;
+  const row=(day,{m,slot},tag,sfx)=>`<div class="row mrow"><span><b class="num tm">${slot}</b> ${esc(m.n)}<small class="sub">${[esc(MedLib.doseText(m,slot,day)),T(MED_FED[m.fed]),tag].filter(Boolean).join(" · ")}</small></span><div class="acts"><button class="chip go" data-md="take:${m.id}:${slot}${sfx}" aria-label="Aldım: ${esc(m.n)}, ${slot}${day===t?"":", dün"}">${Icons.svg("check")} Aldım</button><button class="chip skip" data-md="skip:${m.id}:${slot}${sfx}" aria-label="Atla: ${esc(m.n)}, ${slot}${day===t?"":", dün"}">Atla</button>${day===t&&S.settings.medNear&&tag==="Gecikti"&&!near++?`<button class="chip" data-md="nearsend">${T("Yakınıma haber ver")}</button>`:""}</div></div>`;
   const due=MedLib.dosesOn(S.meds,t).filter(({m,slot})=>medMins(slot)<=medMins(now)&&!rec(m.id,t,slot)),yd=MedLib.dosesOn(S.meds,y).filter(({m,slot})=>!rec(m.id,y,slot));
   /* "Hepsini aldım" is a row of its own under the doses of its minute, so it is not taken for one dose's button. */
   const allRow=slot=>{const b=allT(slot);return b&&`<div class="row mrow"><span class="mut">Saat ${slot}, ${due.filter(d=>d.slot===slot).length} ilaç</span>${b}</div>`};
@@ -462,7 +462,7 @@ document.addEventListener("click",ev=>{
   if(a==="toggle")medToggle();
   else if(a==="near")medNearSheet();
   else if(a==="nearsave")medNearSave();
-  else if(a==="nearclear")medNearSet("","Numara silindi");
+  else if(a==="nearclear")medNearSet("",T("Numara silindi"));
   else if(a==="nearclose")closeSheet();
   else if(a==="nearsend")medNearSend();
   else if(a==="locktest"){const w=MW();if(!w)return toast("Yalnızca telefondaki uygulamada çalışır");w.test().then(()=>toast("15 saniye sonra alarm çalacak: telefonu kilitle")).catch(()=>toast("Test kurulamadı"))}
