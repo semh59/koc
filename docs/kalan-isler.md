@@ -49,3 +49,11 @@ Araştırma: `reports/Adım sayısı doğruluğu araştırması.md`, notlar `res
 ## 7. Ürün yönü (27 Kasım 2026)
 - **Büyük gösterge:** kullanıcı Ayarlar > Görünüm ve erişilebilirlik'ten Bugün ekranındaki büyük halkayı ve ana ekran widget'ındaki öne çıkan sayıyı kalori ya da adım olarak seçer (varsayılan kalori; adım sayarı kapalıysa kalori kalır). Yapıldı.
 - **Adım teknolojileri:** sonraki fazda ekip kurulup sensör doğruluğu, Health Connect verileri, aralıklı yürüyüş/dk geri bildirimi ve OEM cihaz matrisi üzerinde çalışılacak. Bu faz şimdilik kod kapsamı dışındadır; önce gerçek cihaz testi ve ölçüm gerekir.
+
+## 8. İngilizce yerelleştirme (10 Aralık 2026)
+
+`T()` (`www/kernel/i18n.js`) Türkçeyi kaynak dil yapar; katalog `www/kernel/i18n-en.js`. Kapsam testi `scripts/i18n.test.js` (her ekran için `T.missing()` boş), tarayıcı testi `e2e/i18n.spec.js`.
+
+- **Çevrilmiş ve testli:** kabuk, Bugün, Salon ana ekranı + kas haritası, Trend çerçevesi/grafiği/hareket kartı, Geçmiş (takvim/aylar/arama), Daha fazla, Ayarlar kökü ve Profil/Hatırlatmalar/Modüller/Veri/Hakkında, İlaç ekranı, Tahlil (liste + detay), Adım (boş + dolu + tanılama + saatlik), Tansiyon, Şeker, Döngü (boş + kayıtlı dönem), Gün, yemek/su/kilo/spor/not/barkod pencereleri.
+- **Kalan:** `EXCUE` egzersiz ipuçları, bazı tansiyon seans adı yüzeyleri, fotoğraf/geri yükleme sonrası onayları ve modül pencereleri.
+- Yeni kullanıcı metni eklerken `T()` kullan ve İngilizcesini aynı değişiklikte kataloğa ekle (`docs/code-conventions.md`).
