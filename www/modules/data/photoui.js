@@ -88,15 +88,15 @@ async function phAdd(file){
 }
 async function sheetPhotoView(id){
   const p=phList.find(x=>x.id===id);if(!p)return;
-  openSheet(`<h3>${phCap(p)}</h3><img id="phbig" class="phbig" alt="İlerleme fotoğrafı, ${phCap(p)}"><div class="mt-3 two"><button class="btn ghost" data-ph="cmp:${id}"${phList.length>1?"":" disabled"}>Karşılaştır</button><button class="btn danger" data-ph="del:${id}">Sil</button></div>`);
+  openSheet(`<h3>${phCap(p)}</h3><img id="phbig" class="phbig" alt="${T`İlerleme fotoğrafı, ${phCap(p)}`}"><div class="mt-3 two"><button class="btn ghost" data-ph="cmp:${id}"${phList.length>1?"":" disabled"}>${T("Karşılaştır")}</button><button class="btn danger" data-ph="del:${id}">${T("Sil")}</button></div>`);
   const u=await phUrl(id),im=$("#phbig");if(im&&u)im.src=u;
 }
 function phDelAsk(id){
   const p=phList.find(x=>x.id===id);if(!p)return;
-  confirmSheet({title:"Fotoğraf silinsin mi?",body:`${phCap(p)} fotoğrafı silinecek. Bu geri alınamaz. Silinsin mi?`,ok:"Sil",danger:true}).then(ok=>{if(ok)phDelDo(id)});
+  confirmSheet({title:T("Fotoğraf silinsin mi?"),body:T`${phCap(p)} fotoğrafı silinecek. Bu geri alınamaz. Silinsin mi?`,ok:T("Sil"),danger:true}).then(ok=>{if(ok)phDelDo(id)});
 }
 function phDelDo(id){
-  phDel(id).then(()=>{phList=phList.filter(x=>x.id!==id);closeSheet();render();toast("Fotoğraf silindi")}).catch(()=>toast("Fotoğraf silinemedi"));
+  phDel(id).then(()=>{phList=phList.filter(x=>x.id!==id);closeSheet();render();toast(T("Fotoğraf silindi"))}).catch(()=>toast(T("Fotoğraf silinemedi")));
 }
 async function phCmp(){
   const a=phList.find(x=>x.id===$("#pha").value),b=phList.find(x=>x.id===$("#phb").value);if(!a||!b)return;
@@ -105,7 +105,7 @@ async function phCmp(){
   const ia=$("#phia"),ib=$("#phib");if(!ia||!ib)return;
   ia.src=ua;ib.src=ub;$("#phka").textContent=phKg(a);$("#phkb").textContent=phKg(b);
   const g=PhotoLib.gap(a,b);
-  $("#phgap").textContent=`${Math.abs(g.days)} gün arayla${g.kg!=null?`, ${dwS(g.kg)} ${wlab()}`:""}`;
+  $("#phgap").textContent=T`${Math.abs(g.days)} gün arayla${g.kg!=null?`, ${dwS(g.kg)} ${wlab()}`:""}`;
 }
 function sheetPhotoCmp(a){
   if(phList.length<2)return;
