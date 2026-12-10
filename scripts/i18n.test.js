@@ -104,6 +104,10 @@ const {boot,listJs,read}=require("./html");
     ev(`T.use('en');${code}`);
     ok(`the ${name} sheet shows no untranslated text in English`,ev("T.missing()").length===0,ev("T.missing()"));
   }
+  ev("T.use('en');sheetFood();document.querySelector('[data-rp=\"new\"]').click()");
+  if(!ev("document.querySelector('#sheet').classList.contains('on')"))throw new Error("the recipe editor did not open");
+  ok("the recipe editor shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ev("closeSheet();recipeDraft=null;recipeHits=[]");
   ev("T.use('en');exSheet('squat')");
   ok("the exercise info sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("S.entries=[]");
