@@ -18,21 +18,21 @@ function cardioCard(){
 }
 function sheetCardio(){
   ckSel="run";const n=new Date();
-  openSheet(`<h3>Kardiyo ekle</h3><div class="chips" id="ck" role="group" aria-label="Tür">${CardioLib.KINDS.map(([c,nm])=>`<button class="chip" data-ckk="${c}" aria-pressed="${c===ckSel}">${nm}</button>`).join("")}</div>
-  <input class="in num" id="fv" inputmode="numeric" placeholder="Süre (dakika)" aria-label="Süre (dakika)" autocomplete="off" autofocus>
-  <input class="in num" id="ckm" inputmode="decimal" placeholder="Mesafe (km, isteğe bağlı)" aria-label="Mesafe (km, isteğe bağlı)" autocomplete="off">
-  <label class="lbl" for="ctm">Bitiş saati</label><input class="in" type="time" id="ctm" value="${pad(n.getHours())}:${pad(n.getMinutes())}">
-  <input class="in" id="cnote" placeholder="Not (isteğe bağlı)" maxlength="80" aria-label="Not" autocomplete="off">${dayOptions()}
-  <div class="ferr" id="cerr" role="alert"></div><p class="hint">Bitiş saatini gerçeğe göre gir: o saatte telefonun otomatik yakaladığı yürüyüş ya da koşu varsa ikinci kez sayılmaz.</p><button class="btn" data-ckg="go">Kaydet</button>`);
+  openSheet(`<h3>${T("Kardiyo ekle")}</h3><div class="chips" id="ck" role="group" aria-label="${T("Tür")}">${CardioLib.KINDS.map(([c,nm])=>`<button class="chip" data-ckk="${c}" aria-pressed="${c===ckSel}">${T(nm)}</button>`).join("")}</div>
+  <input class="in num" id="fv" inputmode="numeric" placeholder="${T("Süre (dakika)")}" aria-label="${T("Süre (dakika)")}" autocomplete="off" autofocus>
+  <input class="in num" id="ckm" inputmode="decimal" placeholder="${T("Mesafe (km, isteğe bağlı)")}" aria-label="${T("Mesafe (km, isteğe bağlı)")}" autocomplete="off">
+  <label class="lbl" for="ctm">${T("Bitiş saati")}</label><input class="in" type="time" id="ctm" value="${pad(n.getHours())}:${pad(n.getMinutes())}">
+  <input class="in" id="cnote" placeholder="${T("Not (isteğe bağlı)")}" maxlength="80" aria-label="${T("Not")}" autocomplete="off">${dayOptions()}
+  <div class="ferr" id="cerr" role="alert"></div><p class="hint">${T("Bitiş saatini gerçeğe göre gir: o saatte telefonun otomatik yakaladığı yürüyüş ya da koşu varsa ikinci kez sayılmaz.")}</p><button class="btn" data-ckg="go">${T("Kaydet")}</button>`);
 }
 function goCardio(){
   const min=num($("#fv").value,true),kr=$("#ckm").value.trim(),km=kr?num(kr):0,day=fday(),tm=$("#ctm").value,note=$("#cnote").value.trim();
   const c=CardioLib.check({kind:ckSel,min,km});
   if(c.err)return ferr("cerr",c.err);
   const n=new Date(),today=day===dayKey();
-  if(today&&timeOk(tm)&&tm>`${pad(n.getHours())}:${pad(n.getMinutes())}`)return ferr("cerr","Bitiş saati gelecekte olamaz");
+  if(today&&timeOk(tm)&&tm>`${pad(n.getHours())}:${pad(n.getMinutes())}`)return ferr("cerr",T("Bitiş saati gelecekte olamaz"));
   const dup=Log.find(x=>x.type==="exercise"&&x.day===day&&x.text.startsWith(c.name));
-  if(dup)return confirmSheet({title:"Yine de eklensin mi?",body:`Bu gün için ${c.name} kaydı var (${Math.round(dup.v)} dk). Aynı antrenmanı ikinci kez eklersen iki kez sayılır. Yine de eklensin mi?`,ok:"Ekle"}).then(ok=>{if(ok)ckSave(c,min,day,tm,note,today)});
+  if(dup)return confirmSheet({title:T("Yine de eklensin mi?"),body:T`Bu gün için ${c.name} kaydı var (${Math.round(dup.v)} dk). Aynı antrenmanı ikinci kez eklersen iki kez sayılır. Yine de eklensin mi?`,ok:T("Ekle")}).then(ok=>{if(ok)ckSave(c,min,day,tm,note,today)});
   ckSave(c,min,day,tm,note,today);
 }
 function ckSave(c,min,day,tm,note,today){
@@ -42,10 +42,10 @@ function ckSave(c,min,day,tm,note,today){
   if(today&&timeOk(tm))e.time=tm;
   const kc=Algo.netKcal(CardioLib.met(ckSel,c.kmh),motionKg(),min);if(kc)e.kcal=kc;
   save();closeSheet();render();
-  toast([`${c.name} ${min} dk kaydedildi`,c.km?`${ckKm(c.km)} km`:"",CardioLib.pace(ckSel,min,c.km),kc?`~${kc} kcal`:""].filter(Boolean).join(", "),e.id);
+  toast([T`${c.name} ${min} dk kaydedildi`,c.km?`${ckKm(c.km)} km`:"",CardioLib.pace(ckSel,min,c.km),kc?`~${kc} kcal`:""].filter(Boolean).join(", "),e.id);
 }
 function sheetCardioAll(){
-  openSheet(`<h3>Kardiyo geçmişi</h3>${ckList().slice(0,100).map(ckRow).join("")}`);
+  openSheet(`<h3>${T("Kardiyo geçmişi")}</h3>${ckList().slice(0,100).map(ckRow).join("")}`);
 }
 document.addEventListener("click",ev=>{
   const d=ev.target.closest("[data-ckd]");

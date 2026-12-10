@@ -341,6 +341,11 @@ T.add("en",{
   "Bu hafta kardiyo kaydı yok.":"No cardio logged this week.","Son kayıtlar":"Recent entries","Tüm geçmiş ({0})":"All history ({0})",
   "Enerji MET ile tahmindir. Aynı antrenmanı hem hızlı Spor'dan hem buradan ekleme; yoksa iki kez sayılır.":"Energy is a MET estimate. Do not add the same session from both quick Sport and here, or it is counted twice.",
   "Eliptik":"Elliptical",
+  "Mesafe (km, isteğe bağlı)":"Distance (km, optional)","Bitiş saati":"End time","Not (isteğe bağlı)":"Note (optional)",
+  "Bitiş saatini gerçeğe göre gir: o saatte telefonun otomatik yakaladığı yürüyüş ya da koşu varsa ikinci kez sayılmaz.":"Enter the end time truthfully: if the phone automatically detected a walk or run at that time, it is not counted twice.",
+  "Bitiş saati gelecekte olamaz":"The end time cannot be in the future","Yine de eklensin mi?":"Add it anyway?",
+  "Bu gün için {0} kaydı var ({1} dk). Aynı antrenmanı ikinci kez eklersen iki kez sayılır. Yine de eklensin mi?":"There is already a {0} record for this day ({1} min). Adding the same workout twice counts it twice. Add it anyway?",
+  "{0} {1} dk kaydedildi":"{0} saved for {1} min","Kardiyo geçmişi":"Cardio history",
 
   /* Settings > Profile */
   "Kalori, su ve protein hedeflerin bu bilgilerle hesaplanır.":"Your calorie, water and protein goals are calculated from this information.",
