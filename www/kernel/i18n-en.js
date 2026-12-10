@@ -199,6 +199,23 @@ T.add("en",{
   "Uygulama kilidi açıkken ilaç adı kilit ekranında hiç görünmez.":"While the app lock is on, the medication name never appears on the lock screen.",
   "Aç karnına":"On an empty stomach","Tok karnına":"After a meal","Yemekle":"With food",
 
+  /* Food sheet > quick text entry ("Birden çok yemek yaz") */
+  "Ne yedin? Virgülle ayırarak yaz":"What did you eat? Write it separated by commas",
+  "2 dilim ekmek, 1 çay bardağı çay, yarım simit, 200 g tavuk":"2 slices of bread, 1 glass of tea, half a simit, 200 g chicken",
+  "Ölçüyü yalnız besinin kendi ölçüleriyle (dilim, adet, porsiyon…) ya da gramla anlarım. Yazdıklarını önce göstereceğim, sen onaylamadan hiçbir şey kaydedilmez. Klavyedeki mikrofonla söylersen sesi telefonunun klavyesi işler; NeoWell ses almaz.":"I understand an amount only in the food's own portions (slice, piece, serving…) or in grams. I show what you wrote first; nothing is saved until you approve it. If you speak with the keyboard microphone, your phone's keyboard processes the sound; NeoWell does not record audio.",
+  "Hazırla":"Prepare",
+  "Besin bulunamadı, eklenmez":"Food not found, it will not be added",
+  "Satırı kaldır":"Remove the row",
+  "Yazdığın ölçü bu besinin ölçülerinde yok; 1 {0} varsaydım.":"The amount you wrote is not among this food's portions; I assumed 1 {0}.",
+  "Miktar 0,1-{0} arasında olmalı; 1 varsaydım.":"The amount must be between 0.1 and {0}; I assumed 1.",
+  "Bunları ekleyeyim mi?":"Shall I add these?",
+  "Toplam":"Total",
+  "Ölçüsü anlaşılmayan satırlarda \"Tamam\"a dokun ya da doğru ölçüyü seç.":"For rows with an unclear amount, touch \"OK\" or choose the right portion.",
+  "Hepsini ekle ({0})":"Add all ({0})",
+  "Yazıya dön":"Back to the text",
+  "{0} yemek eklendi":"{0} meal added|{0} meals added",
+  "Yemek bulunamadı, yazıp tekrar dene":"No food found; write it and try again",
+
   /* History */
   "Aramak için en az {0} harf yaz":"Write at least {0} letters to search","Paylaşılacak kayıt yok":"No records to share",
   "gün":"day","saat":"time","tür":"kind","açıklama":"description","ayrıntı":"detail","Geçmiş arama sonuçları":"History search results",
