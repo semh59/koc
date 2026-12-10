@@ -368,5 +368,11 @@ T.add("en",{
   "Sesli komut telefonun metin okuma (TTS) sesiyle çalışır; Türkçe ses yoksa telefonun varsayılan dili kullanılır, ses hiç yoksa sessiz devam eder. Müzik çalarken kısa süre kısılır.":"Voice prompts use the phone's text-to-speech (TTS) voice; if there is no Turkish voice, the phone's default language is used, and if there is no voice at all it continues silently. Music is briefly lowered while it speaks.",
   "Rehberli modda titreşim":"Vibration in guided mode","Dambıl ve plakalar":"Dumbbells and plates",
   "Dambıl adımı":"Dumbbell step","Varsayılan":"Default","Eldeki plakalar (kg)":"Plates you have (kg)",
-  "Ağırlık önerileri ve plaka hesabı eldeki dambıl adımına ve plakalara yuvarlanır. Bar ağırlığı plaka hesabı sayfasında ayarlanır.":"Weight suggestions and the plate calculation are rounded to your dumbbell step and plates. The bar weight is set on the plate calculation page."
+  "Ağırlık önerileri ve plaka hesabı eldeki dambıl adımına ve plakalara yuvarlanır. Bar ağırlığı plaka hesabı sayfasında ayarlanır.":"Weight suggestions and the plate calculation are rounded to your dumbbell step and plates. The bar weight is set on the plate calculation page.",
+  "Döngü takibi":"Cycle tracking","Dönem günleri ve tahmini sonraki dönem.":"Period days and the estimated next period.",
+  "Dönem günlerini kaydet, geçmişe bakarak tahmini sonraki dönemi gör. Veriler yalnız telefonda durur; widget'a ve bildirim metnine girmez.":"Record period days and see the estimated next period from your history. Data stays on the phone only; it does not go into the widget or notification text.",
+  "Dönem yaklaşırken hatırlat":"Remind me before my period",
+  "Hamilelik işareti olduğu için hatırlatma durduruldu.":"The reminder is paused because of a pregnancy sign.",
+  "Bildirimde yalnız \"Hatırlatma\" yazar, kilit ekranında konu görünmez.":"The notification only says \"Reminder\"; the topic is not shown on the lock screen.",
+  "Döngü ekranını aç":"Open the cycle screen"
 });

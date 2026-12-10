@@ -11,8 +11,8 @@ const cycNote="Bu bir tahmindir, tıbbi tavsiye değildir. Korunma ya da gebelik
 /* ---- Settings (Modules) ---- */
 function cycSettingsHtml(){
   const st=S.settings;
-  return modRow('data-cy="toggle"',st.cycleOn,"Döngü takibi","Dönem günleri ve tahmini sonraki dönem.","hlpcy",`Dönem günlerini kaydet, geçmişe bakarak tahmini sonraki dönemi gör. Veriler yalnız telefonda durur; widget'a ve bildirim metnine girmez. ${cycNote}`,
-    `${swRow('data-cy="rem"',st.cycleRem,"Dönem yaklaşırken hatırlat",st.cycleRem&&risk().pregnant?"Hamilelik işareti olduğu için hatırlatma durduruldu.":"Bildirimde yalnız \"Hatırlatma\" yazar, kilit ekranında konu görünmez.")}<button class="btn ghost" data-tab="cycle">Döngü ekranını aç</button>`);
+  return modRow('data-cy="toggle"',st.cycleOn,T("Döngü takibi"),T("Dönem günleri ve tahmini sonraki dönem."),"hlpcy",T("Dönem günlerini kaydet, geçmişe bakarak tahmini sonraki dönemi gör. Veriler yalnız telefonda durur; widget'a ve bildirim metnine girmez.")+" "+cycNote,
+    `${swRow('data-cy="rem"',st.cycleRem,T("Dönem yaklaşırken hatırlat"),st.cycleRem&&risk().pregnant?T("Hamilelik işareti olduğu için hatırlatma durduruldu."):T("Bildirimde yalnız \"Hatırlatma\" yazar, kilit ekranında konu görünmez."))}<button class="btn ghost" data-tab="cycle">${T("Döngü ekranını aç")}</button>`);
 }
 function cycToggle(){
   const st=S.settings;st.cycleOn=!st.cycleOn;if(!st.cycleOn)st.cycleRem=false;
