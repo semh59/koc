@@ -282,13 +282,13 @@ function foodPreview(){
 }
 const BS=()=>plugin("BarcodeScanner");
 async function barcodeRead(){
-  const bs=BS();if(!bs)return toast("Barkod okuma yalnızca telefondaki uygulamada çalışır");
+  const bs=BS();if(!bs)return toast(T("Barkod okuma yalnızca telefondaki uygulamada çalışır"));
   try{
     const a=await bs.isGoogleBarcodeScannerModuleAvailable().catch(()=>({available:true}));
-    if(!a.available){toast("Barkod modülü indiriliyor, bir dakika sonra tekrar dene");return bs.installGoogleBarcodeScannerModule()}
+    if(!a.available){toast(T("Barkod modülü indiriliyor, bir dakika sonra tekrar dene"));return bs.installGoogleBarcodeScannerModule()}
     const r=await bs.scan({formats:["EAN_13","EAN_8","UPC_A","UPC_E"]}),b=r.barcodes&&r.barcodes[0];
     if(b&&b.rawValue)await barcodeFind(b.rawValue);
-  }catch(e){if(!/cancel/i.test(e&&e.message||""))toast("Barkod okunamadı. Işığı ve mesafeyi kontrol edip tekrar dene")}
+  }catch(e){if(!/cancel/i.test(e&&e.message||""))toast(T("Barkod okunamadı. Işığı ve mesafeyi kontrol edip tekrar dene"))}
 }
 /* Barcode not resolved: the own-food form opens with the reason and the next step written in it, not in a toast that fades. */
 function barcodeMiss(code,msg){
@@ -297,8 +297,8 @@ function barcodeMiss(code,msg){
 }
 /* Network failure: the form opens like for a missing product and the two ways forward are buttons, not a fading toast. */
 function barcodeFail(code,why){
-  barcodeMiss(code,`${why} Ürünün adını ve kalorisini şimdi elle yazabilirsin; bağlanınca tekrar okutabilirsin.`);
-  $("#fown .banner").insertAdjacentHTML("beforeend",`<div class="btns"><button class="btn ghost" data-bc="manual">Elle yaz</button><button class="btn ghost" data-bc="later">Sonra dene</button></div>`);
+  barcodeMiss(code,T`${why} Ürünün adını ve kalorisini şimdi elle yazabilirsin; bağlanınca tekrar okutabilirsin.`);
+  $("#fown .banner").insertAdjacentHTML("beforeend",`<div class="btns"><button class="btn ghost" data-bc="manual">${T("Elle yaz")}</button><button class="btn ghost" data-bc="later">${T("Sonra dene")}</button></div>`);
 }
 document.addEventListener("click",ev=>{
   const b=ev.target.closest?.("[data-bc]");if(!b)return;
@@ -306,24 +306,24 @@ document.addEventListener("click",ev=>{
 });
 async function barcodeFind(raw){
   const code=String(raw).replace(/\D/g,"");
-  if(code.length<8||code.length>14)return toast("Bu bir ürün barkodu değil");
+  if(code.length<8||code.length>14)return toast(T("Bu bir ürün barkodu değil"));
   const li=allFoods().findIndex(f=>f.b===code);
   if(li>=0)return sheetPortion(li);
-  if(navigator.onLine===false)return barcodeFail(code,"İnternete ulaşılamadı, barkod aranamadı: telefon çevrimdışı görünüyor.");
-  toast("Ürün aranıyor…");
+  if(navigator.onLine===false)return barcodeFail(code,T("İnternete ulaşılamadı, barkod aranamadı: telefon çevrimdışı görünüyor."));
+  toast(T("Ürün aranıyor…"));
   let j;
   try{
     const r=await NetLog.fetch("off",`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=${OffLib.FIELDS}`,{headers:{"User-Agent":"NeoWell/1.0 (kisisel kullanim)"}});
     j=await r.json();
-  }catch(e){return barcodeFail(code,e?.name==="TimeoutError"?"Barkod araması 10 saniyede cevap vermedi.":"İnternete ulaşılamadı, barkod aranamadı.")}
+  }catch(e){return barcodeFail(code,e?.name==="TimeoutError"?T("Barkod araması 10 saniyede cevap vermedi."):T("İnternete ulaşılamadı, barkod aranamadı."))}
   const x=OffLib.parse(j);
   if(x.status==="none"||x.status==="bad"){
-    return barcodeMiss(x.status==="none"?code:"",x.status==="none"?`Ürün bulunamadı, bu barkod Open Food Facts'te yok.${plugin("Ocr")?" Paketin arkasındaki besin tablosunu \"Etiket oku\" ile fotoğraflarsan ürünü kaydederim; sonraki okutmada kendiliğinden gelir.":" Ürünün adını ve kalorisini elle yazabilirsin."}`:`${x.why}. Etiketteki değerleri elle yaz.`);
+    return barcodeMiss(x.status==="none"?code:"",x.status==="none"?T("Ürün bulunamadı, bu barkod Open Food Facts'te yok.")+(plugin("Ocr")?T(" Paketin arkasındaki besin tablosunu \"Etiket oku\" ile fotoğraflarsan ürünü kaydederim; sonraki okutmada kendiliğinden gelir."):T(" Ürünün adını ve kalorisini elle yazabilirsin.")):T`${x.why}. Etiketteki değerleri elle yaz.`);
   }
   const food=Object.assign({},x.food,{src:"off"});
   if(x.status==="ok"&&Nutrition.putMy(food)){save();return sheetPortion(Nutrition.my().findIndex(m=>m.b===code))}
-  const why=x.status==="ok"?"Besin listen dolu (en çok 200) olduğu için listene kaydedilmedi.":"Bazı besin değerleri eksik olduğu için listene kaydedilmedi.";
-  sheetPortion(0,Object.assign(food,{my:true,hint:"Kaynak: Open Food Facts. "+why}));
+  const why=x.status==="ok"?T("Besin listen dolu (en çok 200) olduğu için listene kaydedilmedi."):T("Bazı besin değerleri eksik olduğu için listene kaydedilmedi.");
+  sheetPortion(0,Object.assign(food,{my:true,hint:T("Kaynak: Open Food Facts.")+" "+why}));
 }
 function goMyDelete(){
   Nutrition.setMy(Nutrition.my().filter(m=>tr(m.n)!==tr(curFood.n)));save();closeSheet();render();toast("Besin listenden silindi");

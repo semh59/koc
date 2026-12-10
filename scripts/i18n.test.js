@@ -72,7 +72,7 @@ const {boot,listJs,read}=require("./html");
   ok("Gym shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("T.use('en');tab='trend';render()");
   ok("Trend shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
-  for(const [name,code] of [["weight","sheetWeight()"],["water","sheetWater()"],["sport","sheetExercise()"],["food","S.entries=[{id:2,day:dayKey(),time:'08:00',type:'food',v:420,text:'Menemen'}];sheetFood();foodListHtml('elma');sheetPortion(0);sheetMissing();repeatYesterday()"]]){
+  for(const [name,code] of [["weight","sheetWeight()"],["water","sheetWater()"],["sport","sheetExercise()"],["food","S.entries=[{id:2,day:dayKey(),time:'08:00',type:'food',v:420,text:'Menemen'}];sheetFood();foodListHtml('elma');sheetPortion(0);sheetMissing();repeatYesterday();barcodeRead();barcodeFind('123');barcodeMiss('12345678','Deneme');barcodeFail('12345678','Deneme')"]]){
     ev(`T.use('en');${code}`);
     ok(`the ${name} sheet shows no untranslated text in English`,ev("T.missing()").length===0,ev("T.missing()"));
   }
