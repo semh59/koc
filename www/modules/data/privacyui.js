@@ -50,22 +50,22 @@ const pvCsv=(split=pvSplit)=>CsvLib.files(S,{exName:id=>gEx(id).n,vctx:r=>r.k===
 const pvArchive=tables=>ArchiveLib.build(S,dayKey(),tables);
 const pvBundle=()=>pvArchive(Object.fromEntries(pvCsv(false).filter(f=>f.n).map(f=>[f.key,f.build()])));
 const pvFhir=()=>FhirLib.build(Vitals.all(),weights(),(d,t)=>-new Date(`${d}T${t}`).getTimezoneOffset(),v=>"Ölçüm zamanı: "+VitalsLib.ctxName(v.ctx));
-const pvRow=(t,sub,act,aria,on)=>`<div class="row"><span class="grow"><b>${t}</b><small class="db mut sm">${sub}</small></span><button class="chip" data-pv="${act}" ${on?"":"disabled"} aria-label="${aria}">Paylaş</button></div>`;
+const pvRow=(t,sub,act,aria,on)=>`<div class="row"><span class="grow"><b>${t}</b><small class="db mut sm">${sub}</small></span><button class="chip" data-pv="${act}" ${on?"":"disabled"} aria-label="${aria}">${T("Paylaş")}</button></div>`;
 /* One place for every PDF report and every table or file that leaves the phone. */
 function sheetExport(){
   const ar=pvArchive(),fh=pvFhir(),files=pvCsv(),tabs=pvCsv(false).filter(f=>f.n).length;
-  openSheet(`<h3>Raporlar ve dışa aktarma</h3>
-  ${swRow('data-pv="seal"',S.settings.sealOut,"Parolayla şifrele","PDF raporları, tablolar ve listeler paylaşılmadan önce parola sorulur; dosyayı yalnız parolayı bilen açar. Excel ve Sheets şifreli dosyayı doğrudan açmaz")}
-  <h4 class="grp">PDF raporları</h4>${reportRows()}
-  <h4 class="grp">Tablolar (CSV)</h4><p class="mut sm">Excel ve Google Sheets'te açılır. Şifrelemezsen dosya şifresizdir ve paylaştığın yere gider; yedek yerine geçmez.</p>
-  ${swRow('data-pv="split"',pvSplit,"Tür başına ayrı dosya","Yemek, su, kilo gibi her tür kendi tablosunda olur; her tabloda tek birim bulunur")}
-  ${swRow('data-pv="intl"',pvIntl,"Nokta ondalık, virgül ayraç","Türkçe Excel için kapalı bırak; İngilizce Excel ve Google Sheets (ABD) için aç")}
-  ${files.map((f,i)=>pvRow(f.label,`${f.n} satır`,"csvsh:"+i,`${f.label} paylaş`,f.n)).join("")}
-  <h4 class="grp">Tüm kayıtlar</h4>
-  ${pvRow("Hepsini tek paket (tek JSON dosyası)",`${ar.total} kayıt ve ${tabs} tablo. Uygulamaya geri yüklenmez, yedek yerine geçmez. Dışarıda: ${ArchiveLib.LEFT_OUT}`,"bundle","Hepsini tek paket olarak paylaş",ar.total)}
-  ${pvRow("Kayıtlarım (tek JSON dosyası, bazı veriler dışarıda)",`${ar.total} kayıt, tüm modüller. Uygulamaya geri yüklenmez, yedek yerine geçmez. Dışarıda: ${ArchiveLib.LEFT_OUT}`,"archive","Kayıtlarımı paylaş",ar.total)}
-  ${pvRow("Tansiyon, kilo ve şeker (FHIR R4)",`${fh.bp} tansiyon, ${fh.weight} kilo, ${fh.glucose} şeker kaydı; başka sağlık uygulamalarının okuyabildiği biçim, yorum içermez`,"fhir","FHIR dosyasını paylaş",fh.total)}
-  <button class="mt-3 btn ghost" data-pv="close">Kapat</button>`);
+  openSheet(`<h3>${T("Raporlar ve dışa aktarma")}</h3>
+  ${swRow('data-pv="seal"',S.settings.sealOut,T("Parolayla şifrele"),T("PDF raporları, tablolar ve listeler paylaşılmadan önce parola sorulur; dosyayı yalnız parolayı bilen açar. Excel ve Sheets şifreli dosyayı doğrudan açmaz"))}
+  <h4 class="grp">${T("PDF raporları")}</h4>${reportRows()}
+  <h4 class="grp">${T("Tablolar (CSV)")}</h4><p class="mut sm">${T("Excel ve Google Sheets'te açılır. Şifrelemezsen dosya şifresizdir ve paylaştığın yere gider; yedek yerine geçmez.")}</p>
+  ${swRow('data-pv="split"',pvSplit,T("Tür başına ayrı dosya"),T("Yemek, su, kilo gibi her tür kendi tablosunda olur; her tabloda tek birim bulunur"))}
+  ${swRow('data-pv="intl"',pvIntl,T("Nokta ondalık, virgül ayraç"),T("Türkçe Excel için kapalı bırak; İngilizce Excel ve Google Sheets (ABD) için aç"))}
+  ${files.map((f,i)=>pvRow(T(f.label),T`${f.n} satır`,"csvsh:"+i,T`${T(f.label)} paylaş`,f.n)).join("")}
+  <h4 class="grp">${T("Tüm kayıtlar")}</h4>
+  ${pvRow(T("Hepsini tek paket (tek JSON dosyası)"),T`${ar.total} kayıt ve ${tabs} tablo. Uygulamaya geri yüklenmez, yedek yerine geçmez. Dışarıda: ${T(ArchiveLib.LEFT_OUT)}`,"bundle",T("Hepsini tek paket olarak paylaş"),ar.total)}
+  ${pvRow(T("Kayıtlarım (tek JSON dosyası, bazı veriler dışarıda)"),T`${ar.total} kayıt, tüm modüller. Uygulamaya geri yüklenmez, yedek yerine geçmez. Dışarıda: ${T(ArchiveLib.LEFT_OUT)}`,"archive",T("Kayıtlarımı paylaş"),ar.total)}
+  ${pvRow(T("Tansiyon, kilo ve şeker (FHIR R4)"),T`${fh.bp} tansiyon, ${fh.weight} kilo, ${fh.glucose} şeker kaydı; başka sağlık uygulamalarının okuyabildiği biçim, yorum içermez`,"fhir",T("FHIR dosyasını paylaş"),fh.total)}
+  <button class="mt-3 btn ghost" data-pv="close">${T("Kapat")}</button>`);
 }
 document.addEventListener("click",ev=>{
   const el=ev.target.closest("[data-pv]");if(!el)return;
