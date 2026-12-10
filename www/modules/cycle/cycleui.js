@@ -63,30 +63,30 @@ function viewCycle(){
   if(!st.cycleOn)return `${emptyCard("data",T("Döngü takibi kapalı"),T("Açarsan dönem günlerini kaydedip tahmini sonraki dönemi görebilirsin."),`<button class="btn" data-cy="toggle">${T("Döngü takibini aç")}</button>`)}<p class="hint">${T("Veriler yalnız telefonda durur.")} ${cycNote}</p>`;
   const preg=risk().pregnant,p=preg?{ok:false}:CycleLib.predict(S.cycle),f=CycleLib.fertile(p,today),dn=CycleLib.dayOfPeriod(S.cycle,today),lastRow=S.cycle[S.cycle.length-1],openRow=!dn&&lastRow&&!lastRow.e&&lastRow.s<=today?lastRow:null;
   let pred;
-  if(preg)pred=`<p class="mut">Hamilelik işareti olduğu için tahmin gösterilmiyor. Sorularını hekimine danış. Kayıtların durur.</p><button class="lnk" data-act="health">İşareti Sağlık notların'dan kaldırabilirsin</button>`;
-  else if(!p.ok)pred=`<p class="mut">Yeterli veri yok. Tahmin için en az 3 dönem başlangıcı kaydet.</p>`;
+  if(preg)pred=`<p class="mut">${T("Hamilelik işareti olduğu için tahmin gösterilmiyor. Sorularını hekimine danış. Kayıtların durur.")}</p><button class="lnk" data-act="health">${T("İşareti Sağlık notların'dan kaldırabilirsin")}</button>`;
+  else if(!p.ok)pred=`<p class="mut">${T("Yeterli veri yok. Tahmin için en az 3 dönem başlangıcı kaydet.")}</p>`;
   else{
-    const conf=p.irregular?"düşük":p.sd<=2?"yüksek":"orta";
-    pred=`<div class="ink sumv cyv cypr num">${cycRange(p.from,p.to)}</div><div class="mut sm">Son ${p.n} döngünün ortalaması ${String(p.mean).replace(".",",")} gün, sapma ${String(p.sd).replace(".",",")} gün. Güven: ${conf}.</div>${p.irregular?`<div class="mut sm" role="note">Döngülerin düzensiz görünüyor; bu tahmin güvenilir değil.</div>`:""}`;
+    const conf=p.irregular?T("düşük"):p.sd<=2?T("yüksek"):T("orta");
+    pred=`<div class="ink sumv cyv cypr num">${cycRange(p.from,p.to)}</div><div class="mut sm">${T`Son ${p.n} döngünün ortalaması ${String(p.mean).replace(".",",")} gün, sapma ${String(p.sd).replace(".",",")} gün. Güven: ${conf}.`}</div>${p.irregular?`<div class="mut sm" role="note">${T("Döngülerin düzensiz görünüyor; bu tahmin güvenilir değil.")}</div>`:""}`;
   }
-  if(!preg&&risk().nursing)pred+=`<div class="mut sm" role="note">Emzirme döneminde döngü düzensiz olabilir; tahmin güvenilmez olabilir.</div>`;
+  if(!preg&&risk().nursing)pred+=`<div class="mut sm" role="note">${T("Emzirme döneminde döngü düzensiz olabilir; tahmin güvenilmez olabilir.")}</div>`;
   const skip=CycleLib.skipped(S.cycle),late=preg?0:CycleLib.overdue(p,today);
-  if(late)pred+=`<div class="mut sm" role="note">Tahmin aralığı ${late} gün önce bitti${late>=LATE_ASK?"; hekimine danış.":". Dönemin başladıysa ekleyebilirsin."}</div>`;
-  if(!preg&&skip)pred+=`<div class="mut sm" role="note">${skip} aralık 15-60 gün dışında kaldığı için ortalamaya katılmadı (atlanmış bir kayıt olabilir).</div>`;
+  if(late)pred+=`<div class="mut sm" role="note">${T`Tahmin aralığı ${late} gün önce bitti${late>=LATE_ASK?T("; hekimine danış."):T(". Dönemin başladıysa ekleyebilirsin.")}`}</div>`;
+  if(!preg&&skip)pred+=`<div class="mut sm" role="note">${T`${skip} aralık 15-60 gün dışında kaldığı için ortalamaya katılmadı (atlanmış bir kayıt olabilir).`}</div>`;
   const label=(list,k)=>list.find(x=>x[0]===k)[1];
   const rows=S.cycle.slice().reverse().map(r=>{
     const tags=[r.flow&&label(CycleLib.FLOW,r.flow),...(r.sym||[]).map(k=>label(CycleLib.SYM,k))].filter(Boolean).join(", ");
-    return `<div class="prow"><button class="grow pbtn" data-cy="edit:${r.id}"><span class="grow"><b class="num">${r.e?cycRange(r.s,r.e):fd(r.s)}</b>${r.e?"":`<span class="mut"> · bitiş girilmedi, eklemek için dokun</span>`}${tags||r.note?`<small class="db mut">${esc(tags)}${r.note?(tags?" · ":"")+esc(r.note):""}</small>`:""}</span></button><button class="del" data-cy="del:${r.id}" aria-label="${fd(r.s)} tarihli kaydı sil">${Icons.svg("x")}</button></div>`;
+    return `<div class="prow"><button class="grow pbtn" data-cy="edit:${r.id}"><span class="grow"><b class="num">${r.e?cycRange(r.s,r.e):fd(r.s)}</b>${r.e?"":`<span class="mut"> ${T("· bitiş girilmedi, eklemek için dokun")}</span>`}${tags||r.note?`<small class="db mut">${esc(tags)}${r.note?(tags?" · ":"")+esc(r.note):""}</small>`:""}</span></button><button class="del" data-cy="del:${r.id}" aria-label="${T`${fd(r.s)} tarihli kaydı sil`}">${Icons.svg("x")}</button></div>`;
   }).join("");
-  return `<button class="mb-3 btn" data-cy="add">${Icons.svg("plus")} Dönem ekle</button>
-  <div class="card"><div class="lbl">Bu dönem</div>${dn?`<div class="ink sumv cyv num">${dn}. gün</div><button class="btn ghost" data-cy="end">Dönem bugün bitti</button>`:openRow?`<p class="m0 mut">${fd(openRow.s)} tarihinde başlayan dönemin bitişi girilmedi.</p><button class="btn ghost" data-cy="edit:${openRow.id}">Bitiş tarihini gir</button>`:`<p class="m0 mut">${lastRow?`Açık dönem yok. Son başlangıç: ${fd(lastRow.s)}.`:"Henüz kayıt yok. İlk dönemini eklediğinde burada görünür."}</p>`}</div>
-  <div class="card"><div class="lbl">Tahmini sonraki dönem (yaklaşık)</div>${pred}<div class="mt-2 mut sm">${cycNote}</div></div>
+  return `<button class="mb-3 btn" data-cy="add">${Icons.svg("plus")} ${T("Dönem ekle")}</button>
+  <div class="card"><div class="lbl">${T("Bu dönem")}</div>${dn?`<div class="ink sumv cyv num">${T`${dn}. gün`}</div><button class="btn ghost" data-cy="end">${T("Dönem bugün bitti")}</button>`:openRow?`<p class="m0 mut">${T`${fd(openRow.s)} tarihinde başlayan dönemin bitişi girilmedi.`}</p><button class="btn ghost" data-cy="edit:${openRow.id}">${T("Bitiş tarihini gir")}</button>`:`<p class="m0 mut">${lastRow?T`Açık dönem yok. Son başlangıç: ${fd(lastRow.s)}.`:T("Henüz kayıt yok. İlk dönemini eklediğinde burada görünür.")}</p>`}</div>
+  <div class="card"><div class="lbl">${T("Tahmini sonraki dönem (yaklaşık)")}</div>${pred}<div class="mt-2 mut sm">${cycNote}</div></div>
   ${cycDaily(today)}
   ${p.ok?cycFertile(f):""}
   ${preg?"":cycMood()}
   ${cycCal(p.ok?p:null,f,today)}
   ${rows?`<div class="card"><div class="lbl">Geçmiş</div>${rows}</div>`:""}
-  <p class="hint">Veriler yalnız telefonda durur; bildirim metnine ve widget'a girmez. Silmek için Gizlilik ve veri'yi kullan.</p>`;
+  <p class="hint">${T("Veriler yalnız telefonda durur; bildirim metnine ve widget'a girmez. Silmek için Gizlilik ve veri'yi kullan.")}</p>`;
 }
 
 /* ---- Adding a record ---- */

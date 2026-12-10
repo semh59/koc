@@ -465,6 +465,23 @@ T.add("en",{
   /* Cycle screen (empty state) */
   "Döngü takibi kapalı":"Cycle tracking is off","Açarsan dönem günlerini kaydedip tahmini sonraki dönemi görebilirsin.":"When you turn it on, you can record period days and see the estimated next period.",
   "Döngü takibini aç":"Turn on cycle tracking","Veriler yalnız telefonda durur.":"Data stays on the phone only.",
+  "Hamilelik işareti olduğu için tahmin gösterilmiyor. Sorularını hekimine danış. Kayıtların durur.":"No prediction is shown because of a pregnancy sign. Ask your doctor about your questions. Your records stay.",
+  "İşareti Sağlık notların'dan kaldırabilirsin":"You can remove the sign in Health notes",
+  "Yeterli veri yok. Tahmin için en az 3 dönem başlangıcı kaydet.":"Not enough data. Record at least 3 period starts for a prediction.",
+  "düşük":"low","yüksek":"high","orta":"medium",
+  "Son {0} döngünün ortalaması {1} gün, sapma {2} gün. Güven: {3}.":"Average of the last {0} cycles: {1} days, deviation {2} days. Confidence: {3}.",
+  "Döngülerin düzensiz görünüyor; bu tahmin güvenilir değil.":"Your cycles look irregular; this prediction is not reliable.",
+  "Emzirme döneminde döngü düzensiz olabilir; tahmin güvenilmez olabilir.":"Cycles can be irregular while breastfeeding; the prediction may be unreliable.",
+  "Tahmin aralığı {0} gün önce bitti{1}":"The predicted range ended {0} days ago{1}",
+  "; hekimine danış.":"; talk to your doctor.",". Dönemin başladıysa ekleyebilirsin.":". You can add it if your period started.",
+  "{0} aralık 15-60 gün dışında kaldığı için ortalamaya katılmadı (atlanmış bir kayıt olabilir).":"{0} interval was outside 15-60 days and left out of the average (a record may be missing).|{0} intervals were outside 15-60 days and left out of the average (a record may be missing).",
+  "· bitiş girilmedi, eklemek için dokun":"· no end entered, touch to add","{0} tarihli kaydı sil":"Delete the record dated {0}",
+  "Dönem ekle":"Add period","Bu dönem":"This period","{0}. gün":"day {0}","Dönem bugün bitti":"The period ended today",
+  "{0} tarihinde başlayan dönemin bitişi girilmedi.":"The period that started on {0} has no end date.","Bitiş tarihini gir":"Enter the end date",
+  "Açık dönem yok. Son başlangıç: {0}.":"No open period. Last start: {0}.",
+  "Henüz kayıt yok. İlk dönemini eklediğinde burada görünür.":"No records yet. When you add your first period it appears here.",
+  "Tahmini sonraki dönem (yaklaşık)":"Estimated next period (approximate)",
+  "Veriler yalnız telefonda durur; bildirim metnine ve widget'a girmez. Silmek için Gizlilik ve veri'yi kullan.":"Data stays on the phone only; it does not go into notification text or the widget. Use Privacy and data to delete it.",
 
   /* Day screen */
   "{0} · son 14 gün":"{0} · last 14 days","Tüm geçmiş ve takvim":"All history and calendar",
