@@ -610,6 +610,13 @@ T.add("en",{
   "Parola":"Password","Parolayı tekrar yaz":"Type the password again",
   "Kopyala'ya basınca yedek metni burada çıkar.":"The backup text appears here when you press Copy.",
   "Dosya olarak paylaş":"Share as a file","Dosya indir":"Download file",
+  "Daha önce aldığın NeoWell yedek dosyasını seç (ya da Kopyala ile aldığın metni yapıştır) ve yedek parolanı yaz.":"Choose a NeoWell backup file you took earlier (or paste the text you got with Copy) and enter your backup password.",
+  "Yedek dosyası":"Backup file","Ya da yedek metni":"Or the backup text","Yedek parolası":"Backup password",
+  "Parolayı bu telefonda sakla; Drive ve otomatik yedek aynı parolayla çalışır":"Keep the password on this phone; Drive and the automatic backup use the same password",
+  "Geri yükle":"Restore","Yalnız denetle (hiçbir şey yüklenmez)":"Check only (nothing is loaded)",
+  "Parolayı unuttuysan yedek açılamaz.":"If you forget the password the backup cannot be opened.",
+  "Geri yükleme":"Restore","Otomatik yedek bu telefonda yeniden ayarlanır.":"The automatic backup is set up again on this phone.",
+  "Dosya okunamadı":"The file could not be read","Önce yedek dosyasını seç ya da yedek metnini yapıştır":"First choose a backup file or paste the backup text","Açılıyor…":"Opening…",
   "{0} sonuç":"{0} result|{0} results","başlangıç seviyesi":"beginner level","{0} seviye":"{0} level","İleri":"Advanced",
   "{0} sonucu göster":"Show {0} results","Filtreleri temizle":"Clear filters",
   "Eşleşen egzersiz yok. Başka bir ad dene ya da filtreleri temizle.":"No matching exercise. Try another name or clear the filters."

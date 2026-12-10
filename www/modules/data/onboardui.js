@@ -6,23 +6,23 @@ const noticeGate=()=>{if(!S.settings.noticeOk)openSheet(`<h3>Önemli uyarı</h3>
 /* The one restore page, opened from the welcome screen and from Settings: a file or pasted backup text, the password, and a check that loads nothing. */
 async function sheetObRestore(){
   const keep=!!KV()&&true&&await bkRemembered()==null;
-  openSheet(`<h3>Yedekten geri yükle</h3><p class="mut">Daha önce aldığın NeoWell yedek dosyasını seç (ya da Kopyala ile aldığın metni yapıştır) ve yedek parolanı yaz.</p>
-  <label class="lbl" for="obf">Yedek dosyası</label><input class="in" type="file" id="obf" accept=".json,application/json,text/plain">
-  <label class="lbl" for="obt">Ya da yedek metni</label><textarea class="in" id="obt" spellcheck="false"></textarea>
-  <label class="lbl" for="obpw">Yedek parolası</label><input class="in" type="password" id="obpw" autocomplete="off">
-  ${keep?swRow('id="obrem"',true,"Parolayı bu telefonda sakla; Drive ve otomatik yedek aynı parolayla çalışır"):""}
-  <button class="btn" data-obr="go">Geri yükle</button><button class="mt-2 btn ghost" data-obr="check">Yalnız denetle (hiçbir şey yüklenmez)</button>
-  <p class="hint">Parolayı unuttuysan yedek açılamaz. ${helpBtn("obh","Geri yükleme")}</p>${helpBox("obh",`${BK_PHOTOS} Otomatik yedek bu telefonda yeniden ayarlanır.`)}`);
+  openSheet(`<h3>${T("Yedekten geri yükle")}</h3><p class="mut">${T("Daha önce aldığın NeoWell yedek dosyasını seç (ya da Kopyala ile aldığın metni yapıştır) ve yedek parolanı yaz.")}</p>
+  <label class="lbl" for="obf">${T("Yedek dosyası")}</label><input class="in" type="file" id="obf" accept=".json,application/json,text/plain">
+  <label class="lbl" for="obt">${T("Ya da yedek metni")}</label><textarea class="in" id="obt" spellcheck="false"></textarea>
+  <label class="lbl" for="obpw">${T("Yedek parolası")}</label><input class="in" type="password" id="obpw" autocomplete="off">
+  ${keep?swRow('id="obrem"',true,T("Parolayı bu telefonda sakla; Drive ve otomatik yedek aynı parolayla çalışır")):""}
+  <button class="btn" data-obr="go">${T("Geri yükle")}</button><button class="mt-2 btn ghost" data-obr="check">${T("Yalnız denetle (hiçbir şey yüklenmez)")}</button>
+  <p class="hint">${T("Parolayı unuttuysan yedek açılamaz.")} ${helpBtn("obh",T("Geri yükleme"))}</p>${helpBox("obh",`${T(BK_PHOTOS)} ${T("Otomatik yedek bu telefonda yeniden ayarlanır.")}`)}`);
 }
 async function obRestoreGo(btn){
   const f=$("#obf").files[0];let text;
   if(f){
     if(bkTooBig(f))return;
-    try{text=await f.text()}catch{return toast("Dosya okunamadı")}
+    try{text=await f.text()}catch{return toast(T("Dosya okunamadı"))}
   }else text=$("#obt").value.trim();
-  if(!text)return toast("Önce yedek dosyasını seç ya da yedek metnini yapıştır");
+  if(!text)return toast(T("Önce yedek dosyasını seç ya da yedek metnini yapıştır"));
   const pw=$("#obpw").value,keep=$("#obrem")?.checked,label=btn.textContent;
-  btn.disabled=true;btn.textContent="Açılıyor…";
+  btn.disabled=true;btn.textContent=T("Açılıyor…");
   try{
     if(btn.dataset.obr==="check")await checkBackup(text,pw);
     else if(await goRestore(text,pw)&&keep)await bkRemember(pw);
