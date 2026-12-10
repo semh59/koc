@@ -198,9 +198,9 @@ let notifStatus="";
 const fld=(id,label,val,small,mode)=>`<div class="field"><label for="${id}">${label}${small?`<small>${small}</small>`:""}</label><input id="${id}" type="text" inputmode="${mode||"decimal"}" value="${val}" data-set="${id}"></div>`;
 /* Macro goals are optional; the label is a suggestion from the kcal target (carbohydrate 45-60 %, fat 20-35 % of energy) or the protein range, never a prescription. */
 function macroSuggest(k){
-  if(k==="p"){const r=Algo.protein(riskInput(weightNow()));return r.doc?"Hedefi hekiminle belirle":r.range?`Öneri: ${r.range[0]}–${r.range[1]} g`:""}
+  if(k==="p"){const r=Algo.protein(riskInput(weightNow()));return r.doc?T("Hedefi hekiminle belirle"):r.range?T`Öneri: ${r.range[0]}–${r.range[1]} g`:""}
   const kc=S.settings.kcal,[a,b,d]=k==="c"?[.45,.6,4]:[.2,.35,9];
-  return kc>0?`Öneri: ${Math.round(kc*a/d)}–${Math.round(kc*b/d)} g (kalorinin %${a*100}–${b*100}'i)`:"";
+  return kc>0?T`Öneri: ${Math.round(kc*a/d)}–${Math.round(kc*b/d)} g (kalorinin %${a*100}–${b*100}'i)`:"";
 }
 const macroFld=(k,lab)=>fld("macro"+k.toUpperCase(),T`${lab} hedefi (g)`,S.settings["macro"+k.toUpperCase()]||"",macroSuggest(k)||T("Boş bırakırsan kapalı"),"numeric");
 const segb=(attr,opts,sel)=>`<div class="seg2" role="group">${opts.map(([v,l])=>`<button data-${attr}="${v}" aria-pressed="${sel===v}">${l}</button>`).join("")}</div>`;

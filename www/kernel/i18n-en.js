@@ -307,5 +307,13 @@ T.add("en",{
   "Açıkken günlük kalori hedefine, kayıtlı antrenman, yürüyüş ve koşuların tahmini enerjisinin %50'si eklenir. Adımlar sayılmaz: hareket düzeyin ve kilo trendin günlük adımı zaten içerir, bu yüzden yarısı eklenir; yine de tahmin hatalıdır ve fazla yemene yol açabilir. Hedefi yalnız artırır, azaltmaz. Kilo vermek istiyorsan kapalı bırakman daha güvenlidir.":"When on, 50% of the estimated energy of logged workouts, walks and runs is added to your daily calorie goal. Steps are not counted: your activity level and weight trend already include daily steps, which is why half is added; the estimate can still be wrong and lead you to eat more. It only raises the goal, never lowers it. Leaving it off is safer if you want to lose weight.",
   "{0} hedefi (g)":"{0} goal (g)",
   "Hedef kilo için önce boyunu gir; boy-kilo oranı (BMI) buna göre kontrol edilir":"Enter your height first for a goal weight; the height-weight ratio (BMI) is checked against it",
-  "Bu hedef kilo boyuna göre çok düşük (BMI 18,5 altı). Hekimine ya da diyetisyenine danış":"This goal weight is very low for your height (BMI under 18.5). Talk to your doctor or dietitian"
+  "Bu hedef kilo boyuna göre çok düşük (BMI 18,5 altı). Hekimine ya da diyetisyenine danış":"This goal weight is very low for your height (BMI under 18.5). Talk to your doctor or dietitian",
+  "Bazal hız (Mifflin-St Jeor): 10 × kilo + 6,25 × boy − 5 × yaş ± sabit sayı. Hareket çarpanıyla çarpılır; hedef, harcama ± haftalık kilo değişimidir. Boy, yaş ve kilon girilince kendi sayılarınla gösteririm.":"Basal rate (Mifflin-St Jeor): 10 × weight + 6.25 × height − 5 × age ± a constant. It is multiplied by the activity factor; the goal is expenditure ± weekly weight change. Once your height, age and weight are entered, I show it with your own numbers.",
+  "Bazal hız (Mifflin-St Jeor): 10 × {0} kg + 6,25 × {1} cm − 5 × {2} yaş {3} = ":"Basal rate (Mifflin-St Jeor): 10 × {0} kg + 6.25 × {1} cm − 5 × {2} age {3} = ",
+  " (cinsiyet belirtilmediği için ortalama sabit)":" (average constant because sex is not given)",
+  "Hareket çarpanı ({0}): × {1} = ":"Activity factor ({0}): × {1} = ","formül harcaması.":"formula expenditure.",
+  "Hedef: harcama ± haftalık kilo değişimi × {0} kcal/kg ÷ 7":"Goal: expenditure ± weekly weight change × {0} kcal/kg ÷ 7",
+  "; şimdi {0}, haftada {1} kg":"; now {0}, {1} kg a week","Antrenman ayrıca eklenir.":"Workouts are added on top.",
+  "Hedefi hekiminle belirle":"Set the goal with your doctor","Öneri: {0}–{1} g":"Suggestion: {0}-{1} g",
+  "Öneri: {0}–{1} g (kalorinin %{2}–{3}'i)":"Suggestion: {0}-{1} g ({2}-{3}% of calories)"
 });
