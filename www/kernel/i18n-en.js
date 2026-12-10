@@ -514,6 +514,16 @@ T.add("en",{
   "PDF'ten oku":"Read from a PDF","Fotoğraftan oku":"Read from a photo","Elle ekle":"Add by hand",
   "Henüz tahlil sonucu yok":"No lab result yet","İlk PDF'ini okutarak başla.":"Start by scanning your first PDF.",
   "Tüm tahlil kayıtlarını sil":"Delete all lab records",
+  "Ev ölçümlerin (bu sonuçtan önceki 30 gün)":"Home readings (30 days before this result)",
+  "Tansiyon ortalaması {0}/{1} ({2} ölçüm)":"Blood pressure average {0}/{1} ({2} readings)",
+  "Şeker ortalaması {0} {1} ({2} ölçüm)":"Blood sugar average {0} {1} ({2} readings)",
+  "Yan yana gösterilir; karşılaştırma ya da yorum değildir.":"Shown side by side; it is not a comparison or an interpretation.",
+  "{0} sonucunu düzenle":"Edit the result of {0}","Aralık {0}":"Range {0}","▲ Üstünde":"▲ Above","▼ Altında":"▼ Below",
+  "{0} sonucunu sil":"Delete the result of {0}","Rapor aralığı: {0}":"Report range: {0}",
+  "Grafik için aynı testten en az iki sonuç gerekir.":"The chart needs at least two results of the same test.",
+  "Gölgeli bölge raporda yazan aralıktır. ":"The shaded area is the range written on the report. ",
+  "Tanım yalnızca testin ne olduğunu anlatır; tanı veya yorum değildir.":"The description only says what the test is; it is not a diagnosis or an interpretation.",
+  "Sonuçlar":"Results","Kapat":"Close",
 
   /* Blood pressure screen */
   "Sistolik (büyük)":"Systolic (upper)","Diyastolik (küçük)":"Diastolic (lower)","Sistolik":"Systolic","Diyastolik":"Diastolic",
