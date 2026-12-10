@@ -31,13 +31,13 @@ function viewLabs(){
   const lastDay=s=>s.pts[s.pts.length-1].day,list=LabLib.series(S.labs).sort((a,b)=>lastDay(a)<lastDay(b)?1:-1);
   const isOut=s=>!!LabLib.flag(s.pts[s.pts.length-1]),out=list.filter(isOut),rest=list.filter(s=>!isOut(s));
   let i=0;const cards=a=>a.map(s=>labCard(s,i++)).join("");
-  const body=out.length?`<h2 class="grp">Raporda yazan aralığın dışında (${out.length})</h2>${cards(out)}${rest.length?`<h2 class="grp">Diğer sonuçlar</h2>${cards(rest)}`:""}`:cards(rest);
-  return `<div class="card"><div class="lbl">Tahlil sonuçları</div>
-    <p class="m0 mb-3 mut sm">PDF'ten okut ya da elle ekle. Veriler yalnızca bu telefonda kalır. Raporda yazan aralık olduğu gibi gösterilir; uygulama yorum yapmaz. Bu değerleri hekiminle değerlendir.</p>
-    <div class="btns"><label class="tc btn">${Icons.svg("file")} PDF'ten oku<input id="labfile" type="file" accept="application/pdf,.pdf" hidden></label>
-    ${ocrBtn("labs",Icons.svg("camera")+" Fotoğraftan oku")}<button class="btn ghost" data-lab="add">${Icons.svg("plus")} Elle ekle</button></div></div>
-  ${body||emptyCard("file","Henüz tahlil sonucu yok","İlk PDF'ini okutarak başla.")}
-  ${S.labs.length?`<button class="mt-2 btn danger" data-lab="delall">Tüm tahlil kayıtlarını sil</button>`:""}`;
+  const body=out.length?`<h2 class="grp">${T`Raporda yazan aralığın dışında (${out.length})`}</h2>${cards(out)}${rest.length?`<h2 class="grp">${T("Diğer sonuçlar")}</h2>${cards(rest)}`:""}`:cards(rest);
+  return `<div class="card"><div class="lbl">${T("Tahlil sonuçları")}</div>
+    <p class="m0 mb-3 mut sm">${T("PDF'ten okut ya da elle ekle. Veriler yalnızca bu telefonda kalır. Raporda yazan aralık olduğu gibi gösterilir; uygulama yorum yapmaz. Bu değerleri hekiminle değerlendir.")}</p>
+    <div class="btns"><label class="tc btn">${Icons.svg("file")} ${T("PDF'ten oku")}<input id="labfile" type="file" accept="application/pdf,.pdf" hidden></label>
+    ${ocrBtn("labs",Icons.svg("camera")+" "+T("Fotoğraftan oku"))}<button class="btn ghost" data-lab="add">${Icons.svg("plus")} ${T("Elle ekle")}</button></div></div>
+  ${body||emptyCard("file",T("Henüz tahlil sonucu yok"),T("İlk PDF'ini okutarak başla."))}
+  ${S.labs.length?`<button class="mt-2 btn danger" data-lab="delall">${T("Tüm tahlil kayıtlarını sil")}</button>`:""}`;
 }
 function labTrendCard(){
   const n=LabLib.series(S.labs).length,d=S.labs.reduce((m,r)=>r.day>m?r.day:m,"");

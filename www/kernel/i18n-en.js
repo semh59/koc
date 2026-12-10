@@ -437,5 +437,13 @@ T.add("en",{
   "ölçtüğün":"measured","boydan tahmin edilen":"estimated from height"," adım uzunluğuyla hesaplanır; enerji de tahmindir. ":" step length; energy is also an estimate. ",
   "Adımlar kalori hedefine eklenmez; Profil'deki ayar açık olduğundan yalnız kayıtlı antrenman ve hareketler eklenir.":"Steps are not added to the calorie goal; because the setting in Profile is on, only logged workouts and movement are added.",
   "Günlük kalori hedefine eklenmez: harcama tahmini zaten gerçek kilo değişimine dayanır.":"They are not added to the daily calorie goal: the expenditure estimate is already based on real weight change.",
-  "Ortalamalar yalnız adım kaydı olan günlerden hesaplanır.":"Averages are calculated only from days with step records."
+  "Ortalamalar yalnız adım kaydı olan günlerden hesaplanır.":"Averages are calculated only from days with step records.",
+
+  /* Labs screen */
+  "Raporda yazan aralığın dışında ({0})":"Outside the range written on the report ({0})","Diğer sonuçlar":"Other results",
+  "Tahlil sonuçları":"Lab results",
+  "PDF'ten okut ya da elle ekle. Veriler yalnızca bu telefonda kalır. Raporda yazan aralık olduğu gibi gösterilir; uygulama yorum yapmaz. Bu değerleri hekiminle değerlendir.":"Read from a PDF or add by hand. The data stays on this phone only. The range written on the report is shown as it is; the app does not interpret it. Review these values with your doctor.",
+  "PDF'ten oku":"Read from a PDF","Fotoğraftan oku":"Read from a photo","Elle ekle":"Add by hand",
+  "Henüz tahlil sonucu yok":"No lab result yet","İlk PDF'ini okutarak başla.":"Start by scanning your first PDF.",
+  "Tüm tahlil kayıtlarını sil":"Delete all lab records"
 });
