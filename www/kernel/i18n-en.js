@@ -175,6 +175,7 @@ T.add("en",{
   "Besin listen dolu (en çok 200) olduğu için listene kaydedilmedi.":"It was not saved to your list because it is full (at most 200).",
   "Bazı besin değerleri eksik olduğu için listene kaydedilmedi.":"It was not saved to your list because some nutrition values are missing.",
   "Kaynak: Open Food Facts.":"Source: Open Food Facts.",
+  "Geri alındı. Bir önceki: {0}":"Undone. Previous: {0}","Panoya kopyalandı":"Copied to the clipboard","Metni seçtim, kopyala":"I selected the text, copy it",
   "Not ekle":"Add a note","Bugün nasıl hissediyorsun?":"How do you feel today?","Önce notunu yaz":"Write your note first","Not kaydedildi":"Note saved",
   "İlacı düzenle":"Edit the medication","İlaç adı":"Medication name","Doz (isteğe bağlı)":"Dose (optional)","örn. 1 tablet, 10 mg":"e.g. 1 tablet, 10 mg",
   "Saatler (günde en çok {0})":"Times (at most {0} a day)","{0}. saat":"time {0}","{0}. saati kaldır":"remove time {0}","Saat ekle":"Add a time",
