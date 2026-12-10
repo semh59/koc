@@ -113,6 +113,8 @@ T.add("en",{
   "Pencereyi kapat":"Close the window","Pencere":"Window","Kaydet":"Save","Dün":"Yesterday",
   "Kahvaltı":"Breakfast","Öğle":"Lunch","Akşam":"Dinner","Atıştırmalık":"Snack",
   "düzenle":"edit","Kaydı sil":"Delete entry",
+  "Kaydı düzenle":"Edit entry","Miktar (ml)":"Amount (ml)","Adım sayısı":"Step count",
+  "Kalori (kcal, isteğe bağlı)":"Calories (kcal, optional)","Saat (ss:dd)":"Time (hh:mm)",
   "Kilo ekle":"Add weight","Kilo ({0})":"Weight ({0})","Birimi bu kayıt için değiştir":"Change the unit for this entry",
   "0,1 {0} azalt":"Decrease by 0.1 {0}","0,1 {0} artır":"Increase by 0.1 {0}",
   "Kiloyu {0} olarak yaz, örneğin {1}":"Write the weight in {0}, for example {1}",

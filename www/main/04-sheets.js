@@ -169,7 +169,7 @@ async function goCopy(){
 /* Tap on a meal: the calories and macros it carries, what is missing, and fields to complete the macros. */
 const MACRO_IDS=[["p","epr"],["c","ech"],["f","efa"]],MACRO_LBL={p:"Protein (g)",c:"Karbonhidrat (g)",f:"Yağ (g)"};
 const foodDetail=e=>{
-  const miss=MACRO_IDS.filter(([k])=>e[k]==null).map(([k])=>NLBL[k]);
+  const miss=MACRO_IDS.filter(([k])=>e[k]==null).map(([k])=>T(NLBL[k]));
   return `${e.v>0?`<div class="my-2">${nutrBlock({k:e.v,lo:e.lo,hi:e.hi,p:e.p,c:e.c,f:e.f,fb:e.fb,sg:e.sg,na:e.na})}</div>`:""}${miss.length?`<p class="m0 mut sm">${T`Eksik besin verisi: ${miss.join(", ")}.`}</p>`:""}
   <details class="acc" ${miss.length?"open":""}><summary>${T("Besin değerleri (g)")}</summary>${MACRO_IDS.map(([k,id])=>`<label class="lbl" for="${id}">${T(MACRO_LBL[k])}</label><input class="in num" id="${id}" inputmode="decimal" value="${e[k]!=null?fmt(e[k],e[k]%1?1:0):""}" aria-describedby="eerr" autocomplete="off">`).join("")}</details>`;
 };
@@ -183,15 +183,15 @@ let editId=0;
 function sheetEntry(id){
   const e=Log.find(x=>x.id===id);if(!e||e.type==="steps"&&e.text!=="manual")return;
   const t=e.type,v=e.v==null?"":t==="weight"?dw(e.v):fmt(e.v,e.v%1?1:0);
-  const val={weight:`Kilo (${wlab()})`,water:"Miktar (ml)",exercise:"Süre (dakika)",food:"Kalori (kcal, isteğe bağlı)",steps:"Adım sayısı"}[t];
-  const name={food:"Yemeğin adı",exercise:"Tür"}[t];
+  const val={weight:T`Kilo (${wlab()})`,water:T("Miktar (ml)"),exercise:T("Süre (dakika)"),food:T("Kalori (kcal, isteğe bağlı)"),steps:T("Adım sayısı")}[t];
+  const name={food:T("Yemeğin adı"),exercise:T("Tür")}[t];
   editId=id;
-  openSheet(`<h3>Kaydı düzenle</h3>${val?`<label class="lbl" for="ev">${val}</label><input class="in num" id="ev" inputmode="${t==="weight"?"decimal":"numeric"}" value="${v}" aria-describedby="eerr" autocomplete="off">`:""}
-  ${name?`<label class="lbl" for="et">${name}</label><input class="in" id="et" value="${esc(e.text)}" aria-describedby="eerr" autocomplete="off">`:""}${t==="note"?`<label class="lbl" for="et">Not</label><textarea class="in" id="et" aria-describedby="eerr">${esc(e.text)}</textarea>`:""}
-  ${t==="food"?foodDetail(e):""}${t==="food"?`<div class="lbl" id="fmll">Öğün</div><div class="chips" id="fml" role="group" aria-labelledby="fmll">${LogLib.MEALS.map(([k,n])=>`<button class="chip" data-ml="${k}" aria-pressed="${k===LogLib.mealOf(e)}">${n}</button>`).join("")}</div>`:""}
-  <label class="lbl" for="eday">Gün</label><input class="in" type="date" id="eday" value="${e.day}" max="${dayKey()}" aria-describedby="eerr">
-  <label class="lbl" for="etime">Saat</label><input class="in" type="time" id="etime" value="${e.time||""}" aria-describedby="eerr">
-  <div class="ferr" id="eerr" role="alert"></div><button class="btn" data-go="entry">Kaydet</button>`);
+  openSheet(`<h3>${T("Kaydı düzenle")}</h3>${val?`<label class="lbl" for="ev">${val}</label><input class="in num" id="ev" inputmode="${t==="weight"?"decimal":"numeric"}" value="${v}" aria-describedby="eerr" autocomplete="off">`:""}
+  ${name?`<label class="lbl" for="et">${name}</label><input class="in" id="et" value="${esc(e.text)}" aria-describedby="eerr" autocomplete="off">`:""}${t==="note"?`<label class="lbl" for="et">${T("Not")}</label><textarea class="in" id="et" aria-describedby="eerr">${esc(e.text)}</textarea>`:""}
+  ${t==="food"?foodDetail(e):""}${t==="food"?`<div class="lbl" id="fmll">${T("Öğün")}</div><div class="chips" id="fml" role="group" aria-labelledby="fmll">${LogLib.MEALS.map(([k,n])=>`<button class="chip" data-ml="${k}" aria-pressed="${k===LogLib.mealOf(e)}">${T(n)}</button>`).join("")}</div>`:""}
+  <label class="lbl" for="eday">${T("Gün")}</label><input class="in" type="date" id="eday" value="${e.day}" max="${dayKey()}" aria-describedby="eerr">
+  <label class="lbl" for="etime">${T("Saat (ss:dd)")}</label><input class="in" type="time" id="etime" value="${e.time||""}" aria-describedby="eerr">
+  <div class="ferr" id="eerr" role="alert"></div><button class="btn" data-go="entry">${T("Kaydet")}</button>`);
 }
 async function goEntry(){
   const e=Log.find(x=>x.id===editId);if(!e)return closeSheet();
