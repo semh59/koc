@@ -58,16 +58,16 @@ function labDetail(id){
 function labRowHtml(r,i){
   const inp=(id,v,ph,cls,mode,extra)=>`<input class="in ${cls||""}" id="${id}${i}" value="${esc(v==null?"":v)}" placeholder="${ph}" ${mode?`inputmode="${mode}"`:""} ${extra||""} autocomplete="off">`;
   const f=(lab,h)=>`<label class="labf"><span>${lab}</span>${h}</label>`;
-  return `<div class="card labr"><div class="dl mb-2"><label class="grow labf"><span>Test adı</span>${inp("ln",r.n,"örn. Glukoz","","",'list="labnames"')}</label><label class="sw"><input type="checkbox" id="lc${i}" aria-label="Satırı kaydet: ${esc(r.n||i+1)}" ${r.off?"":"checked"}><span></span></label></div>
-  <div class="labg">${f("Değer",inp("lv",(r.q||"")+(r.v==null?"":LabLib.fmtN(r.v)),"","num","decimal"))}${f("Birim",inp("lu",r.u,"",""))}${f("Alt sınır",inp("ll",r.lo==null?"":LabLib.fmtN(r.lo),"","num","decimal"))}${f("Üst sınır",inp("lh",r.hi==null?"":LabLib.fmtN(r.hi),"","num","decimal"))}</div>${r.guess?`<div class="mt-1 b7 sm">${Icons.svg("info")} Emin değilim: satırı PDF'inle karşılaştır.</div>`:""}</div>`;
+  return `<div class="card labr"><div class="dl mb-2"><label class="grow labf"><span>${T("Test adı")}</span>${inp("ln",r.n,T("örn. Glukoz"),"","",'list="labnames"')}</label><label class="sw"><input type="checkbox" id="lc${i}" aria-label="${T`Satırı kaydet: ${esc(r.n||i+1)}`}" ${r.off?"":"checked"}><span></span></label></div>
+  <div class="labg">${f(T("Değer"),inp("lv",(r.q||"")+(r.v==null?"":LabLib.fmtN(r.v)),"","num","decimal"))}${f(T("Birim"),inp("lu",r.u,"",""))}${f(T("Alt sınır"),inp("ll",r.lo==null?"":LabLib.fmtN(r.lo),"","num","decimal"))}${f(T("Üst sınır"),inp("lh",r.hi==null?"":LabLib.fmtN(r.hi),"","num","decimal"))}</div>${r.guess?`<div class="mt-1 b7 sm">${Icons.svg("info")} ${T("Emin değilim: satırı PDF'inle karşılaştır.")}</div>`:""}</div>`;
 }
 function labRender(){
   const dl=`<datalist id="labnames">${LabLib.DICT.map(d=>`<option value="${esc(d.n)}">`).join("")}</datalist>`;
-  openSheet(`<h3>${labManual?"Tahlil ekle":"Okunan sonuçlar"}</h3>
-  <div class="lbl">Numune tarihi${labDate?"":" (bulunamadı, seç)"}</div><input class="in" type="date" id="ld" value="${labDate}" max="${dayKey()}">
-  <div class="mb-2 mut sm">${labManual?"":"Kaydetmeden önce her satırı PDF'inle karşılaştır. Yanlış satırın işaretini kaldır ya da düzelt."}</div>
+  openSheet(`<h3>${T(labManual?"Tahlil ekle":"Okunan sonuçlar")}</h3>
+  <div class="lbl">${T("Numune tarihi")}${labDate?"":" "+T("(bulunamadı, seç)")}</div><input class="in" type="date" id="ld" value="${labDate}" max="${dayKey()}">
+  <div class="mb-2 mut sm">${labManual?"":T("Kaydetmeden önce her satırı PDF'inle karşılaştır. Yanlış satırın işaretini kaldır ya da düzelt.")}</div>
   <div class="lscroll">${labRows.map(labRowHtml).join("")}</div>${dl}
-  <div class="bgrid mt-3"><button class="btn ghost" data-lab="addrow">＋ Satır</button><button class="btn" data-lab="save">Kaydet</button></div><button class="mt-2 btn ghost" data-lab="close">Vazgeç</button>`);
+  <div class="bgrid mt-3"><button class="btn ghost" data-lab="addrow">${T("＋ Satır")}</button><button class="btn" data-lab="save">${T("Kaydet")}</button></div><button class="mt-2 btn ghost" data-lab="close">${T("Vazgeç")}</button>`);
 }
 /* Gathers the edits on screen into labRows (so they survive a redraw). vs/ls/hs are the raw value and range texts. */
 function labCollect(){
@@ -89,26 +89,26 @@ function labEdit(id){
   const r=S.labs.find(x=>x.id===id);if(!r)return;
   labEditId=id;
   const f=(lab,i,v,mode="decimal")=>`<label class="labf"><span>${lab}</span><input class="in num" id="${i}" inputmode="${mode}" value="${esc(v)}" autocomplete="off"></label>`;
-  openSheet(`<h3>${esc(r.n)}</h3>${f(`Değer${r.u?` (${esc(r.u)})`:""}`,"lev",(r.q||"")+labDec(r.v))}
-  <label class="lbl" for="led">Numune tarihi</label><input class="in" type="date" id="led" max="${dayKey()}" value="${r.day}">
-  <div class="labg">${f("Alt sınır","lel",r.lo==null?"":labDec(r.lo))}${f("Üst sınır","leh",r.hi==null?"":labDec(r.hi))}</div>
-  <div class="ferr" id="leerr" role="alert"></div><button class="btn" data-lab="editgo">Kaydet</button><button class="mt-2 btn ghost" data-lab="close">Vazgeç</button>`);
+  openSheet(`<h3>${esc(r.n)}</h3>${f(r.u?T`Değer (${esc(r.u)})`:T("Değer"),"lev",(r.q||"")+labDec(r.v))}
+  <label class="lbl" for="led">${T("Numune tarihi")}</label><input class="in" type="date" id="led" max="${dayKey()}" value="${r.day}">
+  <div class="labg">${f(T("Alt sınır"),"lel",r.lo==null?"":labDec(r.lo))}${f(T("Üst sınır"),"leh",r.hi==null?"":labDec(r.hi))}</div>
+  <div class="ferr" id="leerr" role="alert"></div><button class="btn" data-lab="editgo">${T("Kaydet")}</button><button class="mt-2 btn ghost" data-lab="close">${T("Vazgeç")}</button>`);
 }
 function labEditSave(){
   const r=S.labs.find(x=>x.id===labEditId);if(!r)return closeSheet();
   const g=id=>document.getElementById(id).value,vs=g("lev"),q=/^\s*[<>]/.test(vs)?vs.trim()[0]:"",v=LabLib.optNum(vs.replace(/^\s*[<>]=?/,"")),lo=LabLib.optNum(g("lel")),hi=LabLib.optNum(g("leh")),day=g("led");
-  const err=v==null?"Değeri sayı olarak yaz":!dayOk(day)||day>dayKey()?"Numune tarihini seç (bugünden ileri olamaz)":(g("lel")&&lo==null)||(g("leh")&&hi==null)?"Sınırı sayı olarak yaz":lo!=null&&hi!=null&&lo>hi?"Alt sınır üst sınırdan büyük olamaz":"";
+  const err=v==null?T("Değeri sayı olarak yaz"):!dayOk(day)||day>dayKey()?T("Numune tarihini seç (bugünden ileri olamaz)"):(g("lel")&&lo==null)||(g("leh")&&hi==null)?T("Sınırı sayı olarak yaz"):lo!=null&&hi!=null&&lo>hi?T("Alt sınır üst sınırdan büyük olamaz"):"";
   if(err)return ferr("leerr",err);
   const was=S.labs,next={...r,day,v,q,lo,hi};
   for(const k of ["q","lo","hi"])if(!next[k]&&next[k]!==0)delete next[k];
   S.labs=LabLib.cleanLabs(was.map(x=>x===r?next:x));
   if(!commit(()=>{S.labs=was}))return;
   closeSheet();render();
-  toast("Sonuç güncellendi",()=>{S.labs=was;save();render()});
+  toast(T("Sonuç güncellendi"),()=>{S.labs=was;save();render()});
 }
 function labSave(){
   labCollect();
-  if(!dayOk(labDate)||labDate>dayKey())return toast("Numune tarihini seç (bugünden ileri olamaz)");
+  if(!dayOk(labDate)||labDate>dayKey())return toast(T("Numune tarihini seç (bugünden ileri olamaz)"));
   const out=[];let badN=0;
   for(const r of labRows){
     if(r.off)continue;
@@ -120,13 +120,13 @@ function labSave(){
     if(q)o.q=q;if(r.u.trim())o.u=r.u.trim();if(lo!=null)o.lo=lo;if(hi!=null)o.hi=hi;
     out.push(o);
   }
-  if(badN)return toast(`${badN} satırda ad ya da değer okunamadı, düzelt ya da işaretini kaldır`);
-  if(!out.length)return toast("Kaydedilecek satır seçili değil");
+  if(badN)return toast(T`${badN} satırda ad ya da değer okunamadı, düzelt ya da işaretini kaldır`);
+  if(!out.length)return toast(T("Kaydedilecek satır seçili değil"));
   const before=S.labs.length;
   S.labs=LabLib.cleanLabs(S.labs.concat(out));save();
   const added=S.labs.length-before;
   closeSheet();tab="labs";render();window.scrollTo(0,0);
-  toast(added===out.length?`${added} sonuç kaydedildi`:`${added} sonuç kaydedildi, ${out.length-added} tanesi zaten kayıtlıydı`);
+  toast(added===out.length?T`${added} sonuç kaydedildi`:T`${added} sonuç kaydedildi, ${out.length-added} tanesi zaten kayıtlıydı`);
 }
 
 async function labLoadPdf(){

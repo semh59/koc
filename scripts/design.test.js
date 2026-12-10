@@ -74,7 +74,7 @@ ok("toast: plain message 6 s, undo 10 s, undo of a deletion 30 s",/UNDO_MS=10000
 ok("first-run welcome asks \"Yazıyı büyüt?\" with the comfort switch",/swRow\("data-comfy",S\.settings\.comfy,T\("Yazıyı büyüt\?"\)/.test(src["modules/data/onboardui.js"]));
 const medui=src["modules/meds/medui.js"];
 ok("repeated dose buttons carry the medication name in their accessible name",["take","skip"].every(a=>[...medui.matchAll(new RegExp(`data-md="${a}:[^"]*"([^>]*)>`,"g"))].every(m=>/aria-label="[^>]*\$\{esc\(m\.n\)\}/.test(m[1]))));
-ok("lab row switch and Today vitals chip have their own names",/id="lc\$\{i\}" aria-label="Satırı kaydet: /.test(src["modules/labs/labui.js"])&&/data-vt="\$\{act\}" aria-label="\$\{label\} ölçümü ekle"/.test(src["modules/vitals/vitalsui.js"]));
+ok("lab row switch and Today vitals chip have their own names",/id="lc\$\{i\}" aria-label="\$\{T`Satırı kaydet: /.test(src["modules/labs/labui.js"])&&/data-vt="\$\{act\}" aria-label="\$\{label\} ölçümü ekle"/.test(src["modules/vitals/vitalsui.js"]));
 ok("one button family: no .sbtn, .rbtn and .lnk share one rule",!/sbtn/.test(all)&&/\.rbtn,\.lnk\{[^}]*min-height:var\(--hit\)/.test(css)&&/\.btn\.info\{/.test(css));
 const sqr=[...css.matchAll(/([^{}]+)\{[^{}]*[^-]height:var\(--hit\)/g)].map(m=>m[1].trim().split(",").pop().trim().replace(/^.*\}/,"")).filter(x=>!/^(#back|\.del|\.dnav button|#csend|#cvoice|\.gdx|\.shx|\.sw|\.sw input)$/.test(x));
 ok("fixed height:var(--hit) only on icon-only squares; text controls use min-height",sqr.length===0,sqr);

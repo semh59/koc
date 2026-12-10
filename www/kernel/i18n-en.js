@@ -696,6 +696,24 @@ T.add("en",{
   "Tanım yalnızca testin ne olduğunu anlatır; tanı veya yorum değildir.":"The description only says what the test is; it is not a diagnosis or an interpretation.",
   "Sonuçlar":"Results","Kapat":"Close",
 
+  /* Lab manual entry and edit sheet */
+  "Tahlil ekle":"Add lab result","Okunan sonuçlar":"Read results",
+  "Numune tarihi":"Sample date","(bulunamadı, seç)":"(not found, choose)",
+  "Kaydetmeden önce her satırı PDF'inle karşılaştır. Yanlış satırın işaretini kaldır ya da düzelt.":"Compare each row with your PDF before saving. Uncheck or fix a wrong row.",
+  "＋ Satır":"+ Row","Test adı":"Test name","örn. Glukoz":"e.g. Glucose",
+  "Satırı kaydet: {0}":"Save row: {0}","Değer":"Value","Birim":"Unit","Alt sınır":"Lower limit","Üst sınır":"Upper limit",
+  "Değer ({0})":"Value ({0})",
+  "Emin değilim: satırı PDF'inle karşılaştır.":"Not sure: compare the row with your PDF.",
+  "Değeri sayı olarak yaz":"Write the value as a number",
+  "Numune tarihini seç (bugünden ileri olamaz)":"Choose the sample date (it cannot be after today)",
+  "Sınırı sayı olarak yaz":"Write the limit as a number",
+  "Alt sınır üst sınırdan büyük olamaz":"The lower limit cannot be greater than the upper limit",
+  "Sonuç güncellendi":"Result updated",
+  "{0} satırda ad ya da değer okunamadı, düzelt ya da işaretini kaldır":"In {0} row the name or value could not be read; fix it or uncheck it|In {0} rows the name or value could not be read; fix them or uncheck them",
+  "Kaydedilecek satır seçili değil":"No row is selected to save",
+  "{0} sonuç kaydedildi":"{0} result saved|{0} results saved",
+  "{0} sonuç kaydedildi, {1} tanesi zaten kayıtlıydı":"{0} result saved, {1} already recorded|{0} results saved, {1} already recorded",
+
   /* Blood pressure screen */
   "Sistolik (büyük)":"Systolic (upper)","Diyastolik (küçük)":"Diastolic (lower)","Sistolik":"Systolic","Diyastolik":"Diastolic",
   "nabız {0}":"pulse {0}","{0} ölçüm":"{0} reading|{0} readings","Ev ortalaması (son 7 gün)":"Home average (last 7 days)",
