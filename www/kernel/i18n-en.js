@@ -438,6 +438,12 @@ T.add("en",{
   "Adımlar kalori hedefine eklenmez; Profil'deki ayar açık olduğundan yalnız kayıtlı antrenman ve hareketler eklenir.":"Steps are not added to the calorie goal; because the setting in Profile is on, only logged workouts and movement are added.",
   "Günlük kalori hedefine eklenmez: harcama tahmini zaten gerçek kilo değişimine dayanır.":"They are not added to the daily calorie goal: the expenditure estimate is already based on real weight change.",
   "Ortalamalar yalnız adım kaydı olan günlerden hesaplanır.":"Averages are calculated only from days with step records.",
+  "Saat (seçimin)":"Watch (your choice)","Saat (büyük olan)":"Watch (the larger)","Telefon (büyük olan)":"Phone (the larger)",
+  "Telefon":"Phone","Saat":"Watch","Veri yok":"No data","Sayım nereden geliyor?":"Where does the count come from?",
+  "Kaynak":"Source","Son durum":"Last status","Adım uzunluğu":"Step length",
+  "Ölçtüğün uzunluk kullanılıyor.":"Your measured length is used.",
+  "Boyuna göre tahmin edildi; Ayarlar > Profil'den 20 adımla ölçebilirsin.":"Estimated from your height; you can measure it with 20 steps in Settings > Profile.",
+  "Cihazlar arası sayım farkı olabilir; bu bir tıbbi ölçüm değildir.":"Counts can differ between devices; this is not a medical measurement.",
 
   /* Labs screen */
   "Raporda yazan aralığın dışında ({0})":"Outside the range written on the report ({0})","Diğer sonuçlar":"Other results",

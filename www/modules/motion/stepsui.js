@@ -103,15 +103,15 @@ let stepRange=14;
 const stepLen=()=>S.settings.stepLengthCm>0?S.settings.stepLengthCm:S.settings.heightCm*0.415;
 function stepsDiag(){
   const st=S.settings,p=stepsPhone(),h=hcNow(),l=stepLen();
-  const src=watchWins()?"Saat (seçimin)":p!=null&&h!=null?(h>p?"Saat (büyük olan)":"Telefon (büyük olan)"):p!=null?"Telefon":h!=null?"Saat":"Veri yok";
+  const src=watchWins()?T("Saat (seçimin)"):p!=null&&h!=null?(h>p?T("Saat (büyük olan)"):T("Telefon (büyük olan)")):p!=null?T("Telefon"):h!=null?T("Saat"):T("Veri yok");
   const status=stepsFreshText()+(stepsStatus()?` · ${stepsStatus()}`:"");
-  return `<details class="acc"><summary>Sayım nereden geliyor?</summary><div class="card">
-    <div class="row"><span>Kaynak</span><b>${src}</b></div>
-    <div class="row"><span>Telefon</span><b class="num">${p==null?"–":fint(p)}</b></div>
-    <div class="row"><span>Saat</span><b class="num">${h==null?"–":fint(h)}</b></div>
-    <div class="row"><span>Son durum</span><b>${status}</b></div>
-    <div class="row"><span>Adım uzunluğu</span><b class="num">${l>0?Math.round(l)+" cm":"–"}</b></div>
-    <p class="hint">${st.stepLengthCm>0?"Ölçtüğün uzunluk kullanılıyor.":"Boyuna göre tahmin edildi; Ayarlar > Profil'den 20 adımla ölçebilirsin."} Cihazlar arası sayım farkı olabilir; bu bir tıbbi ölçüm değildir.</p></div></details>`;
+  return `<details class="acc"><summary>${T("Sayım nereden geliyor?")}</summary><div class="card">
+    <div class="row"><span>${T("Kaynak")}</span><b>${src}</b></div>
+    <div class="row"><span>${T("Telefon")}</span><b class="num">${p==null?"–":fint(p)}</b></div>
+    <div class="row"><span>${T("Saat")}</span><b class="num">${h==null?"–":fint(h)}</b></div>
+    <div class="row"><span>${T("Son durum")}</span><b>${status}</b></div>
+    <div class="row"><span>${T("Adım uzunluğu")}</span><b class="num">${l>0?Math.round(l)+" cm":"–"}</b></div>
+    <p class="hint">${st.stepLengthCm>0?T("Ölçtüğün uzunluk kullanılıyor."):T("Boyuna göre tahmin edildi; Ayarlar > Profil'den 20 adımla ölçebilirsin.")} ${T("Cihazlar arası sayım farkı olabilir; bu bir tıbbi ölçüm değildir.")}</p></div></details>`;
 }
 let hourDay="";
 function hourlyView(){
