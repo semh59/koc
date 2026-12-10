@@ -349,5 +349,10 @@ T.add("en",{
   "Kullanılan alan: yaklaşık {0} MB, sınır telefona göre 5-10 MB.":"Space used: about {0} MB; the limit is 5-10 MB depending on the phone.",
   "Alan yeterli.":"There is enough space.",
   "Veriler yalnızca bu telefonda durur. Google otomatik yedeğine ve telefondan telefona aktarıma bilerek dahil edilmez. Yeni telefona geçmeden önce yedek dosyanı al.":"Your data stays on this phone only. It is deliberately excluded from Google's automatic backup and phone-to-phone transfer. Take a backup file before moving to a new phone.",
-  "Okunamayan eski kayıt kopyası":"Unreadable old record copy","Geri yüklemeden önceki güvenlik kopyası":"Safety copy from before the restore"
+  "Okunamayan eski kayıt kopyası":"Unreadable old record copy","Geri yüklemeden önceki güvenlik kopyası":"Safety copy from before the restore",
+  "<b>Otomatik yedek</b>":"<b>Automatic backup</b>","Klasör: {0}. ":"Folder: {0}. ","seçili":"selected",
+  "Son otomatik yedek: {0}.":"Last automatic backup: {0}.","İlk yedek birazdan yazılır.":"The first backup will be written shortly.",
+  "Seçtiğin klasöre haftada bir şifreli yedek yazar, en son 4 otomatik yedeği tutar. ":"Writes an encrypted backup to the folder you chose once a week and keeps the last 4 automatic backups. ",
+  "Arka planda çalışmaz: uygulamayı en az haftada bir açtığında yedek alınır.":"It does not run in the background: the backup is taken when you open the app at least once a week.",
+  "Otomatik yedek alınamadı.":"The automatic backup could not be taken.","Klasörü yeniden seç":"Choose the folder again","Otomatik yedeği kapat":"Turn off the automatic backup"
 });

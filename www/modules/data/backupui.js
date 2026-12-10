@@ -70,9 +70,9 @@ let abErr="",abName="",abBusy=false;
 function abHtml(){
   if(!BF())return "";
   const st=S.settings;
-  return `<div class="card">${swRow('data-ab="toggle"',st.autoBk,"<b>Otomatik yedek</b>")}
-  <p class="hint">${st.autoBk?`Klasör: ${esc(abName||"seçili")}. ${st.lastAutoBk?`Son otomatik yedek: ${fd(st.lastAutoBk)}.`:"İlk yedek birazdan yazılır."} `:"Seçtiğin klasöre haftada bir şifreli yedek yazar, en son 4 otomatik yedeği tutar. "}Arka planda çalışmaz: uygulamayı en az haftada bir açtığında yedek alınır.</p>
-  ${abErr?`<p class="status" role="alert"><b>Otomatik yedek alınamadı.</b> ${esc(abErr)}</p><div class="btns"><button class="btn ghost" data-ab="setup">Klasörü yeniden seç</button><button class="btn ghost" data-ab="off">Otomatik yedeği kapat</button></div>`:""}</div>`;
+  return `<div class="card">${swRow('data-ab="toggle"',st.autoBk,T("<b>Otomatik yedek</b>"))}
+  <p class="hint">${st.autoBk?T`Klasör: ${esc(abName||T("seçili"))}. `+(st.lastAutoBk?T`Son otomatik yedek: ${fd(st.lastAutoBk)}.`:T("İlk yedek birazdan yazılır."))+" ":T("Seçtiğin klasöre haftada bir şifreli yedek yazar, en son 4 otomatik yedeği tutar. ")}${T("Arka planda çalışmaz: uygulamayı en az haftada bir açtığında yedek alınır.")}</p>
+  ${abErr?`<p class="status" role="alert"><b>${T("Otomatik yedek alınamadı.")}</b> ${esc(abErr)}</p><div class="btns"><button class="btn ghost" data-ab="setup">${T("Klasörü yeniden seç")}</button><button class="btn ghost" data-ab="off">${T("Otomatik yedeği kapat")}</button></div>`:""}</div>`;
 }
 async function abSetup(){
   if(!KV())return toast("Bu telefonda parola güvenle saklanamıyor, otomatik yedek kullanılamaz");
