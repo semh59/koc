@@ -90,7 +90,7 @@ function exCharts(id){
 function exSheet(id){
   const e=gEx(id),d=e.tp?exDef(e):null;
   const photos=e.im>0?`<span class="exph" aria-hidden="true"><img src="ex/${e.id}/0.webp" alt="" loading="lazy">${e.im>1?`<img class="b" src="ex/${e.id}/1.webp" alt="" loading="lazy">`:""}</span>`:"";
-  const cues=(EXCUE[e.tp]||[]).map(c=>`<li>${esc(c)}</li>`).join("");
+  const cues=((T.lang()==="en"?EXCUE_EN:EXCUE)[e.tp]||[]).map(c=>`<li>${esc(c)}</li>`).join("");
   const w=gActive(),inW=w&&w.ex.some(x=>x.id===id);
   openSheet(`<h3>${esc(e.n)}</h3><div class="mut sm">${T(e.r||e.g)}${e.q?" · "+T(e.q):""}${e.l?" · "+exLv(e.l):""}${e.c?" · "+T(EXCAT[e.c]):""}</div>
   ${d||photos?`<div class="exvis">${d?`<div class="exfig">${FigLib.svg(d,{anim:true,label:e.n})}</div>`:""}${photos}</div>`:""}

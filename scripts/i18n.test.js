@@ -76,6 +76,8 @@ const {boot,listJs,read}=require("./html");
     ev(`T.use('en');${code}`);
     ok(`the ${name} sheet shows no untranslated text in English`,ev("T.missing()").length===0,ev("T.missing()"));
   }
+  ev("T.use('en');exSheet('squat')");
+  ok("the exercise info sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("S.entries=[]");
   ok("the language setting is kept only with a known value",ev("cleanSettings({lang:'en'}).lang")==="en"&&ev("cleanSettings({lang:'xx'}).lang")==="tr"&&ev("DEF.settings.lang")==="tr");
   finish();

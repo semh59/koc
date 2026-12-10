@@ -598,7 +598,7 @@ T.add("en",{
   "Egzersiz ara":"Search exercises",
   "Egzersiz bilgileri genel bilgi amaçlıdır, kişisel antrenman ya da tıbbi tavsiye değildir. Fotoğraflar free-exercise-db (kamu malı) kaynaklıdır.":"Exercise information is general; it is not personal training or medical advice. The photos come from free-exercise-db (public domain).",
   "Filtre":"Filter",", {0} etkin":", {0} active",
-  "Antrenmanda ekli":"Added to the workout","Antrenmana ekle":"Add to workout","Kayıt türü:":"Record type:",
+  "Güç":"Strength","Antrenmanda ekli":"Added to the workout","Antrenmana ekle":"Add to workout","Kayıt türü:":"Record type:",
   "En fazla {0} fotoğraf tutulur. Yenisi için birini sil":"At most {0} photos are kept. Delete one for a new one",
   "İlerleme fotoğrafı ekle":"Add a progress photo","Kilo etiketi ({0}, isteğe bağlı)":"Weight label ({0}, optional)",
   "Fotoğraf çek":"Take a photo","Galeriden seç":"Choose from the gallery",
