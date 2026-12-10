@@ -4,44 +4,45 @@ const PV_CATS=Data.privacy; // the data modules add the rows
 function pvDelete(i){
   const [name,n,del]=PV_CATS[i];
   if(!n())return;
-  confirmSheet({title:`${name} silinsin mi?`,body:`${name}: ${n()} kayıt silinecek. Bu geri alınamaz. ${bkLast()}. Önce yedek almanı öneririz. Silinsin mi?`,ok:"Sil",danger:true}).then(ok=>{if(ok)pvDeleteDo(name,del)});
+  const label=T(name);
+  confirmSheet({title:T`${label} silinsin mi?`,body:T`${label}: ${n()} kayıt silinecek. Bu geri alınamaz. ${bkLast()}. Önce yedek almanı öneririz. Silinsin mi?`,ok:"Sil",danger:true}).then(ok=>{if(ok)pvDeleteDo(name,del)});
 }
 function pvDeleteDo(name,del){
-  chain(del(),r=>{if(r===false)return;Store.del("nw_state_previous");Store.del("nw_state_corrupt");otherBytes=lsOther();save();render();scheduleReminders().then(setNotif);sheetPrivacy();toast(`${name} silindi`)});
+  chain(del(),r=>{if(r===false)return;Store.del("nw_state_previous");Store.del("nw_state_corrupt");otherBytes=lsOther();save();render();scheduleReminders().then(setNotif);sheetPrivacy();toast(T`${T(name)} silindi`)});
 }
 const NET_KIND={off:"barkod numarası",ram:"ezan vakitleri (yalnız en yakın il merkezinin numarası)"};
 /* What NeoWell itself sent in the last 30 days; Google services (barcode scanner, text recognition) run outside the WebView and are not in this list. */
 function netLogHtml(){
   const rows=NetLog.recent().reverse();
   const when=r=>{const d=new Date(r.t);return `${fd(dayKey(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
-  const head=rows.length?`Son 30 günde NeoWell kendi başına ${rows.length} istek gönderdi.`:"Son 30 günde NeoWell kendi başına internete hiçbir şey göndermedi.";
-  const list=rows.map(r=>`<div class="row"><span class="grow">${when(r)} · ${esc(r.host)}<small class="db mut sm">${NET_KIND[r.kind]||r.kind}${r.out?`, ${fint(r.out)} bayt`:""}${r.ok?"":", başarısız"}</small></span></div>`).join("");
-  return `<p class="m0"><b>${head}</b></p>${rows.length?`<details class="acc"><summary>Ayrıntı</summary>${list}<button class="chip" data-pv="netclear">Defteri temizle</button></details>`:""}<p class="mut sm">Google barkod okuyucu ve metin tanıma (Play hizmetleri) bu listede görünmez.</p>`;
+  const head=rows.length?T`Son 30 günde NeoWell kendi başına ${rows.length} istek gönderdi.`:T("Son 30 günde NeoWell kendi başına internete hiçbir şey göndermedi.");
+  const list=rows.map(r=>`<div class="row"><span class="grow">${when(r)} · ${esc(r.host)}<small class="db mut sm">${T(NET_KIND[r.kind]||r.kind)}${r.out?T`, ${fint(r.out)} bayt`:""}${r.ok?"":T(", başarısız")}</small></span></div>`).join("");
+  return `<p class="m0"><b>${head}</b></p>${rows.length?`<details class="acc"><summary>${T("Ayrıntı")}</summary>${list}<button class="chip" data-pv="netclear">${T("Defteri temizle")}</button></details>`:""}<p class="mut sm">${T("Google barkod okuyucu ve metin tanıma (Play hizmetleri) bu listede görünmez.")}</p>`;
 }
 /* Privacy and data: where the data lives and which services reach the internet. It is a sheet, so onboarding can open it too. */
 function sheetPrivacy(){
   const st=S.settings;
-  const pt=(ic,t,s)=>`<div class="row"><div class="aic">${Icons.svg(ic)}</div><span class="grow"><b>${t}</b><small class="db mut sm">${s}</small></span></div>`;
-  openSheet(`<h3>Gizlilik ve veri</h3>
+  const pt=(ic,t,s)=>`<div class="row"><div class="aic">${Icons.svg(ic)}</div><span class="grow"><b>${T(t)}</b><small class="db mut sm">${T(s)}</small></span></div>`;
+  openSheet(`<h3>${T("Gizlilik ve veri")}</h3>
   ${pt("lock","Veriler telefonunda","NeoWell'in sunucusu ve hesabı yok. Yedeği sen alır, yerini sen seçersin.")}${pt("trash","Silme","Aşağıdan kategori kategori silebilirsin; geri alınamaz.")}
-  <div class="my-2 banner"><p class="m0">${MED_NOTE}</p></div>
-  <details class="acc"><summary>Verin nerede</summary>
-  <p class="mut sm">Tüm kayıtların yalnızca bu telefonda durur; NeoWell'in sunucusu ve hesabı yoktur. Yedek dosyasını sen oluşturur, nereye kaydedeceğini sen seçersin. İlerleme fotoğrafları yalnız bu telefonda durur ve yedeğe girmez. PDF ve tablo paylaşımları da senin seçtiğin yere gider. Google otomatik yedeğine ve telefondan telefona aktarıma bilerek dahil edilmez.</p>
-  <p class="mut sm">Konum yalnız elle başlattığın yürüyüşte ve Ramazan modunda "Konumumu kullan"a dokununca, uygulama açıkken kısa bir ölçüm için kullanılır (yürüyüş sürerken bildirim görünür). Yürüyüşte yalnız öğrenilen adım uzunluğu saklanır, nokta ve rota saklanmaz; Ramazan modunda yaklaşık 1 km'ye yuvarlanmış yerin telefonda kalır ve hiçbir yere gönderilmez. Arka planda konum istenmez.</p></details>
-  <details class="acc"><summary>İnternete çıkanlar</summary>
+  <div class="my-2 banner"><p class="m0">${T(MED_NOTE)}</p></div>
+  <details class="acc"><summary>${T("Verin nerede")}</summary>
+  <p class="mut sm">${T("Tüm kayıtların yalnızca bu telefonda durur; NeoWell'in sunucusu ve hesabı yoktur. Yedek dosyasını sen oluşturur, nereye kaydedeceğini sen seçersin. İlerleme fotoğrafları yalnız bu telefonda durur ve yedeğe girmez. PDF ve tablo paylaşımları da senin seçtiğin yere gider. Google otomatik yedeğine ve telefondan telefona aktarıma bilerek dahil edilmez.")}</p>
+  <p class="mut sm">${T(`Konum yalnız elle başlattığın yürüyüşte ve Ramazan modunda "Konumumu kullan"a dokununca, uygulama açıkken kısa bir ölçüm için kullanılır (yürüyüş sürerken bildirim görünür). Yürüyüşte yalnız öğrenilen adım uzunluğu saklanır, nokta ve rota saklanmaz; Ramazan modunda yaklaşık 1 km'ye yuvarlanmış yerin telefonda kalır ve hiçbir yere gönderilmez. Arka planda konum istenmez.`)}</p></details>
+  <details class="acc"><summary>${T("İnternete çıkanlar")}</summary>
   <ul class="mut sm m0 mb-3 pl-4">
-    <li><b>Open Food Facts</b> (barkod araması): yalnızca barkod numarası gider. Hizmet, her internet isteğinde olduğu gibi IP adresini görür.</li>
-    <li><b>Ezan vakitleri</b> (yalnız Ramazan modunu açarsan): saatler telefonda hesaplanır; doğrulamak için en yakın il merkezinin ilçe numarası gönderilir ve Diyanet vakit tablosunun internetteki bir kopyasından (ezanvakti.emushaf.net) o tablo alınır. Konumun gönderilmez. Hizmet IP adresini görür; ilçe numarası yaklaşık bölgeni gösterir.</li>
-    <li><b>Google barkod tarayıcı</b> (Play hizmetleri): görüntü telefonda işlenir, NeoWell görüntüyü almaz. Google, kendi koşullarına göre kullanım ve tanılama bilgisi toplayabilir.</li>
-    <li><b>Google Drive</b>: yalnızca sen yedeği paylaşım ekranından Drive'a gönderirsen. Yedek parolayla şifrelenir.</li>
+    <li>${T`<b>Open Food Facts</b> (barkod araması): yalnızca barkod numarası gider. Hizmet, her internet isteğinde olduğu gibi IP adresini görür.`}</li>
+    <li>${T`<b>Ezan vakitleri</b> (yalnız Ramazan modunu açarsan): saatler telefonda hesaplanır; doğrulamak için en yakın il merkezinin ilçe numarası gönderilir ve Diyanet vakit tablosunun internetteki bir kopyasından (ezanvakti.emushaf.net) o tablo alınır. Konumun gönderilmez. Hizmet IP adresini görür; ilçe numarası yaklaşık bölgeni gösterir.`}</li>
+    <li>${T`<b>Google barkod tarayıcı</b> (Play hizmetleri): görüntü telefonda işlenir, NeoWell görüntüyü almaz. Google, kendi koşullarına göre kullanım ve tanılama bilgisi toplayabilir.`}</li>
+    <li>${T`<b>Google Drive</b>: yalnızca sen yedeği paylaşım ekranından Drive'a gönderirsen. Yedek parolayla şifrelenir.`}</li>
   </ul>
   ${netLogHtml()}</details>
-  <div class="banner info"><p class="m0">Yemek arama diktesi: ${st.foodVoiceConsent?"açık":"kapalı"}</p><button class="btn ghost" data-pv="foodvoice-revoke">Yemek diktesi rızasını geri al</button></div>
-  <h4 class="grp">Verilerini sil</h4>
-  <p class="mut sm">Kategori başına silinir, geri alınamaz. <button class="lnk ib wa" data-act="backup">Önce yedek al</button></p>
-  ${PV_CATS.map(([name,n,,,note],i)=>`<div class="row"><span class="grow"><b>${name}</b><small class="db mut sm">${n()} kayıt${note?`; ${note}`:""}</small></span><button class="chip" data-pv="del:${i}" ${n()?"":"disabled"} aria-label="${name} sil">Sil</button></div>`).join("")}
-  <p class="hint">Kendi besinlerin, favorilerin, öğün şablonların ve antrenman şablonların bu listede yoktur; yalnız Ayarlar > Veri ve yedek > Tüm verileri sil ile gider.</p>
-  <button class="mt-2 btn ghost" data-pv="close">Kapat</button>`);
+  <div class="banner info"><p class="m0">${T(st.foodVoiceConsent?"Yemek arama diktesi: açık":"Yemek arama diktesi: kapalı")}</p><button class="btn ghost" data-pv="foodvoice-revoke">${T("Yemek diktesi rızasını geri al")}</button></div>
+  <h4 class="grp">${T("Verilerini sil")}</h4>
+  <p class="mut sm">${T("Kategori başına silinir, geri alınamaz.")} <button class="lnk ib wa" data-act="backup">${T("Önce yedek al")}</button></p>
+  ${PV_CATS.map(([name,n,,,note],i)=>`<div class="row"><span class="grow"><b>${T(name)}</b><small class="db mut sm">${T`${n()} kayıt`}${note?`; ${T(note)}`:""}</small></span><button class="chip" data-pv="del:${i}" ${n()?"":"disabled"} aria-label="${T`${T(name)} sil`}">${T("Sil")}</button></div>`).join("")}
+  <p class="hint">${T("Kendi besinlerin, favorilerin, öğün şablonların ve antrenman şablonların bu listede yoktur; yalnız Ayarlar > Veri ve yedek > Tüm verileri sil ile gider.")}</p>
+  <button class="mt-2 btn ghost" data-pv="close">${T("Kapat")}</button>`);
 }
 /* Each table is shared on its own: a chained share sheet may not open for the second file. */
 let pvSplit=false,pvIntl=false;
