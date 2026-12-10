@@ -429,17 +429,17 @@ function gPickHtml(){
   const all=gExAll().filter(e=>(gGroup==="Tümü"||(e.r||e.g)===gGroup)&&(!q||tr(e.n).includes(q))),list=all.slice(0,gPickMax);
   const inW=new Set(gTeOn?gTe.ex:gWeOn?gWe.ex.map(x=>x.id):w?w.ex.map(x=>x.id):[]);
   return list.map(e=>{
-    const h=gHistory(e.id)[0],last=h?(gTimed(e.id)?`son ${h.sets[0].sec} sn`:`son ${gW(Math.max(...h.sets.map(s=>s.kg||0)))||0} ${Units.wu()} × ${h.sets[0].reps}`):"henüz yok";
-    return `<button class="prow" data-g="addex:${e.id}"><span><b>${esc(e.n)}</b><span class="mut sm">${e.r||e.g}${e.q?", "+e.q.toLowerCase():""}, ${last}</span></span>${inW.has(e.id)?`<span class="tag">Eklendi</span>`:`<span class="plus">+</span>`}</button>`;
-  }).join("")+(all.length>list.length?`<button class="lnk" data-g="pickmore">Daha fazla göster</button>`:"")||`<p class="hint">Eşleşen egzersiz yok. Başka bir ad dene.</p>`;
+    const h=gHistory(e.id)[0],last=h?(gTimed(e.id)?T`son ${h.sets[0].sec} sn`:T`son ${gW(Math.max(...h.sets.map(s=>s.kg||0)))||0} ${Units.wu()} × ${h.sets[0].reps}`):T("henüz yok");
+    return `<button class="prow" data-g="addex:${e.id}"><span><b>${esc(e.n)}</b><span class="mut sm">${T(e.r||e.g)}${e.q?", "+T(e.q).toLowerCase():""}, ${last}</span></span>${inW.has(e.id)?`<span class="tag">${T("Eklendi")}</span>`:`<span class="plus">+</span>`}</button>`;
+  }).join("")+(all.length>list.length?`<button class="lnk" data-g="pickmore">${T("Daha fazla göster")}</button>`:"")||`<p class="hint">${T("Eşleşen egzersiz yok. Başka bir ad dene.")}</p>`;
 }
 function gSheetPick(te,we){
   gTeOn=!!te;gWeOn=!!we;gQuery="";gGroup="Tümü";gNew=false;gPickMax=40;
-  openSheet(`<h3>Egzersiz ekle</h3><input class="in" id="gq" type="search" enterkeyhint="search" aria-label="Egzersiz ara" placeholder="Egzersiz ara" autocomplete="off">
-  <div class="chips" id="gchips">${["Tümü"].concat(EXREG).map(g=>`<button class="chip" data-g="grp:${g}" aria-pressed="${g==="Tümü"}">${g}</button>`).join("")}</div>
+  openSheet(`<h3>${T("Egzersiz ekle")}</h3><input class="in" id="gq" type="search" enterkeyhint="search" aria-label="${T("Egzersiz ara")}" placeholder="${T("Egzersiz ara")}" autocomplete="off">
+  <div class="chips" id="gchips">${["Tümü"].concat(EXREG).map(g=>`<button class="chip" data-g="grp:${g}" aria-pressed="${g==="Tümü"}">${T(g)}</button>`).join("")}</div>
   <div id="glist" class="plist">${gPickHtml()}</div>
-  <button class="lnk" data-g="newex">Yeni egzersiz oluştur</button><div id="gnew"></div>
-  <button class="btn" data-g="${te?"teback":we?"webk":"closesheet"}">Tamam</button>`);
+  <button class="lnk" data-g="newex">${T("Yeni egzersiz oluştur")}</button><div id="gnew"></div>
+  <button class="btn" data-g="${te?"teback":we?"webk":"closesheet"}">${T("Tamam")}</button>`);
 }
 function gNewRead(){const n=$("#gnn"),t=$("#gntp");if(n)gNewS.n=n.value;if(t)gNewS.tp=t.value}
 function gNewHtml(){

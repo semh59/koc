@@ -429,6 +429,12 @@ T.add("en",{
   "Oruçluyken baş dönmesi olursa bırak, hekimine danış.":"If you feel dizzy while fasting, stop and talk to your doctor.",
   "Bacak":"Legs","İtiş":"Push","Çekiş":"Pull","Kol":"Arms",
 
+  /* Gym exercise picker */
+  "Egzersiz ara":"Search exercises","Yeni egzersiz oluştur":"Create a new exercise","Eklendi":"Added",
+  "Daha fazla göster":"Show more","Eşleşen egzersiz yok. Başka bir ad dene.":"No matching exercise. Try another name.",
+  "henüz yok":"none yet","son {0} sn":"last {0} s","son {0} {1} × {2}":"last {0} {1} × {2}",
+  "Ağırlıksız":"No equipment","Ev tipi":"Home",
+
   /* Trend (screen, chart, small bars, daily tip) */
   "Başlangıç":"Start","Şimdi":"Now","Toplam değişim":"Total change","Kilo hızı":"Weight rate","hafta":"week",
   "Hedefe kalan":"To goal","Ulaştın":"Reached","Hedef tarihi tahmini, sayılar gizliyken gösterilmez.":"The goal date estimate is not shown while numbers are hidden.",
