@@ -144,6 +144,16 @@ T.add("en",{
   "100 g: {0} kcal, protein {1} g":"100 g: {0} kcal, protein {1} g",
   "{0}, ilk porsiyonla ekle":"{0}, add with the first serving","İlk porsiyonla ekle":"Add with the first serving",
   "Miktarı 0,1 ile 20 arasında yaz":"Write the amount between 0.1 and 20",
+  "Porsiyon":"Portion","Kaç porsiyon":"How many servings","Tahmini değer":"Estimated values","Kaynak ve hesap":"Source and calculation",
+  "Kaynak: Open Food Facts (topluluk verisi, ODbL).":"Source: Open Food Facts (community data, ODbL).",
+  "Senin girdiğin tahmin.":"An estimate you entered.",
+  "Öğün: bileşenlerin USDA ve tarif değerlerinden hesaplandı; porsiyon boyutu ve yağ miktarı yere göre değişir.":"Meal: calculated from the USDA and recipe values of the ingredients; portion size and fat amount vary by place.",
+  "Kaynak: USDA FoodData Central. Pişirme ve markaya göre değişebilir.":"Source: USDA FoodData Central. It can vary by cooking and brand.",
+  "Tahmini değer. Tarife ve markaya göre belirgin değişir.":"An estimated value. It varies clearly by recipe and brand.",
+  "Aralık, tarif farkını (yağ, hamur) yansıtan bir tahmindir, ölçüm değildir. Ekle düğmesi ortalamayı kaydeder.":"The range reflects recipe variation (fat, dough) and is an estimate, not a measurement. The Add button saves the average.",
+  "Ekle":"Add","Tarifi düzenle":"Edit the recipe","Bu besini listemden sil":"Delete this food from my list",
+  "Aralık ~{0}-{1} kcal; ortalama kaydedilir":"Range ~{0}-{1} kcal; the average is saved",
+  "protein":"protein","karbonhidrat":"carbs","yağ":"fat","lif":"fibre","şeker":"sugar","sodyum":"sodium",
 
   /* History */
   "Aramak için en az {0} harf yaz":"Write at least {0} letters to search","Paylaşılacak kayıt yok":"No records to share",
