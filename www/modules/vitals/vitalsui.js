@@ -12,9 +12,9 @@ const vErrText=c=>c.err==="date"?"Gün ve saati seç":c.err==="glucose"?`Şeker 
 
 /* ---- Settings ---- */
 function vitalsSettingsHtml(){
-  const st=S.settings,h="Evde ölçtüğün tansiyon ve şekeri kaydet. Uygulama değerleri yorumlamaz; kaydeder, ortalamasını ve grafiğini gösterir. Veriler telefondan çıkmaz.";
-  const lim=`<button class="lnk" data-vt="limits">Hekimimin verdiği sınır${st.bpSysHi||st.bpDiaHi||st.gFastHi||st.gPostHi||st.bpSysLo||st.bpDiaLo||st.gFastLo?" (açık)":""}</button>`;
-  return modRow('data-vt="bptoggle"',st.bpOn,"Tansiyon","Ev ölçümleri, ortalama ve grafik.","hlpbp",h,lim)+modRow('data-vt="bstoggle"',st.bsOn,"Şeker","Ölçümler, ortalama ve grafik.","hlpbs",h,lim);
+  const st=S.settings,h=T("Evde ölçtüğün tansiyon ve şekeri kaydet. Uygulama değerleri yorumlamaz; kaydeder, ortalamasını ve grafiğini gösterir. Veriler telefondan çıkmaz.");
+  const lim=`<button class="lnk" data-vt="limits">${T("Hekimimin verdiği sınır")}${st.bpSysHi||st.bpDiaHi||st.gFastHi||st.gPostHi||st.bpSysLo||st.bpDiaLo||st.gFastLo?" "+T("(açık)"):""}</button>`;
+  return modRow('data-vt="bptoggle"',st.bpOn,T("Tansiyon"),T("Ev ölçümleri, ortalama ve grafik."),"hlpbp",h,lim)+modRow('data-vt="bstoggle"',st.bsOn,T("Şeker"),T("Ölçümler, ortalama ve grafik."),"hlpbs",h,lim);
 }
 function vToggle(kind){
   const st=S.settings,on=kind==="bp"?"bpOn":"bsOn",ids=VT_REMINDERS[kind];

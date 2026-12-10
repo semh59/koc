@@ -374,5 +374,30 @@ T.add("en",{
   "Dönem yaklaşırken hatırlat":"Remind me before my period",
   "Hamilelik işareti olduğu için hatırlatma durduruldu.":"The reminder is paused because of a pregnancy sign.",
   "Bildirimde yalnız \"Hatırlatma\" yazar, kilit ekranında konu görünmez.":"The notification only says \"Reminder\"; the topic is not shown on the lock screen.",
-  "Döngü ekranını aç":"Open the cycle screen"
+  "Döngü ekranını aç":"Open the cycle screen",
+
+  /* Settings > Modules (module settings) */
+  "İlaç hatırlatıcı":"Medication reminder","Saati gelince bildirim, tek dokunuşla kayıt.":"A notification when it is due, logged with one touch.",
+  "İlaçlarını ve saatlerini gir, zamanı gelince bildirim al. Bildirimdeki 'Aldım' düğmesiyle uygulamayı açmadan kaydet. Uygulama doz önermez ve ilaç etkileşimlerini denetlemez: doktorunun ve eczacının söylediği gibi kullan.":"Enter your medications and their times and get a notification when due. Use the 'Taken' button in the notification to log it without opening the app. The app does not suggest doses or check drug interactions: use them as your doctor and pharmacist say.",
+  "Yakınım: {0} · değiştir":"My contact: {0} · change","Yakınıma haber ver: numara ekle":"Alert my contact: add a number",
+  "İlaçlarımı düzenle":"Edit my medications","Bildirim sorun giderme":"Notification troubleshooting",
+  "Kilitli ekran testinde düğmeye bas, telefonu kilitle ve ekranı kapat. 15 saniye sonra ekran yanıp ilaç ekranı açılmalı. Açılmazsa telefon ayarlarından uygulamaya kilit ekranında gösterme ve tam ekran bildirim izni ver.":"In the lock screen test, press the button, lock the phone and turn the screen off. After 15 seconds the screen should light up and the medication screen should open. If it does not, allow the app to show on the lock screen and grant full-screen notification permission in the phone settings.",
+  "Kilitli ekran testi":"Lock screen test","Gerçek doz testi (1 dk)":"Real dose test (1 min)","Alarm kayıtları":"Alarm logs",
+  "Evde ölçtüğün tansiyon ve şekeri kaydet. Uygulama değerleri yorumlamaz; kaydeder, ortalamasını ve grafiğini gösterir. Veriler telefondan çıkmaz.":"Log the blood pressure and blood sugar you measure at home. The app does not interpret the values; it records them and shows the average and chart. The data does not leave the phone.",
+  "Hekimimin verdiği sınır":"Limits my doctor gave","(açık)":"(on)",
+  "Ev ölçümleri, ortalama ve grafik.":"Home readings, average and chart.","Ölçümler, ortalama ve grafik.":"Readings, average and chart.",
+  "Oruç zamanlayıcısı":"Fasting timer","Aralıklı oruç süreni tutar.":"Tracks your intermittent fasting time.",
+  "Planı burada seçersin; orucu Bugün ekranından başlatıp bitirirsin. İlk açılışta kimlerin oruç tutmaması gerektiği gösterilir. Uzun planlar sağlık işaretinde kapanır.":"You choose the plan here; you start and end the fast from the Today screen. On first use it shows who should not fast. Long plans are disabled when there is a health sign.",
+  "Plan (oruç:yeme saati)":"Plan (fast:eating hours)","Son oruçlar":"Recent fasts",
+  "Konumumu kullan":"Use my location","{0} civarı · il seç":"around {0} · choose a city","İl seç":"Choose a city","Konumu sil":"Delete the location",
+  "Su hedefini iftar ile sahur arasına yay (hedef aynı kalır)":"Spread the water goal between iftar and sahur (the goal stays the same)",
+  "Sahur hatırlat (imsaktan 45 dk önce)":"Sahur reminder (45 min before imsak)","İftar hatırlat (5 dk önce)":"Iftar reminder (5 min before)",
+  "İlaç saatlerini hekimine sormadan değiştirme. NeoWell oruç tutmayı önermez; tutan kişi için saat bilgisi verir.":"Do not change medication times without asking your doctor. NeoWell does not recommend fasting; it gives times for those who fast.",
+  "Ramazan modu":"Ramadan mode","Sana uygun olmayabilir; kapalı.":"It may not suit you; it is off.","İmsak ve iftar saatlerini gösterir.":"Shows imsak and iftar times.",
+  "Saatleri telefonda, bulunduğun yerden hesaplar; konumun telefonda kalır ve yalnız sen dokununca alınır (yaklaşık 1 km'ye yuvarlanır). Doğrula'ya dokunursan en yakın il merkezinin Diyanet tablosu internetten alınır ve hesapla karşılaştırılır; yalnız o ilçenin numarası gider. Yaklaşık bilgidir, resmî takvimle karşılaştır. Ramazan'ın başlangıcını ve bitişini sen açıp kapatırsın.":"It calculates the times on the phone from where you are; your location stays on the phone and is read only when you touch it (rounded to about 1 km). If you touch Verify, the Diyanet table of the nearest city centre is fetched from the internet and compared with the calculation; only that district's number is sent. It is approximate; compare it with the official calendar. You turn the start and end of Ramadan on and off yourself.",
+  "Konum izni var: elle başlattığın yürüyüşte GPS kısa süre açılır.":"Location permission is on: GPS turns on briefly for a walk you start yourself.",
+  "Konum izni yok: mesafe boyuna göre tahmin edilir.":"No location permission: distance is estimated from your height.",
+  "Hareket algılama":"Movement detection","Yürüyüş ve koşuyu kendisi algılar.":"Detects walks and runs by itself.",
+  "Yürüyüş ve koşuyu kendisi algılar, süre, mesafe, hız ve kaloriyi (boy ve kilona göre) Adım ekranında listeler. Konum yalnız elle başlattığın yürüyüşlerde kullanılır: ölçüm uygulama açıkken başlar, sürdüğü kısa süre bildirim görünür. Arka planda konum kullanılmaz. Rota ve konum noktası kaydedilmez, her şey telefonda kalır.":"It detects walks and runs by itself and lists the time, distance, speed and calories (from your height and weight) on the Steps screen. Location is used only for walks you start yourself: the measurement starts while the app is open and a notification shows for the short time it runs. Location is not used in the background. No route or location point is saved; everything stays on the phone.",
+  "Yürüyüşte konumu kullan":"Use location while walking"
 });

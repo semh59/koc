@@ -91,13 +91,13 @@ function ramadanTodo(){
 }
 function ramadanSettingsHtml(){
   const st=S.settings,hard=risk().hard.length;
-  const extra=`<button class="btn ghost" data-ram="gps">Konumumu kullan</button><button class="btn ghost" data-ram="place">${st.ramName?esc(st.ramName)+" civarı · il seç":"İl seç"}</button>
-    ${st.ramLat?'<button class="btn ghost" data-ram="forget">Konumu sil</button>':""}
-    ${swRow('data-ram="water"',st.ramWater,"Su hedefini iftar ile sahur arasına yay (hedef aynı kalır)")}
-    ${swRow('data-ram="sahur"',st.ramSahur,"Sahur hatırlat (imsaktan 45 dk önce)")}${swRow('data-ram="iftar"',st.ramIftar,"İftar hatırlat (5 dk önce)")}
-    <p class="hint">İlaç saatlerini hekimine sormadan değiştirme. NeoWell oruç tutmayı önermez; tutan kişi için saat bilgisi verir.</p>`;
-  return modRow('data-ram="toggle"',st.ramOn,"Ramazan modu",hard?"Sana uygun olmayabilir; kapalı.":"İmsak ve iftar saatlerini gösterir.","hlpram",
-    "Saatleri telefonda, bulunduğun yerden hesaplar; konumun telefonda kalır ve yalnız sen dokununca alınır (yaklaşık 1 km'ye yuvarlanır). Doğrula'ya dokunursan en yakın il merkezinin Diyanet tablosu internetten alınır ve hesapla karşılaştırılır; yalnız o ilçenin numarası gider. Yaklaşık bilgidir, resmî takvimle karşılaştır. Ramazan'ın başlangıcını ve bitişini sen açıp kapatırsın.",extra);
+  const extra=`<button class="btn ghost" data-ram="gps">${T("Konumumu kullan")}</button><button class="btn ghost" data-ram="place">${st.ramName?T`${esc(st.ramName)} civarı · il seç`:T("İl seç")}</button>
+    ${st.ramLat?`<button class="btn ghost" data-ram="forget">${T("Konumu sil")}</button>`:""}
+    ${swRow('data-ram="water"',st.ramWater,T("Su hedefini iftar ile sahur arasına yay (hedef aynı kalır)"))}
+    ${swRow('data-ram="sahur"',st.ramSahur,T("Sahur hatırlat (imsaktan 45 dk önce)"))}${swRow('data-ram="iftar"',st.ramIftar,T("İftar hatırlat (5 dk önce)"))}
+    <p class="hint">${T("İlaç saatlerini hekimine sormadan değiştirme. NeoWell oruç tutmayı önermez; tutan kişi için saat bilgisi verir.")}</p>`;
+  return modRow('data-ram="toggle"',st.ramOn,T("Ramazan modu"),hard?T("Sana uygun olmayabilir; kapalı."):T("İmsak ve iftar saatlerini gösterir."),"hlpram",
+    T("Saatleri telefonda, bulunduğun yerden hesaplar; konumun telefonda kalır ve yalnız sen dokununca alınır (yaklaşık 1 km'ye yuvarlanır). Doğrula'ya dokunursan en yakın il merkezinin Diyanet tablosu internetten alınır ve hesapla karşılaştırılır; yalnız o ilçenin numarası gider. Yaklaşık bilgidir, resmî takvimle karşılaştır. Ramazan'ın başlangıcını ve bitişini sen açıp kapatırsın."),extra);
 }
 function ramInfo(){
   openSheet(`<h3>Ramazan modu</h3><div class="banner"><b>Oruç herkes için uygun değildir.</b><p>Hamilelik, emzirme, diyabet, ilaç kullanımı, yeme düzeni sorunu ya da düşük kilo varsa önce hekimine danış. Baş dönmesi, halsizlik ya da çarpıntı olursa orucu bırak ve hekimine danış. İlaç saatlerini hekimine sormadan değiştirme.</p></div>
