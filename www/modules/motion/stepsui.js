@@ -155,19 +155,19 @@ function viewSteps(){
   if(!sl.n&&!today&&!S.walk)return `${emptyCard("steps",T("Henüz adım kaydı yok"),T("Telefonu yanında taşıdıkça adımların burada görünür."),`<button class="btn" data-w="start">${T("Yürüyüş başlat")}</button>`)}
   ${hcCard()}${motionCard()}
   ${manualCard}`;
-  return `<div class="tc card">${ring(today/st.stepGoal,"var(--water)",fint(today),"Bugün",`/ ${fint(st.stepGoal)} adım`,"adım")}</div>
+  return `<div class="tc card">${ring(today/st.stepGoal,"var(--water)",fint(today),T("Bugün"),T`/ ${fint(st.stepGoal)} adım`,T("adım"))}</div>
   ${walkCard()}
-  <div class="card"><div class="lbl">Adım grafiği</div>${seg}${chartBody}</div>
-  <div class="stats"><div class="stat"><div class="k">7 gün ortalaması</div><div class="v num">${s7.n?fint(s7.avg):"–"}</div></div><div class="stat"><div class="k">30 gün ortalaması</div><div class="v num">${s30.n?fint(s30.avg):"–"}</div></div>${st.hideNums?"":`<div class="stat"><div class="k">En iyi gün</div><div class="v num">${best?fint(best.v):"–"}</div>${best?`<div class="mut sm">${fd(best.k)}</div>`:""}</div>`}${st.hideNums||st.hideStreak?"":`<div class="stat"><div class="k">Hedef serisi</div><div class="v num">${sl.streak} gün</div></div>`}<div class="stat"><div class="k">Hedefe ulaşılan gün</div><div class="v num">${sr.hit} / ${N}</div></div>${extra}</div>
+  <div class="card"><div class="lbl">${T("Adım grafiği")}</div>${seg}${chartBody}</div>
+  <div class="stats"><div class="stat"><div class="k">${T("7 gün ortalaması")}</div><div class="v num">${s7.n?fint(s7.avg):"–"}</div></div><div class="stat"><div class="k">${T("30 gün ortalaması")}</div><div class="v num">${s30.n?fint(s30.avg):"–"}</div></div>${st.hideNums?"":`<div class="stat"><div class="k">${T("En iyi gün")}</div><div class="v num">${best?fint(best.v):"–"}</div>${best?`<div class="mut sm">${fd(best.k)}</div>`:""}</div>`}${st.hideNums||st.hideStreak?"":`<div class="stat"><div class="k">${T("Hedef serisi")}</div><div class="v num">${T`${sl.streak} gün`}</div></div>`}<div class="stat"><div class="k">${T("Hedefe ulaşılan gün")}</div><div class="v num">${sr.hit} / ${N}</div></div>${extra}</div>
   ${motionCard()}
-  <div class="card"><div class="lbl">Günler</div>${rows}</div>
+  <div class="card"><div class="lbl">${T("Günler")}</div>${rows}</div>
   ${hcCard()}
   ${manualCard}
-  ${km==null?`<p class="hint">Mesafe için Ayarlar > Profil'den boyunu ya da adım uzunluğunu gir.</p>`:""}
+  ${km==null?`<p class="hint">${T("Mesafe için Ayarlar > Profil'den boyunu ya da adım uzunluğunu gir.")}</p>`:""}
   ${stepsDiag()}
   ${hourlyView()}
-  <details class="acc"><summary>Hedef hakkında</summary><p class="m0 hint">10.000 adım yaygın bir gelenektir. Gözlemsel çalışmalar 7.000 adım civarından itibaren sağlık faydası gösteriyor; bu bir tedavi önerisi değildir. Hedefini Ayarlar > Profil'den değiştirebilirsin.</p></details>
-  <p class="hint">Kaynak: telefonun adım sensörü${S.settings.hcOn?" ve izin verilmişse saatin":""}${S.settings.stepSource==="watch"?". Seçimin saat önceliği: saatin veri verdiği gün telefon sayılmaz, vermediği gün telefona dönülür":""}. Yalnızca telefonu taşıdığın adımlar sayılır; yavaş yürüyüşte ve telefon taşınmadığında eksik olabilir. Mesafe ${st.stepLengthCm>0?"ölçtüğün":"boydan tahmin edilen"} adım uzunluğuyla hesaplanır; enerji de tahmindir. ${stepsFreshText()}${stepsErr?` · ${stepsStatus()}`:""}. ${S.settings.moveKcalOn?"Adımlar kalori hedefine eklenmez; Profil'deki ayar açık olduğundan yalnız kayıtlı antrenman ve hareketler eklenir.":"Günlük kalori hedefine eklenmez: harcama tahmini zaten gerçek kilo değişimine dayanır."} Ortalamalar yalnız adım kaydı olan günlerden hesaplanır.</p>`;
+  <details class="acc"><summary>${T("Hedef hakkında")}</summary><p class="m0 hint">${T("10.000 adım yaygın bir gelenektir. Gözlemsel çalışmalar 7.000 adım civarından itibaren sağlık faydası gösteriyor; bu bir tedavi önerisi değildir. Hedefini Ayarlar > Profil'den değiştirebilirsin.")}</p></details>
+  <p class="hint">${T("Kaynak: telefonun adım sensörü")}${S.settings.hcOn?T(" ve izin verilmişse saatin"):""}${S.settings.stepSource==="watch"?T(". Seçimin saat önceliği: saatin veri verdiği gün telefon sayılmaz, vermediği gün telefona dönülür"):""}${T(". Yalnızca telefonu taşıdığın adımlar sayılır; yavaş yürüyüşte ve telefon taşınmadığında eksik olabilir. Mesafe ")}${st.stepLengthCm>0?T("ölçtüğün"):T("boydan tahmin edilen")}${T(" adım uzunluğuyla hesaplanır; enerji de tahmindir. ")}${stepsFreshText()}${stepsErr?` · ${stepsStatus()}`:""}. ${S.settings.moveKcalOn?T("Adımlar kalori hedefine eklenmez; Profil'deki ayar açık olduğundan yalnız kayıtlı antrenman ve hareketler eklenir."):T("Günlük kalori hedefine eklenmez: harcama tahmini zaten gerçek kilo değişimine dayanır.")} ${T("Ortalamalar yalnız adım kaydı olan günlerden hesaplanır.")}</p>`;
 }
 async function stepsOpen(){
   const p=SC();if(!p)return;

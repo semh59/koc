@@ -425,5 +425,17 @@ T.add("en",{
   "✓ ve koyu":"✓ and dark","Koyu":"Dark","Bu aralıkta adım kaydı yok.":"No step records in this range.",
   "Yaklaşık mesafe":"Approximate distance","Yaklaşık enerji":"Approximate energy","{0}, {1} adım, düzenle":"{0}, {1} steps, edit",
   "Elle eklenenler":"Added by hand","Elle eklediğin adım yok.":"You have no manually added steps.","Adım ekle (elle)":"Add steps (manually)",
-  "Henüz adım kaydı yok":"No step records yet","Telefonu yanında taşıdıkça adımların burada görünür.":"Your steps appear here as you carry the phone with you.","Yürüyüş başlat":"Start a walk"
+  "Henüz adım kaydı yok":"No step records yet","Telefonu yanında taşıdıkça adımların burada görünür.":"Your steps appear here as you carry the phone with you.","Yürüyüş başlat":"Start a walk",
+  "/ {0} adım":"/ {0} steps","Adım grafiği":"Step chart","7 gün ortalaması":"7-day average","30 gün ortalaması":"30-day average",
+  "En iyi gün":"Best day","Hedef serisi":"Goal streak","Hedefe ulaşılan gün":"Days the goal was reached",
+  "Mesafe için Ayarlar > Profil'den boyunu ya da adım uzunluğunu gir.":"Enter your height or step length in Settings > Profile for distance.",
+  "Hedef hakkında":"About the goal",
+  "10.000 adım yaygın bir gelenektir. Gözlemsel çalışmalar 7.000 adım civarından itibaren sağlık faydası gösteriyor; bu bir tedavi önerisi değildir. Hedefini Ayarlar > Profil'den değiştirebilirsin.":"10,000 steps is a common convention. Observational studies show health benefits from around 7,000 steps; this is not a treatment recommendation. You can change your goal in Settings > Profile.",
+  "Kaynak: telefonun adım sensörü":"Source: the phone's step sensor"," ve izin verilmişse saatin":" and the watch's if permitted",
+  ". Seçimin saat önceliği: saatin veri verdiği gün telefon sayılmaz, vermediği gün telefona dönülür":". Your choice is watch first: on days the watch gives data the phone is not counted, on days it does not you fall back to the phone",
+  ". Yalnızca telefonu taşıdığın adımlar sayılır; yavaş yürüyüşte ve telefon taşınmadığında eksik olabilir. Mesafe ":". Only steps while you carry the phone are counted; it may be low on a slow walk or when the phone is not carried. Distance is ",
+  "ölçtüğün":"measured","boydan tahmin edilen":"estimated from height"," adım uzunluğuyla hesaplanır; enerji de tahmindir. ":" step length; energy is also an estimate. ",
+  "Adımlar kalori hedefine eklenmez; Profil'deki ayar açık olduğundan yalnız kayıtlı antrenman ve hareketler eklenir.":"Steps are not added to the calorie goal; because the setting in Profile is on, only logged workouts and movement are added.",
+  "Günlük kalori hedefine eklenmez: harcama tahmini zaten gerçek kilo değişimine dayanır.":"They are not added to the daily calorie goal: the expenditure estimate is already based on real weight change.",
+  "Ortalamalar yalnız adım kaydı olan günlerden hesaplanır.":"Averages are calculated only from days with step records."
 });
