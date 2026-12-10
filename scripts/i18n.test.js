@@ -59,6 +59,16 @@ const {boot,listJs,read}=require("./html");
   ev(`globalThis.__obWas=S.settings.obDone;T.use('en');S.settings.obDone=true;tab='glucose';render();document.querySelector('[data-vt="addbs"]').click()`);
   ok("the glucose entry sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("closeSheet();S.settings.obDone=globalThis.__obWas;delete globalThis.__obWas");
+  for(const [name,tabName,row] of [
+    ["blood pressure","bp",`{id:1,day:dayKey(),time:"09:00",k:"t",sys:185,dia:125,pulse:80,session:"morning",sid:"a",i:1}`],
+    ["high blood sugar","glucose",`{id:2,day:dayKey(),time:"08:00",k:"s",g:450,ctx:"fasting"}`],
+    ["low blood sugar","glucose",`{id:3,day:dayKey(),time:"08:00",k:"s",g:45,ctx:"fasting"}`]
+  ]){
+    ev(`globalThis.__obWas=S.settings.obDone;S.settings.obDone=true;S.vitals=[${row}];T.use('en');tab=${JSON.stringify(tabName)};render()`);
+    ev("vAlert([S.vitals[0]],[S.vitals[0]])");
+    ok(`the ${name} emergency box is visible and shows no untranslated text in English`,ev("document.querySelector('#sheet').classList.contains('on')")&&ev("T.missing()").length===0,ev("T.missing()"));
+    ev("closeSheet();S.vitals=[];S.settings.obDone=globalThis.__obWas;delete globalThis.__obWas");
+  }
   ev("T.use('en');tab='cycle';render()");
   ok("Cycle shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev(`S.settings.cycleOn=true;S.cycle=[{id:1,s:keyOff(-62),e:keyOff(-57)},{id:2,s:keyOff(-33),e:keyOff(-28)},{id:3,s:keyOff(-4),e:keyOff(0)}];S.cycleSym=[]`);

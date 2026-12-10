@@ -97,10 +97,10 @@ function vAlert(rows,added=[]){
   vAlertIds=new Set(added.map(r=>r.id));
   const lv=vLevels(rows),i=lv.findIndex(l=>l==="high"||l==="low");
   if(i<0)return false;
-  const r=rows[i],bp=r.k==="t",val=bp?`${r.sys}/${r.dia} mmHg`:`${dg(r.g)} ${glab()}`;
-  const head=`${lv[i]==="low"?"Düşük":"Yüksek"} ${bp?"tansiyon":"şeker"} ölçümü: ${val}`;
-  const sym=lv[i]==="low"?"Kendini kötü hissediyorsan, kafan karışıyorsa ya da bayılırsan":bp?"Göğüs ağrın, nefes darlığın, konuşma güçlüğün ya da şiddetli baş ağrın varsa":"Kendini çok kötü hissediyorsan, kusuyorsan ya da bilincin bulanıksa";
-  openSheet(`<h3>${head}</h3><p>Ölçüm kaydedildi. Cihazı kontrol edip ölçümü tekrarla. Değer doğruysa hekimine danış. ${sym} hemen 112'yi ara.</p><a class="btn" href="tel:112">112'yi ara</a><button class="mt-2 btn ghost" data-vt="close">Tamam</button>${added.length?`<button class="mt-2 lnk" data-vt="alertundo">Yanlış yazdım, bu kaydı sil</button>`:""}`);
+  const r=rows[i],bp=r.k==="t",low=lv[i]==="low",val=bp?`${r.sys}/${r.dia} mmHg`:`${dg(r.g)} ${glab()}`;
+  const head=low?T`Düşük şeker ölçümü: ${val}`:bp?T`Yüksek tansiyon ölçümü: ${val}`:T`Yüksek şeker ölçümü: ${val}`;
+  const sym=low?T("Kendini kötü hissediyorsan, kafan karışıyorsa ya da bayılırsan"):bp?T("Göğüs ağrın, nefes darlığın, konuşma güçlüğün ya da şiddetli baş ağrın varsa"):T("Kendini çok kötü hissediyorsan, kusuyorsan ya da bilincin bulanıksa");
+  openSheet(`<h3>${head}</h3><p>${T`Ölçüm kaydedildi. Cihazı kontrol edip ölçümü tekrarla. Değer doğruysa hekimine danış. ${sym} hemen 112'yi ara.`}</p><a class="btn" href="tel:112">${T("112'yi ara")}</a><button class="mt-2 btn ghost" data-vt="close">${T("Tamam")}</button>${added.length?`<button class="mt-2 lnk" data-vt="alertundo">${T("Yanlış yazdım, bu kaydı sil")}</button>`:""}`);
   return true;
 }
 function sheetLimits(){
@@ -313,7 +313,7 @@ document.addEventListener("click",ev=>{
   else if(a==="edit")sheetVEdit(arg.split(",").map(Number));
   else if(a==="saveedit")vSaveEdit();
   else if(a==="close")closeSheet();
-  else if(a==="alertundo"){const ids=vAlertIds;if(ids&&ids.size){S.vitals=S.vitals.filter(r=>!ids.has(r.id));save()}vAlertIds=null;closeSheet();render();toast("Kayıt silindi")}
+  else if(a==="alertundo"){const ids=vAlertIds;if(ids&&ids.size){S.vitals=S.vitals.filter(r=>!ids.has(r.id));save()}vAlertIds=null;closeSheet();render();toast(T("Kayıt silindi"))}
   else if(a==="limits")sheetLimits();
   else if(a==="savelimits")vSaveLimits();
   else if(a==="range"){vRange=+arg;render()}

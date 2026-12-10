@@ -561,6 +561,18 @@ T.add("en",{
   "Kaydedildi: {0}/{1}":"Saved: {0}/{1}","(ortalama)":"(average)",
   "{0} Yanlış yazmış olabilir misin? Doğruysa tekrar Kaydet'e dokun.":"{0} Could you have typed it wrong? If it is right, touch Save again.",
 
+  /* Emergency box (a today's reading at an extreme value) */
+  "Yüksek tansiyon ölçümü: {0}":"High blood pressure reading: {0}",
+  "Yüksek şeker ölçümü: {0}":"High blood sugar reading: {0}",
+  "Düşük şeker ölçümü: {0}":"Low blood sugar reading: {0}",
+  "Kendini kötü hissediyorsan, kafan karışıyorsa ya da bayılırsan":"If you feel unwell, confused or faint",
+  "Göğüs ağrın, nefes darlığın, konuşma güçlüğün ya da şiddetli baş ağrın varsa":"If you have chest pain, shortness of breath, trouble speaking or a severe headache",
+  "Kendini çok kötü hissediyorsan, kusuyorsan ya da bilincin bulanıksa":"If you feel very unwell, are vomiting or are confused",
+  "Ölçüm kaydedildi. Cihazı kontrol edip ölçümü tekrarla. Değer doğruysa hekimine danış. {0} hemen 112'yi ara.":"Reading saved. Check the device and measure again. If the value is correct, talk to your doctor. {0} call 112 right away.",
+  "112'yi ara":"Call 112",
+  "Yanlış yazdım, bu kaydı sil":"I typed it wrong, delete this entry",
+  "Kayıt silindi":"Entry deleted",
+
   /* Blood sugar entry sheet */
   "Şeker ekle":"Add blood sugar","Şeker ({0})":"Blood sugar ({0})","örn. {0}":"e.g. {0}",
   "Ne zaman ölçtün?":"When did you measure?",
