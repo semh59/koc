@@ -29,34 +29,34 @@ function cycNotif(){
 
 /* ---- Calendar: a filled box is a period day, a dashed frame is the predicted range (shape in addition to colour) ---- */
 function cycCal(p,f,today){
-  const ym=cycMonth||today.slice(0,7),m=+ym.slice(5,7),name=MONTHS[m-1];
+  const ym=cycMonth||today.slice(0,7),m=+ym.slice(5,7),name=T.monthName(m-1);
   const spans=S.cycle.map(r=>[r.s,r.e||CycleLib.addDays(r.s,Math.min(CycleLib.MAXLEN-1,Math.max(0,CycleLib.diff(today,r.s))))]);
   const grid=calGrid(ym,`${name} ${ym.slice(0,4)}`,(k,d)=>{
     const pd=spans.some(([a,b])=>k>=a&&k<=b),pr=p&&k>=p.from&&k<=p.to,fw=f&&f.ov&&k>=f.from&&k<=f.to,fo=fw&&k===f.ov;
-    return `<span class="cyd${pd?" cyp":""}${pr?" cyt":""}${fo?" cyo":fw?" cyf":""}${k===today?" cyn":""}">${pd||pr||fw||k===today?`<span class="vh">${d} ${name}${pd?", dönem günü":""}${pr?", tahmini aralık":""}${fo?", tahmini yumurtlama günü":fw?", tahmini doğurgan pencere":""}${k===today?", bugün":""}</span>`:""}<span aria-hidden="true">${d}</span></span>`;
+    return `<span class="cyd${pd?" cyp":""}${pr?" cyt":""}${fo?" cyo":fw?" cyf":""}${k===today?" cyn":""}">${pd||pr||fw||k===today?`<span class="vh">${d} ${name}${pd?T(", dönem günü"):""}${pr?T(", tahmini aralık"):""}${fo?T(", tahmini yumurtlama günü"):fw?T(", tahmini doğurgan pencere"):""}${k===today?T(", bugün"):""}</span>`:""}<span aria-hidden="true">${d}</span></span>`;
   });
-  return `<div class="card"><div class="cyh"><button class="chip" data-cy="mon:-1" aria-label="Önceki ay">‹</button><b role="status" aria-live="polite">${name} ${ym.slice(0,4)}</b><button class="chip" data-cy="mon:1" aria-label="Sonraki ay">›</button></div>
+  return `<div class="card"><div class="cyh"><button class="chip" data-cy="mon:-1" aria-label="${T("Önceki ay")}">‹</button><b role="status" aria-live="polite">${name} ${ym.slice(0,4)}</b><button class="chip" data-cy="mon:1" aria-label="${T("Sonraki ay")}">›</button></div>
     ${grid}
-    <div class="legend"><span><i class="cyk cyp"></i>Dönem günü</span>${p?`<span><i class="cyk cyt"></i>Tahmini aralık</span>`:""}${f&&f.ov?`<span><b aria-hidden="true">○</b> Doğurgan pencere</span><span><b aria-hidden="true">◆</b> Yumurtlama</span>`:""}</div></div>`;
+    <div class="legend"><span><i class="cyk cyp"></i>${T("Dönem günü")}</span>${p?`<span><i class="cyk cyt"></i>${T("Tahmini aralık")}</span>`:""}${f&&f.ov?`<span><b aria-hidden="true">○</b> ${T("Doğurgan pencere")}</span><span><b aria-hidden="true">◆</b> ${T("Yumurtlama")}</span>`:""}</div></div>`;
 }
 
 /* ---- Screen ---- */
 const cycFertNote="Tahmindir. Doğum kontrolü veya gebelik planlaması için güvenilir değildir; hekimine danış.";
-const cycFertile=f=>`<div class="card"><div class="lbl">Tahmini doğurgan pencere</div>${f.irregular?`<p class="mut" role="note">Düzensiz döngüde tahmin güvenilmez.</p>`:`<div class="ink sumv cyv cyfw num">${cycRange(f.from,f.to)}</div><div class="mut sm">Tahmini yumurtlama: ${fd(f.ov)}. Takvim yöntemine göre: yumurtlama sonraki dönemden yaklaşık 14 gün önce, pencere yumurtlamadan 5 gün önce - 1 gün sonra.</div>`}<div class="mt-2 mut sm" role="note">${cycFertNote}</div></div>`;
+const cycFertile=f=>`<div class="card"><div class="lbl">${T("Tahmini doğurgan pencere")}</div>${f.irregular?`<p class="mut" role="note">${T("Düzensiz döngüde tahmin güvenilmez.")}</p>`:`<div class="ink sumv cyv cyfw num">${cycRange(f.from,f.to)}</div><div class="mut sm">${T`Tahmini yumurtlama: ${fd(f.ov)}. Takvim yöntemine göre: yumurtlama sonraki dönemden yaklaşık 14 gün önce, pencere yumurtlamadan 5 gün önce - 1 gün sonra.`}</div>`}<div class="mt-2 mut sm" role="note">${T(cycFertNote)}</div></div>`;
 /* Mood and sleep in the 5 days before the last 3 period starts against the other days; descriptive, hidden under 3 starts or too few values. */
 function cycMood(){
   const b=CycleLib.beforeStart(S.cycle,Habits.mood(),Habits.sleep(),dayKey());
   if(!b)return "";
-  const f1=x=>x.toFixed(1).replace(".",","),bits=[b.mood?`ruh halin ortalama ${f1(b.mood.pre)}, diğer günlerde ${f1(b.mood.other)} (5 üzerinden)`:"",b.sleep?`uyku ortalaman ${f1(b.sleep.pre/60)} sa, diğer günlerde ${f1(b.sleep.other/60)} sa`:""].filter(Boolean);
-  return `<div class="card"><div class="lbl">Dönemden önceki günler</div><p class="m0">Son 3 dönemde dönem başlamadan önceki 5 günde ${bits.join("; ")}.</p><div class="mt-2 mut sm">Yalnız bir karşılaştırmadır; tahmin ya da tıbbi değerlendirme değildir.</div></div>`;
+  const f1=x=>T.lang()==="en"?x.toFixed(1):x.toFixed(1).replace(".",","),bits=[b.mood?T`ruh halin ortalama ${f1(b.mood.pre)}, diğer günlerde ${f1(b.mood.other)} (5 üzerinden)`:"",b.sleep?T`uyku ortalaman ${f1(b.sleep.pre/60)} sa, diğer günlerde ${f1(b.sleep.other/60)} sa`:""].filter(Boolean);
+  return `<div class="card"><div class="lbl">${T("Dönemden önceki günler")}</div><p class="m0">${T`Son 3 dönemde dönem başlamadan önceki 5 günde ${bits.join("; ")}.`}</p><div class="mt-2 mut sm">${T("Yalnız bir karşılaştırmadır; tahmin ya da tıbbi değerlendirme değildir.")}</div></div>`;
 }
 /* A day start after midnight makes "today" the previous calendar date until that hour; the person is told once on each entry point. */
-const cycDsNote=()=>S.settings.dayStart>0?`<div class="mt-2 mut sm" role="note">Gün başlangıcın ${String(S.settings.dayStart).padStart(2,"0")}:00. O saate kadar "bugün" dünün tarihidir; farklı bir gün için tarihi değiştir.</div>`:"";
+const cycDsNote=()=>S.settings.dayStart>0?`<div class="mt-2 mut sm" role="note">${T`Gün başlangıcın ${String(S.settings.dayStart).padStart(2,"0")}:00. O saate kadar "bugün" dünün tarihidir; farklı bir gün için tarihi değiştir.`}</div>`:"";
 /* Symptoms of the chosen day (today by default), saved on tap, independent of a period record; the last days listed under the chips, each removable. */
 function cycDaily(today){
   const day=cycDay>today?today:cycDay||today,cur=S.cycleSym.find(x=>x.day===day)?.sym||[],name=k=>CycleLib.DAILY.find(x=>x[0]===k)[1];
-  const recent=S.cycleSym.slice(-5).reverse().map(x=>`<div class="prow"><span class="grow">${fd(x.day)}: ${esc(x.sym.map(name).join(", "))}</span><button class="del" data-cy="ddel:${x.day}" aria-label="${fd(x.day)} belirtilerini sil">${Icons.svg("x")}</button></div>`);
-  return `<div class="card"><div class="lbl">${day===today?"Bugünkü belirtiler":fd(day)+" belirtileri"}</div><label class="lbl" for="cyd">Gün</label><input class="in" type="date" id="cyd" max="${today}" min="${CycleLib.addDays(today,-90)}" value="${day}"><div class="chips mt-2">${CycleLib.DAILY.map(([k,l])=>`<button class="chip" data-cy="dsym:${k}" aria-pressed="${cur.includes(k)}">${l}</button>`).join("")}</div>${recent.join("")}${cycDsNote()}<div class="mt-2 mut sm" role="note">Yalnız not tutar; yorum ya da tanı değildir.</div></div>`;
+  const recent=S.cycleSym.slice(-5).reverse().map(x=>`<div class="prow"><span class="grow">${fd(x.day)}: ${esc(x.sym.map(name).join(", "))}</span><button class="del" data-cy="ddel:${x.day}" aria-label="${T`${fd(x.day)} belirtilerini sil`}">${Icons.svg("x")}</button></div>`);
+  return `<div class="card"><div class="lbl">${day===today?T("Bugünkü belirtiler"):T`${fd(day)} belirtileri`}</div><label class="lbl" for="cyd">${T("Gün")}</label><input class="in" type="date" id="cyd" max="${today}" min="${CycleLib.addDays(today,-90)}" value="${day}"><div class="chips mt-2">${CycleLib.DAILY.map(([k,l])=>`<button class="chip" data-cy="dsym:${k}" aria-pressed="${cur.includes(k)}">${l}</button>`).join("")}</div>${recent.join("")}${cycDsNote()}<div class="mt-2 mut sm" role="note">${T("Yalnız not tutar; yorum ya da tanı değildir.")}</div></div>`;
 }
 function viewCycle(){
   const st=S.settings,today=dayKey();
