@@ -628,4 +628,5 @@ T.add("en",{
   "Eşleşen egzersiz yok. Başka bir ad dene ya da filtreleri temizle.":"No matching exercise. Try another name or clear the filters.",
   "Son: {0}":"Last: {0}","{0} sn":"{0} s",
   "Tüm geçmiş. 1TM setten hesaplanan bir tahmindir (Epley). Grafiğe dokununca o seansın değeri görünür.":"All history. 1RM is an estimate calculated from a set (Epley). Touch the chart to see that session's value.",
+  "ısınma":"warm-up","drop set":"drop set","başarısızlığa kadar":"to failure","normal":"normal",
 });

@@ -26,7 +26,7 @@ const gVib=p=>{try{navigator.vibrate?.(p)}catch{}};
 /* Record and progression rule in one place: a drop set (t:"d") counts toward volume, but its light weight with many reps must not skew the 1RM estimate or the suggestion, so it is excluded from both. */
 const gRecOk=s=>gSetOk(s)&&s.t!=="d";
 const gWork=a=>{const r=a.filter(gRecOk);return r.length?r:a};
-const gSetTx=s=>s.w?"ısınma":s.t==="d"?"drop set":s.t==="f"?"başarısızlığa kadar":"normal";
+const gSetTx=s=>s.w?T("ısınma"):s.t==="d"?T("drop set"):s.t==="f"?T("başarısızlığa kadar"):T("normal");
 /* Superset: consecutive exercises with the same ss. Grouping looks at neighbours only; a lone ss is removed. */
 function gSsNorm(l){for(let i=0;i<l.length;i++){const v=l[i].ss;if(v&&!(i&&l[i-1].ss===v)&&!(i<l.length-1&&l[i+1].ss===v))delete l[i].ss}}
 function gGrp(w,ei){
@@ -492,7 +492,7 @@ function gSheetSummary(id){
 /* Edit sheet of a finished workout: name, day, exercises (add or take out) and kg, reps or duration of every set. The draft lives in gWe until Kaydet. */
 let gWe=null,gWeOn=false,gExHist=6;
 const gWeNew=id=>({id,note:"",sets:[{kg:null,reps:null,...gTimed(id)?{sec:GSEC[gKind(id)]}:{},done:true}]});
-const gSetTag=s=>s.w?"ısınma":s.t==="d"?"drop set":s.t==="f"?"başarısızlığa kadar":"";
+const gSetTag=s=>s.w?T("ısınma"):s.t==="d"?T("drop set"):s.t==="f"?T("başarısızlığa kadar"):"";
 function gEditSheet(id){
   const w=S.workouts.find(x=>x.id===id&&gDone(x));if(!w)return;
   if(!gWe||gWe.id!==id)gWe={id,name:w.name,day:w.day,ex:structuredClone(w.ex)};
