@@ -467,6 +467,14 @@ T.add("en",{
   "Oruçluyken baş dönmesi olursa bırak, hekimine danış.":"If you feel dizzy while fasting, stop and talk to your doctor.",
   "Bacak":"Legs","İtiş":"Push","Çekiş":"Pull","Kol":"Arms",
 
+  /* Gym finished-workout summary sheet */
+  "hacim":"volume","toplam süre":"total time","Egzersiz":"Exercise",
+  "{0} yeni rekor":"{0} new record|{0} new records","Tahmini 1TM":"Estimated 1RM","önceki":"previous",
+  "Tahmini ~{0} kcal (dinlenme hariç, tahmindir)":"Estimated ~{0} kcal (excluding rest, an estimate)",
+  "Egzersizler":"Exercises","Süperset:":"Superset:",
+  "drop set (hacme girer, rekor hesabına girmez)":"drop set (counts toward volume, not toward records)",
+  "Şablon olarak kaydet":"Save as template","Şablonu bu seansa göre güncelle":"Update template from this session","Setleri düzenle":"Edit sets",
+
   /* Gym exercise picker */
   "Egzersiz ara":"Search exercises","Yeni egzersiz oluştur":"Create a new exercise","Eklendi":"Added",
   "Daha fazla göster":"Show more","Eşleşen egzersiz yok. Başka bir ad dene.":"No matching exercise. Try another name.",

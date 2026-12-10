@@ -483,15 +483,15 @@ function gSheetSummary(id){
   const w=S.workouts.find(x=>x.id===id);if(!w)return;
   const prs=gPRs(w),sets={};
   for(const x of w.ex){const g=gEx(x.id).g;sets[g]=(sets[g]||0)+gDoneSets(x).length}
-  openSheet(`<h3>${esc(w.name)}</h3><div class="mut sm">${fd(w.day)}, ${gDur(w)} dk</div>
-  ${gWorkVol(w)>0?`<div class="sumv num">${fint(Units.w(gWorkVol(w)))} <small>${Units.wu()} hacim</small></div>`:gTimedSec(w)>0?`<div class="sumv num">${gSecTx(gTimedSec(w))} <small>toplam süre</small></div>`:""}
-  <div class="two"><div class="stat"><div class="k">Set</div><div class="v num">${gWorkSets(w)}</div></div><div class="stat"><div class="k">Egzersiz</div><div class="v num">${w.ex.length}</div></div></div>
-  ${prs.length?`<div class="pr"><b>${prs.length} yeni rekor</b>${prs.map(p=>`<div>${esc(p.ex.n)}, ${gW(p.kg)||0} ${Units.wu()} × ${p.reps}<div class="mut sm">Tahmini 1TM ${fint(Units.w(p.e1))} ${Units.wu()}, önceki ${fint(Units.w(p.prev))} ${Units.wu()}</div></div>`).join("")}</div>`:""}
-  ${(k=>k?`<div class="mt-2 mut sm">Tahmini ~${k} kcal (dinlenme hariç, tahmindir)</div>`:"")((Log.find(e=>e.wid===w.id)||{}).kcal)}
-  <div class="my-2 mut sm">${Object.keys(sets).map(g=>`${g} ${sets[g]}`).join(", ")}</div>
-  <div class="lbl">Egzersizler</div>${w.ex.map(x=>`<div class="row"><span class="grow"><b>${esc(gEx(x.id).n)}</b><span class="mut sm num">${gSetsLine(x)||"–"}</span></span></div>`).join("")}
-  ${gSsGroups(w).map(g=>`<div class="mut sm">Süperset: ${esc(g.map(x=>gEx(x.id).n).join(" + "))}</div>`).join("")}${gDrops(w)?`<div class="mut sm">${gDrops(w)} drop set (hacme girer, rekor hesabına girmez)</div>`:""}
-  <div class="btns">${w.tpl==null?`<button class="btn ghost" data-g="savetpl:${w.id}">Şablon olarak kaydet</button>`:S.templates.some(t=>t.id===w.tpl)?`<button class="btn ghost" data-g="tplupd:${w.id}">Şablonu bu seansa göre güncelle</button>`:""}<button class="btn ghost" data-g="wedit:${w.id}">Setleri düzenle</button><button class="btn ghost" data-g="closesheet">Kapat</button><button class="btn danger" data-g="delw:${w.id}">Antrenmanı sil</button></div>`);
+  openSheet(`<h3>${esc(w.name)}</h3><div class="mut sm">${fd(w.day)}, ${gDur(w)} ${T("dk")}</div>
+  ${gWorkVol(w)>0?`<div class="sumv num">${fint(Units.w(gWorkVol(w)))} <small>${Units.wu()} ${T("hacim")}</small></div>`:gTimedSec(w)>0?`<div class="sumv num">${gSecTx(gTimedSec(w))} <small>${T("toplam süre")}</small></div>`:""}
+  <div class="two"><div class="stat"><div class="k">${T("Set")}</div><div class="v num">${gWorkSets(w)}</div></div><div class="stat"><div class="k">${T("Egzersiz")}</div><div class="v num">${w.ex.length}</div></div></div>
+  ${prs.length?`<div class="pr"><b>${T`${prs.length} yeni rekor`}</b>${prs.map(p=>`<div>${esc(p.ex.n)}, ${gW(p.kg)||0} ${Units.wu()} × ${p.reps}<div class="mut sm">${T("Tahmini 1TM")} ${fint(Units.w(p.e1))} ${Units.wu()}, ${T("önceki")} ${fint(Units.w(p.prev))} ${Units.wu()}</div></div>`).join("")}</div>`:""}
+  ${(k=>k?`<div class="mt-2 mut sm">${T`Tahmini ~${k} kcal (dinlenme hariç, tahmindir)`}</div>`:"")((Log.find(e=>e.wid===w.id)||{}).kcal)}
+  <div class="my-2 mut sm">${Object.keys(sets).map(g=>`${T(g)} ${sets[g]}`).join(", ")}</div>
+  <div class="lbl">${T("Egzersizler")}</div>${w.ex.map(x=>`<div class="row"><span class="grow"><b>${esc(gEx(x.id).n)}</b><span class="mut sm num">${gSetsLine(x)||"–"}</span></span></div>`).join("")}
+  ${gSsGroups(w).map(g=>`<div class="mut sm">${T("Süperset:")} ${esc(g.map(x=>gEx(x.id).n).join(" + "))}</div>`).join("")}${gDrops(w)?`<div class="mut sm">${gDrops(w)} ${T("drop set (hacme girer, rekor hesabına girmez)")}</div>`:""}
+  <div class="btns">${w.tpl==null?`<button class="btn ghost" data-g="savetpl:${w.id}">${T("Şablon olarak kaydet")}</button>`:S.templates.some(t=>t.id===w.tpl)?`<button class="btn ghost" data-g="tplupd:${w.id}">${T("Şablonu bu seansa göre güncelle")}</button>`:""}<button class="btn ghost" data-g="wedit:${w.id}">${T("Setleri düzenle")}</button><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button><button class="btn danger" data-g="delw:${w.id}">${T("Antrenmanı sil")}</button></div>`);
 }
 /* Edit sheet of a finished workout: name, day, exercises (add or take out) and kg, reps or duration of every set. The draft lives in gWe until Kaydet. */
 let gWe=null,gWeOn=false,gExHist=6;
