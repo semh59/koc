@@ -609,6 +609,7 @@ T.add("en",{
   "{0} fotoğrafı silinecek. Bu geri alınamaz. Silinsin mi?":"The photo {0} will be deleted. This cannot be undone. Delete it?",
   "Fotoğraf silindi":"Photo deleted","Fotoğraf silinemedi":"The photo could not be deleted",
   "{0} gün arayla{1}":"{0} day apart{1}|{0} days apart{1}",
+  "Önce":"Before","Sonra":"After","Önceki fotoğraf":"Earlier photo","Sonraki fotoğraf":"Later photo",
   "Yedek her zaman şifrelenir.":"The backup is always encrypted.",
   "Yedek parolası (en az {0} karakter). Parolayı unutursan yedeğini kimse açamaz, kurtarma yolu yoktur. Parolayı güvenli bir yere yaz.":"Backup password (at least {0} characters). If you forget it, nobody can open your backup; there is no recovery. Write it somewhere safe.",
   "Parola":"Password","Parolayı tekrar yaz":"Type the password again",

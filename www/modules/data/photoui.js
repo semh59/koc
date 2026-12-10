@@ -111,8 +111,8 @@ function sheetPhotoCmp(a){
   if(phList.length<2)return;
   const opt=sel=>phList.map(p=>`<option value="${p.id}"${p.id===sel?" selected":""}>${fd(p.day)}</option>`).join(""),
     first=a||phList[0].id,last=phList[phList.length-1].id,b=last===first?phList[phList.length-2].id:last;
-  openSheet(`<h3>Karşılaştır</h3><div class="two"><div><label class="lbl" for="pha">Önce</label><select class="in" id="pha">${opt(first)}</select><img id="phia" alt="Önceki fotoğraf" class="w100 rxs mt-2"><div class="mut num" id="phka"></div></div>
-  <div><label class="lbl" for="phb">Sonra</label><select class="in" id="phb">${opt(b)}</select><img id="phib" alt="Sonraki fotoğraf" class="w100 rxs mt-2"><div class="mut num" id="phkb"></div></div></div>
+  openSheet(`<h3>${T("Karşılaştır")}</h3><div class="two"><div><label class="lbl" for="pha">${T("Önce")}</label><select class="in" id="pha">${opt(first)}</select><img id="phia" alt="${T("Önceki fotoğraf")}" class="w100 rxs mt-2"><div class="mut num" id="phka"></div></div>
+  <div><label class="lbl" for="phb">${T("Sonra")}</label><select class="in" id="phb">${opt(b)}</select><img id="phib" alt="${T("Sonraki fotoğraf")}" class="w100 rxs mt-2"><div class="mut num" id="phkb"></div></div></div>
   <p class="mt-2 mut sm num" id="phgap" role="status"></p>`);
   phCmp();
 }
