@@ -117,8 +117,8 @@ function addFoods(items,day,msg,undo){
 }
 function repeatYesterday(){
   const src=of("food",keyOff(-1));
-  if(!src.length)return toast("Dün kayıtlı yemek yok");
-  addFoods(src,dayKey(),`Dünkü ${src.length} yemek bugüne eklendi`);
+  if(!src.length)return toast(T("Dün kayıtlı yemek yok"));
+  addFoods(src,dayKey(),T`Dünkü ${src.length} yemek bugüne eklendi`);
 }
 function favHtml(){
   recList=LogLib.recents(Log.all(),dayKey());
@@ -274,7 +274,7 @@ function quickFood(i){
   const x=foodCalc(f,0,1),s={v:Math.round(x.k),text:`${f.n}, ${f.u[0][0]}`};
   for(const k of NUTR)if(x[k]!=null)s[k]=Math.round(x[k]*10)/10;
   if(x.lo!=null){s.lo=Math.round(x.lo);s.hi=Math.round(x.hi)}
-  addFoods([s],fday(),`${f.n} eklendi`);
+  addFoods([s],fday(),T`${f.n} eklendi`);
 }
 function foodPreview(){
   const x=foodCalc();

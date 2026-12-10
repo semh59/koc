@@ -158,6 +158,8 @@ T.add("en",{
   "Protein (g)":"Protein (g)","Karbonhidrat (g)":"Carbs (g)","Yağ (g)":"Fat (g)",
   "Eksik besin verisi":"Missing nutrition data","Birine dokun, protein, karbonhidrat ve yağı yazıp kaydet.":"Touch one, enter protein, carbs and fat, then save.",
   "Eksik: {0}":"Missing: {0}",
+  "{0} eklendi":"{0} added","Dün kayıtlı yemek yok":"No food logged yesterday",
+  "Dünkü {0} yemek bugüne eklendi":"{0} meal from yesterday was added to today|{0} meals from yesterday were added to today",
 
   /* History */
   "Aramak için en az {0} harf yaz":"Write at least {0} letters to search","Paylaşılacak kayıt yok":"No records to share",
