@@ -610,6 +610,7 @@ T.add("en",{
   "Fotoğraf silindi":"Photo deleted","Fotoğraf silinemedi":"The photo could not be deleted",
   "{0} gün arayla{1}":"{0} day apart{1}|{0} days apart{1}",
   "Önce":"Before","Sonra":"After","Önceki fotoğraf":"Earlier photo","Sonraki fotoğraf":"Later photo",
+  "Fotoğraflar yalnız bu telefonda, uygulamanın özel alanında durur. Bir sunucuya ya da paylaşım ekranına gitmez. Otomatik ve şifreli yedeğe girmez (boyut): telefon değiştirirsen ya da uygulamayı silersen kaybolur. Bu ekran açıkken Android ekran görüntüsü almayı engeller.":"Photos stay on this phone only, in the app's private area. They do not go to a server or the share sheet. They are not in the automatic or encrypted backup (size): if you change phones or uninstall the app they are lost. While this screen is open, Android is blocked from taking screenshots.",
   "Yedek her zaman şifrelenir.":"The backup is always encrypted.",
   "Yedek parolası (en az {0} karakter). Parolayı unutursan yedeğini kimse açamaz, kurtarma yolu yoktur. Parolayı güvenli bir yere yaz.":"Backup password (at least {0} characters). If you forget it, nobody can open your backup; there is no recovery. Write it somewhere safe.",
   "Parola":"Password","Parolayı tekrar yaz":"Type the password again",
