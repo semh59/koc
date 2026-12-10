@@ -55,6 +55,13 @@ const {boot,listJs,read}=require("./html");
   ev(`S.settings.stepHours={[dayKey()]:Array.from({length:24},(_,i)=>i===9?500:0)};S.entries.push({id:9,day:dayKey(),time:"11:00",type:"steps",v:5000,text:"manual"});S.nextId=10`);
   ev("T.use('en');tab='steps';render()");
   ok("Steps with records shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Manual step entry: open through the real stepsadd action, then save a value. */
+  ev(`globalThis.__stEnt=S.entries.slice();globalThis.__stNid=S.nextId;globalThis.__stOb=S.settings.obDone;T.use('en');S.settings.obDone=true;tab='steps';render();document.querySelector('[data-act="stepsadd"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the manual step entry sheet did not open");
+  ok("the manual step entry sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ev(`document.getElementById("fv").value="500";document.querySelector('[data-go="steps"]').click()`);
+  ok("the manual step entry saves with an English success toast",ev(`document.querySelector("#tmsg").textContent`)==="500 steps added",ev(`document.querySelector("#tmsg").textContent`));
+  ev(`S.entries=globalThis.__stEnt;S.nextId=globalThis.__stNid;S.settings.obDone=globalThis.__stOb;closeSheet();save();delete globalThis.__stEnt;delete globalThis.__stNid;delete globalThis.__stOb;T.use('en')`);
   /* Health Connect card: a fake Health plugin on a native platform, then the card states. */
   ev(`window.__hcStatus={available:true,granted:true,sleep:true,hr:true};window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:{Health:{status:async()=>window.__hcStatus,steps:async()=>({days:{}}),daily:async()=>({}),request:async()=>({}),manage:async()=>({})}}};
     globalThis.__hcOn=S.settings.hcOn;globalThis.__hcInfo=hcInfo;globalThis.__hcAsked=hcAsked;globalThis.__hcAt=hcAt;S.settings.hcOn=true`);

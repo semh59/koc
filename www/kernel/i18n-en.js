@@ -700,6 +700,8 @@ T.add("en",{
   "✓ ve koyu":"✓ and dark","Koyu":"Dark","Bu aralıkta adım kaydı yok.":"No step records in this range.",
   "Yaklaşık mesafe":"Approximate distance","Yaklaşık enerji":"Approximate energy","{0}, {1} adım, düzenle":"{0}, {1} steps, edit",
   "Elle eklenenler":"Added by hand","Elle eklediğin adım yok.":"You have no manually added steps.","Adım ekle (elle)":"Add steps (manually)",
+  "Telefonu taşımadığın adımlar için. Sensör değerine eklenir.":"For steps you took without carrying the phone. They are added to the sensor value.",
+  "Adımı 1 ile 100.000 arasında yaz":"Enter the steps between 1 and 100,000","{0} adım eklendi":"{0} steps added",
   "Henüz adım kaydı yok":"No step records yet","Telefonu yanında taşıdıkça adımların burada görünür.":"Your steps appear here as you carry the phone with you.","Yürüyüş başlat":"Start a walk",
   "/ {0} adım":"/ {0} steps","Adım grafiği":"Step chart","7 gün ortalaması":"7-day average","30 gün ortalaması":"30-day average",
   "En iyi gün":"Best day","Hedef serisi":"Goal streak","Hedefe ulaşılan gün":"Days the goal was reached",

@@ -87,11 +87,11 @@ const stepsPhone=()=>{const e=Log.find(x=>x.type==="steps"&&x.day===calKey()&&x.
 const stepsStallPhone=()=>watchWins()?0:stepsPhone();
 /* The sensor counts per calendar day: between midnight and the app day start the finished day's total is added to the new count. */
 const stepsShown=()=>{const hn=hcNow(),t=watchWins()?hn:Math.max(stepToday==null?-1:stepToday,hn==null?-1:hn),late=dayKey()!==calKey()?daySteps(false):0;return t<0&&!late?null:Math.max(t,0)+late+manualSteps()};
-function sheetSteps(){openSheet(`<h3>Adım ekle (elle)</h3><p class="flush hint">Telefonu taşımadığın adımlar için. Sensör değerine eklenir.</p><input class="in num" id="fv" inputmode="numeric" placeholder="Adım sayısı" autofocus>${dayOptions()}<button class="btn" data-go="steps">Ekle</button>`)}
+function sheetSteps(){openSheet(`<h3>${T("Adım ekle (elle)")}</h3><p class="flush hint">${T("Telefonu taşımadığın adımlar için. Sensör değerine eklenir.")}</p><input class="in num" id="fv" inputmode="numeric" placeholder="${T("Adım sayısı")}" autofocus>${dayOptions()}<button class="btn" data-go="steps">${T("Ekle")}</button>`)}
 function goSteps(){
   const n=num($("#fv").value,true);
-  if(!(n>=1&&n<=100000))return toast("Adımı 1 ile 100.000 arasında yaz");
-  const e=add("steps",n,"manual",fday());closeSheet();render();toast(`${fint(n)} adım eklendi`,e.id);
+  if(!(n>=1&&n<=100000))return toast(T("Adımı 1 ile 100.000 arasında yaz"));
+  const e=add("steps",n,"manual",fday());closeSheet();render();toast(T`${fint(n)} adım eklendi`,e.id);
 }
 function stepCard(cls="mini"){
   const g=S.settings.stepGoal,sh=stepsShown(),n=sh==null?null:Math.round(sh),ok=n!=null&&n>=g;
