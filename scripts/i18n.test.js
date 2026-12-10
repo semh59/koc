@@ -201,6 +201,14 @@ const {boot,listJs,read}=require("./html");
   if(!ev(`!!document.querySelector('[data-fvoice="consent"]')`))throw new Error("the food voice consent sheet did not open");
   ok("the food voice consent sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("closeSheet();Object.assign(S.settings,{foodVoiceConsent:globalThis.__fv.c,foodVoiceConsentVersion:globalThis.__fv.v,foodVoiceConsentAt:globalThis.__fv.at});delete globalThis.__fv");
+  /* Drink entry: open through the real Today chip, save a drink type that does not count toward the water goal, then put the state back. */
+  ev(`globalThis.__dkEnt=S.entries.slice();globalThis.__dkNid=S.nextId;globalThis.__dkOb=S.settings.obDone;globalThis.__dkTab=tab;
+    T.use('en');S.settings.obDone=true;tab='today';render();document.querySelector('[data-dk="open"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the drink entry sheet did not open");
+  ok("the drink entry sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ev(`document.querySelector('[data-dr="tea"]').click();document.getElementById("fv").value="200";document.querySelector('[data-dk="go"]').click()`);
+  ok("the drink entry saves with an English not-counted toast",ev(`document.querySelector("#tmsg").textContent`)==="Tea 200 ml saved, not counted toward the water goal; ~40 mg caffeine",ev(`document.querySelector("#tmsg").textContent`));
+  ev(`S.entries=globalThis.__dkEnt;S.nextId=globalThis.__dkNid;S.settings.obDone=globalThis.__dkOb;tab=globalThis.__dkTab;closeSheet();save();delete globalThis.__dkEnt;delete globalThis.__dkNid;delete globalThis.__dkOb;delete globalThis.__dkTab;T.use('en')`);
   ok("the language setting is kept only with a known value",ev("cleanSettings({lang:'en'}).lang")==="en"&&ev("cleanSettings({lang:'xx'}).lang")==="tr"&&ev("DEF.settings.lang")==="tr");
   finish();
 })();

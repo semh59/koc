@@ -36,7 +36,7 @@ function dayLogHtml(lk){
 function daySum(){
   const L=Log.where(e=>e.day===dayKey()&&e.type!=="steps"),hn=S.settings.hideNums,cut=t=>t.length>60?t.slice(0,59)+"…":t;
   const e=L.reduce((a,b)=>!a||b.time>a.time||b.time===a.time&&b.id>a.id?b:a,null);
-  const last=!e?"":e.type==="weight"?T("Tartı")+(hn?"":` ${dw(e.v)} ${wlab()}`):e.type==="water"?`${e.dr?drinkName(e.dr):T("Su")} ${Math.round(e.v)} ml`:e.type==="food"?cut(e.text||T("Öğün"))+(e.v&&!hn?` ${Math.round(e.v)} kcal`:""):e.type==="exercise"?cut(e.text||T("Antrenman"))+(hn?"":` ${Math.round(e.v)} ${T("dk")}`):cut(e.text||T("Not"));
+  const last=!e?"":e.type==="weight"?T("Tartı")+(hn?"":` ${dw(e.v)} ${wlab()}`):e.type==="water"?`${e.dr?T(drinkName(e.dr)):T("Su")} ${Math.round(e.v)} ml`:e.type==="food"?cut(e.text||T("Öğün"))+(e.v&&!hn?` ${Math.round(e.v)} kcal`:""):e.type==="exercise"?cut(e.text||T("Antrenman"))+(hn?"":` ${Math.round(e.v)} ${T("dk")}`):cut(e.text||T("Not"));
   const t=L.length?T`Bugün: ${L.length} kayıt · son: ${esc(last)}`:T("Bugün henüz kayıt yok");
   return `<button class="rbtn dline" data-hg="focus:" aria-label="${t}, ${T("günün kayıtlarını aç")}"><span>${t}</span><span class="mut" aria-hidden="true">›</span></button>`;
 }

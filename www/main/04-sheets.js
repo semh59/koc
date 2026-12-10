@@ -148,7 +148,7 @@ function sheetWater(){
   const L=Log.where(e=>e.type==="water"&&e.day===keyOff(-logOff));
   if(!L.length)return closeSheet();
   const sh=$("#sheet"),y=sh.classList.contains("on")?sh.scrollTop:0;
-  openSheet(`<h3>${T("Su kayıtları")}</h3>${L.map(e=>`<div class="prow"><button class="tx grow" data-edit="${e.id}" aria-label="${e.time}, ${e.v} ml, ${T("düzenle")}"><b class="num">${e.time}</b></button><span class="num">${e.v} ml${e.dr?` · ${drinkName(e.dr)}`:""}</span><button class="del" data-del="${e.id}" aria-label="${T("Kaydı sil")}">✕</button></div>`).join("")}`);
+  openSheet(`<h3>${T("Su kayıtları")}</h3>${L.map(e=>`<div class="prow"><button class="tx grow" data-edit="${e.id}" aria-label="${e.time}, ${e.v} ml, ${T("düzenle")}"><b class="num">${e.time}</b></button><span class="num">${e.v} ml${e.dr?` · ${T(drinkName(e.dr))}`:""}</span><button class="del" data-del="${e.id}" aria-label="${T("Kaydı sil")}">✕</button></div>`).join("")}`);
   sh.scrollTop=y;
 }
 /* Copy a meal (scope = meal key) or the whole day to another day; each food keeps its own meal on a day copy. */

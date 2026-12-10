@@ -142,6 +142,15 @@ T.add("en",{
   "Yine de kaydet":"Save anyway","Tartı kaydedildi":"Weigh-in saved","{0} {1} kaydedildi":"{0} {1} saved",
   ", öncekine göre {0} {1}":", {0} {1} from the previous",". Kilon haftada %1'den hızlı düşüyor; hekimine danış":". Your weight is falling faster than 1% a week; talk to your doctor",
   "Su kayıtları":"Water entries",
+
+  /* Drink entry sheet (DRINKS keeps its codes; names are translated only for display) */
+  "İçecek ekle":"Add a drink","İçecek":"Drink","Hazır miktar":"Ready amounts",
+  "Su hedefine yalnız su ve sade maden suyu sayılır. Çay, kahve, gazlı ve enerji içeceği için kafein tahmini yazılır.":"Only plain water and unsweetened mineral water count toward the water goal. Tea, coffee, fizzy drinks and energy drinks show an estimated caffeine amount.",
+  "Maden suyu (sade)":"Mineral water (plain)","Çay":"Tea","Kahve":"Coffee","Gazlı içecek":"Fizzy drink","Enerji içeceği":"Energy drink","Süt":"Milk",
+  "Miktarı ml olarak yaz (en çok 3000), örneğin 200":"Enter the amount in ml (at most 3000), for example 200",
+  "{0} {1} ml eklendi, bugün {2} / {3} ml":"{0} {1} ml added, today {2} / {3} ml",
+  "{0} {1} ml kaydedildi, su hedefine sayılmaz{2}":"{0} {1} ml saved, not counted toward the water goal{2}",
+  "; ~{0} mg kafein":"; ~{0} mg caffeine",
   "Spor ekle":"Add sport","Tür":"Type","Süre (dakika)":"Duration (minutes)","Örneğin 40":"For example 40",
   "Süreyi dakika olarak yaz (1-600), örneğin 40":"Write the duration in minutes (1-600), for example 40",
   "{0} {1} dk kaydedildi. Hafta: {2} / {3} dk":"{0} saved for {1} min. Week: {2} / {3} min",
