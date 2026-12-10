@@ -551,6 +551,15 @@ T.add("en",{
   "Ortalama":"Average","Ölçüm sayısı":"Number of readings","En düşük / en yüksek":"Lowest / highest",
   "Bağlama göre ortalama":"Average by context","Tahlil sonucun":"Your lab result",
   "Tahlil takibinden alındı, ölçümlerle karıştırılmaz.":"Taken from lab tracking; not mixed with your readings.",
+  "Tansiyon ekle":"Add blood pressure","Seans":"Session","{0}. ölçüm":"{0}. reading",
+  "Büyük":"Systolic","Küçük":"Diastolic",
+  "2. ölçüm (1-2 dakika sonra, isteğe bağlı)":"2nd reading (1-2 minutes later, optional)",
+  "Ölçüm saati":"Reading time",
+  "Ölçmeden önce 5 dakika otur, kol kalp hizasında olsun. Sabah ölçümü kahvaltı ve ilaçtan önce.":"Sit for 5 minutes before measuring with your arm at heart level. Take the morning reading before breakfast and medication.",
+  "1. ölçümün büyük ve küçük tansiyonunu yaz":"Enter the upper and lower blood pressure for the 1st reading",
+  "2. ölçümde büyük ve küçük tansiyonu birlikte yaz ya da boş bırak":"Enter both the upper and lower blood pressure for the 2nd reading, or leave it empty",
+  "Kaydedildi: {0}/{1}":"Saved: {0}/{1}","(ortalama)":"(average)",
+  "{0} Yanlış yazmış olabilir misin? Doğruysa tekrar Kaydet'e dokun.":"{0} Could you have typed it wrong? If it is right, touch Save again.",
 
   /* Cycle screen (empty state) */
   "Döngü takibi kapalı":"Cycle tracking is off","Açarsan dönem günlerini kaydedip tahmini sonraki dönemi görebilirsin.":"When you turn it on, you can record period days and see the estimated next period.",

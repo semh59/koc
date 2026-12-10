@@ -51,21 +51,21 @@ function vTrendCards(mask=false){
 }
 
 /* ---- Entry sheets ---- */
-const vIn=(id,lab,val="",ph="")=>`<label class="labf"><span>${lab}</span><input class="in num" id="${id}" inputmode="numeric" value="${val}" placeholder="${ph}" autocomplete="off"></label>`;
+const vIn=(id,lab,val="",ph="")=>`<label class="labf"><span>${T(lab)}</span><input class="in num" id="${id}" inputmode="numeric" value="${val}" placeholder="${ph}" autocomplete="off"></label>`;
 /* The note is folded (open when it has text) with a character counter. */
-const vNote=(val="")=>`<details class="acc"${val?" open":""}><summary>Not ekle</summary><label class="lbl" for="vnot">Not (isteğe bağlı)</label><input class="in" id="vnot" maxlength="80" value="${esc(val)}" autocomplete="off"><div class="mut sm" id="vnc">${val.length} / 80</div></details>`;
-const vChips=(attr,list,sel)=>`<div class="chips">${list.map(([v,l])=>`<button class="chip" data-${attr}="${v}" aria-pressed="${v===sel}">${l}</button>`).join("")}</div>`;
+const vNote=(val="")=>`<details class="acc"${val?" open":""}><summary>${T("Not ekle")}</summary><label class="lbl" for="vnot">${T("Not (isteğe bağlı)")}</label><input class="in" id="vnot" maxlength="80" value="${esc(val)}" autocomplete="off"><div class="mut sm" id="vnc">${val.length} / 80</div></details>`;
+const vChips=(attr,list,sel)=>`<div class="chips">${list.map(([v,l])=>`<button class="chip" data-${attr}="${v}" aria-pressed="${v===sel}">${T(l)}</button>`).join("")}</div>`;
 function sheetBp(){
   vConfirm="";vSession=new Date().getHours()<12?"morning":"evening";
   const l=vLast("t")||{},ph=k=>l[k]??"";
-  openSheet(`<h3>Tansiyon ekle</h3>
-  <div class="lbl">Seans</div>${vChips("vsession",VitalsLib.SESSIONS,vSession)}
-  <div class="lbl">1. ölçüm</div><div class="g3 mb-2">${vIn("bs1","Büyük","",ph("sys"))}${vIn("bd1","Küçük","",ph("dia"))}${vIn("bn1","Nabız","",ph("pulse"))}</div>
-  <details class="acc mb-2"><summary>2. ölçüm (1-2 dakika sonra, isteğe bağlı)</summary><div class="g3 mb-2">${vIn("bs2","Büyük")}${vIn("bd2","Küçük")}${vIn("bn2","Nabız")}</div></details>
-  ${dayOptions()}<label class="lbl" for="vtime">Saat</label><input class="in" type="time" id="vtime" value="${vNow()}">
+  openSheet(`<h3>${T("Tansiyon ekle")}</h3>
+  <div class="lbl">${T("Seans")}</div>${vChips("vsession",VitalsLib.SESSIONS,vSession)}
+  <div class="lbl">${T`${1}. ölçüm`}</div><div class="g3 mb-2">${vIn("bs1","Büyük","",ph("sys"))}${vIn("bd1","Küçük","",ph("dia"))}${vIn("bn1","Nabız","",ph("pulse"))}</div>
+  <details class="acc mb-2"><summary>${T("2. ölçüm (1-2 dakika sonra, isteğe bağlı)")}</summary><div class="g3 mb-2">${vIn("bs2","Büyük")}${vIn("bd2","Küçük")}${vIn("bn2","Nabız")}</div></details>
+  ${dayOptions()}<label class="lbl" for="vtime">${T("Ölçüm saati")}</label><input class="in" type="time" id="vtime" value="${vNow()}">
   ${vNote()}
-  <div class="mb-2 mut sm">Ölçmeden önce 5 dakika otur, kol kalp hizasında olsun. Sabah ölçümü kahvaltı ve ilaçtan önce.</div>
-  <div class="ferr" id="vwarn" role="alert"></div><button class="btn" data-vt="savebp">Kaydet</button>`);
+  <div class="mb-2 mut sm">${T("Ölçmeden önce 5 dakika otur, kol kalp hizasında olsun. Sabah ölçümü kahvaltı ve ilaçtan önce.")}</div>
+  <div class="ferr" id="vwarn" role="alert"></div><button class="btn" data-vt="savebp">${T("Kaydet")}</button>`);
 }
 function sheetBs(){
   vConfirm="";vCtx=S.settings.vCtx||(new Date().getHours()<10?"fasting":"random");
@@ -130,7 +130,7 @@ function vSaveLimits(){
 }
 function vConfirmAgain(why,sig){
   if(!why||vConfirm===sig)return false;
-  vConfirm=sig;vWarn(`${why} Yanlış yazmış olabilir misin? Doğruysa tekrar Kaydet'e dokun.`);
+  vConfirm=sig;vWarn(T`${why} Yanlış yazmış olabilir misin? Doğruysa tekrar Kaydet'e dokun.`);
   return true;
 }
 /* Edit sheet for one blood pressure session (1-2 readings) or one glucose reading; vEditIds are the raw reading ids. */
@@ -171,8 +171,8 @@ function vSaveBp(){
   const day=vGet("fday"),time=vGet("vtime"),note=vGet("vnot"),sid=VitalsLib.newSid();
   const rd=n=>({sys:LabLib.optNum(vGet("bs"+n)),dia:LabLib.optNum(vGet("bd"+n)),pulse:LabLib.optNum(vGet("bn"+n)),has:["bs","bd","bn"].some(p=>vGet(p+n).trim()!=="")});
   const a=rd(1),b=rd(2),rows=[];
-  if(!a.has||a.sys==null||a.dia==null)return toast("1. ölçümün büyük ve küçük tansiyonunu yaz");
-  if(b.has&&(b.sys==null||b.dia==null))return toast("2. ölçümde büyük ve küçük tansiyonu birlikte yaz ya da boş bırak");
+  if(!a.has||a.sys==null||a.dia==null)return toast(T("1. ölçümün büyük ve küçük tansiyonunu yaz"));
+  if(b.has&&(b.sys==null||b.dia==null))return toast(T("2. ölçümde büyük ve küçük tansiyonu birlikte yaz ya da boş bırak"));
   for(const [r,n] of [[a,1],[b,2]]){
     if(!r.has)continue;
     const c=VitalsLib.check({k:"t",day,time,sys:r.sys,dia:r.dia,pulse:r.pulse,session:vSession,sid,i:n,note});
@@ -181,7 +181,7 @@ function vSaveBp(){
   }
   if(vConfirmAgain(VitalsLib.needsConfirm(S.vitals,rows[0]),JSON.stringify(rows.map(r=>[r.sys,r.dia,r.day,r.time]))))return;
   const as=Math.round(rows.reduce((t,r)=>t+r.sys,0)/rows.length),ad=Math.round(rows.reduce((t,r)=>t+r.dia,0)/rows.length);
-  vFinish(rows,`Kaydedildi: ${as}/${ad}${rows.length>1?" (ortalama)":""}`);
+  vFinish(rows,T`Kaydedildi: ${as}/${ad}`+(rows.length>1?" "+T("(ortalama)"):""));
 }
 function vSaveBs(){
   const day=vGet("fday"),time=vGet("vtime"),g0=LabLib.optNum(vGet("gv")),g=g0==null?g0:unitVal($("#gv"),Units.gIn);
