@@ -95,7 +95,7 @@ function exSheet(id){
   openSheet(`<h3>${esc(e.n)}</h3><div class="mut sm">${T(e.r||e.g)}${e.q?" · "+T(e.q):""}${e.l?" · "+exLv(e.l):""}${e.c?" · "+T(EXCAT[e.c]):""}</div>
   ${d||photos?`<div class="exvis">${d?`<div class="exfig">${FigLib.svg(d,{anim:true,label:e.n})}</div>`:""}${photos}</div>`:""}
   ${cues?`<ul class="cues">${cues}</ul>`:""}
-  <div class="mut sm">${T("Kayıt türü:")} ${EXKIND[e.k||"w"]}</div>${exHistLine(e)}${exCharts(id)}
+  <div class="mut sm">${T("Kayıt türü:")} ${T(EXKIND[e.k||"w"])}</div>${exHistLine(e)}${exCharts(id)}
   <div class="mt-3 btns"><button class="btn" data-g="exadd:${id}">${inW?T("Antrenmanda ekli"):T("Antrenmana ekle")}</button><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button></div>`);
 }
 function gSheetHistSimple(exId,h){

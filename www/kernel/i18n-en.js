@@ -629,4 +629,6 @@ T.add("en",{
   "Son: {0}":"Last: {0}","{0} sn":"{0} s",
   "Tüm geçmiş. 1TM setten hesaplanan bir tahmindir (Epley). Grafiğe dokununca o seansın değeri görünür.":"All history. 1RM is an estimate calculated from a set (Epley). Touch the chart to see that session's value.",
   "ısınma":"warm-up","drop set":"drop set","başarısızlığa kadar":"to failure","normal":"normal",
+  "Ağırlık × tekrar":"Weight × reps","Tekrar (vücut ağırlığı)":"Reps (body weight)","Süreli tutuş":"Timed hold","Aralıklı (tur)":"Intervals (rounds)","Süre (dakika)":"Duration (minutes)",
+  "Esneme":"Stretching","Pliyometrik":"Plyometric","Denge":"Balance",
 });
