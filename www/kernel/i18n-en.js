@@ -448,6 +448,12 @@ T.add("en",{
   "Aşağıdan egzersiz ekleyerek başla.":"Start by adding an exercise below.","Egzersiz ekle":"Add exercise",
   "Ağrı olursa hareketi bırak; sürerse hekime ya da fizyoterapiste danış.":"If it hurts, stop the movement; if the pain continues, talk to a doctor or physiotherapist.",
   "Egzersiz notu":"Exercise note","Örn. bar yüksekliği, ağrı":"e.g. bar height, pain","Plaka ve ısınma":"Plates and warm-up","Bar başına plaka, ısınma setleri":"Plates per side, warm-up sets",
+  /* Gym plate and warm-up calculator */
+  "Hedef ağırlık (kg)":"Target weight (kg)","Bar (kg)":"Bar (kg)","Isınmayı antrenmana ekle":"Add warm-up to workout",
+  "Bir tarafa":"Per side","yalnız bar":"bar only","Isınma":"Warm-up",
+  "Hedef 1000 kg'a kadar, bar 5-50 kg olmalı":"Target up to 1000 kg, bar must be 5-50 kg",
+  "Tam yapılamıyor, en yakın: {0} kg":"Cannot make that exactly, closest: {0} kg",
+  "Isınma setleri zaten tamamlandı":"Warm-up sets are already done","Isınma için hedef barın üstünde olmalı":"For a warm-up, the target must be above the bar","Isınma setleri eklendi":"Warm-up sets added",
   "Tekrar aralığı":"Rep range","{0}, öneri bu aralığa göre":"{0}, the suggestion follows this range",
   "Rahatsızlık işaretini kaldır":"Remove the discomfort mark","Bu egzersiz rahatsız etti":"This exercise bothered me",
   "İşaret 14 gün sonra kendiliğinden kalkar":"The mark clears by itself after 14 days","14 gün ağırlık artırma önerisi kapanır":"Weight increase suggestions are off for 14 days",

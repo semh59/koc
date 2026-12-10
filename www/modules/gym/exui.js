@@ -172,18 +172,18 @@ const exPlateIn=()=>({kg:num($("#pk").value),bar:num($("#pb").value)});
 const exPlateOk=({kg,bar})=>kg>0&&kg<=KG_MAX&&bar>=5&&bar<=50,EXPLATE_HINT="Hedef 1000 kg'a kadar, bar 5-50 kg olmalı";
 function exPlateCalc(){
   const {kg,bar}=exPlateIn(),box=$("#pres");
-  if(!exPlateOk({kg,bar})){box.innerHTML=`<p class="hint">${EXPLATE_HINT}.</p>`;return}
+  if(!exPlateOk({kg,bar})){box.innerHTML=`<p class="hint">${T(EXPLATE_HINT)}.</p>`;return}
   if(S.bar!==bar){S.bar=bar;save()}
   const p=Algo.plates(kg,bar,S.plates),wu=Algo.warmup(kg,bar,S.plates);
-  box.innerHTML=`<div class="stat"><div class="k">Bir tarafa</div><div class="v num">${p.side.join(" + ")||"yalnız bar"} kg</div></div>
-  ${p.made!==kg?`<p class="hint">Tam yapılamıyor, en yakın: ${fkg(p.made)} kg</p>`:""}
-  ${wu.length?`<div class="lbl">Isınma</div><div class="num">${wu.map(x=>`${fkg(x.kg)} × ${x.reps}`).join(", ")}</div>`:""}`;
+  box.innerHTML=`<div class="stat"><div class="k">${T("Bir tarafa")}</div><div class="v num">${p.side.join(" + ")||T("yalnız bar")} kg</div></div>
+  ${p.made!==kg?`<p class="hint">${T`Tam yapılamıyor, en yakın: ${fkg(p.made)} kg`}</p>`:""}
+  ${wu.length?`<div class="lbl">${T("Isınma")}</div><div class="num">${wu.map(x=>`${fkg(x.kg)} × ${x.reps}`).join(", ")}</div>`:""}`;
 }
 function exPlateSheet(ei){
   const x=gActive().ex[ei],sug=gSuggest(x.id),w=x.sets.find(s=>!s.w&&s.kg>0),kg=w?w.kg:sug?sug.kg:"";
-  openSheet(`<h3>${esc(gEx(x.id).n)}</h3><div class="lbl">Hedef ağırlık (kg)</div><input class="in num" id="pk" inputmode="decimal" value="${fkg(kg)}">
-  <div class="lbl">Bar (kg)</div><input class="in num" id="pb" inputmode="decimal" value="${fkg(S.bar)}"><div id="pres"></div>
-  <div class="btns"><button class="btn" data-g="wadd:${ei}">Isınmayı antrenmana ekle</button><button class="btn ghost" data-g="closesheet">Kapat</button></div>`);
+  openSheet(`<h3>${esc(gEx(x.id).n)}</h3><div class="lbl">${T("Hedef ağırlık (kg)")}</div><input class="in num" id="pk" inputmode="decimal" value="${fkg(kg)}">
+  <div class="lbl">${T("Bar (kg)")}</div><input class="in num" id="pb" inputmode="decimal" value="${fkg(S.bar)}"><div id="pres"></div>
+  <div class="btns"><button class="btn" data-g="wadd:${ei}">${T("Isınmayı antrenmana ekle")}</button><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button></div>`);
   $("#pk").oninput=$("#pb").oninput=exPlateCalc;exPlateCalc();
 }
 /* Moves of the same region and equipment (and kind) as a flagged move, not flagged themselves and not already in the workout. */
@@ -220,12 +220,12 @@ function exRestSet(ei,v){
 }
 function exWarmAdd(ei){
   const v=exPlateIn(),x=gActive().ex[ei];
-  if(!exPlateOk(v))return toast(EXPLATE_HINT);
+  if(!exPlateOk(v))return toast(T(EXPLATE_HINT));
   // Adding again refreshes the pending warm-ups; completed ones stay and their weights are not added twice.
   const done=x.sets.filter(s=>s.w&&s.done),wu=Algo.warmup(v.kg,v.bar,S.plates).filter(t=>!done.some(s=>s.kg===t.kg));
-  if(!wu.length)return toast(done.length?"Isınma setleri zaten tamamlandı":"Isınma için hedef barın üstünde olmalı");
+  if(!wu.length)return toast(T(done.length?"Isınma setleri zaten tamamlandı":"Isınma için hedef barın üstünde olmalı"));
   x.sets=done.concat(wu.map(t=>({kg:t.kg,reps:t.reps,done:false,w:true}))).sort((a,b)=>a.kg-b.kg).concat(x.sets.filter(s=>!s.w));
-  save();closeSheet();render();toast("Isınma setleri eklendi");
+  save();closeSheet();render();toast(T("Isınma setleri eklendi"));
 }
 
 /* ---- clicks (the actions gClick does not handle) ---- */
