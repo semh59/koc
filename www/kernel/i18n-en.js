@@ -122,6 +122,11 @@ T.add("en",{
   "Önce nasıl hissettiğini seç":"Choose how you feel first",
   "Ruh hali kaydedildi":"Mood saved","Ruh hali güncellendi":"Mood updated","Ruh hali kaydı silindi":"Mood entry deleted",
 
+  /* Sleep and mood summary sheet */
+  "Son {0} gecenin ortalaması":"Average of the last {0} nights","Ortalama kalite: {0}":"Average quality: {0}","Kalite girilmedi":"No quality entered",
+  "Henüz uyku kaydı yok. Saatten alabilir ya da elle ekleyebilirsin.":"No sleep records yet. You can get them from your watch or add them manually.",
+  "Saatten (Health Connect)":"From watch (Health Connect)","Geceler":"Nights","Uyku ekle":"Add sleep","Ruh hali ekle":"Add mood",
+
   /* Sheets (common parts and the weight, water, sport and food frames) */
   "Pencereyi kapat":"Close the window","Pencere":"Window","Kaydet":"Save","Dün":"Yesterday",
   "Kahvaltı":"Breakfast","Öğle":"Lunch","Akşam":"Dinner","Atıştırmalık":"Snack",
