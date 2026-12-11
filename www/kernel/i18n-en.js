@@ -486,6 +486,14 @@ T.add("en",{
   "Bu egzersizle tamamladığın setler burada görünür.":"Sets you finish for this exercise appear here.",
   "En iyi set":"Best set","Tarih":"Date","Setler":"Sets",
 
+  /* Gym in-workout range, rest and alternative sheets */
+  "{0}: benzer egzersizler":"{0}: similar exercises","Aynı bölge ve ekipmanda başka egzersiz bulunamadı.":"No other exercise with the same region and equipment was found.",
+  "Yalnız aynı bölgeyi çalıştıran egzersizlerin listesidir; ne olduğunu ya da ne yapman gerektiğini söylemez. Devam eden bir rahatsızlık için hekimine danış.":"This only lists exercises that work the same region; it does not say what they are or what to do. For ongoing discomfort, talk to your doctor.",
+  "Tüm setlerde üst tekrara ulaşınca öneri ağırlığı artırır.":"When you reach the top reps on every set, the suggested weight goes up.",
+  "Tekrar aralığı {0}":"Rep range {0}","Varsayılan ({0})":"Default ({0})",
+  "Set ✓ sonrası sayaç bu süreyle başlar, bitince ekran kapalıyken de bildirim gelir. Sayaçta ±15 ve Atla her zaman var.":"After a ✓ set the timer starts with this duration and notifies you even when the screen is off. ±15 and Skip are always available.",
+  "Dinlenme {0}":"Rest {0}","İşaret kaldırıldı":"Mark removed","İşaretlendi; 14 gün ağırlık artırma önerisi kapalı":"Marked; weight-increase suggestions are off for 14 days","{0} antrenmana eklendi":"{0} added to the workout",
+
   /* Gym exercise picker */
   "Egzersiz ara":"Search exercises","Yeni egzersiz oluştur":"Create a new exercise","Eklendi":"Added",
   "Daha fazla göster":"Show more","Eşleşen egzersiz yok. Başka bir ad dene.":"No matching exercise. Try another name.",

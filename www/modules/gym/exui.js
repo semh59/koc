@@ -193,30 +193,30 @@ function exAlternatives(w,id,max=8){
 }
 function exAltSheet(ei){
   const w=gActive(),id=w.ex[ei].id,list=exAlternatives(w,id);
-  openSheet(`<h3>${esc(gEx(id).n)}: benzer egzersizler</h3>${list.length?`<div class="plist">${list.map(a=>`<button class="prow" data-g="exadd:${a.id}"><span class="grow"><b>${esc(a.n)}</b></span></button>`).join("")}</div>`:`<p class="mut">Aynı bölge ve ekipmanda başka egzersiz bulunamadı.</p>`}
-  <p class="hint">Yalnız aynı bölgeyi çalıştıran egzersizlerin listesidir; ne olduğunu ya da ne yapman gerektiğini söylemez. Devam eden bir rahatsızlık için hekimine danış.</p><button class="btn ghost" data-g="closesheet">Kapat</button>`);
+  openSheet(`<h3>${T`${gEx(id).n}: benzer egzersizler`}</h3>${list.length?`<div class="plist">${list.map(a=>`<button class="prow" data-g="exadd:${a.id}"><span class="grow"><b>${esc(a.n)}</b></span></button>`).join("")}</div>`:`<p class="mut">${T("Aynı bölge ve ekipmanda başka egzersiz bulunamadı.")}</p>`}
+  <p class="hint">${T("Yalnız aynı bölgeyi çalıştıran egzersizlerin listesidir; ne olduğunu ya da ne yapman gerektiğini söylemez. Devam eden bir rahatsızlık için hekimine danış.")}</p><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button>`);
 }
 const EXRANGES=["5-8","8-12","12-15"];
 function exRangeSheet(ei){
   const id=gActive().ex[ei].id,c=Object.assign({lo:8,hi:12},S.exCfg[id]);
   openSheet(`<h3>${esc(gEx(id).n)}</h3><div class="lbl">Tekrar aralığı</div><div class="chips">${EXRANGES.map(r=>`<button class="chip" data-g="rngset:${ei}:${r}" aria-pressed="${r===c.lo+"-"+c.hi}">${r}</button>`).join("")}</div>
-  <p class="hint">Tüm setlerde üst tekrara ulaşınca öneri ağırlığı artırır.</p><button class="btn ghost" data-g="closesheet">Kapat</button>`);
+  <p class="hint">${T("Tüm setlerde üst tekrara ulaşınca öneri ağırlığı artırır.")}</p><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button>`);
 }
 function exRangeSet(ei,r){
   const id=gActive().ex[ei].id,[lo,hi]=r.split("-").map(Number);
   gCfg(id,r==="8-12"?{lo:null,hi:null}:{lo,hi});
-  save();closeSheet();render();toast(`Tekrar aralığı ${r}`);
+  save();closeSheet();render();toast(T`Tekrar aralığı ${r}`);
 }
 const EXRESTS=[0,30,45,60,75,90,120,150,180,240];
 function exRestSheet(ei){
   const id=gActive().ex[ei].id,cur=S.exCfg[id]&&S.exCfg[id].rest,def=gRestDef(id);
-  openSheet(`<h3>${esc(gEx(id).n)}</h3><div class="lbl">Dinlenme süresi</div><div class="chips"><button class="chip" data-g="rstset:${ei}:d" aria-pressed="${cur==null}">Varsayılan (${gRestTx(def)})</button>${EXRESTS.map(v=>`<button class="chip" data-g="rstset:${ei}:${v}" aria-pressed="${v===cur}">${gRestTx(v)}</button>`).join("")}</div>
-  <p class="hint">Set ✓ sonrası sayaç bu süreyle başlar, bitince ekran kapalıyken de bildirim gelir. Sayaçta ±15 ve Atla her zaman var.</p><button class="btn ghost" data-g="closesheet">Kapat</button>`);
+  openSheet(`<h3>${esc(gEx(id).n)}</h3><div class="lbl">${T("Dinlenme süresi")}</div><div class="chips"><button class="chip" data-g="rstset:${ei}:d" aria-pressed="${cur==null}">${T`Varsayılan (${gRestTx(def)})`}</button>${EXRESTS.map(v=>`<button class="chip" data-g="rstset:${ei}:${v}" aria-pressed="${v===cur}">${gRestTx(v)}</button>`).join("")}</div>
+  <p class="hint">${T("Set ✓ sonrası sayaç bu süreyle başlar, bitince ekran kapalıyken de bildirim gelir. Sayaçta ±15 ve Atla her zaman var.")}</p><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button>`);
 }
 function exRestSet(ei,v){
   const id=gActive().ex[ei].id,sec=v==="d"?null:+v;
   if(sec!=null&&!EXRESTS.includes(sec))return;
-  gCfg(id,{rest:sec});save();closeSheet();render();toast(`Dinlenme ${gRestTx(gRestSec(id))}`);
+  gCfg(id,{rest:sec});save();closeSheet();render();toast(T`Dinlenme ${gRestTx(gRestSec(id))}`);
 }
 function exWarmAdd(ei){
   const v=exPlateIn(),x=gActive().ex[ei];
@@ -251,7 +251,7 @@ function exClick(a,p1,p2){
       if(!wk){gStart(null);wk=gActive()}
       if(!wk)return;
       if(wk.ex.some(x=>x.id===p1)){closeSheet();tab="gym";return render()}
-      gAddEx(wk,p1);save();closeSheet();tab="gym";render();toast(`${gEx(p1).n} antrenmana eklendi`);return;
+      gAddEx(wk,p1);save();closeSheet();tab="gym";render();toast(T`${gEx(p1).n} antrenmana eklendi`);return;
     }
     case "chm":exChM=p1;exChI=null;return exChRefresh();
     case "chp":exChI=ei;return exChRefresh();
@@ -259,7 +259,7 @@ function exClick(a,p1,p2){
     case "flag":{
       const id=gActive().ex[ei].id,was=gFlagged(id);
       gCfg(id,{flag:was?null:dayKey()});save();closeSheet();render();
-      return toast(was?"İşaret kaldırıldı":"İşaretlendi; 14 gün ağırlık artırma önerisi kapalı");
+      return toast(was?T("İşaret kaldırıldı"):T("İşaretlendi; 14 gün ağırlık artırma önerisi kapalı"));
     }
     case "alt":return exAltSheet(ei);
     case "rng":return exRangeSheet(ei);

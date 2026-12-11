@@ -205,6 +205,21 @@ const {boot,listJs,read}=require("./html");
   ev(`closeSheet();T.use('en')`);
   ev(`document.querySelector('[data-g="menu:0"]').click()`);
   ok("the exercise menu of the live workout shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Rep range, rest and alternatives: all opened through the real exercise menu; the flag is restored afterwards. */
+  ev(`globalThis.__excfg=Object.assign({},S.exCfg);T.use('en');document.querySelector('[data-g="rng:0"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-g^="rngset:"]')`))throw new Error("the rep-range sheet did not open");
+  ok("the rep-range sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the rep-range sheet shows the English hint",ev(`document.querySelector("#sheet").textContent`).includes("When you reach the top reps on every set")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();T.use('en');document.querySelector('[data-g="menu:0"]').click();document.querySelector('[data-g="rst:0"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-g^="rstset:"]')`))throw new Error("the rest sheet did not open");
+  ok("the rest sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the rest sheet shows the English default chip",ev(`document.querySelector("#sheet").textContent`).includes("Default (")&&ev(`document.querySelector("#sheet").textContent`).includes("After a ✓ set")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();T.use('en');document.querySelector('[data-g="menu:0"]').click();document.querySelector('[data-g="flag:0"]').click()`);
+  ev(`T.use('en');document.querySelector('[data-g="menu:0"]').click();document.querySelector('[data-g="alt:0"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&document.querySelector("#sheet h3").textContent.includes("similar exercises")`))throw new Error("the alternatives sheet did not open");
+  ok("the alternatives sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the alternatives sheet shows the English hint",ev(`document.querySelector("#sheet").textContent`).includes("This only lists exercises")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();S.exCfg=globalThis.__excfg;delete globalThis.__excfg;T.use('en');save();render()`);
   /* Plate calculator: open through the real exercise menu, then check the live result and restore the bar. */
   ev(`globalThis.__plBar=S.bar;closeSheet();T.use('en');document.querySelector('[data-g="menu:0"]').click();document.querySelector('[data-g="plate:0"]').click()`);
   if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("pk")&&!!document.getElementById("pb")`))throw new Error("the gym plate calculator sheet did not open");
