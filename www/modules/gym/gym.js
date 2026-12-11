@@ -610,14 +610,14 @@ function gTeOpen(id){
 function gTeSheet(){
   const rows=gTe.ex.map((id,i)=>{
     const e=gEx(id),a=gTe.tg[id]||{},k=gKind(id),tm=gTimed(id),u=k==="c"?60:1;
-    return `<div class="card ex"><div class="exh"><div class="exn"><b>${esc(e.n)}</b><span class="mut">${e.r||e.g}</span></div><button class="del" data-g="temv:${i}:-1" aria-label="Yukarı taşı">▲</button><button class="del" data-g="temv:${i}:1" aria-label="Aşağı taşı">▼</button><button class="del" data-g="term:${i}" aria-label="Çıkar">✕</button></div>
-    <div class="two"><div><div class="lbl">Set</div><input class="in num" inputmode="numeric" data-te="sets:${i}" value="${a.sets||""}" ${k==="c"?"disabled":""} aria-label="${esc(e.n)} set sayısı"></div>
-    <div><div class="lbl">${tm?k==="c"?"Süre (dk)":"Süre (sn)":"Tekrar"}</div><input class="in num" inputmode="${tm?"numeric":"text"}" data-te="${tm?"sec":"reps"}:${i}" value="${tm?a.sec?Math.round(a.sec/u):"":gRepsTx(a)}" placeholder="${tm?"":"8-12"}" aria-label="${esc(e.n)} ${tm?"süre":"tekrar"}"></div></div></div>`;
+    return `<div class="card ex"><div class="exh"><div class="exn"><b>${esc(e.n)}</b><span class="mut">${e.r||e.g}</span></div><button class="del" data-g="temv:${i}:-1" aria-label="${T("Yukarı taşı")}">▲</button><button class="del" data-g="temv:${i}:1" aria-label="${T("Aşağı taşı")}">▼</button><button class="del" data-g="term:${i}" aria-label="${T("Çıkar")}">✕</button></div>
+    <div class="two"><div><div class="lbl">${T("Set")}</div><input class="in num" inputmode="numeric" data-te="sets:${i}" value="${a.sets||""}" ${k==="c"?"disabled":""} aria-label="${T`${esc(e.n)} set sayısı`}"></div>
+    <div><div class="lbl">${T(tm?(k==="c"?"Süre (dk)":"Süre (sn)"):"Tekrar")}</div><input class="in num" inputmode="${tm?"numeric":"text"}" data-te="${tm?"sec":"reps"}:${i}" value="${tm?a.sec?Math.round(a.sec/u):"":gRepsTx(a)}" placeholder="${tm?"":"8-12"}" aria-label="${esc(e.n)} ${T(tm?"süre":"tekrar")}"></div></div></div>`;
   }).join("");
-  openSheet(`<h3>${gTe.id?"Şablonu düzenle":"Yeni şablon"}</h3><div class="lbl">Ad</div><input class="in" id="gten" maxlength="60" value="${esc(gTe.name)}" placeholder="Örn. İtiş günü">
-  ${rows||`<p class="hint">Egzersiz ekleyerek başla.</p>`}
-  <button class="mb-2 btn ghost" data-g="teadd">+ Egzersiz ekle</button>
-  <div class="btns"><button class="btn" data-g="tesave">Kaydet</button><button class="btn ghost" data-g="closesheet">Vazgeç</button></div>`);
+  openSheet(`<h3>${T(gTe.id?"Şablonu düzenle":"Yeni şablon")}</h3><div class="lbl">${T("Ad")}</div><input class="in" id="gten" maxlength="60" value="${esc(gTe.name)}" placeholder="${T("Örn. İtiş günü")}">
+  ${rows||`<p class="hint">${T("Egzersiz ekleyerek başla.")}</p>`}
+  <button class="mb-2 btn ghost" data-g="teadd">${T("+ Egzersiz ekle")}</button>
+  <div class="btns"><button class="btn" data-g="tesave">${T("Kaydet")}</button><button class="btn ghost" data-g="closesheet">${T("Vazgeç")}</button></div>`);
 }
 /* Capture what was typed into the draft before a re-render. An invalid field keeps its old value. */
 function gTeSync(){
@@ -639,11 +639,11 @@ function gTeSync(){
 function gTeSave(){
   gTeSync();
   const name=gTe.name.trim().slice(0,60);
-  if(!name)return toast("Şablona ad yaz");
-  if(!gTe.ex.length)return toast("En az bir egzersiz ekle");
+  if(!name)return toast(T("Şablona ad yaz"));
+  if(!gTe.ex.length)return toast(T("En az bir egzersiz ekle"));
   const o={name,ex:gTe.ex.slice(),tg:structuredClone(gTe.tg)},t=gTe.id&&S.templates.find(x=>x.id===gTe.id);
   if(t)Object.assign(t,o);else S.templates.push(Object.assign({id:S.gid++},o));
-  gTe=null;save();closeSheet();render();toast("Şablon kaydedildi");
+  gTe=null;save();closeSheet();render();toast(T("Şablon kaydedildi"));
 }
 
 /* ---- actions ---- */

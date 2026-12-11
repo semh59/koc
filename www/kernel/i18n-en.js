@@ -494,6 +494,11 @@ T.add("en",{
   "Set ✓ sonrası sayaç bu süreyle başlar, bitince ekran kapalıyken de bildirim gelir. Sayaçta ±15 ve Atla her zaman var.":"After a ✓ set the timer starts with this duration and notifies you even when the screen is off. ±15 and Skip are always available.",
   "Dinlenme {0}":"Rest {0}","İşaret kaldırıldı":"Mark removed","İşaretlendi; 14 gün ağırlık artırma önerisi kapalı":"Marked; weight-increase suggestions are off for 14 days","{0} antrenmana eklendi":"{0} added to the workout",
 
+  /* Gym template editor */
+  "Şablonu düzenle":"Edit template","Örn. İtiş günü":"e.g. Push day","Egzersiz ekleyerek başla.":"Start by adding an exercise.",
+  "{0} set sayısı":"{0} set count","Süre (dk)":"Duration (minutes)","süre":"duration",
+  "Şablona ad yaz":"Give the template a name","En az bir egzersiz ekle":"Add at least one exercise","Şablon kaydedildi":"Template saved",
+
   /* Gym exercise picker */
   "Egzersiz ara":"Search exercises","Yeni egzersiz oluştur":"Create a new exercise","Eklendi":"Added",
   "Daha fazla göster":"Show more","Eşleşen egzersiz yok. Başka bir ad dene.":"No matching exercise. Try another name.",

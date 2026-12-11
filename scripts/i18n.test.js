@@ -175,6 +175,14 @@ const {boot,listJs,read,flush}=require("./html");
   }
   ev("T.use('en');tab='gym';render()");
   ok("Gym shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Template editor: open through the real new-template button, check the empty hint and name validation. */
+  ev(`globalThis.__gte=gTe;T.use('en');document.querySelector('[data-g="tedit:"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("gten")`))throw new Error("the template editor did not open");
+  ok("the template editor shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the template editor shows English labels",ev(`document.querySelector("#sheet").textContent`).includes("New template")&&ev(`document.querySelector("#sheet").textContent`).includes("Start by adding an exercise.")&&ev(`document.querySelector("#sheet").textContent`).includes("+ Add exercise")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`document.querySelector('[data-g="tesave"]').click()`);
+  ok("the template editor validation is English",ev(`document.querySelector("#tmsg").textContent`)==="Give the template a name"&&ev("T.missing()").length===0,ev(`document.querySelector("#tmsg").textContent`));
+  ev(`closeSheet();gTe=globalThis.__gte;delete globalThis.__gte;T.use('en')`);
   /* Past-day START sheet: open through the real gym home button with no active workout, check the future-day validation, then restore all state. */
   ev(`globalThis.__gdW=S.workouts.slice();globalThis.__gdT=S.templates.slice();globalThis.__gdGid=S.gid;globalThis.__gdTab=tab;
      T.use('en');tab='gym';render();document.querySelector('[data-g="startday"]').click()`);
