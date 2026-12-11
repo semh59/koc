@@ -100,13 +100,13 @@ function ramadanSettingsHtml(){
     T("Saatleri telefonda, bulunduğun yerden hesaplar; konumun telefonda kalır ve yalnız sen dokununca alınır (yaklaşık 1 km'ye yuvarlanır). Doğrula'ya dokunursan en yakın il merkezinin Diyanet tablosu internetten alınır ve hesapla karşılaştırılır; yalnız o ilçenin numarası gider. Yaklaşık bilgidir, resmî takvimle karşılaştır. Ramazan'ın başlangıcını ve bitişini sen açıp kapatırsın."),extra);
 }
 function ramInfo(){
-  openSheet(`<h3>Ramazan modu</h3><div class="banner"><b>Oruç herkes için uygun değildir.</b><p>Hamilelik, emzirme, diyabet, ilaç kullanımı, yeme düzeni sorunu ya da düşük kilo varsa önce hekimine danış. Baş dönmesi, halsizlik ya da çarpıntı olursa orucu bırak ve hekimine danış. İlaç saatlerini hekimine sormadan değiştirme.</p></div>
-  <p class="hint">NeoWell oruç tutmayı önermez; tutan kişi için saat bilgisi verir. ${MED_NOTE}</p>${swRow('id="ric"',false,"Okudum; bu durumlar bende yok ya da hekimime danıştım")}<button class="btn" data-ram="infook">Ramazan modunu aç</button>`);
+  openSheet(`<h3>${T("Ramazan modu")}</h3><div class="banner"><b>${T("Oruç herkes için uygun değildir.")}</b><p>${T("Hamilelik, emzirme, diyabet, ilaç kullanımı, yeme düzeni sorunu ya da düşük kilo varsa önce hekimine danış. Baş dönmesi, halsizlik ya da çarpıntı olursa orucu bırak ve hekimine danış. İlaç saatlerini hekimine sormadan değiştirme.")}</p></div>
+  <p class="hint">${T("NeoWell oruç tutmayı önermez; tutan kişi için saat bilgisi verir.")} ${T(MED_NOTE)}</p>${swRow('id="ric"',false,T("Okudum; bu durumlar bende yok ya da hekimime danıştım"))}<button class="btn" data-ram="infook">${T("Ramazan modunu aç")}</button>`);
 }
 function ramToggle(){
   const st=S.settings;
   if(st.ramOn){st.ramOn=false;st.ramFrom="";st.ramWater=false;st.ramMedsNo=false;save();render();scheduleReminders().then(setNotif);return}
-  if(risk().hard.length)return toast("Bu mod senin için kapalı; oruç önerilmez, hekimine danış");
+  if(risk().hard.length)return toast(T("Bu mod senin için kapalı; oruç önerilmez, hekimine danış"));
   if(!st.fastInfoOk)return ramInfo();
   ramOpen();
 }
@@ -115,9 +115,9 @@ function ramOpen(){
   if(!st.ramLat)ramLocate();
 }
 function ramPickIl(){
-  openSheet(`<h3>Hangi ildesin?</h3><input class="in" id="ramq" type="search" aria-label="İl ara" placeholder="İl ara" autocomplete="off" autofocus>
+  openSheet(`<h3>${T("Hangi ildesin?")}</h3><input class="in" id="ramq" type="search" aria-label="${T("İl ara")}" placeholder="${T("İl ara")}" autocomplete="off" autofocus>
   <div id="ramlist" class="plist">${RamadanLib.CITIES.map((c,i)=>`<button class="prow" data-ram="il:${i}"><span class="grow"><b>${esc(c[0])}</b></span></button>`).join("")}</div>
-  <button class="mt-2 btn ghost" data-ram="close">Vazgeç</button>`);
+  <button class="mt-2 btn ghost" data-ram="close">${T("Vazgeç")}</button>`);
 }
 document.addEventListener("input",ev=>{
   if(ev.target.id!=="ramq")return;

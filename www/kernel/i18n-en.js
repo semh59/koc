@@ -494,6 +494,13 @@ T.add("en",{
   "Set ✓ sonrası sayaç bu süreyle başlar, bitince ekran kapalıyken de bildirim gelir. Sayaçta ±15 ve Atla her zaman var.":"After a ✓ set the timer starts with this duration and notifies you even when the screen is off. ±15 and Skip are always available.",
   "Dinlenme {0}":"Rest {0}","İşaret kaldırıldı":"Mark removed","İşaretlendi; 14 gün ağırlık artırma önerisi kapalı":"Marked; weight-increase suggestions are off for 14 days","{0} antrenmana eklendi":"{0} added to the workout",
 
+  /* Ramadan info and city pick */
+  "Oruç herkes için uygun değildir.":"Fasting is not suitable for everyone.",
+  "Hamilelik, emzirme, diyabet, ilaç kullanımı, yeme düzeni sorunu ya da düşük kilo varsa önce hekimine danış. Baş dönmesi, halsizlik ya da çarpıntı olursa orucu bırak ve hekimine danış. İlaç saatlerini hekimine sormadan değiştirme.":"If you are pregnant, nursing, diabetic, taking medication, have an eating disorder or are underweight, talk to your doctor first. If you feel dizzy, weak or have palpitations, stop fasting and talk to your doctor. Do not change medication times without asking your doctor.",
+  "NeoWell oruç tutmayı önermez; tutan kişi için saat bilgisi verir.":"NeoWell does not recommend fasting; it gives times for those who fast.",
+  "Ramazan modunu aç":"Turn on Ramadan mode","Bu mod senin için kapalı; oruç önerilmez, hekimine danış":"This mode is off for you; fasting is not recommended, talk to your doctor",
+  "Hangi ildesin?":"Which province are you in?","İl ara":"Search province",
+
   /* Gym template editor */
   "Şablonu düzenle":"Edit template","Örn. İtiş günü":"e.g. Push day","Egzersiz ekleyerek başla.":"Start by adding an exercise.",
   "{0} set sayısı":"{0} set count","Süre (dk)":"Duration (minutes)","süre":"duration",

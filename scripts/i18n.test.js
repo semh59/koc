@@ -169,6 +169,12 @@ const {boot,listJs,read,flush}=require("./html");
   if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the fasting info sheet did not open");
   ok("the fasting info sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev(`closeSheet();Object.assign(S.settings,{fastOn:globalThis.__fs.on,fastInfoOk:globalThis.__fs.info,fastEdOk:globalThis.__fs.ed});S.fast.t0=globalThis.__fs.t0;delete globalThis.__fs;render()`);
+  /* Ramadan info: the first-use consent sheet through the real module toggle, with the risk gate cleared. */
+  ev(`globalThis.__ram={on:S.settings.ramOn,info:S.settings.fastInfoOk,from:S.settings.ramFrom};S.settings.ramOn=false;S.settings.fastInfoOk=false;T.use('en');tab='settings-modules';render();document.querySelector('[data-ram="toggle"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-ram="infook"]')`))throw new Error("the Ramadan info sheet did not open");
+  ok("the Ramadan info sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the Ramadan info sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Fasting is not suitable for everyone.")&&ev(`document.querySelector("#sheet").textContent`).includes("Turn on Ramadan mode")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();Object.assign(S.settings,{ramOn:globalThis.__ram.on,fastInfoOk:globalThis.__ram.info,ramFrom:globalThis.__ram.from});delete globalThis.__ram;T.use('en');render()`);
   for(const [name,code] of [["calendar","hg.seg='cal';hg.ym=null"],["months","hg.seg='months'"],["search","hg.seg='search';hg.q='yürüyüş'"]]){
     ev(`T.use('en');tab='history';${code};render()`);
     ok(`History ${name} shows no untranslated text in English`,ev("T.missing()").length===0,ev("T.missing()"));
