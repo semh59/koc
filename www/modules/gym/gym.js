@@ -502,12 +502,12 @@ function gEditSheet(id){
   if(!gWe||gWe.id!==id)gWe={id,name:w.name,day:w.day,ex:structuredClone(w.ex)};
   const wu=Units.wu();
   const rows=gWe.ex.map((x,ei)=>{
-    const k=gKind(x.id),tm=gTimed(x.id),n=esc(gEx(x.id).n),inp=(f,si,lbl,ph)=>`<input class="in num" inputmode="${f==="kg"||f==="rpe"?"decimal":"numeric"}" data-ge="${f}:${ei}:${si}" aria-label="${n} ${si+1}. set ${lbl}" placeholder="${ph}" value="${gShow(f,x.sets[si],x.id)}">`;
-    return `<div class="exh"><div class="lbl grow">${n}</div><button class="chip" data-g="wexrm:${ei}" aria-label="${n} egzersizini çıkar">Çıkar</button></div>${x.sets.map((s,si)=>`${gSetTag(s)?`<div class="mut sm">${si+1}. set, ${gSetTag(s)}</div>`:""}<div class="two">${tm?inp("sec",si,k==="c"?"dakika":"saniye",k==="c"?"dk":"sn"):inp("kg",si,"ağırlık ("+wu+")",wu)+inp("reps",si,"tekrar","tekrar")}</div>`).join("")}<button class="lnk" data-g="wsetadd:${ei}">+ Set</button>`;
+    const k=gKind(x.id),tm=gTimed(x.id),n=esc(gEx(x.id).n),inp=(f,si,lbl,ph)=>`<input class="in num" inputmode="${f==="kg"||f==="rpe"?"decimal":"numeric"}" data-ge="${f}:${ei}:${si}" aria-label="${n} ${T`${si+1}. set ${lbl}`}" placeholder="${ph}" value="${gShow(f,x.sets[si],x.id)}">`;
+    return `<div class="exh"><div class="lbl grow">${n}</div><button class="chip" data-g="wexrm:${ei}" aria-label="${T`${n} egzersizini çıkar`}">${T("Çıkar")}</button></div>${x.sets.map((s,si)=>`${gSetTag(s)?`<div class="mut sm">${T`${si+1}. set, ${gSetTag(s)}`}</div>`:""}<div class="two">${tm?inp("sec",si,T(k==="c"?"dakika":"saniye"),k==="c"?T("dk"):T("sn")):inp("kg",si,T`ağırlık (${wu})`,wu)+inp("reps",si,T("tekrar"),T("tekrar"))}</div>`).join("")}<button class="lnk" data-g="wsetadd:${ei}">${T("+ Set")}</button>`;
   }).join("");
-  openSheet(`<h3>Antrenmanı düzenle</h3><label class="lbl" for="gwn">Ad</label><input class="in" id="gwn" maxlength="60" value="${esc(gWe.name)}"><label class="lbl" for="gwd">Gün</label><input class="in" type="date" id="gwd" value="${gWe.day}" max="${dayKey()}">${rows}
-  <button class="mb-2 btn ghost" data-g="wexadd">+ Egzersiz ekle</button><div class="ferr" id="gwerr" role="alert"></div>
-  <button class="btn" data-g="wsave:${w.id}">Kaydet</button><button class="mt-2 btn ghost" data-g="closesheet">Vazgeç</button>`);
+  openSheet(`<h3>${T("Antrenmanı düzenle")}</h3><label class="lbl" for="gwn">${T("Ad")}</label><input class="in" id="gwn" maxlength="60" value="${esc(gWe.name)}"><label class="lbl" for="gwd">${T("Gün")}</label><input class="in" type="date" id="gwd" value="${gWe.day}" max="${dayKey()}">${rows}
+  <button class="mb-2 btn ghost" data-g="wexadd">${T("+ Egzersiz ekle")}</button><div class="ferr" id="gwerr" role="alert"></div>
+  <button class="btn" data-g="wsave:${w.id}">${T("Kaydet")}</button><button class="mt-2 btn ghost" data-g="closesheet">${T("Vazgeç")}</button>`);
 }
 /* Reads the sheet into the draft. Strict (save) returns the first problem; otherwise an invalid box keeps its old value. */
 function gWeSync(strict){
@@ -517,21 +517,21 @@ function gWeSync(strict){
     const [f,ei,si]=el.dataset.ge.split(":"),x=gWe.ex[+ei],s=x&&x.sets[+si];if(!s)continue;
     if(el.value.trim()===gShow(f,s,x.id))continue;
     const r=gField(f,el.value,s,x.id),k=gKind(x.id);
-    const bad=r.err||(r.v==null&&(f!=="kg"||k==="w")?f==="sec"?"süreyi yaz":f==="kg"?"ağırlığı yaz, ağırlıksızsa 0 yaz":"tekrar sayısını yaz":"");
+    const bad=r.err||(r.v==null&&(f!=="kg"||k==="w")?f==="sec"?T("süreyi yaz"):f==="kg"?T("ağırlığı yaz, ağırlıksızsa 0 yaz"):T("tekrar sayısını yaz"):"");
     if(bad){if(strict)return `${gEx(x.id).n}, ${+si+1}. set: ${bad}`;continue}
     s[f]=r.v==null?0:r.v;
   }
   if(strict)for(const x of gWe.ex)for(const [si,s] of x.sets.entries())
-    if(gTimed(x.id)?!(s.sec>0):!(s.reps>0)||(gKind(x.id)==="w"&&s.kg==null))return `${gEx(x.id).n}, ${si+1}. set: ${gTimed(x.id)?"süreyi yaz":s.reps>0?"ağırlığı yaz, ağırlıksızsa 0 yaz":"tekrar sayısını yaz"}`;
+    if(gTimed(x.id)?!(s.sec>0):!(s.reps>0)||(gKind(x.id)==="w"&&s.kg==null))return `${gEx(x.id).n}, ${si+1}. set: ${gTimed(x.id)?T("süreyi yaz"):s.reps>0?T("ağırlığı yaz, ağırlıksızsa 0 yaz"):T("tekrar sayısını yaz")}`;
   return "";
 }
 function gEditSave(id){
   const w=S.workouts.find(x=>x.id===id&&gDone(x));if(!w||!gWe)return;
   const bad=gWeSync(true),name=gWe.name.trim().slice(0,60),day=gWe.day;
   if(bad)return ferr("gwerr",bad);
-  if(!name)return ferr("gwerr","Antrenmana bir ad yaz");
-  if(!dayOk(day)||day>dayKey())return ferr("gwerr","Geçerli bir gün seç, gelecek günler olmaz");
-  if(!gWe.ex.length)return ferr("gwerr","En az bir egzersiz kalmalı. Hepsini atmak için Antrenmanı sil");
+  if(!name)return ferr("gwerr",T("Antrenmana bir ad yaz"));
+  if(!dayOk(day)||day>dayKey())return ferr("gwerr",T("Geçerli bir gün seç, gelecek günler olmaz"));
+  if(!gWe.ex.length)return ferr("gwerr",T("En az bir egzersiz kalmalı. Hepsini atmak için Antrenmanı sil"));
   const ent=Log.find(e=>e.wid===w.id);
   const snap=()=>({w:{ex:structuredClone(w.ex),name:w.name,day:w.day,t0:w.t0,t1:w.t1},e:ent&&structuredClone({day:ent.day,text:ent.text,kcal:ent.kcal})});
   const put=o=>{Object.assign(w,o.w);if(ent){Object.assign(ent,o.e);if(o.e.kcal==null)delete ent.kcal}};
@@ -548,7 +548,7 @@ function gEditSave(id){
   const after=snap();
   if(!commit(()=>put(before)))return;
   gWe=null;closeSheet();render();gSheetSummary(id);
-  toast("Antrenman güncellendi",()=>{put(before);if(commit(()=>put(after)))render()});
+  toast(T("Antrenman güncellendi"),()=>{put(before);if(commit(()=>put(after)))render()});
 }
 
 /* ---- ready-made programs (programs.js) ---- */

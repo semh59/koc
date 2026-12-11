@@ -475,6 +475,13 @@ T.add("en",{
   "drop set (hacme girer, rekor hesabına girmez)":"drop set (counts toward volume, not toward records)",
   "Şablon olarak kaydet":"Save as template","Şablonu bu seansa göre güncelle":"Update template from this session","Setleri düzenle":"Edit sets",
 
+  /* Gym finished-workout edit sheet */
+  "Antrenmanı düzenle":"Edit workout","Ad":"Name","Çıkar":"Remove","+ Set":"+ Set","+ Egzersiz ekle":"+ Add exercise",
+  "{0} egzersizini çıkar":"Remove {0}","ağırlık ({0})":"weight ({0})","{0}. set, {1}":"Set {0}, {1}",
+  "süreyi yaz":"write the duration","ağırlığı yaz, ağırlıksızsa 0 yaz":"write the weight, or 0 if it is body weight","tekrar sayısını yaz":"write the rep count",
+  "Antrenmana bir ad yaz":"Give the workout a name","En az bir egzersiz kalmalı. Hepsini atmak için Antrenmanı sil":"Keep at least one exercise. To remove them all, delete the workout",
+  "Antrenman güncellendi":"Workout updated",
+
   /* Gym exercise picker */
   "Egzersiz ara":"Search exercises","Yeni egzersiz oluştur":"Create a new exercise","Eklendi":"Added",
   "Daha fazla göster":"Show more","Eşleşen egzersiz yok. Başka bir ad dene.":"No matching exercise. Try another name.",
