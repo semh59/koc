@@ -471,13 +471,13 @@ function gSheetNote(ei){
 function gSheetHist(exId){
   const ex=gEx(exId),h=gHistory(exId);
   if(gKind(exId)!=="w")return gSheetHistSimple(exId,h);
-  if(!h.length)return openSheet(`<h3>${esc(ex.n)}</h3><p class="hint">Bu egzersizle tamamladığın setler burada görünür.</p><button class="btn" data-g="closesheet">Kapat</button>`);
+  if(!h.length)return openSheet(`<h3>${esc(ex.n)}</h3><p class="hint">${T("Bu egzersizle tamamladığın setler burada görünür.")}</p><button class="btn" data-g="closesheet">${T("Kapat")}</button>`);
   const per=h.map(x=>({d:x.w.day,e:gBest(x.w,exId),vol:Algo.volume(x.sets),top:gWork(x.sets).reduce((a,s)=>Algo.est1RM(s.kg,s.reps)>Algo.est1RM(a.kg,a.reps)?s:a,gWork(x.sets)[0])}));
   const best=per.reduce((a,b)=>b.e>a.e?b:a,per[0]);
-  openSheet(`<h3>${esc(ex.n)}</h3><div class="two"><div class="stat"><div class="k">En iyi set</div><div class="v num">${gW(best.top.kg)||0} ${Units.wu()} × ${best.top.reps}</div></div><div class="stat"><div class="k">Tahmini 1TM</div><div class="v num">${fint(Units.w(best.e))} ${Units.wu()}</div></div></div>
+  openSheet(`<h3>${esc(ex.n)}</h3><div class="two"><div class="stat"><div class="k">${T("En iyi set")}</div><div class="v num">${gW(best.top.kg)||0} ${Units.wu()} × ${best.top.reps}</div></div><div class="stat"><div class="k">${T("Tahmini 1TM")}</div><div class="v num">${fint(Units.w(best.e))} ${Units.wu()}</div></div></div>
   ${exCharts(exId)}
-  <table><thead><tr><th>Tarih</th><th>Setler</th><th>Hacim</th></tr></thead><tbody>${h.slice(0,gExHist).map((x,i)=>`<tr><td>${fd(x.w.day)}</td><td class="num">${x.sets.map(t=>gSetLine(exId,t)+gRpeTx(t)).join(", ")}</td><td class="num">${fint(Units.w(per[i].vol))} ${Units.wu()}</td></tr>`).join("")}</tbody></table>
-  ${h.length>gExHist?`<button class="lnk" data-g="hmore:${exId}">Daha fazla göster (${h.length-gExHist})</button>`:""}<button class="btn" data-g="closesheet">Kapat</button>`);
+  <table><thead><tr><th>${T("Tarih")}</th><th>${T("Setler")}</th><th>${T("Hacim")}</th></tr></thead><tbody>${h.slice(0,gExHist).map((x,i)=>`<tr><td>${fd(x.w.day)}</td><td class="num">${x.sets.map(t=>gSetLine(exId,t)+gRpeTx(t)).join(", ")}</td><td class="num">${fint(Units.w(per[i].vol))} ${Units.wu()}</td></tr>`).join("")}</tbody></table>
+  ${h.length>gExHist?`<button class="lnk" data-g="hmore:${exId}">${T`Daha fazla göster (${h.length-gExHist})`}</button>`:""}<button class="btn" data-g="closesheet">${T("Kapat")}</button>`);
 }
 function gSheetSummary(id){
   const w=S.workouts.find(x=>x.id===id);if(!w)return;

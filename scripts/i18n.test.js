@@ -193,6 +193,16 @@ const {boot,listJs,read}=require("./html");
   ev(`gAddEx(gActive(),'bench');gAddEx(gActive(),'plank');save();render()`);
   ev(`document.querySelector('[data-g="done:0:0"]').click()`);
   ok("the live workout screen shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Exercise history: the weighted bench sheet and the bodyweight plank sheet, both opened from the real exercise buttons. */
+  ev(`T.use('en');document.querySelector('[data-g="hist:bench"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector("#sheet table")`))throw new Error("the weighted exercise history sheet did not open");
+  ok("the weighted exercise history sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the weighted exercise history sheet shows English labels",ev(`document.querySelector("#sheet").textContent`).includes("Best set")&&ev(`document.querySelector("#sheet").textContent`).includes("Date")&&ev(`document.querySelector("#sheet").textContent`).includes("Volume"),ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();T.use('en');document.querySelector('[data-g="hist:plank"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the simple exercise history sheet did not open");
+  ok("the simple exercise history sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the simple exercise history sheet shows the English empty hint",ev(`document.querySelector("#sheet").textContent`).includes("Sets you finish for this exercise appear here."),ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();T.use('en')`);
   ev(`document.querySelector('[data-g="menu:0"]').click()`);
   ok("the exercise menu of the live workout shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   /* Plate calculator: open through the real exercise menu, then check the live result and restore the bar. */

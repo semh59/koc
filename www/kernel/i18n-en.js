@@ -482,6 +482,10 @@ T.add("en",{
   "Antrenmana bir ad yaz":"Give the workout a name","En az bir egzersiz kalmalı. Hepsini atmak için Antrenmanı sil":"Keep at least one exercise. To remove them all, delete the workout",
   "Antrenman güncellendi":"Workout updated",
 
+  /* Gym exercise history sheets */
+  "Bu egzersizle tamamladığın setler burada görünür.":"Sets you finish for this exercise appear here.",
+  "En iyi set":"Best set","Tarih":"Date","Setler":"Sets",
+
   /* Gym exercise picker */
   "Egzersiz ara":"Search exercises","Yeni egzersiz oluştur":"Create a new exercise","Eklendi":"Added",
   "Daha fazla göster":"Show more","Eşleşen egzersiz yok. Başka bir ad dene.":"No matching exercise. Try another name.",

@@ -100,7 +100,7 @@ function exSheet(id){
 }
 function gSheetHistSimple(exId,h){
   const ex=gEx(exId);
-  openSheet(`<h3>${esc(ex.n)}</h3>${h.length?`<table><thead><tr><th>Tarih</th><th>Setler</th></tr></thead><tbody>${h.slice(0,gExHist).map(x=>`<tr><td>${fd(x.w.day)}</td><td class="num">${x.sets.map(s=>gSetLine(exId,s)).join(" · ")}</td></tr>`).join("")}</tbody></table>${h.length>gExHist?`<button class="lnk" data-g="hmore:${exId}">Daha fazla göster (${h.length-gExHist})</button>`:""}`:`<p class="hint">Bu egzersizle tamamladığın setler burada görünür.</p>`}<button class="btn" data-g="closesheet">Kapat</button>`);
+  openSheet(`<h3>${esc(ex.n)}</h3>${h.length?`<table><thead><tr><th>${T("Tarih")}</th><th>${T("Setler")}</th></tr></thead><tbody>${h.slice(0,gExHist).map(x=>`<tr><td>${fd(x.w.day)}</td><td class="num">${x.sets.map(s=>gSetLine(exId,s)).join(" · ")}</td></tr>`).join("")}</tbody></table>${h.length>gExHist?`<button class="lnk" data-g="hmore:${exId}">${T`Daha fazla göster (${h.length-gExHist})`}</button>`:""}`:`<p class="hint">${T("Bu egzersizle tamamladığın setler burada görünür.")}</p>`}<button class="btn" data-g="closesheet">${T("Kapat")}</button>`);
 }
 const exKindSec=(id,sec)=>gKind(id)==="c"?T`${Math.round(sec/60)} dk`:T`${sec} sn`;
 
