@@ -1,6 +1,6 @@
 /* Localization: Turkish source fallback, placeholders and reordering, plural forms, catalog parity, and no untranslated text on the converted screens (Today, More, Settings, About). */
 const {ok,finish}=require("./ok");
-const {boot,listJs,read}=require("./html");
+const {boot,listJs,read,flush}=require("./html");
 (async()=>{
   const w=await boot();
   const ev=s=>w.eval(s);
@@ -69,6 +69,20 @@ const {boot,listJs,read}=require("./html");
   ev(`document.getElementById("fv").value="500";document.querySelector('[data-go="steps"]').click()`);
   ok("the manual step entry saves with an English success toast",ev(`document.querySelector("#tmsg").textContent`)==="500 steps added",ev(`document.querySelector("#tmsg").textContent`));
   ev(`S.entries=globalThis.__stEnt;S.nextId=globalThis.__stNid;S.settings.obDone=globalThis.__stOb;closeSheet();save();delete globalThis.__stEnt;delete globalThis.__stNid;delete globalThis.__stOb;T.use('en')`);
+  /* Manual walk: set a stopped outing, open the record sheet through its real button, check the chips and validation. */
+  ev(`globalThis.__walk=S.walk;globalThis.__walkKind=wKind;S.walk={t0:Date.now()-15*60000,t1:Date.now()-5*60000,s0:1000,s1:1300};wKind='w';T.use('en');tab='steps';render()`);
+  if(!ev(`!!document.querySelector('[data-w="sheet"]')`))throw new Error("the stopped walk card did not render");
+  ok("the stopped walk card shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ev(`document.querySelector('[data-w="sheet"]').click()`);
+  await flush();
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("wmin")`))throw new Error("the walk record sheet did not open");
+  ok("the walk record sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the walk record sheet shows English labels and preview",ev(`document.querySelector("#sheet").textContent`).includes("Duration (minutes)")&&ev(`document.querySelector("#sheet").textContent`).includes("Discard")&&ev(`document.getElementById("wprev").textContent`).includes("steps")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`T.use('en');document.querySelector('[data-w="k:r"]').click()`);
+  ok("the walk kind switch keeps the sheet English",ev(`document.querySelector("#sheet h3").textContent`)==="Run record"&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet h3").textContent`));
+  ev(`document.getElementById("wmin").value="0";document.querySelector('[data-w="save"]').click()`);
+  ok("the walk duration validation is English",ev(`document.querySelector("#tmsg").textContent`)==="Enter the duration in minutes, between 1 and 600"&&ev("T.missing()").length===0,ev(`document.querySelector("#tmsg").textContent`));
+  ev(`closeSheet();S.walk=globalThis.__walk;wKind=globalThis.__walkKind;delete globalThis.__walk;delete globalThis.__walkKind;T.use('en');save();render()`);
   /* Health Connect card: a fake Health plugin on a native platform, then the card states. */
   ev(`window.__hcStatus={available:true,granted:true,sleep:true,hr:true};window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:{Health:{status:async()=>window.__hcStatus,steps:async()=>({days:{}}),daily:async()=>({}),request:async()=>({}),manage:async()=>({})}}};
     globalThis.__hcOn=S.settings.hcOn;globalThis.__hcInfo=hcInfo;globalThis.__hcAsked=hcAsked;globalThis.__hcAt=hcAt;S.settings.hcOn=true`);

@@ -36,32 +36,32 @@ function walkPrev(){
   const min=num($("#wmin").value,true);
   if(!(min>=1&&min<=WALK_MAX_MIN)){$("#wprev").textContent="";return}
   const r=walkCalc(min),st=walkSteps(S.walk);
-  $("#wprev").textContent=[st!=null&&wKind!=="b"?`${fint(st)} adım`:"",r.km!=null?`~${fmt(r.km,2)} km`:"",r.kcal!=null?`~${r.kcal} kcal`:""].filter(Boolean).join(" · ")||"Mesafe ve kalori için adım sayar, boy ve kilo gerekir.";
+  $("#wprev").textContent=[st!=null&&wKind!=="b"?T`${fint(st)} adım`:"",r.km!=null?T`~${fmt(r.km,2)} km`:"",r.kcal!=null?T`~${r.kcal} kcal`:""].filter(Boolean).join(" · ")||T("Mesafe ve kalori için adım sayar, boy ve kilo gerekir.");
 }
 function walkSheet(){
   const w=S.walk;if(!w)return;
-  openSheet(`<h3>${WKIND[wKind]} kaydı</h3><div class="mut sm">${MotionLib.hmOf(w.t0)} - ${MotionLib.hmOf(w.t1)}</div>
-  <div class="mt-2 chips" id="wk">${Object.entries(WKIND).map(([k,name])=>`<button class="chip" data-w="k:${k}" aria-pressed="${k===wKind}">${name}</button>`).join("")}</div>
-  <div class="lbl">Süre (dakika)</div><input class="in num" id="wmin" inputmode="numeric" value="${wMin()}">
+  openSheet(`<h3>${T`${T(WKIND[wKind])} kaydı`}</h3><div class="mut sm">${MotionLib.hmOf(w.t0)} - ${MotionLib.hmOf(w.t1)}</div>
+  <div class="mt-2 chips" id="wk">${Object.entries(WKIND).map(([k,name])=>`<button class="chip" data-w="k:${k}" aria-pressed="${k===wKind}">${T(name)}</button>`).join("")}</div>
+  <div class="lbl">${T("Süre (dakika)")}</div><input class="in num" id="wmin" inputmode="numeric" value="${wMin()}">
   <div class="t-h2 sumv num" id="wprev"></div>
-  <p class="hint flush">Mesafe ve kalori tahmindir. Süreyi unuttuysan düzelt. Adımlar günlük sayaca zaten dahildir, ikinci kez eklenmez.</p>
-  <div class="btns"><button class="btn" data-w="save">Kaydet</button><button class="btn ghost" data-w="close">Sonra</button><button class="btn danger" data-w="drop">Kaydetmeden at</button></div>`);
+  <p class="hint flush">${T("Mesafe ve kalori tahmindir. Süreyi unuttuysan düzelt. Adımlar günlük sayaca zaten dahildir, ikinci kez eklenmez.")}</p>
+  <div class="btns"><button class="btn" data-w="save">${T("Kaydet")}</button><button class="btn ghost" data-w="close">${T("Sonra")}</button><button class="btn danger" data-w="drop">${T("Kaydetmeden at")}</button></div>`);
   walkPrev();
 }
 function walkSave(){
   const w=S.walk,min=num($("#wmin").value,true);
   if(!w)return;
-  if(!(min>=1&&min<=WALK_MAX_MIN))return toast(`Süreyi dakika olarak yaz, 1 ile ${WALK_MAX_MIN} arası`);
+  if(!(min>=1&&min<=WALK_MAX_MIN))return toast(T`Süreyi dakika olarak yaz, 1 ile ${WALK_MAX_MIN} arası`);
   const r=walkCalc(min),name=WKIND[wKind],e=add("exercise",min,r.km!=null?`${name}, ~${fmt(r.km,2)} km`:name,dayAt(w.t1));
   e.time=MotionLib.hmOf(w.t1);if(r.kcal)e.kcal=r.kcal;if(r.km!=null)e.km=r.km;
   S.walk=null;save();closeSheet();render();
-  toast(`${name} ${min} dk kaydedildi${r.kcal?`, ~${r.kcal} kcal (tahmini)`:""}`,e.id);
+  toast(T`${name} ${min} dk kaydedildi`+(r.kcal?T`, ~${r.kcal} kcal (tahmini)`:""),e.id);
 }
 function walkCard(){
   const w=S.walk;
-  if(!w)return `<div class="card"><div class="lbl">Yürüyüş, koşu, bisiklet</div><p class="m0 mb-2 mut sm">Tek bir çıkışın süresini, mesafesini ve kalorisini ölç. Adım sayar açıksa adım farkından hesaplanır.</p><button class="btn" data-w="start">Yürüyüş başlat</button></div>`;
-  if(w.t1)return `<div class="card"><div class="lbl">Durdu, kaydedilmedi</div><div class="sumv num">${wClock(wMs())}</div><div class="btns"><button class="btn" data-w="sheet">Kaydet</button><button class="btn danger" data-w="drop">Kaydetmeden at</button></div></div>`;
-  return `<div class="card"><div class="lbl">Sürüyor, ${MotionLib.hmOf(w.t0)}'de başladı</div><div class="sumv num" id="wclock" role="timer">${wClock(wMs())}</div><div class="btns"><button class="btn" data-w="stop">Bitir</button><button class="btn ghost" data-w="drop">Vazgeç</button></div></div>`;
+  if(!w)return `<div class="card"><div class="lbl">${T("Yürüyüş, koşu, bisiklet")}</div><p class="m0 mb-2 mut sm">${T("Tek bir çıkışın süresini, mesafesini ve kalorisini ölç. Adım sayar açıksa adım farkından hesaplanır.")}</p><button class="btn" data-w="start">${T("Yürüyüş başlat")}</button></div>`;
+  if(w.t1)return `<div class="card"><div class="lbl">${T("Durdu, kaydedilmedi")}</div><div class="sumv num">${wClock(wMs())}</div><div class="btns"><button class="btn" data-w="sheet">${T("Kaydet")}</button><button class="btn danger" data-w="drop">${T("Kaydetmeden at")}</button></div></div>`;
+  return `<div class="card"><div class="lbl">${T`Sürüyor, ${MotionLib.hmOf(w.t0)}'de başladı`}</div><div class="sumv num" id="wclock" role="timer">${wClock(wMs())}</div><div class="btns"><button class="btn" data-w="stop">${T("Bitir")}</button><button class="btn ghost" data-w="drop">${T("Vazgeç")}</button></div></div>`;
 }
 setInterval(()=>{const el=document.getElementById("wclock");if(el&&S.walk&&!S.walk.t1)el.textContent=wClock(wMs())},1000);
 document.addEventListener("input",ev=>{if(ev.target.id==="wmin")walkPrev()});
@@ -73,6 +73,6 @@ document.addEventListener("click",ev=>{
   else if(a==="sheet")motionStatus().then(walkSheet);
   else if(a==="save")walkSave();
   else if(a==="close")closeSheet();
-  else if(a==="drop")confirmSheet({title:"Bu yürüyüş kaydedilmeden silinsin mi?",ok:"Sil",danger:true}).then(ok=>{if(ok){S.walk=null;save();walkGpsOff();closeSheet();render()}});
-  else if(a==="k"){wKind=p;document.querySelectorAll("#wk .chip").forEach(c=>c.setAttribute("aria-pressed",c===el));document.querySelector("#sheet h3").textContent=`${WKIND[p]} kaydı`;walkPrev()}
+  else if(a==="drop")confirmSheet({title:T("Bu yürüyüş kaydedilmeden silinsin mi?"),ok:T("Sil"),danger:true}).then(ok=>{if(ok){S.walk=null;save();walkGpsOff();closeSheet();render()}});
+  else if(a==="k"){wKind=p;document.querySelectorAll("#wk .chip").forEach(c=>c.setAttribute("aria-pressed",c===el));document.querySelector("#sheet h3").textContent=T`${T(WKIND[p])} kaydı`;walkPrev()}
 });

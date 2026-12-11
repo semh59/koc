@@ -760,6 +760,15 @@ T.add("en",{
   "Henüz adım kaydı yok":"No step records yet","Telefonu yanında taşıdıkça adımların burada görünür.":"Your steps appear here as you carry the phone with you.","Yürüyüş başlat":"Start a walk",
   "/ {0} adım":"/ {0} steps","Adım grafiği":"Step chart","7 gün ortalaması":"7-day average","30 gün ortalaması":"30-day average",
   "En iyi gün":"Best day","Hedef serisi":"Goal streak","Hedefe ulaşılan gün":"Days the goal was reached",
+
+  /* Manual walk / run / bike */
+  "~{0} km":"~{0} km","~{0} kcal":"~{0} kcal","Mesafe ve kalori için adım sayar, boy ve kilo gerekir.":"A pedometer, height and weight are needed for distance and calories.",
+  "{0} kaydı":"{0} record","Mesafe ve kalori tahmindir. Süreyi unuttuysan düzelt. Adımlar günlük sayaca zaten dahildir, ikinci kez eklenmez.":"Distance and calories are estimates. Correct the duration if you forgot it. Steps are already in the daily count and are not added twice.",
+  "Kaydetmeden at":"Discard","Süreyi dakika olarak yaz, 1 ile {0} arası":"Enter the duration in minutes, between 1 and {0}",
+  ", ~{0} kcal (tahmini)":", ~{0} kcal (estimated)","Yürüyüş, koşu, bisiklet":"Walking, running, cycling",
+  "Tek bir çıkışın süresini, mesafesini ve kalorisini ölç. Adım sayar açıksa adım farkından hesaplanır.":"Measure the duration, distance and calories of a single outing. If the pedometer is on, distance comes from the step difference.",
+  "Durdu, kaydedilmedi":"Stopped, not saved","Sürüyor, {0}'de başladı":"In progress, started at {0}",
+  "Bu yürüyüş kaydedilmeden silinsin mi?":"Discard this walk without saving?",
   "Mesafe için Ayarlar > Profil'den boyunu ya da adım uzunluğunu gir.":"Enter your height or step length in Settings > Profile for distance.",
   "Hedef hakkında":"About the goal",
   "10.000 adım yaygın bir gelenektir. Gözlemsel çalışmalar 7.000 adım civarından itibaren sağlık faydası gösteriyor; bu bir tedavi önerisi değildir. Hedefini Ayarlar > Profil'den değiştirebilirsin.":"10,000 steps is a common convention. Observational studies show health benefits from around 7,000 steps; this is not a treatment recommendation. You can change your goal in Settings > Profile.",
