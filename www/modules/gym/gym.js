@@ -655,7 +655,7 @@ function gStart(tplId,day=dayKey()){
   if(t)for(const i of t.ex)gAddEx(w,i,t.tg&&t.tg[i]);
   S.workouts.push(w);save();tab="gym";render();
 }
-const gOpenAsk=(open,y,n)=>`<p>${open} set işaretlenmemiş. Sayılsın mı, yoksa antrenmandan çıkarılsın mı?</p><button class="btn" data-g="${y}">Sayılsın, bitir</button><button class="mt-2 btn ghost" data-g="${n}">İşaretsizleri at, bitir</button><button class="mt-2 btn ghost" data-g="closesheet">Antrenmana dön</button>`;
+const gOpenAsk=(open,y,n)=>`<p>${T`${open} set işaretlenmemiş. Sayılsın mı, yoksa antrenmandan çıkarılsın mı?`}</p><button class="btn" data-g="${y}">${T("Sayılsın, bitir")}</button><button class="mt-2 btn ghost" data-g="${n}">${T("İşaretsizleri at, bitir")}</button><button class="mt-2 btn ghost" data-g="closesheet">${T("Antrenmana dön")}</button>`;
 function gDaySheet(){
   openSheet(`<h3>${T("Geçmiş bir güne antrenman")}</h3><label class="lbl" for="gdday">${T("Gün")}</label><input class="in" type="date" id="gdday" value="${keyOff(-1)}" max="${dayKey()}">
   <label class="lbl" for="gdtpl">${T("Şablon")}</label><select class="in" id="gdtpl"><option value="">${T("Boş antrenman")}</option>${S.templates.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select>
@@ -670,24 +670,24 @@ function gFinish(){
   const w=gActive();if(!w)return;
   if(gAged(w))return gStaleAsk();
   const open=gOpenSets(w);
-  if(open)return openSheet(`<h3>Antrenman bitirilsin mi?</h3>${gOpenAsk(open,"finall","finskip")}`);
+  if(open)return openSheet(`<h3>${T("Antrenman bitirilsin mi?")}</h3>${gOpenAsk(open,"finall","finskip")}`);
   gFinishSave(w);
 }
 /* The real duration of a workout left over from an earlier day is unknown: taking "now" as the end would write a bogus 10-hour entry, so the user is asked. */
 function gStaleAsk(){
   const w=gActive();if(!w)return;
   const open=gOpenSets(w);
-  openSheet(`<h3>Antrenman kaç dakika sürdü?</h3><p class="hint">${fd(w.day)} günü başlayan antrenman bitirilmemişti.</p><label class="lbl" for="gsd">Süre (dk)</label><input class="in" id="gsd" inputmode="numeric" value="60">
-  ${open?gOpenAsk(open,"stalego","staleskip"):`<button class="btn" data-g="stalego">Bitir ve kaydet</button><button class="mt-2 btn ghost" data-g="closesheet">Vazgeç</button>`}`);
+  openSheet(`<h3>${T("Antrenman kaç dakika sürdü?")}</h3><p class="hint">${T`${fd(w.day)} günü başlayan antrenman bitirilmemişti.`}</p><label class="lbl" for="gsd">${T("Süre (dk)")}</label><input class="in" id="gsd" inputmode="numeric" value="60">
+  ${open?gOpenAsk(open,"stalego","staleskip"):`<button class="btn" data-g="stalego">${T("Bitir ve kaydet")}</button><button class="mt-2 btn ghost" data-g="closesheet">${T("Vazgeç")}</button>`}`);
 }
 function gStaleGo(skip){
   const w=gActive(),m=Math.round(+($("#gsd")||{}).value);if(!w)return;
-  if(!(m>=1&&m<=WORKOUT_MIN_MAX))return toast("Süreyi 1-600 dakika arası yaz");
+  if(!(m>=1&&m<=WORKOUT_MIN_MAX))return toast(T("Süreyi 1-600 dakika arası yaz"));
   if(!skip)gCompleteAll(w);
   closeSheet();gFinishSave(w,w.t0+m*60000);
 }
 function gFinishSave(w,end){
-  if(!w.ex.some(x=>x.sets.some(t=>t.done&&gSetOk(t))))return toast(w.ex.length?"Kaydedilmedi: değeri girilmiş set yok. Tekrar ya da süre gir, ✓ koy; vazgeçtiysen Antrenmanı sil":"Kaydedilmedi: antrenmanda egzersiz yok. Egzersiz ekle ya da Antrenmanı sil");
+  if(!w.ex.some(x=>x.sets.some(t=>t.done&&gSetOk(t))))return toast(w.ex.length?T("Kaydedilmedi: değeri girilmiş set yok. Tekrar ya da süre gir, ✓ koy; vazgeçtiysen Antrenmanı sil"):T("Kaydedilmedi: antrenmanda egzersiz yok. Egzersiz ekle ya da Antrenmanı sil"));
   gTimStop();
   for(const x of w.ex)x.sets=x.sets.filter(s=>s.done);
   w.ex=w.ex.filter(x=>x.sets.length);

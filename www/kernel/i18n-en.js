@@ -494,6 +494,19 @@ T.add("en",{
   "Set ✓ sonrası sayaç bu süreyle başlar, bitince ekran kapalıyken de bildirim gelir. Sayaçta ±15 ve Atla her zaman var.":"After a ✓ set the timer starts with this duration and notifies you even when the screen is off. ±15 and Skip are always available.",
   "Dinlenme {0}":"Rest {0}","İşaret kaldırıldı":"Mark removed","İşaretlendi; 14 gün ağırlık artırma önerisi kapalı":"Marked; weight-increase suggestions are off for 14 days","{0} antrenmana eklendi":"{0} added to the workout",
 
+  /* Finishing a workout */
+  "Antrenman bitirilsin mi?":"Finish the workout?",
+  "{0} set işaretlenmemiş. Sayılsın mı, yoksa antrenmandan çıkarılsın mı?":"{0} set is not checked. Count it, or remove it from the workout?|{0} sets are not checked. Count them, or remove them from the workout?",
+  "Sayılsın, bitir":"Count them, finish",
+  "İşaretsizleri at, bitir":"Drop unchecked, finish",
+  "Antrenmana dön":"Back to workout",
+  "Antrenman kaç dakika sürdü?":"How long did the workout last?",
+  "{0} günü başlayan antrenman bitirilmemişti.":"The workout started on {0} was never finished.",
+  "Bitir ve kaydet":"Finish and save",
+  "Süreyi 1-600 dakika arası yaz":"Enter a duration between 1 and 600 minutes",
+  "Kaydedilmedi: değeri girilmiş set yok. Tekrar ya da süre gir, ✓ koy; vazgeçtiysen Antrenmanı sil":"Not saved: no set has a value. Enter reps or a duration, tick ✓; if you gave up, delete the workout",
+  "Kaydedilmedi: antrenmanda egzersiz yok. Egzersiz ekle ya da Antrenmanı sil":"Not saved: the workout has no exercises. Add an exercise or delete the workout",
+
   /* Ready-made gym programs */
   "Evde tüm vücut, ekipmansız":"Full body at home, no equipment",
   "Ekipmansız üst/alt":"Upper/lower without equipment",

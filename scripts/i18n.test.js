@@ -270,6 +270,16 @@ const {boot,listJs,read,flush}=require("./html");
   ev(`closeSheet();document.querySelector('[data-g="pick"]').click()`);
   if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the exercise picker did not open");
   ok("the exercise picker shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Finish confirmations: unchecked sets, then a workout left over from an earlier day. */
+  ev(`closeSheet();T.use('en');document.querySelector('[data-g="finish"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-g="finall"]')`))throw new Error("the finish confirmation did not open");
+  ok("the finish confirmation shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the finish confirmation shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Finish the workout?")&&ev(`document.querySelector("#sheet").textContent`).includes("Count them, finish")&&ev(`document.querySelector("#sheet").textContent`).includes("Drop unchecked, finish")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();globalThis.__wT0=gActive().t0;gActive().t0=Date.now()-2*864e5;T.use('en');document.querySelector('[data-g="finish"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("gsd")`))throw new Error("the stale-workout confirmation did not open");
+  ok("the stale-workout confirmation shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the stale-workout confirmation shows English text",ev(`document.querySelector("#sheet").textContent`).includes("How long did the workout last?")&&ev(`document.querySelector("#sheet").textContent`).includes("Duration")&&ev(`document.querySelector("#sheet").textContent`).includes("never finished")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();gActive().t0=globalThis.__wT0;delete globalThis.__wT0;T.use('en')`);
   ev(`closeSheet();gClick('cancel')`);
   ev(`S.workouts=globalThis.__gw;S.gid=globalThis.__ggid;S.settings.rpeOn=globalThis.__grpe;delete globalThis.__gw;delete globalThis.__ggid;delete globalThis.__grpe;gTim=null;restEnd=0;restTx="";tab='gym';save();render()`);
   ev("T.use('en');tab='trend';render()");
