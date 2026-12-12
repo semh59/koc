@@ -859,11 +859,11 @@ function gClick(v,el){
     case "wsave":return gEditSave(+p1);
     case "savetpl":{
       const x=S.workouts.find(y=>y.id===+p1);if(!x)return;
-      return openSheet(`<h3>Şablon olarak kaydet</h3><label class="lbl" for="gtn">Şablon adı</label><input class="in" id="gtn" maxlength="60" autocomplete="off" value="${esc(x.name)}" autofocus onfocus="this.select()"><div class="ferr" id="gterr" role="alert"></div><button class="btn" data-g="savetplgo:${x.id}">Kaydet</button><button class="mt-2 btn ghost" data-g="closesheet">Vazgeç</button>`);
+      return openSheet(`<h3>${T("Şablon olarak kaydet")}</h3><label class="lbl" for="gtn">${T("Şablon adı")}</label><input class="in" id="gtn" maxlength="60" autocomplete="off" value="${esc(x.name)}" autofocus onfocus="this.select()"><div class="ferr" id="gterr" role="alert"></div><button class="btn" data-g="savetplgo:${x.id}">${T("Kaydet")}</button><button class="mt-2 btn ghost" data-g="closesheet">${T("Vazgeç")}</button>`);
     }
     case "savetplgo":{
       const x=S.workouts.find(y=>y.id===+p1),name=($("#gtn")||{value:""}).value.trim();if(!x)return;
-      if(!name)return ferr("gterr","Şablona bir ad yaz");
+      if(!name)return ferr("gterr",T("Şablona bir ad yaz"));
       const t={id:S.gid++,name:name.slice(0,60),ex:x.ex.map(e=>e.id)},tg={};
       for(const e of x.ex)if(e.ss)tg[e.id]={ss:e.ss};
       if(Object.keys(tg).length)t.tg=tg;

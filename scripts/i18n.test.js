@@ -233,6 +233,13 @@ const {boot,listJs,read,flush}=require("./html");
   ev(`document.getElementById("gwn").value="";document.querySelector('[data-g="wsave:1"]').click()`);
   ok("the gym workout edit validation is English",ev(`document.getElementById("gwerr").textContent`)==="Give the workout a name"&&ev("T.missing()").length===0,ev(`document.getElementById("gwerr").textContent`));
   ev(`closeSheet();gWe=null;T.use('en')`);
+  /* Save-as-template: reopen the real summary row, then its save button, and check the name validation. */
+  ev(`T.use('en');document.querySelector('[data-g="sum:1"]').click();document.querySelector('[data-g="savetpl:1"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("gtn")`))throw new Error("the save-as-template sheet did not open");
+  ok("the save-as-template sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ev(`document.getElementById("gtn").value="";document.querySelector('[data-g="savetplgo:1"]').click()`);
+  ok("the save-as-template validation is English",ev(`document.getElementById("gterr").textContent`)==="Give the template a name"&&ev("T.missing()").length===0,ev(`document.getElementById("gterr").textContent`));
+  ev(`closeSheet();T.use('en')`);
   ev(`closeSheet();S.entries=globalThis.__gwe;S.nextId=globalThis.__gwn;delete globalThis.__gwe;delete globalThis.__gwn;T.use('en')`);
   ev(`document.querySelector('[data-g="start:"]').click()`);
   if(!ev("!!gActive()")||!ev(`!!document.querySelector('[data-g="finish"]')`))throw new Error("the live workout screen did not open");
