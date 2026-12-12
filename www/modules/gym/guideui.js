@@ -25,22 +25,22 @@ function gdCadEnter(now){
 
 function gdPick(){
   const row=(v,n,sub)=>`<button class="rrow" data-g="gdgo:${v}"><span class="tx"><b>${esc(n)}</b><span class="mut sm">${sub}</span></span><span class="plus">›</span></button>`;
-  const tpl=S.templates.filter(t=>t.ex.length).map(t=>row("t:"+t.id,t.name,`${t.ex.length} egzersiz · ~${gdDur(gdTplSteps(t))} dk`)).join("");
-  openSheet(`<h3>Rehberli başlat</h3><p class="hint flush">Adım adım: animasyon, geri sayım ve sesli komut.</p>
-  <div class="lbl">Esneme, ısınma ve ev antrenmanı</div><div class="plist">${GuideLib.FLOWS.map(f=>row("f:"+f.id,f.n,`${f.about} ~${gdDur(f.steps)} dk`)).join("")}</div>
-  ${tpl?`<div class="lbl">Şablonlarım</div><div class="plist">${tpl}</div>`:""}
-  <p class="hint">${gPgNote}</p><button class="btn ghost" data-g="closesheet">Kapat</button>`);
+  const tpl=S.templates.filter(t=>t.ex.length).map(t=>row("t:"+t.id,t.name,T`${t.ex.length} egzersiz · ~${gdDur(gdTplSteps(t))} dk`)).join("");
+  openSheet(`<h3>${T("Rehberli başlat")}</h3><p class="hint flush">${T("Adım adım: animasyon, geri sayım ve sesli komut.")}</p>
+  <div class="lbl">${T("Esneme, ısınma ve ev antrenmanı")}</div><div class="plist">${GuideLib.FLOWS.map(f=>row("f:"+f.id,T(f.n),T`${T(f.about)} ~${gdDur(f.steps)} dk`)).join("")}</div>
+  ${tpl?`<div class="lbl">${T("Şablonlarım")}</div><div class="plist">${tpl}</div>`:""}
+  <p class="hint">${T(gPgNote)}</p><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button>`);
 }
 // A template saved from a workout has no set/duration target: use the kind's default, as the editor does.
 const gdTplSteps=t=>GuideLib.fromTpl({ex:t.ex,tg:Object.fromEntries(t.ex.map(i=>[i,Object.assign(gTgDef(i),t.tg&&t.tg[i])]))},gTimed,gRestSec);
 /* v: "f:flow", "t:template", "p:program-dayIndex". */
 function gdStart(v){
-  if(gActive())return toast("Önce açık antrenmanı bitir ya da sil, sonra rehberli akışı başlat");
+  if(gActive())return toast(T("Önce açık antrenmanı bitir ya da sil, sonra rehberli akışı başlat"));
   const [k,id]=[v.slice(0,1),v.slice(2)];let steps,meta;
   if(k==="f"){const f=GuideLib.FLOWS.find(x=>x.id===id);if(!f)return;steps=f.steps;meta={n:f.n,warm:!!f.warm}}
   else if(k==="t"){const t=S.templates.find(x=>x.id===+id);if(!t)return;steps=gdTplSteps(t);meta={n:t.name,tpl:t.id}}
   else{const [pid,di]=id.split("-"),p=PrgLib.PROGRAMS.find(x=>x.id===pid),d=p&&p.days[+di];if(!d)return;steps=gdTplSteps(PrgLib.toTpl(d));meta={n:`${p.n} – ${d.n}`.slice(0,60)}}
-  if(!steps.length)return toast("Şablonda egzersiz yok");
+  if(!steps.length)return toast(T("Şablonda egzersiz yok"));
   closeSheet();
   gd={st:GuideLib.start(steps,Date.now()),meta,cd:-1,fin:false};
   guideFrom=document.activeElement;$("#guide").hidden=false;document.body.classList.add("gdon");trap();

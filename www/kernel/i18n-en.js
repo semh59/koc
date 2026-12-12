@@ -494,6 +494,26 @@ T.add("en",{
   "Set ✓ sonrası sayaç bu süreyle başlar, bitince ekran kapalıyken de bildirim gelir. Sayaçta ±15 ve Atla her zaman var.":"After a ✓ set the timer starts with this duration and notifies you even when the screen is off. ±15 and Skip are always available.",
   "Dinlenme {0}":"Rest {0}","İşaret kaldırıldı":"Mark removed","İşaretlendi; 14 gün ağırlık artırma önerisi kapalı":"Marked; weight-increase suggestions are off for 14 days","{0} antrenmana eklendi":"{0} added to the workout",
 
+  /* Guided workout picker */
+  "Adım adım: animasyon, geri sayım ve sesli komut.":"Step by step: animation, countdown and voice prompts.",
+  "Esneme, ısınma ve ev antrenmanı":"Stretching, warm-up and home workouts",
+  "{0} egzersiz · ~{1} dk":"{0} exercises · ~{1} min",
+  "{0} ~{1} dk":"{0} ~{1} min",
+  "5 dk ısınma":"5 min warm-up",
+  "Hafif kardiyo ve eklem hareketleri; antrenman öncesi.":"Light cardio and joint movements; before training.",
+  "10 dk tüm vücut esneme":"10 min full-body stretch",
+  "Egzersiz başına 30 saniye, boyundan baldıra.":"30 seconds per exercise, from neck to calves.",
+  "10 dk denge ve kuvvet":"10 min balance and strength",
+  "Egzersiz başına 40 saniye. Duvar ya da sağlam bir sandalyenin yanında yap.":"40 seconds per exercise. Do it next to a wall or a sturdy chair.",
+  "30 dk aralıklı yürüyüş":"30 min interval walk",
+  "5 tur: 3 dakika hızlı, 3 dakika yavaş. Hızlı fazda biraz nefes nefese, yavaş fazda rahat kalacağın tempoyu seç.":"5 rounds: 3 minutes fast, 3 minutes slow. Choose a slightly breathless pace in the fast phase and a comfortable one in the slow phase.",
+  "4 dk Tabata, ekipmansız":"4 min Tabata, no equipment",
+  "8 tur: 20 saniye yüksek tempo, 10 saniye dinlenme.":"8 rounds: 20 seconds high intensity, 10 seconds rest.",
+  "8 dk HIIT 40/20, ekipmansız":"8 min HIIT 40/20, no equipment",
+  "8 tur: 40 saniye çalışma, 20 saniye dinlenme.":"8 rounds: 40 seconds work, 20 seconds rest.",
+  "Şablonda egzersiz yok":"No exercises in the template",
+  "Önce açık antrenmanı bitir ya da sil, sonra rehberli akışı başlat":"Finish or delete the open workout first, then start a guided flow",
+
   /* Permission sheet */
   "İzinler yalnızca telefondaki uygulamada gösterilir.":"Permissions are shown only in the app on the phone.",
   "✓ Tamam":"✓ OK",

@@ -219,6 +219,12 @@ const {boot,listJs,read,flush}=require("./html");
   ok("the ready-made program sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ok("the ready-made program sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Full body at home, no equipment")&&ev(`document.querySelector("#sheet").textContent`).includes("Day A")&&ev(`document.querySelector("#sheet").textContent`).includes("Start guided")&&ev(`document.querySelector("#sheet").textContent`).includes("Add to my templates")&&ev(`document.querySelector("#sheet").textContent`).includes("general information")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
   ev(`closeSheet();gPgD=globalThis.__pgD;gPgF=globalThis.__pgF;delete globalThis.__pgD;delete globalThis.__pgF;T.use('en')`);
+  /* Guided workout picker: open through the real gym home row. */
+  ev(`T.use('en');tab='gym';render();document.querySelector('[data-g="gdpick"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-g="gdgo:f:warmup5"]')`))throw new Error("the guided workout picker did not open");
+  ok("the guided workout picker shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the guided workout picker shows English text",ev(`document.querySelector("#sheet").textContent`).includes("5 min warm-up")&&ev(`document.querySelector("#sheet").textContent`).includes("Step by step: animation")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();T.use('en')`);
   /* Past-day START sheet: open through the real gym home button with no active workout, check the future-day validation, then restore all state. */
   ev(`globalThis.__gdW=S.workouts.slice();globalThis.__gdT=S.templates.slice();globalThis.__gdGid=S.gid;globalThis.__gdTab=tab;
      T.use('en');tab='gym';render();document.querySelector('[data-g="startday"]').click()`);
