@@ -189,6 +189,12 @@ const {boot,listJs,read,flush}=require("./html");
   ev(`document.querySelector('[data-g="tesave"]').click()`);
   ok("the template editor validation is English",ev(`document.querySelector("#tmsg").textContent`)==="Give the template a name"&&ev("T.missing()").length===0,ev(`document.querySelector("#tmsg").textContent`));
   ev(`closeSheet();gTe=globalThis.__gte;delete globalThis.__gte;T.use('en')`);
+  /* Ready-made program: open through the real program row and check the program, day and note text. */
+  ev(`globalThis.__pgD=gPgD;globalThis.__pgF=Object.assign({},gPgF);T.use('en');tab='gym';render();document.querySelector('[data-g="pg:home3"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-g="pgadd:home3"]')`))throw new Error("the ready-made program sheet did not open");
+  ok("the ready-made program sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the ready-made program sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Full body at home, no equipment")&&ev(`document.querySelector("#sheet").textContent`).includes("Day A")&&ev(`document.querySelector("#sheet").textContent`).includes("Start guided")&&ev(`document.querySelector("#sheet").textContent`).includes("Add to my templates")&&ev(`document.querySelector("#sheet").textContent`).includes("general information")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();gPgD=globalThis.__pgD;gPgF=globalThis.__pgF;delete globalThis.__pgD;delete globalThis.__pgF;T.use('en')`);
   /* Past-day START sheet: open through the real gym home button with no active workout, check the future-day validation, then restore all state. */
   ev(`globalThis.__gdW=S.workouts.slice();globalThis.__gdT=S.templates.slice();globalThis.__gdGid=S.gid;globalThis.__gdTab=tab;
      T.use('en');tab='gym';render();document.querySelector('[data-g="startday"]').click()`);

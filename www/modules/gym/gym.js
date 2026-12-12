@@ -560,19 +560,19 @@ function gPgHtml(){
   const chips=(k,vals,lbl)=>`<div class="chips">${vals.map(v=>`<button class="chip" data-g="pgf:${k}:${v}" aria-pressed="${gPgF[k]===v}">${lbl(v)}</button>`).join("")}</div>`;
   const list=PrgLib.PROGRAMS.filter(gPgMatch);
   return `<div class="card"><details class="acc" id="pgacc"${gPgF.d||gPgF.lv?" open":""}><summary>${T("Hazır programlar")}</summary><div class="lbl">${T("Haftada gün")}</div>${chips("d",[0,3,4,5,6],v=>v||T("Hepsi"))}<div class="lbl">${T("Seviye")}</div>${chips("lv",["","Başlangıç","Orta"],v=>v?T(v):T("Hepsi"))}
-  ${list.map(p=>`<button class="rrow" data-g="pg:${p.id}"><span class="tx"><b>${p.n}</b><span class="mut sm">${gPgMeta(p)}</span></span><span class="plus">›</span></button>`).join("")||`<p class="hint">${T("Bu seçime uyan program yok.")}</p>`}
+  ${list.map(p=>`<button class="rrow" data-g="pg:${p.id}"><span class="tx"><b>${T(p.n)}</b><span class="mut sm">${gPgMeta(p)}</span></span><span class="plus">›</span></button>`).join("")||`<p class="hint">${T("Bu seçime uyan program yok.")}</p>`}
   <p class="hint">${T(gPgNote)}</p></details></div>`;
 }
 function gPgSheet(id){
   const p=PrgLib.PROGRAMS.find(x=>x.id===id);if(!p)return;
   if(p.d[0]<p.d[1])gPgD=Math.max(p.d[0],Math.min(p.d[1],gPgD||gPgF.d||p.d[0]));else gPgD=p.d[0];
   const ds=PrgLib.days(p,gPgD);
-  openSheet(`<h3>${p.n}</h3><div class="mut sm">${gPgMeta(p)}</div><p class="pv-2 hint">${p.about}</p>
-  ${p.d[0]<p.d[1]?`<div class="lbl">Gün sayısı</div><div class="chips">${Array.from({length:p.d[1]-p.d[0]+1},(_,i)=>p.d[0]+i).map(n=>`<button class="chip" data-g="pgd:${p.id}:${n}" aria-pressed="${n===gPgD}">${n}</button>`).join("")}</div>`:""}
-  ${ds.map(d=>`<div class="lbl">${d.n}</div><div class="mb-2">${d.ex.map(r=>{const t=PrgLib.tg(r);return `${esc(gEx(r[0]).n)} <span class="nw mut num">${t.sets}×${t.sec?t.sec+" sn":gRepsTx(t)}</span>`}).join(", ")}</div>`).join("")}
-  <p class="hint">${gPgNote}</p>
-  <div class="lbl">Rehberli başlat</div><div class="chips">${ds.map((d,i)=>`<button class="chip" data-g="gdgo:p:${p.id}-${i}">${d.n}</button>`).join("")}</div>
-  <div class="btns"><button class="btn" data-g="pgadd:${p.id}">Şablonlarıma ekle</button><button class="btn ghost" data-g="closesheet">Kapat</button></div>`);
+  openSheet(`<h3>${T(p.n)}</h3><div class="mut sm">${gPgMeta(p)}</div><p class="pv-2 hint">${T(p.about)}</p>
+  ${p.d[0]<p.d[1]?`<div class="lbl">${T("Gün sayısı")}</div><div class="chips">${Array.from({length:p.d[1]-p.d[0]+1},(_,i)=>p.d[0]+i).map(n=>`<button class="chip" data-g="pgd:${p.id}:${n}" aria-pressed="${n===gPgD}">${n}</button>`).join("")}</div>`:""}
+  ${ds.map(d=>`<div class="lbl">${T(d.n)}</div><div class="mb-2">${d.ex.map(r=>{const t=PrgLib.tg(r);return `${esc(gEx(r[0]).n)} <span class="nw mut num">${t.sets}×${t.sec?T`${t.sec} sn`:gRepsTx(t)}</span>`}).join(", ")}</div>`).join("")}
+  <p class="hint">${T(gPgNote)}</p>
+  <div class="lbl">${T("Rehberli başlat")}</div><div class="chips">${ds.map((d,i)=>`<button class="chip" data-g="gdgo:p:${p.id}-${i}">${T(d.n)}</button>`).join("")}</div>
+  <div class="btns"><button class="btn" data-g="pgadd:${p.id}">${T("Şablonlarıma ekle")}</button><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button></div>`);
 }
 /* Saved programs and ready-made programs are added the same way; each day becomes a template named "Name – Day". */
 function gTplAdd(name,ds){
