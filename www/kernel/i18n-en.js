@@ -494,6 +494,21 @@ T.add("en",{
   "Set ✓ sonrası sayaç bu süreyle başlar, bitince ekran kapalıyken de bildirim gelir. Sayaçta ±15 ve Atla her zaman var.":"After a ✓ set the timer starts with this duration and notifies you even when the screen is off. ±15 and Skip are always available.",
   "Dinlenme {0}":"Rest {0}","İşaret kaldırıldı":"Mark removed","İşaretlendi; 14 gün ağırlık artırma önerisi kapalı":"Marked; weight-increase suggestions are off for 14 days","{0} antrenmana eklendi":"{0} added to the workout",
 
+  /* Permission sheet */
+  "İzinler yalnızca telefondaki uygulamada gösterilir.":"Permissions are shown only in the app on the phone.",
+  "✓ Tamam":"✓ OK",
+  "Kapalı":"Off",
+  "Kontrol edilemiyor":"Cannot be checked",
+  "Elle kontrol et":"Check manually",
+  "ayarla":"set up",
+  "Her satırdaki düğme seni doğru ayar ekranına götürür. Geri dönünce liste kendiliğinden yenilenir.":"The button on each row takes you to the right settings screen. The list refreshes itself when you return.",
+  "Sırayla ayarla ({0} eksik, sonra otomatik başlatma)":"Set up in order ({0} missing, then autostart)",
+  "Gereken izinlerin hepsi tamam.":"All required permissions are granted.",
+  "Otomatik başlatmayı kontrol et":"Check autostart",
+  "Telefon sessizdeyken ya da Rahatsız Etme açıkken ilaç alarmının sesi telefonun kendi ayarına bağlıdır. Alarm sesini aç ve Rahatsız Etme ayarında alarmlara izin ver.":"When the phone is silent or Do Not Disturb is on, the medication alarm's sound depends on the phone's own settings. Turn on the alarm sound and allow alarms in Do Not Disturb.",
+  "Telefon yeniden başlayınca ilaç alarmların kendiliğinden yeniden kurulur. Son kurulum: {0}.":"When the phone restarts, your medication alarms are restored automatically. Last restore: {0}.",
+  "Telefon yeniden başladıktan sonra NeoWell'i bir kez aç; alarmlar o zaman kurulur.":"After the phone restarts, open NeoWell once; the alarms are then restored.",
+
   /* Today: water toast and goal explanation */
   "+{0} ml, bugün {1} / {2} ml":"+{0} ml, today {1} / {2} ml",
   ". Günlük hedef tamam":". Daily goal reached",

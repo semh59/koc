@@ -47,14 +47,14 @@ async function pmRefresh(){
 }
 const PM_STATE={true:"✓ Tamam",false:"Kapalı",null:"Kontrol edilemiyor"};
 function pmSheet(){
-  if(!isNative()){openSheet(`<h3>İzinler</h3><p class="mut">İzinler yalnızca telefondaki uygulamada gösterilir.</p><button class="btn ghost" data-pm="close">Kapat</button>`);return}
+  if(!isNative()){openSheet(`<h3>${T("İzinler")}</h3><p class="mut">${T("İzinler yalnızca telefondaki uygulamada gösterilir.")}</p><button class="btn ghost" data-pm="close">${T("Kapat")}</button>`);return}
   const items=pmItems(),miss=items.filter(i=>i.ok===false&&(i.need||i.id==="notif"));
-  const rows=items.map(i=>`<div class="row"><span class="grow"><b>${esc(i.t)}</b><small class="db mut sm">${esc(i.why)}</small></span><span class="ta-r"><small class="db ${i.ok===false?"b7":"mut"} sm">${i.ok===null&&i.id==="bat"?"Elle kontrol et":PM_STATE[i.ok]}</small>${i.ok===true?"":`<button class="chip" data-pm="go:${i.id}" aria-label="${esc(i.t)}: ayarla">${i.ok===false?"İzin ver":"Aç"}</button>`}</span></div>`).join("");
-  openSheet(`<h3>İzinler</h3><p class="mut sm">Her satırdaki düğme seni doğru ayar ekranına götürür. Geri dönünce liste kendiliğinden yenilenir.</p>
-  <div data-pm="wiz">${miss.length?`<button class="mb-3 btn" data-pm="next">Sırayla ayarla (${miss.length} eksik, sonra otomatik başlatma)</button>`:`<p class="b7">Gereken izinlerin hepsi tamam.</p><button class="mb-3 btn ghost" data-pm="next">Otomatik başlatmayı kontrol et</button>`}</div>${rows}
-  <p class="hint">${PM_TEXT.dnd}</p>
-  <p class="hint">${bg.boot?`Telefon yeniden başlayınca ilaç alarmların kendiliğinden yeniden kurulur. Son kurulum: ${esc(MedLib.wakeLine(bg.boot))}.`:"Telefon yeniden başladıktan sonra NeoWell'i bir kez aç; alarmlar o zaman kurulur."}</p>
-  <button class="mt-3 btn ghost" data-pm="close">Kapat</button>`);
+  const rows=items.map(i=>`<div class="row"><span class="grow"><b>${esc(i.t)}</b><small class="db mut sm">${esc(i.why)}</small></span><span class="ta-r"><small class="db ${i.ok===false?"b7":"mut"} sm">${i.ok===null&&i.id==="bat"?T("Elle kontrol et"):T(PM_STATE[i.ok])}</small>${i.ok===true?"":`<button class="chip" data-pm="go:${i.id}" aria-label="${esc(i.t)}: ${T("ayarla")}">${T(i.ok===false?"İzin ver":"Aç")}</button>`}</span></div>`).join("");
+  openSheet(`<h3>${T("İzinler")}</h3><p class="mut sm">${T("Her satırdaki düğme seni doğru ayar ekranına götürür. Geri dönünce liste kendiliğinden yenilenir.")}</p>
+  <div data-pm="wiz">${miss.length?`<button class="mb-3 btn" data-pm="next">${T`Sırayla ayarla (${miss.length} eksik, sonra otomatik başlatma)`}</button>`:`<p class="b7">${T("Gereken izinlerin hepsi tamam.")}</p><button class="mb-3 btn ghost" data-pm="next">${T("Otomatik başlatmayı kontrol et")}</button>`}</div>${rows}
+  <p class="hint">${T(PM_TEXT.dnd)}</p>
+  <p class="hint">${bg.boot?T`Telefon yeniden başlayınca ilaç alarmların kendiliğinden yeniden kurulur. Son kurulum: ${MedLib.wakeLine(bg.boot)}.`:T("Telefon yeniden başladıktan sonra NeoWell'i bir kez aç; alarmlar o zaman kurulur.")}</p>
+  <button class="mt-3 btn ghost" data-pm="close">${T("Kapat")}</button>`);
 }
 function pmTodo(){
   const m=pmMissing(),r=(t,sub,btn)=>`<div class="row"><span>${Icons.svg("bell")} ${t}<small class="mut sm">${sub}</small></span><div class="acts">${btn}</div></div>`,open='<button class="chip" data-pm="open">Ayarla</button>';

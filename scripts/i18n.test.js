@@ -45,6 +45,12 @@ const {boot,listJs,read,flush}=require("./html");
   ev("closeSheet();S.settings.obDone=globalThis.__pvOb;delete globalThis.__pvOb");
   ev("T.use('en');tab='settings-modules';render()");
   ok("Settings > Modules shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Permissions: the browser branch has no settings screen, so open the real sheet directly. */
+  ev(`T.use('en');pmSheet()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the permissions sheet did not open");
+  ok("the permissions sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the permissions sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Permissions are shown only in the app on the phone.")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev("closeSheet();T.use('en')");
   /* Medication notify-close-one: open through the real Settings > Modules button, check the validation message, then restore the number without saving. */
   ev(`globalThis.__near=S.settings.medNear;globalThis.__nearOn=S.settings.medOn;globalThis.__nearOb=S.settings.obDone;S.settings.medNear="";S.settings.medOn=true;T.use('en');S.settings.obDone=true;tab='settings-modules';render();document.querySelector('[data-md="near"]').click()`);
   if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the medication notify-close-one sheet did not open");
