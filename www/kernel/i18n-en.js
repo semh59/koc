@@ -494,6 +494,27 @@ T.add("en",{
   "Set ✓ sonrası sayaç bu süreyle başlar, bitince ekran kapalıyken de bildirim gelir. Sayaçta ±15 ve Atla her zaman var.":"After a ✓ set the timer starts with this duration and notifies you even when the screen is off. ±15 and Skip are always available.",
   "Dinlenme {0}":"Rest {0}","İşaret kaldırıldı":"Mark removed","İşaretlendi; 14 gün ağırlık artırma önerisi kapalı":"Marked; weight-increase suggestions are off for 14 days","{0} antrenmana eklendi":"{0} added to the workout",
 
+  /* Encrypted shared-file sheet */
+  "Paylaşırken parolayla şifrelediğin dosyayı (adı .enc.json ile biter) seç ve parolasını yaz. İçindeki PDF, tablo ya da paket çözülür; paylaşabilir ya da kaydedebilirsin.":"Choose the file you encrypted with a password when sharing (its name ends in .enc.json) and enter the password. The PDF, table or package inside is decrypted so you can share or save it.",
+  "Şifreli dosya":"Encrypted file",
+  "Önce şifreli dosyayı seç":"Choose the encrypted file first",
+  "Parolayı yaz":"Enter the password",
+  "Dosya okunamadı ya da bir NeoWell dosyası değil":"The file could not be read or is not a NeoWell file",
+  "Bu dosya NeoWell'in daha yeni bir sürümüyle şifrelenmiş. Önce uygulamayı güncelle":"This file was encrypted with a newer version of NeoWell. Update the app first",
+  "Dosya bozuk ya da bir NeoWell dosyası değil":"The file is corrupt or is not a NeoWell file",
+  "Dosya biçimi tanınmıyor":"File format not recognised",
+  "Parola yanlış. Dosyayı şifrelerken yazdığın parolayı kullan":"Wrong password. Use the password you entered when encrypting the file",
+  "Bu bir yedek dosyası, paylaşılan rapor değil. Yedekten geri yükle ile aç":"This is a backup, not a shared report. Open it with Restore from backup",
+  "Dosyanın içeriği tanınmadı":"The file contents were not recognised",
+  "Dosya açıldı":"File opened",
+  "yaklaşık {0} KB":"about {0} KB",
+  "Dosya şifresiz olarak paylaştığın ya da kaydettiğin yere gider.":"The file goes to where you share or save it, without encryption.",
+  "Paylaş ya da kaydet":"Share or save",
+  "PDF raporu":"PDF report",
+  "Tablo (CSV)":"Table (CSV)",
+  "JSON dosyası":"JSON file",
+  "Metin dosyası":"Text file",
+
   /* Medication taken-time sheet */
   "İşaretlenmedi":"Not marked",
   "kaydı geri al":"undo record",

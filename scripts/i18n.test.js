@@ -300,6 +300,14 @@ const {boot,listJs,read,flush}=require("./html");
   if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the export sheet did not open");
   ok("the export sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("closeSheet();S.settings.obDone=globalThis.__obWas;delete globalThis.__obWas");
+  /* Encrypted shared file: open through the real Data row and check its validation paths. */
+  ev(`T.use('en');tab='settings-data';render();document.querySelector('[data-sl="open"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("slf")`))throw new Error("the encrypted file sheet did not open");
+  ok("the encrypted file sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the encrypted file sheet shows English labels",ev(`document.querySelector("#sheet").textContent`).includes("Encrypted file")&&ev(`document.querySelector("#sheet").textContent`).includes("Choose the file you encrypted")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`document.querySelector('[data-sl="go"]').click()`);
+  ok("the encrypted file validation is English",ev(`document.getElementById("slw").textContent`)==="Choose the encrypted file first"&&ev("T.missing()").length===0,ev(`document.getElementById("slw").textContent`));
+  ev("closeSheet();T.use('en')");
   ev("T.use('en');tab='trend';tSec='weight';render();document.querySelector('[data-ms=\"open\"]').click();if(!document.querySelector('#sheet').classList.contains('on'))throw new Error('the measurement sheet did not open')");
   ok("the measurement sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("closeSheet();msel='waist';mEditDay=''");
