@@ -494,6 +494,21 @@ T.add("en",{
   "Set ✓ sonrası sayaç bu süreyle başlar, bitince ekran kapalıyken de bildirim gelir. Sayaçta ±15 ve Atla her zaman var.":"After a ✓ set the timer starts with this duration and notifies you even when the screen is off. ±15 and Skip are always available.",
   "Dinlenme {0}":"Rest {0}","İşaret kaldırıldı":"Mark removed","İşaretlendi; 14 gün ağırlık artırma önerisi kapalı":"Marked; weight-increase suggestions are off for 14 days","{0} antrenmana eklendi":"{0} added to the workout",
 
+  /* Medication taken-time sheet */
+  "İşaretlenmedi":"Not marked",
+  "kaydı geri al":"undo record",
+  "{0}: alındı {1}, saati değiştir":"{0}: taken at {1}, change the time",
+  "{0}{1}: alındı, saat ekle":"{0}{1}: taken, add a time",
+  "saat ekle":"add time",
+  "Atlandı":"Skipped",
+  "Şimdi aldım":"Took it now",
+  "Aldım":"Took it",
+  "Alınan saati düzenle":"Edit the time taken",
+  "{0}, {1} dozu, {2}":"{0}, {1} dose, {2}",
+  "Alınan saat":"Time taken",
+  "Saati yaz, örneğin 08:30":"Enter a time, e.g. 08:30",
+  "Alınan saat güncellendi":"Time taken updated",
+
   /* Finishing a workout */
   "Antrenman bitirilsin mi?":"Finish the workout?",
   "{0} set işaretlenmemiş. Sayılsın mı, yoksa antrenmandan çıkarılsın mı?":"{0} set is not checked. Count it, or remove it from the workout?|{0} sets are not checked. Count them, or remove them from the workout?",

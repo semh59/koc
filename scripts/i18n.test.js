@@ -54,6 +54,18 @@ const {boot,listJs,read,flush}=require("./html");
   ev(`closeSheet();S.settings.medNear=globalThis.__near;S.settings.medOn=globalThis.__nearOn;S.settings.obDone=globalThis.__nearOb;delete globalThis.__near;delete globalThis.__nearOn;delete globalThis.__nearOb;T.use('en')`);
   ev("T.use('en');tab='meds';render()");
   ok("Meds shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Taken-time edit: seed one taken dose, open its real chip, then check validation and restore everything. */
+  ev(`globalThis.__mds=S.meds;globalThis.__mlg=S.medLog;globalThis.__mOn=S.settings.medOn;globalThis.__mOb=S.settings.obDone;
+    S.meds=[{id:1,n:"Test ilaç",t:["08:00"],on:true,s:dayKey()}];S.medLog=[{id:1,m:1,day:dayKey(),slot:"08:00",st:"t",at:"08:30"}];
+    S.settings.medOn=true;S.settings.obDone=true;T.use('en');tab='meds';render()`);
+  ok("Meds with a taken dose shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ev(`T.use('en');document.querySelector('[data-md="at:1:08:00:'+dayKey()+'"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("mat")`))throw new Error("the taken-time sheet did not open");
+  ok("the taken-time sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the taken-time sheet shows English labels",ev(`document.querySelector("#sheet").textContent`).includes("Edit the time taken")&&ev(`document.querySelector("#sheet").textContent`).includes("Time taken")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`document.getElementById("mat").value="";document.querySelector('[data-md^="atsave:"]').click()`);
+  ok("the taken-time validation is English",ev(`document.getElementById("matw").textContent`)==="Enter a time, e.g. 08:30"&&ev("T.missing()").length===0,ev(`document.getElementById("matw").textContent`));
+  ev(`closeSheet();S.meds=globalThis.__mds;S.medLog=globalThis.__mlg;S.settings.medOn=globalThis.__mOn;S.settings.obDone=globalThis.__mOb;delete globalThis.__mds;delete globalThis.__mlg;delete globalThis.__mOn;delete globalThis.__mOb;T.use('en');render()`);
   ev("T.use('en');S.settings.obDone=true;tab='meds';render();document.querySelector('[data-md=\"new\"]').click()");
   ok("the medication add sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("medClose();S.settings.obDone=false");

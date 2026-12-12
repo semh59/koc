@@ -89,12 +89,12 @@ function medRows(day=calKey()){
   const rec=MedLib.logIndex(S.medLog,day),now=medNowHM(),sfx=isToday?"":":"+day,all=medAllBtn(day,rec),dn=isToday?"":`, ${WEEKDAYS_SHORT[new Date(day+"T12:00").getDay()]} ${fd(day)}`;
   return doses.map(({m,slot}) => {
     const r=rec(m.id,day,slot),st=r?.st,tag=`${m.id}:${slot}`,wh=`, ${slot}${dn}`;
-    const late=!st&&(isToday?slot<=now&&medDue(slot,now):"İşaretlenmedi");
-    const undo=`<button class="chip" data-md="clear:${tag}${sfx}" aria-label="${esc(m.n)}${wh}: kaydı geri al">${Icons.svg("undo")} Geri al</button>`;
-    const tail=st==="t"?`<button class="chip num" data-md="at:${tag}:${day}" aria-label="${r?.at?`${esc(m.n)}: alındı ${r.at}, saati değiştir`:`${esc(m.n)}${wh}: alındı, saat ekle`}">✓ ${r.at||"saat ekle"}</button>${undo}`
-      :st==="s"?`<span class="mut">Atlandı</span><button class="b7 chip" data-md="take:${tag}${sfx}" aria-label="${isToday?"Şimdi aldım":"Aldım"}: ${esc(m.n)}${wh}">${isToday?"Şimdi aldım":"Aldım"}</button>${undo}`
-      :`<button class="chip go" data-md="take:${tag}${sfx}" aria-label="Aldım: ${esc(m.n)}${wh}">${Icons.svg("check")} Aldım</button><button class="chip skip" data-md="skip:${tag}${sfx}" aria-label="Atla: ${esc(m.n)}${wh}">Atla</button>${all(slot)}`;
-    const sub=[esc(MedLib.doseText(m,slot,day)),T(MED_FED[m.fed])].filter(Boolean).join(" · ");
+    const late=!st&&(isToday?slot<=now&&medDue(slot,now):T("İşaretlenmedi"));
+    const undo=`<button class="chip" data-md="clear:${tag}${sfx}" aria-label="${esc(m.n)}${wh}: ${T("kaydı geri al")}">${Icons.svg("undo")} ${T("Geri al")}</button>`;
+    const tail=st==="t"?`<button class="chip num" data-md="at:${tag}:${day}" aria-label="${r?.at?T`${m.n}: alındı ${r.at}, saati değiştir`:T`${m.n}${wh}: alındı, saat ekle`}">✓ ${r.at||T("saat ekle")}</button>${undo}`
+      :st==="s"?`<span class="mut">${T("Atlandı")}</span><button class="b7 chip" data-md="take:${tag}${sfx}" aria-label="${T(isToday?"Şimdi aldım":"Aldım")}: ${esc(m.n)}${wh}">${T(isToday?"Şimdi aldım":"Aldım")}</button>${undo}`
+      :`<button class="chip go" data-md="take:${tag}${sfx}" aria-label="${T("Aldım")}: ${esc(m.n)}${wh}">${Icons.svg("check")} ${T("Aldım")}</button><button class="chip skip" data-md="skip:${tag}${sfx}" aria-label="${T("Atla")}: ${esc(m.n)}${wh}">${T("Atla")}</button>${all(slot)}`;
+    const sub=[esc(MedLib.doseText(m,slot,day)),m.fed?T(MED_FED[m.fed]):""].filter(Boolean).join(" · ");
     return `<div class="wrap row mdose"><b class="num tm">${slot}</b><span class="grow"><b>${esc(m.n)}</b>${sub||late?`<small class="sub">${sub}${late?` <span class="tag">${late}</span>`:""}</small>`:""}</span><span class="mda">${tail}</span></div>`;
   }).join("");
 }
@@ -419,16 +419,16 @@ function medTakeAll(slot,force){
 function medAtSheet(mid,slot,day){
   const r=S.medLog.find(x=>x.m===mid&&x.day===day&&x.slot===slot&&x.st==="t"),m=S.meds.find(x=>x.id===mid);
   if(!r||!m)return;
-  openSheet(`<h3>Alınan saati düzenle</h3><p class="mut sm">${esc(m.n)}, ${slot} dozu, ${fd(day)}</p>
-  <label class="lbl" for="mat">Alınan saat</label><input class="in" type="time" id="mat" value="${r.at||slot}"><div class="ferr" id="matw" role="alert"></div>
-  <div class="btns"><button class="btn" data-md="atsave:${mid}:${slot}:${day}">Kaydet</button><button class="btn ghost" data-md="close">Vazgeç</button></div>`);
+  openSheet(`<h3>${T("Alınan saati düzenle")}</h3><p class="mut sm">${T`${m.n}, ${slot} dozu, ${fd(day)}`}</p>
+  <label class="lbl" for="mat">${T("Alınan saat")}</label><input class="in" type="time" id="mat" value="${r.at||slot}"><div class="ferr" id="matw" role="alert"></div>
+  <div class="btns"><button class="btn" data-md="atsave:${mid}:${slot}:${day}">${T("Kaydet")}</button><button class="btn ghost" data-md="close">${T("Vazgeç")}</button></div>`);
 }
 function medAtSave(mid,slot,day){
   const v=document.getElementById("mat").value;
-  if(!timeOk(v)){document.getElementById("matw").textContent="Saati yaz, örneğin 08:30";return}
+  if(!timeOk(v)){document.getElementById("matw").textContent=T("Saati yaz, örneğin 08:30");return}
   const res=MedLib.mark(S,mid,day,slot,"t",v);
   if(!res||!commit(res.undo))return;
-  closeSheet();render();medResched();medUndoToast("Alınan saat güncellendi",res);
+  closeSheet();render();medResched();medUndoToast(T("Alınan saat güncellendi"),res);
 }
 
 /* Taken/skipped taps from the notification buttons (quickui.js calls this). Returns the taken and skipped names, the taps that fit no dose,
