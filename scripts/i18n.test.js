@@ -37,6 +37,14 @@ const {boot,listJs,read,flush}=require("./html");
   ok("Settings > Reminders shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("T.use('en');tab='settings-profile';render()");
   ok("Settings > Profile shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Step length: opened through the real Profile link; only validation is exercised so no setting is changed. */
+  ev(`globalThis.__slOb=S.settings.obDone;T.use('en');S.settings.obDone=true;tab='settings-profile';render();document.querySelector('[data-act="steplen"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("slmeters")`))throw new Error("the step length sheet did not open");
+  ok("the step length sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the step length sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Measure your step length")&&ev(`document.querySelector("#sheet").textContent`).includes("Distance (metres)")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`document.getElementById("slsteps").value="5";document.querySelector('[data-go="steplen"]').click()`);
+  ok("the step length validation is English",ev(`document.querySelector("#tmsg").textContent`)==="Enter a step count between 10 and 200"&&ev("T.missing()").length===0,ev(`document.querySelector("#tmsg").textContent`));
+  ev(`closeSheet();S.settings.obDone=globalThis.__slOb;delete globalThis.__slOb;T.use('en')`);
   ev("T.use('en');tab='settings-data';render()");
   ok("Settings > Data shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev(`globalThis.__pvOb=S.settings.obDone;T.use('en');S.settings.obDone=true;tab='settings-data';render();document.querySelector('[data-pv="open"]').click()`);

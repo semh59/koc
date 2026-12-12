@@ -514,6 +514,16 @@ T.add("en",{
   "Şablonda egzersiz yok":"No exercises in the template",
   "Önce açık antrenmanı bitir ya da sil, sonra rehberli akışı başlat":"Finish or delete the open workout first, then start a guided flow",
 
+  /* Step length measurement */
+  "Adım uzunluğunu ölç":"Measure your step length",
+  "Düz bir yerde saydığın adımlarla ölçtüğün mesafeyi yaz. Uzunluk yalnızca mesafe ve enerji tahmini için kullanılır; tıbbi ölçüm değildir.":"Enter the distance you measured while counting steps on level ground. The length is used only for distance and energy estimates; it is not a medical measurement.",
+  "Mesafe (metre)":"Distance (metres)",
+  "Örn. 14,5":"e.g. 14.5",
+  "Adım sayısını 10 ile 200 arasında yaz":"Enter a step count between 10 and 200",
+  "Mesafeyi 1 ile 500 metre arasında yaz":"Enter a distance between 1 and 500 metres",
+  "Bu ölçüm 30-120 cm aralığında değil; tekrar dene":"This measurement is not between 30 and 120 cm; try again",
+  "Adım uzunluğun {0} cm olarak kaydedildi":"Your step length was saved as {0} cm",
+
   /* Permission sheet */
   "İzinler yalnızca telefondaki uygulamada gösterilir.":"Permissions are shown only in the app on the phone.",
   "✓ Tamam":"✓ OK",
