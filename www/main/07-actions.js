@@ -70,27 +70,27 @@ on("stepshide",()=>{S.settings.stepWarnDay=calKey();save();render()});
 on("profile",()=>{tab="settings-profile";render();window.scrollTo(0,0)});
 on("health",()=>{
   const r=risk();
-  openSheet(`<h3>Sağlık notların</h3><div class="lbl">Güvenlik frenin bilmesi gerekenler. Yalnız telefonda durur.</div>
-  ${swRow('id="hpg"',r.pregnant,"Hamileyim")}${swRow('id="hnu"',r.nursing,"Emziriyorum")}
-  ${r.ed?`<p class="hint">Yeme düzeniyle ilgili bir işaret var: kalori açığı, oruç ve program önerileri kapalı. Bu işareti uygulamadan kaldıramazsın; hekimine ya da diyetisyenine danış.</p>`:swRow('id="hed"',false,"Yeme bozukluğu geçmişim var")}
-  <label class="lbl" for="hn">Hastalık, ilaç ve diğer notlar</label><textarea class="in" id="hn" maxlength="500">${esc(S.settings.healthNote)}</textarea><button class="btn" data-go="health">Kaydet</button>`);
+  openSheet(`<h3>${T("Sağlık notların")}</h3><div class="lbl">${T("Güvenlik frenin bilmesi gerekenler. Yalnız telefonda durur.")}</div>
+  ${swRow('id="hpg"',r.pregnant,T("Hamileyim"))}${swRow('id="hnu"',r.nursing,T("Emziriyorum"))}
+  ${r.ed?`<p class="hint">${T("Yeme düzeniyle ilgili bir işaret var: kalori açığı, oruç ve program önerileri kapalı. Bu işareti uygulamadan kaldıramazsın; hekimine ya da diyetisyenine danış.")}</p>`:swRow('id="hed"',false,T("Yeme bozukluğu geçmişim var"))}
+  <label class="lbl" for="hn">${T("Hastalık, ilaç ve diğer notlar")}</label><textarea class="in" id="hn" maxlength="500">${esc(S.settings.healthNote)}</textarea><button class="btn" data-go="health">${T("Kaydet")}</button>`);
 });
 /* Hamilelik and emzirme are lifted only by the user's own confirmation; the eating-disorder sign is never lifted here. */
 async function goHealth(){
   const st=S.settings,r=risk(),snap=structuredClone(st),note=$("#hn").value.trim().slice(0,500);
-  const lifts=[["preg",r.pregnant,$("#hpg").checked,"Artık hamile değil misin?"],["nurs",r.nursing,$("#hnu").checked,"Artık emzirmiyor musun?"]];
-  for(const [k,was,now,title] of lifts)if(was&&!now&&!await confirmSheet({title,body:"Bu işaretle kapanan öneriler (kalori açığı, oruç, program, hatırlatmalar, döngü tahmini) yeniden açılır. Hâlâ başka bir durum varsa kutuyu açık bırak.",ok:"Evet, kaldır"}))return;
+  const lifts=[["preg",r.pregnant,$("#hpg").checked,T("Artık hamile değil misin?")],["nurs",r.nursing,$("#hnu").checked,T("Artık emzirmiyor musun?")]];
+  for(const [k,was,now,title] of lifts)if(was&&!now&&!await confirmSheet({title,body:T("Bu işaretle kapanan öneriler (kalori açığı, oruç, program, hatırlatmalar, döngü tahmini) yeniden açılır. Hâlâ başka bir durum varsa kutuyu açık bırak."),ok:T("Evet, kaldır")}))return;
   for(const [k,was,now] of lifts){if(now&&!was)setRisk(k);else if(was&&!now)liftRisk(k)}
   if($("#hed")?.checked)setRisk("ed");
   const old=st.healthNote,flags=st.pregnant+st.nursing;st.healthNote=note;
   if(!commit(()=>Object.assign(S.settings,snap)))return;
   closeSheet();render();
-  if(flags===st.pregnant+st.nursing)toast("Kaydedildi");
+  if(flags===st.pregnant+st.nursing)toast(T("Kaydedildi"));
 }
 on("bksnooze",()=>{S.settings.bkSnoozeAt=dayKey();save();render()});
 on("comfyon",()=>{S.settings.comfy=true;S.settings.comfyAsked=true;save();render()});
 on("comfyno",()=>{S.settings.comfyAsked=true;save();render()});
-on("riskok",()=>{S.settings.riskClearedAt=dayKey();save();render();toast("Onaylandı, 30 gün geçerli")});
+on("riskok",()=>{S.settings.riskClearedAt=dayKey();save();render();toast(T("Onaylandı, 30 gün geçerli"))});
 onPre("apply:",a=>{S.settings.kcal=+a.slice(6);save();render();toast(`Kalori hedefi ${S.settings.kcal} kcal oldu`)});
 on("shownums",()=>{trendNums=!trendNums;render()});
 on("recentson",()=>{S.settings.hideRecents=true;S.settings.recentsAsked=true;save();recentsSync();render()});

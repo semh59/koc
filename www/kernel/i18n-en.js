@@ -514,6 +514,16 @@ T.add("en",{
   "Şablonda egzersiz yok":"No exercises in the template",
   "Önce açık antrenmanı bitir ya da sil, sonra rehberli akışı başlat":"Finish or delete the open workout first, then start a guided flow",
 
+  /* Health notes sheet */
+  "Güvenlik frenin bilmesi gerekenler. Yalnız telefonda durur.":"What the safety brake needs to know. It stays on the phone only.",
+  "Yeme düzeniyle ilgili bir işaret var: kalori açığı, oruç ve program önerileri kapalı. Bu işareti uygulamadan kaldıramazsın; hekimine ya da diyetisyenine danış.":"There is an eating-disorder flag: calorie deficit, fasting and program suggestions are off. You cannot remove this flag in the app; talk to your doctor or dietitian.",
+  "Hastalık, ilaç ve diğer notlar":"Illnesses, medications and other notes",
+  "Artık hamile değil misin?":"Are you no longer pregnant?",
+  "Artık emzirmiyor musun?":"Are you no longer nursing?",
+  "Bu işaretle kapanan öneriler (kalori açığı, oruç, program, hatırlatmalar, döngü tahmini) yeniden açılır. Hâlâ başka bir durum varsa kutuyu açık bırak.":"Suggestions disabled by this flag (calorie deficit, fasting, program, reminders, cycle prediction) will be enabled again. If another condition still applies, leave the box checked.",
+  "Evet, kaldır":"Yes, remove",
+  "Onaylandı, 30 gün geçerli":"Confirmed, valid for 30 days",
+
   /* Step length measurement */
   "Adım uzunluğunu ölç":"Measure your step length",
   "Düz bir yerde saydığın adımlarla ölçtüğün mesafeyi yaz. Uzunluk yalnızca mesafe ve enerji tahmini için kullanılır; tıbbi ölçüm değildir.":"Enter the distance you measured while counting steps on level ground. The length is used only for distance and energy estimates; it is not a medical measurement.",
