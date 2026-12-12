@@ -494,6 +494,19 @@ T.add("en",{
   "Set ✓ sonrası sayaç bu süreyle başlar, bitince ekran kapalıyken de bildirim gelir. Sayaçta ±15 ve Atla her zaman var.":"After a ✓ set the timer starts with this duration and notifies you even when the screen is off. ±15 and Skip are always available.",
   "Dinlenme {0}":"Rest {0}","İşaret kaldırıldı":"Mark removed","İşaretlendi; 14 gün ağırlık artırma önerisi kapalı":"Marked; weight-increase suggestions are off for 14 days","{0} antrenmana eklendi":"{0} added to the workout",
 
+  /* Set type sheet */
+  "Normal":"Normal",
+  "Çalışma seti":"Working set",
+  "Hacme, öneriye ve rekora girmez":"Not included in volume, suggestions or records",
+  "Drop set":"Drop set",
+  "Ağırlığı düşürüp devam; hacme girer, rekora girmez":"Lower the weight and keep going; counts toward volume, not records",
+  "Başarısızlığa kadar":"To failure",
+  "Tekrar yapamayana dek; hacme ve rekora girer":"Until you cannot do another rep; counts toward volume and records",
+  "Seçili":"Selected",
+  "Seti sil":"Delete set",
+  "{0}. set türü":"Set {0} type",
+  "{0}. set":"Set {0}",
+
   /* CSV table import */
   "Tablodan kayıt ekle":"Add records from a table",
   "Dosyada {0} gibi tarihler var. İlk sayı ne?":"The file has dates like {0}. Which number comes first?",

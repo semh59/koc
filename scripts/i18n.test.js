@@ -239,6 +239,12 @@ const {boot,listJs,read,flush}=require("./html");
   ev(`gAddEx(gActive(),'bench');gAddEx(gActive(),'plank');save();render()`);
   ev(`document.querySelector('[data-g="done:0:0"]').click()`);
   ok("the live workout screen shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Set type: opened from the real set-options button on the live workout screen. */
+  ev(`T.use('en');document.querySelector('[data-g="stype:0:0"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-g="styn:0:0"]')`))throw new Error("the set type sheet did not open");
+  ok("the set type sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the set type sheet shows English labels",ev(`document.querySelector("#sheet").textContent`).includes("Set 1 type")&&ev(`document.querySelector("#sheet").textContent`).includes("Working set")&&ev(`document.querySelector("#sheet").textContent`).includes("Delete set")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();T.use('en')`);
   /* Exercise history: the weighted bench sheet and the bodyweight plank sheet, both opened from the real exercise buttons. */
   ev(`T.use('en');document.querySelector('[data-g="hist:bench"]').click()`);
   if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector("#sheet table")`))throw new Error("the weighted exercise history sheet did not open");

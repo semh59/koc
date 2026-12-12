@@ -771,9 +771,9 @@ function gClick(v,el){
     }
     case "stype":{
       const s=w.ex[ei].sets[si];if(!s)return;
-      const tm=gTimed(w.ex[ei].id),cur=s.w?"w":s.t||"n",o=(k,t,d)=>`<button class="prow" data-g="sty${k}:${ei}:${si}"><span><b>${t}</b><span class="mut sm">${d}</span></span>${cur===k?`<span class="tag">Seçili</span>`:""}</button>`;
-      openSheet(`<h3>${si+1}. set${tm?"":" türü"}</h3><div class="plist">${tm?"":o("n","Normal","Çalışma seti")+o("w","Isınma","Hacme, öneriye ve rekora girmez")+o("d","Drop set","Ağırlığı düşürüp devam; hacme girer, rekora girmez")+o("f","Başarısızlığa kadar","Tekrar yapamayana dek; hacme ve rekora girer")}
-      </div><div class="sep"><button class="btn danger" data-g="setdelask:${ei}:${si}">Seti sil</button></div><button class="mt-2 btn ghost" data-g="closesheet">Kapat</button>`);
+      const tm=gTimed(w.ex[ei].id),cur=s.w?"w":s.t||"n",o=(k,t,d)=>`<button class="prow" data-g="sty${k}:${ei}:${si}"><span><b>${T(t)}</b><span class="mut sm">${T(d)}</span></span>${cur===k?`<span class="tag">${T("Seçili")}</span>`:""}</button>`;
+      openSheet(`<h3>${tm?T`${si+1}. set`:T`${si+1}. set türü`}</h3><div class="plist">${tm?"":o("n","Normal","Çalışma seti")+o("w","Isınma","Hacme, öneriye ve rekora girmez")+o("d","Drop set","Ağırlığı düşürüp devam; hacme girer, rekora girmez")+o("f","Başarısızlığa kadar","Tekrar yapamayana dek; hacme ve rekora girer")}
+      </div><div class="sep"><button class="btn danger" data-g="setdelask:${ei}:${si}">${T("Seti sil")}</button></div><button class="mt-2 btn ghost" data-g="closesheet">${T("Kapat")}</button>`);
       return;
     }
     case "styn":case "styw":case "styd":case "styf":{
