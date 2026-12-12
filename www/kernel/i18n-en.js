@@ -494,6 +494,27 @@ T.add("en",{
   "Set ✓ sonrası sayaç bu süreyle başlar, bitince ekran kapalıyken de bildirim gelir. Sayaçta ±15 ve Atla her zaman var.":"After a ✓ set the timer starts with this duration and notifies you even when the screen is off. ±15 and Skip are always available.",
   "Dinlenme {0}":"Rest {0}","İşaret kaldırıldı":"Mark removed","İşaretlendi; 14 gün ağırlık artırma önerisi kapalı":"Marked; weight-increase suggestions are off for 14 days","{0} antrenmana eklendi":"{0} added to the workout",
 
+  /* CSV table import */
+  "Tablodan kayıt ekle":"Add records from a table",
+  "Dosyada {0} gibi tarihler var. İlk sayı ne?":"The file has dates like {0}. Which number comes first?",
+  "Gün (3 Nisan)":"Day (3 April)",
+  "Ay (4 Mart)":"Month (4 March)",
+  "Kilolar hangi birimde? (dosyada yazmıyor)":"Which unit are the weights in? (not stated in the file)",
+  "Şeker hangi birimde? (dosyada yazmıyor)":"Which unit is the glucose in? (not stated in the file)",
+  "Eklenecek yeni kayıt yok.":"No new records to add.",
+  "Zaten kayıtlı, atlanacak: {0} · Okunamadı: {1}":"Already recorded, skipped: {0} · Unreadable: {1}",
+  "· Saati olmayan {0} ölçüm 12:00 olarak eklenir (seans: Diğer)":" · {0} readings without a time are added as 12:00 (session: Other)",
+  "{0}. satır: {1}":"Line {0}: {1}",
+  "Tarih okunamadı ya da gelecekte":"Date could not be read or is in the future",
+  "Kilo 20-400 kg arasında olmalı":"Weight must be between 20 and 400 kg",
+  "Tarih ya da saat okunamadı":"Date or time could not be read",
+  "Şeker 20-800 mg/dL arasında olmalı":"Glucose must be between 20 and 800 mg/dL",
+  "Bu dosyadaki ölçümleri telefondaki kayıtlarına ekler; aynı güne ait kendi kilon varsa dosyadakini atlar. Eklenenler hekim raporunda görünür. Dosya hiçbir yere gönderilmez. Emin olmak için önce yedek al.":"The readings in this file are added to your records on the phone; if you already weighed yourself that day, the file's value is skipped. Added readings appear in the doctor report. The file is not sent anywhere. Make a backup first to be sure.",
+  "Onayla ve ekle":"Confirm and add",
+  "Ölçüm listesi dolu, eklenemedi":"The reading list is full, nothing was added",
+  "{0} kayıt eklendi":"{0} records added|{0} record added",
+  "Dosya çok büyük (8 MB üstü)":"The file is too large (over 8 MB)",
+
   /* Encrypted shared-file sheet */
   "Paylaşırken parolayla şifrelediğin dosyayı (adı .enc.json ile biter) seç ve parolasını yaz. İçindeki PDF, tablo ya da paket çözülür; paylaşabilir ya da kaydedebilirsin.":"Choose the file you encrypted with a password when sharing (its name ends in .enc.json) and enter the password. The PDF, table or package inside is decrypted so you can share or save it.",
   "Şifreli dosya":"Encrypted file",

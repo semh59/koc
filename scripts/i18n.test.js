@@ -308,6 +308,14 @@ const {boot,listJs,read,flush}=require("./html");
   ev(`document.querySelector('[data-sl="go"]').click()`);
   ok("the encrypted file validation is English",ev(`document.getElementById("slw").textContent`)==="Choose the encrypted file first"&&ev("T.missing()").length===0,ev(`document.getElementById("slw").textContent`));
   ev("closeSheet();T.use('en')");
+  /* CSV import: click the real Data row, hand a CSV file to the chooser, then check the preview. */
+  ev(`T.use('en');tab='settings-data';render();document.querySelector('[data-ci="open"]').click()`);
+  ev(`(()=>{const i=document.querySelector('input[type=file][accept*="csv"]');if(!i)throw new Error('the CSV file input did not open');Object.defineProperty(i,'files',{configurable:true,value:[{name:'olcum.csv',size:30,text:async()=>'tarih;kilo\\n'+dayKey()+';80'}]});i.dispatchEvent(new Event('change'))})()`);
+  await flush();
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-ci="go"]')`))throw new Error("the CSV import preview did not open");
+  ok("the CSV import preview shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the CSV import preview shows English labels",ev(`document.querySelector("#sheet").textContent`).includes("Add records from a table")&&ev(`document.querySelector("#sheet").textContent`).includes("Confirm and add")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev("closeSheet();T.use('en')");
   ev("T.use('en');tab='trend';tSec='weight';render();document.querySelector('[data-ms=\"open\"]').click();if(!document.querySelector('#sheet').classList.contains('on'))throw new Error('the measurement sheet did not open')");
   ok("the measurement sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("closeSheet();msel='waist';mEditDay=''");
