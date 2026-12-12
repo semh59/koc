@@ -4,10 +4,10 @@ on("water",()=>{
   const {glass,waterMl}=S.settings,e=add("water",glass);render();
   const t=dayKey(),top=sum("water",t,t),reached=top>=waterMl&&top-glass<waterMl;
   if(reached)scheduleReminders().then(setNotif);
-  toast(`+${glass} ml, bugün ${Math.round(top)} / ${waterMl} ml`+(reached?". Günlük hedef tamam":""),e.id);
+  toast(T`+${glass} ml, bugün ${Math.round(top)} / ${waterMl} ml`+(reached?T(". Günlük hedef tamam"):""),e.id);
 });
 on("weight",()=>sheetWeight());
-on("goalhow",()=>openSheet(`<h3>Hedefin nasıl hesaplandı?</h3>${Gym.goalHow()||`<p class="hint">Hesabı göstermek için boy, yaş ve en az bir tartı gerekli.</p>`}<p class="hint">Hedefi sen belirlersin; burası yalnız önerinin hesabıdır.</p>`));
+on("goalhow",()=>openSheet(`<h3>${T("Hedefin nasıl hesaplandı?")}</h3>${Gym.goalHow()||`<p class="hint">${T("Hesabı göstermek için boy, yaş ve en az bir tartı gerekli.")}</p>`}<p class="hint">${T("Hedefi sen belirlersin; burası yalnız önerinin hesabıdır.")}</p>`));
 on("yesterday",()=>repeatYesterday());
 on("lateyest",()=>{
   const list=lateEntries(),y=keyOff(-1),t=dayKey();

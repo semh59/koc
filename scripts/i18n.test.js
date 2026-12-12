@@ -159,6 +159,12 @@ const {boot,listJs,read,flush}=require("./html");
     S.entries=[{id:1,day:dayKey(),time:"09:00",type:"weight",v:82.4,text:""},{id:2,day:dayKey(),time:"08:00",type:"food",v:420,text:"Menemen",p:20,c:30,f:15,fb:5,sg:4,na:300},{id:3,day:dayKey(),time:"10:00",type:"water",v:250,text:""},{id:4,day:dayKey(),time:"07:30",type:"exercise",v:30,text:"Yürüyüş"}];S.nextId=5`);
   ev("T.use('en');tab='today';render()");
   ok("Today shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Goal explanation: opened from the real Today detail link. */
+  ev(`T.use('en');document.querySelector('[data-act="goalhow"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the goal explanation sheet did not open");
+  ok("the goal explanation sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the goal explanation sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("You set the goal")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev("closeSheet();T.use('en')");
   ev(`globalThis.__hbSleep=S.sleep;globalThis.__hbMood=S.mood;globalThis.__hbOb=S.settings.obDone;
     S.sleep=[{day:dayKey(),min:450,q:4},{day:keyOff(-1),min:390,q:2},{day:keyOff(-2),min:420},{day:keyOff(-3),min:480,q:5},{day:keyOff(-4),min:360,q:1},{day:keyOff(-5),min:400,q:3},{day:keyOff(-6),min:410,q:2},{day:keyOff(-7),min:430,q:4}];
     S.mood=[{day:dayKey(),v:3,t:"Yoğun bir gündü"},{day:keyOff(-1),v:5},{day:keyOff(-2),v:1,t:"Yorgun"},{day:keyOff(-3),v:4},{day:keyOff(-4),v:2},{day:keyOff(-5),v:3},{day:keyOff(-6),v:5},{day:keyOff(-7),v:1}];
