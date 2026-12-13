@@ -237,15 +237,15 @@ async function goEntry(){
 let tplSrc=[];
 function sheetTpl(){
   tplSrc=of("food",keyOff(-logOff));
-  openSheet(`<h3>Öğün şablonu</h3><div class="lbl">Şablona girecek yemekler</div>${tplSrc.map((e,i)=>`<label class="prow"><span><b>${esc(e.text||"Öğün")}</b><span class="mut sm">${e.v?Math.round(e.v)+" kcal":""}</span></span><input type="checkbox" id="tc${i}" checked></label>`).join("")}<input class="in" id="tpn" placeholder="Şablon adı, örneğin Kahvaltım" maxlength="40" autocomplete="off" autofocus><button class="btn" data-go="tpl">Kaydet</button>`);
+  openSheet(`<h3>${T("Öğün şablonu")}</h3><div class="lbl">${T("Şablona girecek yemekler")}</div>${tplSrc.map((e,i)=>`<label class="prow"><span><b>${esc(e.text||T("Öğün"))}</b><span class="mut sm">${e.v?Math.round(e.v)+" kcal":""}</span></span><input type="checkbox" id="tc${i}" checked></label>`).join("")}<input class="in" id="tpn" placeholder="${T("Şablon adı, örneğin Kahvaltım")}" maxlength="40" autocomplete="off" autofocus><button class="btn" data-go="tpl">${T("Kaydet")}</button>`);
 }
 function goTpl(){
   const items=tplSrc.filter((_,i)=>$("#tc"+i).checked).map(e=>copyNutr(e,{text:e.text||"Öğün",v:e.v})),n=$("#tpn").value.trim();
-  if(!items.length)return toast("En az bir yemek seç");
+  if(!items.length)return toast(T("En az bir yemek seç"));
   if(!n)return toast("Şablona bir ad yaz");
-  if(items.length>15)return toast("Bir şablonda en fazla 15 yemek olur");
-  if(Nutrition.tpl().length>=20)return toast("En fazla 20 şablon");
-  Nutrition.addTpl({id:Math.max(0,...Nutrition.tpl().map(t=>t.id))+1,n,items});save();closeSheet();toast(`"${n}" şablonu kaydedildi`);
+  if(items.length>15)return toast(T("Bir şablonda en fazla 15 yemek olur"));
+  if(Nutrition.tpl().length>=20)return toast(T("En fazla 20 şablon"));
+  Nutrition.addTpl({id:Math.max(0,...Nutrition.tpl().map(t=>t.id))+1,n,items});save();closeSheet();toast(T`"${n}" şablonu kaydedildi`);
 }
 let curFood=null,curPor=0,foodAskQ="";
 const allFoods=()=>Nutrition.my().map(m=>Object.assign({n:m.n,k:m.k,u:m.u||[["1 porsiyon",100]],portion:m.portion===true,my:true,b:m.b,src:m.src},...NUTR.map(k=>({[k]:m[k]==null?null:m[k]})))).concat(Nutrition.recipes().map(LogLib.recipeFood),FOODS);

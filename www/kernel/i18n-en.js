@@ -609,6 +609,15 @@ T.add("en",{
 
   "Yedek":"Backup",
   "Parolayı unutursan yedeğini kimse açamaz; güvenli bir yere yaz.":"If you forget the password, nobody can open the backup; write it down somewhere safe.",
+  /* Meal template sheet */
+  "Öğün şablonu":"Meal template",
+  "Şablona girecek yemekler":"Meals to include in the template",
+  "Şablon adı, örneğin Kahvaltım":"Template name, e.g. My breakfast",
+  "En az bir yemek seç":"Select at least one meal",
+  "Bir şablonda en fazla 15 yemek olur":"A template can hold at most 15 meals",
+  "En fazla 20 şablon":"At most 20 templates",
+  "{0} şablonu kaydedildi":"Template \"{0}\" saved",
+
   /* Copy meals to another day */
   "Kopyalanacak yemek yok":"No meals to copy",
   "Günü kopyala":"Copy the day",
