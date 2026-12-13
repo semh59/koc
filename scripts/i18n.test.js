@@ -405,6 +405,17 @@ const {boot,listJs,read,flush}=require("./html");
   if(!ev(`!!document.querySelector('[data-fvoice="consent"]')`))throw new Error("the food voice consent sheet did not open");
   ok("the food voice consent sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("closeSheet();Object.assign(S.settings,{foodVoiceConsent:globalThis.__fv.c,foodVoiceConsentVersion:globalThis.__fv.v,foodVoiceConsentAt:globalThis.__fv.at});delete globalThis.__fv");
+  /* Photo text reading: fake only the phone OCR plugin, then open the real choose sheet and label review. */
+  ev(`globalThis.__capOld=window.Capacitor;window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:{Ocr:{recognize:async()=>({})}}};T.use('en');sheetFood();document.querySelector('[data-ocr="choose:label"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-ocr="cam:label"]')`))throw new Error("the photo text choose sheet did not open");
+  ok("the photo text choose sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the photo text choose sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Take a photo")&&ev(`document.querySelector("#sheet").textContent`).includes("Choose from the gallery")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`globalThis.__oi=ocrImage;globalThis.__ol=LabLib.ocrToLines;ocrImage=async()=>"x";LabLib.ocrToLines=()=>["Kalori 100"];T.use('en');ocrRun('label',{size:10})`);
+  await flush();
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("en")`))throw new Error("the label review sheet did not open");
+  ok("the label review sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the label review sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Read from the label")&&ev(`document.querySelector("#sheet").textContent`).includes("Save and add")&&!ev(`document.querySelector("#sheet").textContent`).includes("karbonhidrat")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();ocrImage=globalThis.__oi;LabLib.ocrToLines=globalThis.__ol;window.Capacitor=globalThis.__capOld;delete globalThis.__oi;delete globalThis.__ol;delete globalThis.__capOld;T.use('en')`);
   /* Drink entry: open through the real Today chip, save a drink type that does not count toward the water goal, then put the state back. */
   ev(`globalThis.__dkEnt=S.entries.slice();globalThis.__dkNid=S.nextId;globalThis.__dkOb=S.settings.obDone;globalThis.__dkTab=tab;
     T.use('en');S.settings.obDone=true;tab='today';render();document.querySelector('[data-dk="open"]').click()`);
