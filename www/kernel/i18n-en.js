@@ -572,6 +572,24 @@ T.add("en",{
   "{0}. set türü":"Set {0} type",
   "{0}. set":"Set {0}",
 
+  /* Lab PDF sheets */
+  "PDF okunuyor…":"Reading PDF…",
+  "Taranmış PDF":"Scanned PDF",
+  "Yazı telefonda okunur, hiçbir yere gönderilmez. En çok ilk 6 sayfa okunur.":"The text is read on the phone and is not sent anywhere. At most the first 6 pages are read.",
+  "Hazırlanıyor…":"Preparing…",
+  "PDF okunamadı":"The PDF could not be read",
+  "Okuma durduruldu":"Reading stopped",
+  "Korumalı PDF":"Protected PDF",
+  "Parola yanlış. ":"Wrong password. ",
+  "Laboratuvarın verdiği PDF parolasını yaz. Parola saklanmaz.":"Enter the password given by the lab. The password is not stored.",
+  "Metin bulunamadı":"No text found",
+  "Bu PDF bir görüntü (taranmış ya da fotoğraf) olduğu için içindeki yazıyı okuyamıyorum. Değerleri elle ekleyebilirsin.":"This PDF is an image (scanned or a photo), so I cannot read its text. You can add the values by hand.",
+  "Sonuç bulunamadı":"No results found",
+  "PDF'te tanıyabildiğim bir sonuç satırı yok. Rapor düzeni farklı olabilir. Değerleri elle ekleyebilirsin.":"I could not recognise any result row in the PDF. The report layout may be different. You can add the values by hand.",
+  "PDF çok büyük (en çok 15 MB)":"The PDF is too large (15 MB max)",
+  "Taranmış PDF: yalnız ilk {0} sayfa okundu (toplam {1})":"Scanned PDF: only the first {0} pages were read (of {1})",
+  "PDF: yalnız ilk {0} sayfa okundu (toplam {1})":"PDF: only the first {0} pages were read (of {1})",
+
   /* CSV table import */
   "Tablodan kayıt ekle":"Add records from a table",
   "Dosyada {0} gibi tarihler var. İlk sayı ne?":"The file has dates like {0}. Which number comes first?",

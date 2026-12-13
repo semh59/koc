@@ -151,37 +151,37 @@ const labOcr=()=>{
   }:null;
 };
 async function labRead(data,password){
-  toast("PDF okunuyor…");
+  toast(T("PDF okunuyor…"));
   let ex,viaOcr=false;
   const ocr=labOcr();labCancel=false;
   try{
     const lib=await labLoadPdf();
     ex=await LabLib.extract(lib,data.slice(),password);
     if(ex.scanned&&ocr){
-      openSheet(`<h3>Taranmış PDF</h3><p class="mut sm">Yazı telefonda okunur, hiçbir yere gönderilmez. En çok ilk 6 sayfa okunur.</p><p id="labprog" role="status">Hazırlanıyor…</p><button class="btn ghost" data-lab="cancel">Vazgeç</button>`);
+      openSheet(`<h3>${T("Taranmış PDF")}</h3><p class="mut sm">${T("Yazı telefonda okunur, hiçbir yere gönderilmez. En çok ilk 6 sayfa okunur.")}</p><p id="labprog" role="status">${T("Hazırlanıyor…")}</p><button class="btn ghost" data-lab="cancel">${T("Vazgeç")}</button>`);
       ex=await LabLib.extract(lib,data.slice(),password,ocr);
       viaOcr=true;
       closeSheet();
     }
-  }catch(e){closeSheet();return toast("PDF okunamadı")}
+  }catch(e){closeSheet();return toast(T("PDF okunamadı"))}
   document.getElementById("toast").classList.remove("on");
-  if(ex.cancelled)return toast("Okuma durduruldu");
+  if(ex.cancelled)return toast(T("Okuma durduruldu"));
   if(ex.need==="password"){
     labKeep=data;
-    return openSheet(`<h3>Korumalı PDF</h3><p class="mut sm">${ex.wrong?"Parola yanlış. ":""}Laboratuvarın verdiği PDF parolasını yaz. Parola saklanmaz.</p><input class="in" id="labpw" type="password" autocomplete="off" autofocus><button class="btn" data-lab="pw">Aç</button><button class="mt-2 btn ghost" data-lab="close">Vazgeç</button>`);
+    return openSheet(`<h3>${T("Korumalı PDF")}</h3><p class="mut sm">${ex.wrong?T("Parola yanlış. "):""}${T("Laboratuvarın verdiği PDF parolasını yaz. Parola saklanmaz.")}</p><input class="in" id="labpw" type="password" autocomplete="off" autofocus><button class="btn" data-lab="pw">${T("Aç")}</button><button class="mt-2 btn ghost" data-lab="close">${T("Vazgeç")}</button>`);
   }
   labKeep=null;
   if(ex.error)return toast(ex.error);
-  if(ex.scanned)return openSheet(`<h3>Metin bulunamadı</h3><p class="mut">Bu PDF bir görüntü (taranmış ya da fotoğraf) olduğu için içindeki yazıyı okuyamıyorum. Değerleri elle ekleyebilirsin.</p><button class="btn" data-lab="add">${Icons.svg("plus")} Elle ekle</button><button class="mt-2 btn ghost" data-lab="close">Kapat</button>`);
+  if(ex.scanned)return openSheet(`<h3>${T("Metin bulunamadı")}</h3><p class="mut">${T("Bu PDF bir görüntü (taranmış ya da fotoğraf) olduğu için içindeki yazıyı okuyamıyorum. Değerleri elle ekleyebilirsin.")}</p><button class="btn" data-lab="add">${Icons.svg("plus")} ${T("Elle ekle")}</button><button class="mt-2 btn ghost" data-lab="close">${T("Kapat")}</button>`);
   const parsed=LabLib.parseLines(ex.lines,dayKey());
-  if(!parsed.rows.length)return openSheet(`<h3>Sonuç bulunamadı</h3><p class="mut">PDF'te tanıyabildiğim bir sonuç satırı yok. Rapor düzeni farklı olabilir. Değerleri elle ekleyebilirsin.</p><button class="btn" data-lab="add">${Icons.svg("plus")} Elle ekle</button><button class="mt-2 btn ghost" data-lab="close">Kapat</button>`);
+  if(!parsed.rows.length)return openSheet(`<h3>${T("Sonuç bulunamadı")}</h3><p class="mut">${T("PDF'te tanıyabildiğim bir sonuç satırı yok. Rapor düzeni farklı olabilir. Değerleri elle ekleyebilirsin.")}</p><button class="btn" data-lab="add">${Icons.svg("plus")} ${T("Elle ekle")}</button><button class="mt-2 btn ghost" data-lab="close">${T("Kapat")}</button>`);
   labReview(parsed,false);
-  if(ex.limited)toast(`${viaOcr?"Taranmış PDF: yalnız":"PDF: yalnız"} ilk ${ex.limited.read} sayfa okundu (toplam ${ex.limited.total})`);
+  if(ex.limited)toast(viaOcr?T`Taranmış PDF: yalnız ilk ${ex.limited.read} sayfa okundu (toplam ${ex.limited.total})`:T`PDF: yalnız ilk ${ex.limited.read} sayfa okundu (toplam ${ex.limited.total})`);
 }
 async function labFile(f){
   if(!f)return;
-  if(f.size>PDF_MAX_BYTES)return toast("PDF çok büyük (en çok 15 MB)");
-  let buf;try{buf=await f.arrayBuffer()}catch(e){return toast("Dosya okunamadı")}
+  if(f.size>PDF_MAX_BYTES)return toast(T("PDF çok büyük (en çok 15 MB)"));
+  let buf;try{buf=await f.arrayBuffer()}catch(e){return toast(T("Dosya okunamadı"))}
   await labRead(new Uint8Array(buf));
 }
 
