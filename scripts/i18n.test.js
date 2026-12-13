@@ -363,6 +363,13 @@ const {boot,listJs,read,flush}=require("./html");
   if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the export sheet did not open");
   ok("the export sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("closeSheet();S.settings.obDone=globalThis.__obWas;delete globalThis.__obWas");
+  /* Drive backup: open through the real Data button and check the encrypted-password sheet. */
+  ev(`T.use('en');tab='settings-data';render();document.querySelector('[data-act="drive"]').click()`);
+  await flush();
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("bkp1")`))throw new Error("the Drive backup sheet did not open");
+  ok("the Drive backup sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the Drive backup sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Encrypt and send")&&ev(`document.querySelector("#sheet").textContent`).includes("No account needs to be linked")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev("closeSheet();T.use('en')");
   /* Encrypted shared file: open through the real Data row and check its validation paths. */
   ev(`T.use('en');tab='settings-data';render();document.querySelector('[data-sl="open"]').click()`);
   if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("slf")`))throw new Error("the encrypted file sheet did not open");

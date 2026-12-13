@@ -10,7 +10,7 @@ const BK_SENT="Yedek paylaşıldı. Ulaştığını denetle: dosyayı yeni telef
 const BK_MAX=2e7;
 /* The share sheet closing is not proof of arrival, so the date says "shared" and asks for a check. */
 const bkLast=()=>{const lb=S.settings.lastBackup;return lb?T`Son yedek: ${fd(lb)} (paylaşıldı, ulaştığını denetle)`:T("Hiç yedek alınmadı")};
-const bkTooBig=f=>f.size>BK_MAX&&(toast("Dosya 20 MB'tan büyük, bir NeoWell yedeği olmayabilir"),true);
+const bkTooBig=f=>f.size>BK_MAX&&(toast(T("Dosya 20 MB'tan büyük, bir NeoWell yedeği olmayabilir")),true);
 async function bkRemembered(){
   const kv=KV(),e=lsGet(BKPW_LS);
   if(!kv||!e)return null;
@@ -22,20 +22,20 @@ async function bkRemember(pw){
 }
 /* A new password from two fields: the password and, when it is unusable, the warning to show. */
 function bkNewPw(first,again){
-  const pw=$("#"+first).value;
-  return {pw,bad:BackupLib.pwCheck(pw)||(pw!==$("#"+again).value?"Parolalar aynı değil":"")};
+  const pw=$("#"+first).value,bad=BackupLib.pwCheck(pw);
+  return {pw,bad:bad?T(bad):(pw!==$("#"+again).value?T("Parolalar aynı değil"):"")};
 }
 async function sheetDrive(){
   const rem=await bkRemembered(),native=!!KV();
-  openSheet(`<h3>Yedeği Drive'a gönder</h3>
-  <p class="m0 mb-3 mut sm">Verilerin parolayla şifrelenir; paylaşım ekranında Drive'ı ya da istediğin yeri seçersin. ${helpBtn("bkh","Yedek")}</p>
-  ${helpBox("bkh",`Hesap bağlamak gerekmez. ${bkLast()}. ${BK_PHOTOS} ${rem?"":" Eski yedeklerinle aynı parolayı kullan; parola değişirse eski dosyalar eski parolayla açılır."} Geri yüklemek için: Ayarlar > Veri ve yedek > Yedekten geri yükle (dosyayı Drive'dan seçebilirsin).`)}
-  ${rem?`<p>Parola bu telefonda saklı.</p><button class="btn" data-bk="send">Şimdi gönder</button><button class="mt-2 btn ghost" data-bk="forget">Parolayı unut</button>`
-  :`<input class="in" id="bkp1" type="password" placeholder="Parola (en az ${BackupLib.MINPW} karakter)" autocomplete="new-password"><input class="in" id="bkp2" type="password" placeholder="Parolayı tekrar yaz" autocomplete="new-password">
-  ${native?swRow('id="bkrem"',true,"Parolayı bu telefonda sakla (Keystore ile şifreli)"):""}
-  <div class="hint" id="bkw" role="alert"></div><button class="btn" data-bk="send">Şifrele ve gönder</button>`}
-  <p class="hint">Parolayı unutursan yedeğini kimse açamaz; güvenli bir yere yaz.</p>
-  <button class="mt-2 btn ghost" data-bk="close">Vazgeç</button>`);
+  openSheet(`<h3>${T("Yedeği Drive'a gönder")}</h3>
+  <p class="m0 mb-3 mut sm">${T("Verilerin parolayla şifrelenir; paylaşım ekranında Drive'ı ya da istediğin yeri seçersin.")} ${helpBtn("bkh",T("Yedek"))}</p>
+  ${helpBox("bkh",`${T("Hesap bağlamak gerekmez.")} ${bkLast()}. ${T(BK_PHOTOS)} ${rem?"":T("Eski yedeklerinle aynı parolayı kullan; parola değişirse eski dosyalar eski parolayla açılır.")} ${T("Geri yüklemek için: Ayarlar > Veri ve yedek > Yedekten geri yükle (dosyayı Drive'dan seçebilirsin).")}`)}
+  ${rem?`<p>${T("Parola bu telefonda saklı.")}</p><button class="btn" data-bk="send">${T("Şimdi gönder")}</button><button class="mt-2 btn ghost" data-bk="forget">${T("Parolayı unut")}</button>`
+  :`<input class="in" id="bkp1" type="password" placeholder="${T`Parola (en az ${BackupLib.MINPW} karakter)`}" autocomplete="new-password"><input class="in" id="bkp2" type="password" placeholder="${T("Parolayı tekrar yaz")}" autocomplete="new-password">
+  ${native?swRow('id="bkrem"',true,T("Parolayı bu telefonda sakla (Keystore ile şifreli)")):""}
+  <div class="hint" id="bkw" role="alert"></div><button class="btn" data-bk="send">${T("Şifrele ve gönder")}</button>`}
+  <p class="hint">${T("Parolayı unutursan yedeğini kimse açamaz; güvenli bir yere yaz.")}</p>
+  <button class="mt-2 btn ghost" data-bk="close">${T("Vazgeç")}</button>`);
 }
 async function bkSend(){
   let pw=await bkRemembered(),fresh=false;
@@ -44,20 +44,20 @@ async function bkSend(){
     pw=n.pw;fresh=true;
   }
   let text;
-  try{text=await backupJson(pw)}catch(e){return toast("Yedek hazırlanamadı")}
+  try{text=await backupJson(pw)}catch(e){return toast(T("Yedek hazırlanamadı"))}
   const remember=fresh&&$("#bkrem")?.checked;
-  if(!await shareFile(BackupLib.manualName(dayKey()),"NeoWell yedeği","application/json",text,true))return;
+  if(!await shareFile(BackupLib.manualName(dayKey()),T("NeoWell yedeği"),"application/json",text,true))return;
   if(remember)await bkRemember(pw);
   markBackup();closeSheet();render();scheduleReminders().then(setNotif);
-  toast(BK_SENT);
+  toast(T(BK_SENT));
 }
 document.addEventListener("click",ev=>{
   const el=ev.target.closest("[data-bk]");if(!el)return;
   const a=el.dataset.bk;
   if(a==="send")bkSend();
-  else if(a==="forget")confirmSheet({title:"Parola unutulsun mu?",body:`Parola bu telefondan silinir${S.settings.autoBk?" ve otomatik yedek kapanır":""}. Yedeklerinin parolası değişmez; parolayı yazdığından emin ol, yoksa yedekler açılamaz.`,ok:"Unut",danger:true}).then(ok=>{
+  else if(a==="forget")confirmSheet({title:T("Parola unutulsun mu?"),body:`${T("Parola bu telefondan silinir")}${S.settings.autoBk?T(" ve otomatik yedek kapanır"):""}. ${T("Yedeklerinin parolası değişmez; parolayı yazdığından emin ol, yoksa yedekler açılamaz.")}`,ok:T("Unut"),danger:true}).then(ok=>{
     if(!ok)return;
-    lsDel(BKPW_LS);if(S.settings.autoBk){abOff();toast("Parola unutuldu, otomatik yedek de kapatıldı")}sheetDrive();
+    lsDel(BKPW_LS);if(S.settings.autoBk){abOff();toast(T("Parola unutuldu, otomatik yedek de kapatıldı"))}sheetDrive();
   });
   else if(a==="close")closeSheet();
 
