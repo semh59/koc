@@ -609,6 +609,18 @@ T.add("en",{
 
   "Yedek":"Backup",
   "Parolayı unutursan yedeğini kimse açamaz; güvenli bir yere yaz.":"If you forget the password, nobody can open the backup; write it down somewhere safe.",
+  /* Copy meals to another day */
+  "Kopyalanacak yemek yok":"No meals to copy",
+  "Günü kopyala":"Copy the day",
+  "Öğünü kopyala":"Copy the meal",
+  "Hangi öğüne":"To which meal",
+  "{0} yemek, {1} kcal. Hedef gün seç.":"{0} meals, {1} kcal. Choose the target day.",
+  "Aynı güne kopyalansın mı?":"Copy to the same day?",
+  "Bu yemekler zaten bu günde kayıtlı; kopyalarsan iki kez sayılır.":"These meals are already recorded that day; copying them would count them twice.",
+  "Yine de kopyala":"Copy anyway",
+  "{0} yemek bugüne kopyalandı":"{0} meals copied to today",
+  "{0} yemek {1} gününe kopyalandı":"{0} meals copied to {1}",
+
   /* Drive backup sheet */
   "Yedek paylaşıldı. Ulaştığını denetle: dosyayı yeni telefonda Geri yükle > Yalnız denetle ile sına":"Backup shared. Check that it arrived: test the file on the new phone with Restore > Check only",
   "Dosya 20 MB'tan büyük, bir NeoWell yedeği olmayabilir":"The file is over 20 MB and may not be a NeoWell backup",

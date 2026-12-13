@@ -235,6 +235,14 @@ const {boot,listJs,read,flush}=require("./html");
     ev(`T.use('en');tab='history';${code};render()`);
     ok(`History ${name} shows no untranslated text in English`,ev("T.missing()").length===0,ev("T.missing()"));
   }
+  /* Copy a day: open the history day view from the calendar, then its real copy link. */
+  ev(`globalThis.__cpE=S.entries;globalThis.__cpHg=Object.assign({},hg);S.entries=[{id:201,day:dayKey(),time:"08:00",type:"food",v:420,text:"Menemen",p:20,c:30,f:15,fb:5,sg:4,na:300}];
+    T.use('en');tab='history';hg.seg='cal';hg.ym=null;render();document.querySelector('[data-hg="day:'+dayKey()+'"]').click()`);
+  ev(`T.use('en');document.querySelector('[data-act="cp:day"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-go="cp"]')`))throw new Error("the copy-day sheet did not open");
+  ok("the copy-day sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the copy-day sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Copy the day")&&ev(`document.querySelector("#sheet").textContent`).includes("Choose the target day")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();S.entries=globalThis.__cpE;hg=globalThis.__cpHg;delete globalThis.__cpE;delete globalThis.__cpHg;T.use('en')`);
   ev("T.use('en');tab='gym';render()");
   ok("Gym shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   /* Template editor: open through the real new-template button, check the empty hint and name validation. */

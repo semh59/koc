@@ -155,16 +155,16 @@ function sheetWater(){
 let cpScope="";
 function sheetCopy(scope){
   const src=Log.where(e=>e.type==="food"&&e.day===keyOff(-logOff)&&(scope==="day"||LogLib.mealOf(e)===scope));
-  if(!src.length)return toast("Kopyalanacak yemek yok");
+  if(!src.length)return toast(T("Kopyalanacak yemek yok"));
   cpScope=scope;
-  const chips=scope==="day"?"":`<div class="lbl" id="fmll">Hangi öğüne</div><div class="chips" id="fml" role="group" aria-labelledby="fmll">${LogLib.MEALS.map(([k,n])=>`<button class="chip" data-ml="${k}" aria-pressed="${k===scope}">${n}</button>`).join("")}</div>`;
-  openSheet(`<h3>${scope==="day"?"Günü kopyala":"Öğünü kopyala"}</h3><p class="hint">${src.length} yemek, ${Math.round(src.reduce((a,e)=>a+(e.v||0),0))} kcal. Hedef gün seç.</p>${chips}${dayOptions(false,logOff?dayKey():keyOff(-1))}<button class="btn" data-go="cp">Kopyala</button>`);
+  const chips=scope==="day"?"":`<div class="lbl" id="fmll">${T("Hangi öğüne")}</div><div class="chips" id="fml" role="group" aria-labelledby="fmll">${LogLib.MEALS.map(([k,n])=>`<button class="chip" data-ml="${k}" aria-pressed="${k===scope}">${T(n)}</button>`).join("")}</div>`;
+  openSheet(`<h3>${T(scope==="day"?"Günü kopyala":"Öğünü kopyala")}</h3><p class="hint">${T`${src.length} yemek, ${Math.round(src.reduce((a,e)=>a+(e.v||0),0))} kcal. Hedef gün seç.`}</p>${chips}${dayOptions(false,logOff?dayKey():keyOff(-1))}<button class="btn" data-go="cp">${T("Kopyala")}</button>`);
 }
 async function goCopy(){
   const from=keyOff(-logOff),to=fday(),m=fmeal();
   const src=Log.where(e=>e.type==="food"&&e.day===from&&(cpScope==="day"||LogLib.mealOf(e)===cpScope));
-  if(to===from&&(cpScope==="day"||m===cpScope)&&!await confirmSheet({title:"Aynı güne kopyalansın mı?",body:"Bu yemekler zaten bu günde kayıtlı; kopyalarsan iki kez sayılır.",ok:"Yine de kopyala"}))return;
-  addFoods(src.map(e=>({...e,meal:cpScope==="day"?LogLib.mealOf(e):m})),to,`${src.length} yemek ${to===dayKey()?"bugüne":fd(to)+" gününe"} kopyalandı`);
+  if(to===from&&(cpScope==="day"||m===cpScope)&&!await confirmSheet({title:T("Aynı güne kopyalansın mı?"),body:T("Bu yemekler zaten bu günde kayıtlı; kopyalarsan iki kez sayılır."),ok:T("Yine de kopyala")}))return;
+  addFoods(src.map(e=>({...e,meal:cpScope==="day"?LogLib.mealOf(e):m})),to,to===dayKey()?T`${src.length} yemek bugüne kopyalandı`:T`${src.length} yemek ${fd(to)} gününe kopyalandı`);
 }
 /* Tap on a meal: the calories and macros it carries, what is missing, and fields to complete the macros. */
 const MACRO_IDS=[["p","epr"],["c","ech"],["f","efa"]],MACRO_LBL={p:"Protein (g)",c:"Karbonhidrat (g)",f:"Yağ (g)"};
