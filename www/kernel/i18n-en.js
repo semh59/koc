@@ -609,6 +609,13 @@ T.add("en",{
 
   "Yedek":"Backup",
   "Parolayı unutursan yedeğini kimse açamaz; güvenli bir yere yaz.":"If you forget the password, nobody can open the backup; write it down somewhere safe.",
+  "Parola en az {0} karakter olmalı":"Password must be at least {0} characters",
+  /* Password-sealed share */
+  "Dosyayı parolayla şifrele":"Encrypt the file with a password",
+  "Yedek parolanı yaz ya da yeni bir parola seç. Dosya yalnız bu parolayla açılır; parolayı unutursan kurtarma yolu yoktur.":"Enter your backup password or choose a new one. The file opens only with this password; if you forget it, there is no way to recover it.",
+  "Şifrele ve paylaş":"Encrypt and share",
+  "Dosya şifrelenemedi":"The file could not be encrypted",
+
   /* Meal template sheet */
   "Öğün şablonu":"Meal template",
   "Şablona girecek yemekler":"Meals to include in the template",

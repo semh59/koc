@@ -382,6 +382,14 @@ const {boot,listJs,read,flush}=require("./html");
   ok("the Drive backup sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ok("the Drive backup sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Encrypt and send")&&ev(`document.querySelector("#sheet").textContent`).includes("No account needs to be linked")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
   ev("closeSheet();T.use('en')");
+  /* Password-sealed share: the real prompt and its password validation. */
+  ev(`T.use('en');askSharePw()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("shp1")`))throw new Error("the password-sealed share sheet did not open");
+  ok("the password-sealed share sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the password-sealed share sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Encrypt and share")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`document.querySelector('[data-shp="ok"]').click()`);
+  ok("the password-sealed share validation is English",ev(`document.getElementById("shw").textContent`)==="Password must be at least 10 characters"&&ev("T.missing()").length===0,ev(`document.getElementById("shw").textContent`));
+  ev("closeSheet();T.use('en')");
   /* Encrypted shared file: open through the real Data row and check its validation paths. */
   ev(`T.use('en');tab='settings-data';render();document.querySelector('[data-sl="open"]').click()`);
   if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("slf")`))throw new Error("the encrypted file sheet did not open");
