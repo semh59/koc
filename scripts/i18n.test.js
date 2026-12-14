@@ -421,6 +421,12 @@ const {boot,listJs,read,flush}=require("./html");
   if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the export sheet did not open");
   ok("the export sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("closeSheet();S.settings.obDone=globalThis.__obWas;delete globalThis.__obWas");
+  /* Doctor report: open the export sheet with BP enabled, then its period picker. */
+  ev(`globalThis.__pdfOn=S.settings.bpOn;T.use('en');S.settings.bpOn=true;tab='settings-data';render();document.querySelector('[data-pv="export"]').click();document.querySelector('[data-vt="pdfmenu:t"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-vt="pdf:t:7"]')`))throw new Error("the doctor report period sheet did not open");
+  ok("the doctor report period sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the doctor report period sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Doctor summary")&&ev(`document.querySelector("#sheet").textContent`).includes("Last 7 days")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();S.settings.bpOn=globalThis.__pdfOn;delete globalThis.__pdfOn;T.use('en')`);
   /* Drive backup: open through the real Data button and check the encrypted-password sheet. */
   ev(`T.use('en');tab='settings-data';render();document.querySelector('[data-act="drive"]').click()`);
   await flush();
