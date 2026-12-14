@@ -197,6 +197,13 @@ const {boot,listJs,read,flush}=require("./html");
   ev(`document.getElementById("vlsys").value="9999";document.querySelector('[data-vt="savelimits"]').click()`);
   ok("the doctor limits validation is English",ev(`document.getElementById("vwarn").textContent`).includes("is not valid")&&ev("T.missing()").length===0,ev(`document.getElementById("vwarn").textContent`));
   ev(`closeSheet();S.settings.obDone=globalThis.__limOb;S.settings.bpOn=globalThis.__limBp;delete globalThis.__limOb;delete globalThis.__limBp;T.use('en')`);
+  /* Edit one reading: opened from the real BP row. */
+  ev(`globalThis.__veOn=S.settings.bpOn;globalThis.__veOb=S.settings.obDone;T.use('en');S.settings.bpOn=true;S.settings.obDone=true;tab='bp';render()`);
+  ev(`document.querySelector('[data-vt="edit:1"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("vday")`))throw new Error("the vitals edit sheet did not open");
+  ok("the vitals edit sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the vitals edit sheet shows English labels",ev(`document.querySelector("#sheet").textContent`).includes("Edit blood pressure")&&ev(`document.querySelector("#sheet").textContent`).includes("Session")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();S.settings.bpOn=globalThis.__veOn;S.settings.obDone=globalThis.__veOb;delete globalThis.__veOn;delete globalThis.__veOb;T.use('en')`);
   ev("S.vitals=[]");
   ev(`globalThis.__obWas=S.settings.obDone;T.use('en');S.settings.obDone=true;tab='bp';render();document.querySelector('[data-vt="addbp"]').click()`);
   ok("the blood pressure entry sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));

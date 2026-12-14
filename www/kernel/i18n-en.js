@@ -617,6 +617,12 @@ T.add("en",{
   "Büyük tansiyon alt":"Lower systolic limit",
   "Küçük tansiyon alt":"Lower diastolic limit",
   "Şeker alt":"Lower glucose limit",
+  /* Edit one vitals reading */
+  "Tansiyonu düzenle":"Edit blood pressure",
+  "Şekeri düzenle":"Edit glucose",
+  "Şeker ({0})":"Glucose ({0})",
+  "Gelecek bir gün seçilemez":"A future day cannot be selected",
+
   /* Doctor limits and summary */
   "Hekimin bir sınır verdiyse yaz; ölçüm bu sınıra gelince \"Hekimine danış\" satırı çıkar. Boş bırakırsan varsayılan sınır kullanılır. Uygulama değeri yorumlamaz.":"Enter a limit if your doctor gave you one; when a reading reaches it, a 'Consult your doctor' line appears. Leave it empty to use the default limit. The app does not interpret the value.",
   "Büyük tansiyon üst (mmHg)":"Upper systolic limit (mmHg)",

@@ -139,18 +139,18 @@ function sheetVEdit(ids){
   const rs=S.vitals.filter(r=>ids.includes(r.id)).sort(VitalsLib.cmpAt);if(!rs.length)return;
   const r0=rs[0],bp=r0.k==="t";
   vEditIds=ids;vConfirm="";vSession=r0.session;vCtx=r0.ctx;
-  openSheet(`<h3>${bp?"Tansiyonu düzenle":"Şekeri düzenle"}</h3>
-  ${bp?`<div class="lbl">Seans</div>${vChips("vsession",VitalsLib.SESSIONS,vSession)}
-  ${rs.map((r,i)=>`<div class="lbl">${i+1}. ölçüm</div><div class="g3 mb-2">${vIn("bs"+(i+1),"Büyük",r.sys)}${vIn("bd"+(i+1),"Küçük",r.dia)}${vIn("bn"+(i+1),"Nabız",r.pulse??"")}</div>`).join("")}`
-  :`<label class="lbl" for="gv">Şeker (${glab()})</label><input class="in num" id="gv" inputmode="${vMmol()?"decimal":"numeric"}" value="${dg(r0.g)}" data-base="${r0.g}" data-shown="${dg(r0.g)}" autocomplete="off"><div class="lbl">Ne zaman ölçtün?</div>${vChips("vctx",VitalsLib.CTX,vCtx)}`}
-  <label class="lbl" for="vday">Gün</label><input class="in" type="date" id="vday" max="${dayKey()}" value="${r0.day}">
-  <label class="lbl" for="vtime">Saat</label><input class="in" type="time" id="vtime" value="${r0.time}">
+  openSheet(`<h3>${T(bp?"Tansiyonu düzenle":"Şekeri düzenle")}</h3>
+  ${bp?`<div class="lbl">${T("Seans")}</div>${vChips("vsession",VitalsLib.SESSIONS,vSession)}
+  ${rs.map((r,i)=>`<div class="lbl">${T`${i+1}. ölçüm`}</div><div class="g3 mb-2">${vIn("bs"+(i+1),"Büyük",r.sys)}${vIn("bd"+(i+1),"Küçük",r.dia)}${vIn("bn"+(i+1),"Nabız",r.pulse??"")}</div>`).join("")}`
+  :`<label class="lbl" for="gv">${T`Şeker (${glab()})`}</label><input class="in num" id="gv" inputmode="${vMmol()?"decimal":"numeric"}" value="${dg(r0.g)}" data-base="${r0.g}" data-shown="${dg(r0.g)}" autocomplete="off"><div class="lbl">${T("Ne zaman ölçtün?")}</div>${vChips("vctx",VitalsLib.CTX,vCtx)}`}
+  <label class="lbl" for="vday">${T("Gün")}</label><input class="in" type="date" id="vday" max="${dayKey()}" value="${r0.day}">
+  <label class="lbl" for="vtime">${T("Saat")}</label><input class="in" type="time" id="vtime" value="${r0.time}">
   ${vNote(r0.note||"")}
-  <div class="ferr" id="vwarn" role="alert"></div><button class="btn" data-vt="saveedit">Kaydet</button>`);
+  <div class="ferr" id="vwarn" role="alert"></div><button class="btn" data-vt="saveedit">${T("Kaydet")}</button>`);
 }
 function vSaveEdit(){
   const old=S.vitals.filter(r=>vEditIds.includes(r.id)).sort(VitalsLib.cmpAt),day=vGet("vday"),next=new Map();
-  if(day>dayKey())return vWarn("Gelecek bir gün seçilemez");
+  if(day>dayKey())return vWarn(T("Gelecek bir gün seçilemez"));
   for(const [i,r] of old.entries()){
     const f={...r,day,time:vGet("vtime"),note:vGet("vnot")};
     if(r.k==="t")Object.assign(f,{sys:LabLib.optNum(vGet("bs"+(i+1))),dia:LabLib.optNum(vGet("bd"+(i+1))),pulse:LabLib.optNum(vGet("bn"+(i+1))),session:vSession});
