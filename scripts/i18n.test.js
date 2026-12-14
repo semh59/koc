@@ -33,6 +33,25 @@ const {boot,listJs,read,flush}=require("./html");
   ev("Object.assign(ob,obFresh());render();T.use('en')");
   for(const t of ["more","settings","settings-about"])ev(`tab=${JSON.stringify(t)};render()`);
   ok("More, Settings and About show no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Pulse: open the real More-tab row with one saved measurement. */
+  ev(`globalThis.__plE=S.pulse;globalThis.__plOb=S.settings.obDone;S.pulse=[{id:1,day:dayKey(),time:"10:00",bpm:72}];S.settings.obDone=true;T.use('en');tab='more';render();document.querySelector('[data-pl="open"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-pl]')`))throw new Error("the pulse sheet did not open");
+  ok("the pulse sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the pulse sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Your camera measurements")&&ev(`document.querySelector("#sheet").textContent`).includes("not a medical device")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  /* Pulse progress and result sheets, driven through the real render functions. */
+  ev(`globalThis.__plBpm=plBpm;T.use('en');plScreen('',0)`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("plmsg")`))throw new Error("the pulse progress sheet did not open");
+  ok("the pulse progress sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the pulse progress sheet shows the English countdown",ev(`document.getElementById("plmsg").textContent`)==="30 s"&&ev("T.missing()").length===0,ev(`document.getElementById("plmsg").textContent`));
+  ev(`T.use('en');plResult({ok:true,bpm:72})`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("plbpm")`))throw new Error("the pulse result sheet did not open");
+  ok("the pulse result sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the pulse result sheet shows English labels",ev(`document.querySelector("#sheet").textContent`).includes("beats / min")&&ev(`document.querySelector("#sheet").textContent`).includes("Measure again")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`T.use('en');plResult({ok:false,reason:'finger',dg:null})`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-pl="start"]')`))throw new Error("the pulse error sheet did not open");
+  ok("the pulse error sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the pulse error sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Your finger did not cover")&&ev(`document.querySelector("#sheet").textContent`).includes("No number was recorded")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();plBpm=globalThis.__plBpm;delete globalThis.__plBpm;S.pulse=globalThis.__plE;S.settings.obDone=globalThis.__plOb;delete globalThis.__plE;delete globalThis.__plOb;T.use('en')`);
   ev("T.use('en');tab='settings-reminders';render()");
   ok("Settings > Reminders shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("T.use('en');tab='settings-profile';render()");
