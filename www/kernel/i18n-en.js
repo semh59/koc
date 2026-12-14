@@ -610,6 +610,21 @@ T.add("en",{
   "Yedek":"Backup",
   "Parolayı unutursan yedeğini kimse açamaz; güvenli bir yere yaz.":"If you forget the password, nobody can open the backup; write it down somewhere safe.",
   "Parola en az {0} karakter olmalı":"Password must be at least {0} characters",
+  "Hatırlatmalar için bir kez ayar":"One-time setup for reminders",
+  /* Phone-specific notification settings */
+  "Ayarı kendin aç":"Open the setting yourself",
+  "Bu telefonda ayar ekranı doğrudan açılamadı. Şu yolu izle:":"The settings screen could not be opened directly on this phone. Follow this path:",
+  "Ayarlar > Uygulamalar > İzinler > Otomatik başlat > NeoWell'i aç":"Settings > Apps > Permissions > Autostart > enable NeoWell",
+  "Ayarlar > Pil > Uygulama pil tasarrufu > NeoWell > Kısıtlama yok":"Settings > Battery > App power saving > NeoWell > No restriction",
+  "Menü adı telefona göre değişebilir, ayarlarda 'NeoWell' ara.":"Menu names may differ by phone; search for 'NeoWell' in settings.",
+  "Ayar ekranı açılamadı, telefon ayarlarından NeoWell'i bul":"The settings screen could not be opened; find NeoWell in the phone settings",
+  "Xiaomi telefonlar, uygulamayı son uygulamalardan kaydırınca hatırlatmaları siler. Bunun için birkaç izin gerekir. Düğmeler doğrudan ilgili ekranı açar.":"Xiaomi phones clear reminders when you swipe the app away from recent apps. A few permissions are needed for this. The buttons open the relevant screens directly.",
+  "1. Son uygulamalarda kilitle.":"1. Lock it in recent apps.",
+  "Son uygulamalar ekranında NeoWell kartını basılı tutup kilitle (asma kilit simgesi). Bu en sağlam yoldur.":"On the recent apps screen, long-press the NeoWell card and lock it (padlock icon). This is the most reliable way.",
+  "2. Otomatik başlat: NeoWell'i aç":"2. Autostart: enable NeoWell",
+  "3. Pil: Kısıtlama yok seç":"3. Battery: choose No restriction",
+  "4. İlaç alarmının kilitli ekranı açması için: Ayarlar > Uygulamalar > NeoWell > Diğer izinler bölümünde \"Kilit ekranında göster\" ve \"Arka planda açılır pencere göster\" izinlerini aç.":"4. For the medication alarm to wake the lock screen: in Settings > Apps > NeoWell > Other permissions, enable \"Show on lock screen\" and \"Show pop-up while in background\".",
+
   /* Password-sealed share */
   "Dosyayı parolayla şifrele":"Encrypt the file with a password",
   "Yedek parolanı yaz ya da yeni bir parola seç. Dosya yalnız bu parolayla açılır; parolayı unutursan kurtarma yolu yoktur.":"Enter your backup password or choose a new one. The file opens only with this password; if you forget it, there is no way to recover it.",

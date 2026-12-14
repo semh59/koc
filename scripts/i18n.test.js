@@ -65,6 +65,17 @@ const {boot,listJs,read,flush}=require("./html");
   ok("the permissions sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ok("the permissions sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Permissions are shown only in the app on the phone.")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
   ev("closeSheet();T.use('en')");
+  /* Xiaomi one-time settings and the manual settings path: fake only the phone's DeviceHelp plugin. */
+  ev(`T.use('en');sheetOem()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-act="oem1"]')`))throw new Error("the Xiaomi settings sheet did not open");
+  ok("the Xiaomi settings sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the Xiaomi settings sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Lock it in recent apps")&&ev(`document.querySelector("#sheet").textContent`).includes("Autostart: enable NeoWell")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`globalThis.__capDh=window.Capacitor;window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:{DeviceHelp:{openAutostart:async()=>({opened:"details"})}}};T.use('en');closeSheet();openDH('openAutostart')`);
+  await flush();
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-pm="close"]')`))throw new Error("the manual settings sheet did not open");
+  ok("the manual settings sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the manual settings sheet shows English path",ev(`document.querySelector("#sheet").textContent`).includes("Open the setting yourself")&&ev(`document.querySelector("#sheet").textContent`).includes("Autostart > enable NeoWell")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();window.Capacitor=globalThis.__capDh;delete globalThis.__capDh;T.use('en')`);
   /* Medication notify-close-one: open through the real Settings > Modules button, check the validation message, then restore the number without saving. */
   ev(`globalThis.__near=S.settings.medNear;globalThis.__nearOn=S.settings.medOn;globalThis.__nearOb=S.settings.obDone;S.settings.medNear="";S.settings.medOn=true;T.use('en');S.settings.obDone=true;tab='settings-modules';render();document.querySelector('[data-md="near"]').click()`);
   if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the medication notify-close-one sheet did not open");

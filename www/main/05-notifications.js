@@ -118,16 +118,16 @@ const DH=()=>plugin("DeviceHelp");
 /* When the direct screen could not be opened the phone showed the app's details (or nothing): the written path is what is left. */
 const DH_PATH={openAutostart:"Ayarlar > Uygulamalar > İzinler > Otomatik başlat > NeoWell'i aç",openBattery:"Ayarlar > Pil > Uygulama pil tasarrufu > NeoWell > Kısıtlama yok"};
 const openDH=m=>{const p=DH();if(p)p[m]().then(r=>{
-  if(DH_PATH[m]&&(r.opened==="none"||r.opened==="details"))openSheet(`<h3>Ayarı kendin aç</h3><p class="mut">Bu telefonda ayar ekranı doğrudan açılamadı. Şu yolu izle:</p><p><b>${DH_PATH[m]}</b></p><p class="hint">Menü adı telefona göre değişebilir, ayarlarda 'NeoWell' ara.</p><button class="btn" data-pm="close">Tamam</button>`);
-  else if(r.opened==="none")toast("Ayar ekranı açılamadı, telefon ayarlarından NeoWell'i bul")},()=>toast("Ayar ekranı açılamadı"))};
+  if(DH_PATH[m]&&(r.opened==="none"||r.opened==="details"))openSheet(`<h3>${T("Ayarı kendin aç")}</h3><p class="mut">${T("Bu telefonda ayar ekranı doğrudan açılamadı. Şu yolu izle:")}</p><p><b>${T(DH_PATH[m])}</b></p><p class="hint">${T("Menü adı telefona göre değişebilir, ayarlarda 'NeoWell' ara.")}</p><button class="btn" data-pm="close">${T("Tamam")}</button>`);
+  else if(r.opened==="none")toast(T("Ayar ekranı açılamadı, telefon ayarlarından NeoWell'i bul"))},()=>toast(T("Ayar ekranı açılamadı")))};
 const batFix=()=>oemXiaomi()?sheetOem():openDH("openBattery");
 const oemXiaomi=()=>/xiaomi|redmi|poco/.test(oem);
 function sheetOem(){
-  openSheet(`<h3>Hatırlatmalar için bir kez ayar</h3><p class="flush hint">Xiaomi telefonlar, uygulamayı son uygulamalardan kaydırınca hatırlatmaları siler. Bunun için birkaç izin gerekir. Düğmeler doğrudan ilgili ekranı açar.</p>
-  <p class="mb-3"><b>1. Son uygulamalarda kilitle.</b> Son uygulamalar ekranında NeoWell kartını basılı tutup kilitle (asma kilit simgesi). Bu en sağlam yoldur.</p>
-  <div class="btns"><button class="btn ghost" data-act="oem1">2. Otomatik başlat: NeoWell'i aç</button><button class="btn ghost" data-act="oem2">3. Pil: Kısıtlama yok seç</button></div>
-  <p class="hint">4. İlaç alarmının kilitli ekranı açması için: Ayarlar > Uygulamalar > NeoWell > Diğer izinler bölümünde "Kilit ekranında göster" ve "Arka planda açılır pencere göster" izinlerini aç.</p>
-  <div class="btns"><button class="btn" data-pm="close">Kapat</button></div>`);
+  openSheet(`<h3>${T("Hatırlatmalar için bir kez ayar")}</h3><p class="flush hint">${T("Xiaomi telefonlar, uygulamayı son uygulamalardan kaydırınca hatırlatmaları siler. Bunun için birkaç izin gerekir. Düğmeler doğrudan ilgili ekranı açar.")}</p>
+  <p class="mb-3"><b>${T("1. Son uygulamalarda kilitle.")}</b> ${T("Son uygulamalar ekranında NeoWell kartını basılı tutup kilitle (asma kilit simgesi). Bu en sağlam yoldur.")}</p>
+  <div class="btns"><button class="btn ghost" data-act="oem1">${T("2. Otomatik başlat: NeoWell'i aç")}</button><button class="btn ghost" data-act="oem2">${T("3. Pil: Kısıtlama yok seç")}</button></div>
+  <p class="hint">${T("4. İlaç alarmının kilitli ekranı açması için: Ayarlar > Uygulamalar > NeoWell > Diğer izinler bölümünde \"Kilit ekranında göster\" ve \"Arka planda açılır pencere göster\" izinlerini aç.")}</p>
+  <div class="btns"><button class="btn" data-pm="close">${T("Kapat")}</button></div>`);
 }
 async function notifTest(){
   const ln=LN();if(!ln)return toast("Bildirimler yalnızca telefondaki uygulamada çalışır");
