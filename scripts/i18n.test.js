@@ -188,6 +188,15 @@ const {boot,listJs,read,flush}=require("./html");
   ev(`S.vitals=[{id:1,day:dayKey(),time:"09:00",k:"t",sys:120,dia:80,pulse:70,session:"morning",sid:1,i:1}]`);
   ev("T.use('en');tab='bp';render()");
   ok("Blood pressure with a reading shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Doctor limits: open through the real BP link and check the validation message. */
+  ev(`globalThis.__limOb=S.settings.obDone;globalThis.__limBp=S.settings.bpOn;T.use('en');S.settings.obDone=true;S.settings.bpOn=true;tab='settings-modules';render()`);
+  ev(`document.querySelector('[data-vt="limits"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("vlsys")`))throw new Error("the doctor limits sheet did not open");
+  ok("the doctor limits sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the doctor limits sheet shows English labels",ev(`document.querySelector("#sheet").textContent`).includes("Upper systolic limit")&&ev(`document.querySelector("#sheet").textContent`).includes("Upper glucose limit")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`document.getElementById("vlsys").value="9999";document.querySelector('[data-vt="savelimits"]').click()`);
+  ok("the doctor limits validation is English",ev(`document.getElementById("vwarn").textContent`).includes("is not valid")&&ev("T.missing()").length===0,ev(`document.getElementById("vwarn").textContent`));
+  ev(`closeSheet();S.settings.obDone=globalThis.__limOb;S.settings.bpOn=globalThis.__limBp;delete globalThis.__limOb;delete globalThis.__limBp;T.use('en')`);
   ev("S.vitals=[]");
   ev(`globalThis.__obWas=S.settings.obDone;T.use('en');S.settings.obDone=true;tab='bp';render();document.querySelector('[data-vt="addbp"]').click()`);
   ok("the blood pressure entry sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));

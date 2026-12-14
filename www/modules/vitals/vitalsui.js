@@ -105,10 +105,10 @@ function vAlert(rows,added=[]){
 }
 function sheetLimits(){
   const st=S.settings,f=(id,lab,v)=>`<label class="lbl" for="${id}">${lab}</label><input class="in num" id="${id}" inputmode="decimal" value="${v?(id==="vlg"||id==="vlglo"||id==="vlgp"?dg(v):v):""}" autocomplete="off">`;
-  openSheet(`<h3>Hekimimin verdiği sınır</h3><p class="mut sm">Hekimin bir sınır verdiyse yaz; ölçüm bu sınıra gelince "Hekimine danış" satırı çıkar. Boş bırakırsan varsayılan sınır kullanılır. Uygulama değeri yorumlamaz.</p>
-  ${f("vlsys","Büyük tansiyon üst (mmHg)",st.bpSysHi)}${f("vldia","Küçük tansiyon üst (mmHg)",st.bpDiaHi)}${f("vlg",`Şeker üst, açlık ve diğer (${glab()})`,st.gFastHi)}${f("vlgp",`Şeker üst, yemekten 2 saat sonra (${glab()})`,st.gPostHi)}
-  ${f("vlsyslo","Büyük tansiyon alt (mmHg)",st.bpSysLo)}${f("vldialo","Küçük tansiyon alt (mmHg)",st.bpDiaLo)}${f("vlglo",`Şeker alt (${glab()})`,st.gFastLo)}
-  <div class="ferr" id="vwarn" role="alert"></div><button class="btn" data-vt="savelimits">Kaydet</button>`);
+  openSheet(`<h3>${T("Hekimimin verdiği sınır")}</h3><p class="mut sm">${T("Hekimin bir sınır verdiyse yaz; ölçüm bu sınıra gelince \"Hekimine danış\" satırı çıkar. Boş bırakırsan varsayılan sınır kullanılır. Uygulama değeri yorumlamaz.")}</p>
+  ${f("vlsys",T("Büyük tansiyon üst (mmHg)"),st.bpSysHi)}${f("vldia",T("Küçük tansiyon üst (mmHg)"),st.bpDiaHi)}${f("vlg",T`Şeker üst, açlık ve diğer (${glab()})`,st.gFastHi)}${f("vlgp",T`Şeker üst, yemekten 2 saat sonra (${glab()})`,st.gPostHi)}
+  ${f("vlsyslo",T("Büyük tansiyon alt (mmHg)"),st.bpSysLo)}${f("vldialo",T("Küçük tansiyon alt (mmHg)"),st.bpDiaLo)}${f("vlglo",T`Şeker alt (${glab()})`,st.gFastLo)}
+  <div class="ferr" id="vwarn" role="alert"></div><button class="btn" data-vt="savelimits">${T("Kaydet")}</button>`);
 }
 function vSaveLimits(){
   const st=S.settings,out={};
@@ -118,15 +118,15 @@ function vSaveLimits(){
     if(raw){
       v=LabLib.optNum(raw);if(/^gFast|^gPost/.test(k)&&v>0)v=Units.gIn(v);
       const [lo,hi]=RANGES[k];
-      if(!(v>=lo&&v<=hi))return vWarn(`${lbl} sınırı geçerli değil`);
+      if(!(v>=lo&&v<=hi))return vWarn(T`${T(lbl)} sınırı geçerli değil`);
     }
     out[k]=Math.round(v);
   }
-  for(const [lo,hi,lbl] of [["bpSysLo","bpSysHi","Büyük tansiyon"],["bpDiaLo","bpDiaHi","Küçük tansiyon"],["gFastLo","gFastHi","Şeker"]])if(out[lo]>0&&out[hi]>0&&out[lo]>=out[hi])return vWarn(`${lbl}: alt sınır üst sınırdan küçük olmalı`);
+  for(const [lo,hi,lbl] of [["bpSysLo","bpSysHi","Büyük tansiyon"],["bpDiaLo","bpDiaHi","Küçük tansiyon"],["gFastLo","gFastHi","Şeker"]])if(out[lo]>0&&out[hi]>0&&out[lo]>=out[hi])return vWarn(T`${T(lbl)}: alt sınır üst sınırdan küçük olmalı`);
   const was=Object.fromEntries(KEYS.map(([,k])=>[k,st[k]]));
   Object.assign(st,out);
   if(!commit(()=>Object.assign(st,was)))return;
-  closeSheet();render();toast("Sınır kaydedildi");
+  closeSheet();render();toast(T("Sınır kaydedildi"));
 }
 function vConfirmAgain(why,sig){
   if(!why||vConfirm===sig)return false;
@@ -258,7 +258,7 @@ function vPdfPages(kind,days){
   return {count:pages.length,draw:(ctx,n)=>VitalsLib.drawPage(ctx,slices[n],{...info,page:n+1,total:pages.length})};
 }
 function vPdfMenu(kind){
-  openSheet(`<h3>Hekim özeti</h3><p class="mut sm">Hangi dönemi rapora ekleyelim?</p>${[7,14,30,90].map(n=>`<button class="mb-2 btn ghost" data-vt="pdf:${kind}:${n}">Son ${n} gün</button>`).join("")}<button class="btn ghost" data-vt="close">Vazgeç</button>`);
+  openSheet(`<h3>${T("Hekim özeti")}</h3><p class="mut sm">${T("Hangi dönemi rapora ekleyelim?")}</p>${[7,14,30,90].map(n=>`<button class="mb-2 btn ghost" data-vt="pdf:${kind}:${n}">${T`Son ${n} gün`}</button>`).join("")}<button class="btn ghost" data-vt="close">${T("Vazgeç")}</button>`);
 }
 function vReportInfo(kind,days){
   const end=dayKey(),from=keyOff(1-days),all=S.vitals,rows=VitalsLib.reportRows(all,kind,from,end,Units.gu(),Meds.bpSince);
