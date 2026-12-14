@@ -427,6 +427,12 @@ const {boot,listJs,read,flush}=require("./html");
   ok("the doctor report period sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ok("the doctor report period sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Doctor summary")&&ev(`document.querySelector("#sheet").textContent`).includes("Last 7 days")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
   ev(`closeSheet();S.settings.bpOn=globalThis.__pdfOn;delete globalThis.__pdfOn;T.use('en')`);
+  /* Doctor PDF: open through the real export-sheet row. */
+  ev(`T.use('en');tab='settings-data';render();document.querySelector('[data-pv="export"]').click();document.querySelector('[data-doc="open"]').click()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("dq0")`))throw new Error("the doctor PDF sheet did not open");
+  ok("the doctor PDF sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the doctor PDF sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Questions you want to ask your doctor")&&ev(`document.querySelector("#sheet").textContent`).includes("Prepare PDF")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();docSt=null;T.use('en')`);
   /* Drive backup: open through the real Data button and check the encrypted-password sheet. */
   ev(`T.use('en');tab='settings-data';render();document.querySelector('[data-act="drive"]').click()`);
   await flush();

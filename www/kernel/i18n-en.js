@@ -617,6 +617,19 @@ T.add("en",{
   "Büyük tansiyon alt":"Lower systolic limit",
   "Küçük tansiyon alt":"Lower diastolic limit",
   "Şeker alt":"Lower glucose limit",
+  /* Doctor PDF sheet */
+  "Seçtiğin dönemdeki kayıtların tek PDF'te toplanır. Kayıtlar olduğu gibi yazılır; yorum ve değerlendirme yoktur. PDF, aşağıdan şifrelemezsen şifresizdir ve paylaştığın yere gider. Tahlil sayfaları tüm sonuçları içerir.":"Your records for the chosen period are collected in one PDF. They are written as recorded; there is no interpretation or assessment. The PDF is unencrypted unless you encrypt it below and goes to where you share it. Lab pages include all results.",
+  "Hangi dönem?":"Which period?",
+  "Hekime sormak istediklerin (isteğe bağlı)":"Questions you want to ask your doctor (optional)",
+  "{0}. soru":"Question {0}",
+  "Sorular kaydedilmez; PDF hazırlanınca biter.":"Questions are not saved; they are gone once the PDF is prepared.",
+  "Döngü kaydımı ekle":"Include my cycle record",
+  "Varsayılan olarak rapora girmez. Açarsan son dönem başlangıçları ve ortalama döngü uzunluğu yazılır":"Not included by default. If enabled, the last period start dates and the average cycle length are written.",
+  "Dosyayı yalnız parolayı bilen açabilir; hekime vermek için şifresiz bırak":"Only someone with the password can open the file; leave it unencrypted to give it to your doctor",
+  "PDF hazırla":"Prepare PDF",
+  "Bu dönemde rapor için kayıt yok":"There are no records for a report in this period",
+  "Rapor {0} sayfa oluyor; daha kısa bir dönem seç (en çok {1} sayfa)":"The report is {0} pages; choose a shorter period (max {1} pages)",
+
   /* Edit one vitals reading */
   "Tansiyonu düzenle":"Edit blood pressure",
   "Şekeri düzenle":"Edit glucose",
