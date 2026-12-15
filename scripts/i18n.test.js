@@ -145,6 +145,12 @@ const {boot,listJs,read,flush}=require("./html");
   ev(`document.getElementById("wmin").value="0";document.querySelector('[data-w="save"]').click()`);
   ok("the walk duration validation is English",ev(`document.querySelector("#tmsg").textContent`)==="Enter the duration in minutes, between 1 and 600"&&ev("T.missing()").length===0,ev(`document.querySelector("#tmsg").textContent`));
   ev(`closeSheet();S.walk=globalThis.__walk;wKind=globalThis.__walkKind;delete globalThis.__walk;delete globalThis.__walkKind;T.use('en');save();render()`);
+  /* Walk location disclosure: opened through its real render function. */
+  ev(`T.use('en');motionDisclose()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-mo="nogps"]')`))throw new Error("the walk location sheet did not open");
+  ok("the walk location sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the walk location sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Location during walks")&&ev(`document.querySelector("#sheet").textContent`).includes("Continue without location")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev("closeSheet();T.use('en')");
   /* Health Connect card: a fake Health plugin on a native platform, then the card states. */
   ev(`window.__hcStatus={available:true,granted:true,sleep:true,hr:true};window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:{Health:{status:async()=>window.__hcStatus,steps:async()=>({days:{}}),daily:async()=>({}),request:async()=>({}),manage:async()=>({})}}};
     globalThis.__hcOn=S.settings.hcOn;globalThis.__hcInfo=hcInfo;globalThis.__hcAsked=hcAsked;globalThis.__hcAt=hcAt;S.settings.hcOn=true`);

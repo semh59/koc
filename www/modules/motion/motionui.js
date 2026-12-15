@@ -91,13 +91,13 @@ async function walkGpsAsk(){
   let ok=false;try{ok=(await m.requestPermissions({permissions:["fine"]})).fine==="granted"}catch(e){}
   await motionStatus();
   if(ok){lsDel(WGPS_NO);walkGpsGo();toast("Konum izni verildi")}
-  else{lsSet(WGPS_NO,"1");toast("Hassas konum izni verilmedi. Mesafe boyuna göre tahmin edilir")}
+  else{lsSet(WGPS_NO,"1");toast(T("Hassas konum izni verilmedi. Mesafe boyuna göre tahmin edilir"))}
   if(tab==="settings-modules")render();
 }
 function motionDisclose(){
-  openSheet(`<h3>Yürüyüşte konum</h3><p class="flush hint">Hareket algılama açıkken NeoWell, adım uzunluğunu öğrenmek için <b>yalnız senin başlattığın yürüyüşte</b> GPS'i kısa süre açar: iyi sinyalde yaklaşık 1 dakika, en çok 10 dakika. Ölçüm sürerken bildirim görünür, ekranı kapatsan da bu süre içinde sürer. Öğrenilen adım uzunluğu yürüyüşlerinin (otomatik algılanan ve elle kaydedilen) mesafesini düzeltir.</p>
-  <p class="flush hint">Arka planda konum istenmez. Konum noktası ve rota saklanmaz, telefondan çıkmaz, reklam için kullanılmaz. İzin vermezsen mesafe boyuna göre tahmin edilir.</p>
-  <div class="btns"><button class="btn" data-mo="gps">İzin ver</button><button class="btn ghost" data-mo="nogps">Konumsuz devam</button></div>`);
+  openSheet(`<h3>${T("Yürüyüşte konum")}</h3><p class="flush hint">${T("Hareket algılama açıkken NeoWell, adım uzunluğunu öğrenmek için yalnız senin başlattığın yürüyüşte GPS'i kısa süre açar: iyi sinyalde yaklaşık 1 dakika, en çok 10 dakika. Ölçüm sürerken bildirim görünür, ekranı kapatsan da bu süre içinde sürer. Öğrenilen adım uzunluğu yürüyüşlerinin (otomatik algılanan ve elle kaydedilen) mesafesini düzeltir.")}</p>
+  <p class="flush hint">${T("Arka planda konum istenmez. Konum noktası ve rota saklanmaz, telefondan çıkmaz, reklam için kullanılmaz. İzin vermezsen mesafe boyuna göre tahmin edilir.")}</p>
+  <div class="btns"><button class="btn" data-mo="gps">${T("İzin ver")}</button><button class="btn ghost" data-mo="nogps">${T("Konumsuz devam")}</button></div>`);
 }
 
 document.addEventListener("click",ev=>{
