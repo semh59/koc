@@ -458,6 +458,17 @@ const {boot,listJs,read,flush}=require("./html");
   ok("the doctor PDF sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ok("the doctor PDF sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Questions you want to ask your doctor")&&ev(`document.querySelector("#sheet").textContent`).includes("Prepare PDF")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
   ev(`closeSheet();docSt=null;T.use('en')`);
+  /* Progress photos: add sheet and comparison sheet with two seeded photos. */
+  ev(`T.use('en');sheetPhoto()`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("phkg")`))throw new Error("the progress photo add sheet did not open");
+  ok("the progress photo add sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the progress photo add sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("The photo is shrunk")&&ev(`document.querySelector("#sheet").textContent`).includes("Choose from the gallery")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();globalThis.__phL=phList;globalThis.__phUrl=phUrl;phUrl=async()=>"";phList=[{id:"a",day:dayKey(),thumb:"x"},{id:"b",day:keyOff(-1),thumb:"y"}];T.use('en');sheetPhotoCmp("a")`);
+  await flush();
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("phgap")`))throw new Error("the progress photo comparison sheet did not open");
+  ok("the progress photo comparison sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the progress photo comparison sheet shows English labels",ev(`document.querySelector("#sheet").textContent`).includes("Before")&&ev(`document.querySelector("#sheet").textContent`).includes("After")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();phList=globalThis.__phL;phUrl=globalThis.__phUrl;delete globalThis.__phL;delete globalThis.__phUrl;T.use('en')`);
   /* Workout import: feed a Strong-format CSV to the real parser and check the preview sheet. */
   ev(`T.use('en');impText("date,workoutname,exercisename,setorder,weightkg,reps\\n2026-12-10,A,Bench,1,50,8","gym.csv")`);
   if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-imp="go"]')`))throw new Error("the workout import preview did not open");

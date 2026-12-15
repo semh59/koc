@@ -618,6 +618,11 @@ T.add("en",{
   "Küçük tansiyon alt":"Lower diastolic limit",
   "Şeker alt":"Lower glucose limit",
   "{0}{1} tekrar":"{0}{1} reps",
+  "Gizlilik":"Privacy",
+  /* Progress photos */
+  "Fotoğraf eklendi":"Photo added",
+  "Fotoğraf eklenemedi, başka bir görüntü dene":"The photo could not be added; try another image",
+
   /* Template preview */
   "hedef yok, antrenmanda girersin":"no target; enter it during the workout",
   "Bu şablonda egzersiz yok. Başlatınca egzersizi sen eklersin.":"This template has no exercises. Add them when you start.",
