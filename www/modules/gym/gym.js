@@ -343,10 +343,10 @@ function gTplPreview(id){
   const tmp={ex:[]};for(const i of t.ex)gAddEx(tmp,i,t.tg&&t.tg[i]);
   const row=x=>{
     const s=x.sets[0],hi=t.tg&&t.tg[x.id]&&t.tg[x.id].hi,k=gKind(x.id);
-    const tg=s.sec!=null?(k==="c"?`${Math.round(s.sec/60)} dk`:`${s.sec} sn`):s.reps?`${s.kg?gW(s.kg)+" "+Units.wu()+" × ":""}${s.reps}${hi>s.reps?"–"+hi:""} tekrar`:"hedef yok, antrenmanda girersin";
-    return `<div class="prow"><span><b>${esc(gEx(x.id).n)}</b><span class="mut sm">${x.sets.length} set · ${tg}</span></span></div>`;
+    const tg=s.sec!=null?(k==="c"?T`${Math.round(s.sec/60)} dk`:T`${s.sec} sn`):s.reps?`${s.kg?gW(s.kg)+" "+Units.wu()+" × ":""}${T`${s.reps}${hi>s.reps?"–"+hi:""} tekrar`}`:T("hedef yok, antrenmanda girersin");
+    return `<div class="prow"><span><b>${esc(gEx(x.id).n)}</b><span class="mut sm">${T`${x.sets.length} set`} · ${tg}</span></span></div>`;
   };
-  openSheet(`<h3>${esc(t.name)}</h3><div class="plist">${tmp.ex.map(row).join("")||`<p class="hint">Bu şablonda egzersiz yok. Başlatınca egzersizi sen eklersin.</p>`}</div><button class="btn" data-g="startgo:${id}">Başlat</button>${t.ex.length?`<button class="mt-2 btn ghost" data-g="gdgo:t:${id}">Rehberli başlat</button>`:""}<button class="mt-2 btn ghost" data-g="closesheet">Kapat</button>`);
+  openSheet(`<h3>${esc(t.name)}</h3><div class="plist">${tmp.ex.map(row).join("")||`<p class="hint">${T("Bu şablonda egzersiz yok. Başlatınca egzersizi sen eklersin.")}</p>`}</div><button class="btn" data-g="startgo:${id}">${T("Başlat")}</button>${t.ex.length?`<button class="mt-2 btn ghost" data-g="gdgo:t:${id}">${T("Rehberli başlat")}</button>`:""}<button class="mt-2 btn ghost" data-g="closesheet">${T("Kapat")}</button>`);
 }
 /* ✓ with an empty kg or reps: offer the previous session's value, otherwise warn clearly; never write a silent 0. */
 function gEmptySet(w,ei,si,kgIn,repsIn,kind){

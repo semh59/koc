@@ -617,6 +617,11 @@ T.add("en",{
   "Büyük tansiyon alt":"Lower systolic limit",
   "Küçük tansiyon alt":"Lower diastolic limit",
   "Şeker alt":"Lower glucose limit",
+  "{0}{1} tekrar":"{0}{1} reps",
+  /* Template preview */
+  "hedef yok, antrenmanda girersin":"no target; enter it during the workout",
+  "Bu şablonda egzersiz yok. Başlatınca egzersizi sen eklersin.":"This template has no exercises. Add them when you start.",
+
   /* Corrupt records recovery */
   "Kayıtların okunamadı":"Your records could not be read",
   "Telefondaki kayıt bozuk görünüyor. Hiçbir şey silinmedi ve yeni kayıt yazılmıyor. Önce ham veriyi dışa aktar; sonra yeniden dene ya da boş başla.":"The data on the phone appears to be corrupt. Nothing was deleted and no new records are being written. Export the raw data first, then try again or start empty.",
