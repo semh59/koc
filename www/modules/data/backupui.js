@@ -23,7 +23,7 @@ async function bkRemember(pw){
 /* A new password from two fields: the password and, when it is unusable, the warning to show. */
 function bkNewPw(first,again){
   const pw=$("#"+first).value,bad=BackupLib.pwCheck(pw);
-  return {pw,bad:bad?T(bad):(pw!==$("#"+again).value?T("Parolalar aynı değil"):"")};
+  return {pw,bad:bad?T`Parola en az ${BackupLib.MINPW} karakter olmalı`:(pw!==$("#"+again).value?T("Parolalar aynı değil"):"")};
 }
 async function sheetDrive(){
   const rem=await bkRemembered(),native=!!KV();
@@ -75,15 +75,15 @@ function abHtml(){
   ${abErr?`<p class="status" role="alert"><b>${T("Otomatik yedek alınamadı.")}</b> ${esc(abErr)}</p><div class="btns"><button class="btn ghost" data-ab="setup">${T("Klasörü yeniden seç")}</button><button class="btn ghost" data-ab="off">${T("Otomatik yedeği kapat")}</button></div>`:""}</div>`;
 }
 async function abSetup(){
-  if(!KV())return toast("Bu telefonda parola güvenle saklanamıyor, otomatik yedek kullanılamaz");
+  if(!KV())return toast(T("Bu telefonda parola güvenle saklanamıyor, otomatik yedek kullanılamaz"));
   const rem=await bkRemembered();
-  openSheet(`<h3>Otomatik yedek</h3>
-  <p class="m0 mb-3 mut sm">Uygulamayı açtığında son yedek 7 günden eskiyse seçtiğin klasöre şifreli yedek yazılır. ${helpBtn("abh","Otomatik yedek")}</p>
-  ${helpBox("abh","Dosya adı neowell-oto-… ile başlar, en son 4 otomatik yedek kalır; elle aldığın yedeklere dokunulmaz. Uygulamayı en az haftada bir aç.")}
-  ${rem?`<p>Yedek parolası bu telefonda saklı, o kullanılır.</p>`:`<input class="in" id="abp1" type="password" placeholder="Yedek parolası (en az ${BackupLib.MINPW} karakter)" autocomplete="new-password"><input class="in" id="abp2" type="password" placeholder="Parolayı tekrar yaz" autocomplete="new-password">`}
-  <p class="hint">Parolayı unutursan yedeğini kimse açamaz; güvenli bir yere yaz. ${helpBtn("abh2","Telefon değişirse")}</p>
-  ${helpBox("abh2",`Telefon değişirse dosyaları yeni telefona taşı ve Yedekten geri yükle ile bu parolayla aç. ${BK_PHOTOS}`)}
-  <div class="hint" id="abw" role="alert"></div><button class="btn" data-ab="pick">Klasör seç ve aç</button><button class="mt-2 btn ghost" data-bk="close">Vazgeç</button>`);
+  openSheet(`<h3>${T("Otomatik yedek")}</h3>
+  <p class="m0 mb-3 mut sm">${T("Uygulamayı açtığında son yedek 7 günden eskiyse seçtiğin klasöre şifreli yedek yazılır.")} ${helpBtn("abh",T("Otomatik yedek"))}</p>
+  ${helpBox("abh",T("Dosya adı neowell-oto-… ile başlar, en son 4 otomatik yedek kalır; elle aldığın yedeklere dokunulmaz. Uygulamayı en az haftada bir aç."))}
+  ${rem?`<p>${T("Yedek parolası bu telefonda saklı, o kullanılır.")}</p>`:`<input class="in" id="abp1" type="password" placeholder="${T`Yedek parolası (en az ${BackupLib.MINPW} karakter)`}" autocomplete="new-password"><input class="in" id="abp2" type="password" placeholder="${T("Parolayı tekrar yaz")}" autocomplete="new-password">`}
+  <p class="hint">${T("Parolayı unutursan yedeğini kimse açamaz; güvenli bir yere yaz.")} ${helpBtn("abh2",T("Telefon değişirse"))}</p>
+  ${helpBox("abh2",`${T("Telefon değişirse dosyaları yeni telefona taşı ve Yedekten geri yükle ile bu parolayla aç.")} ${T(BK_PHOTOS)}`)}
+  <div class="hint" id="abw" role="alert"></div><button class="btn" data-ab="pick">${T("Klasör seç ve aç")}</button><button class="mt-2 btn ghost" data-bk="close">${T("Vazgeç")}</button>`);
 }
 async function abPick(){
   let pw=null;
@@ -92,10 +92,10 @@ async function abPick(){
     pw=n.pw;
   }
   let r;
-  try{r=await BF().pick()}catch(e){return ferr("abw",/cancel/i.test(e?.message||"")?"Klasör seçilmedi":"Klasör izni alınamadı")}
-  if(pw!=null&&!await bkRemember(pw))return ferr("abw","Parola bu telefonda saklanamadı");
+  try{r=await BF().pick()}catch(e){return ferr("abw",/cancel/i.test(e?.message||"")?T("Klasör seçilmedi"):T("Klasör izni alınamadı"))}
+  if(pw!=null&&!await bkRemember(pw))return ferr("abw",T("Parola bu telefonda saklanamadı"));
   Object.assign(S.settings,{autoBk:true,lastAutoBk:""});abName=r.name||"";abErr="";save();closeSheet();render();
-  toast("Otomatik yedek açık");abRun();
+  toast(T("Otomatik yedek açık"));abRun();
 }
 async function abOff(){
   S.settings.autoBk=false;abErr="";save();
@@ -118,16 +118,16 @@ async function abRun(){
     if(old.length)await bf.remove({names:old}).catch(()=>{});
     st.lastAutoBk=dayKey();markBackup(true);
   }catch(e){
-    abErr=e.message==="no-password"?"Yedek parolası bu telefonda bulunamadı.":"Klasöre yazılamadı. Klasör silinmiş ya da izni kaldırılmış olabilir.";
-    toast("Otomatik yedek alınamadı. Ayarlar > Veri ve yedek'ten yeniden kurabilir ya da kapatabilirsin");
+    abErr=T(e.message==="no-password"?"Yedek parolası bu telefonda bulunamadı.":"Klasöre yazılamadı. Klasör silinmiş ya da izni kaldırılmış olabilir.");
+    toast(T("Otomatik yedek alınamadı. Ayarlar > Veri ve yedek'ten yeniden kurabilir ya da kapatabilirsin"));
   }
   abBusy=false;render();
 }
 document.addEventListener("click",ev=>{
   const el=ev.target.closest("[data-ab]");if(!el)return;
   const a=el.dataset.ab;
-  if(a==="toggle"){if(el.checked){el.checked=false;abSetup()}else{abOff().then(render);toast("Otomatik yedek kapatıldı. Klasördeki dosyalar duruyor")}}
+  if(a==="toggle"){if(el.checked){el.checked=false;abSetup()}else{abOff().then(render);toast(T("Otomatik yedek kapatıldı. Klasördeki dosyalar duruyor"))}}
   else if(a==="setup")abSetup();
-  else if(a==="off"){abOff().then(render);toast("Otomatik yedek kapatıldı")}
+  else if(a==="off"){abOff().then(render);toast(T("Otomatik yedek kapatıldı"))}
   else if(a==="pick")abPick();
 });

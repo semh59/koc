@@ -482,6 +482,15 @@ const {boot,listJs,read,flush}=require("./html");
   ok("the Drive backup sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ok("the Drive backup sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Encrypt and send")&&ev(`document.querySelector("#sheet").textContent`).includes("No account needs to be linked")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
   ev("closeSheet();T.use('en')");
+  /* Automatic backup setup: fake only the phone's Keystore, then check the sheet and password validation. */
+  ev(`globalThis.__capAb=window.Capacitor;window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:{KeyVault:{encrypt:async()=>({data:"x"}),decrypt:async()=>({text:"pw"})}}};T.use('en');abSetup()`);
+  await flush();
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("abp1")`))throw new Error("the automatic backup sheet did not open");
+  ok("the automatic backup sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the automatic backup sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Choose folder and enable")&&ev(`document.querySelector("#sheet").textContent`).includes("If you change phones")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`document.getElementById("abp1").value="123";document.getElementById("abp2").value="123";document.querySelector('[data-ab="pick"]').click()`);
+  ok("the automatic backup validation is English",ev(`document.getElementById("abw").textContent`)==="Password must be at least 10 characters"&&ev("T.missing()").length===0,ev(`document.getElementById("abw").textContent`));
+  ev(`closeSheet();window.Capacitor=globalThis.__capAb;delete globalThis.__capAb;T.use('en')`);
   /* Password-sealed share: the real prompt and its password validation. */
   ev(`T.use('en');askSharePw()`);
   if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("shp1")`))throw new Error("the password-sealed share sheet did not open");
