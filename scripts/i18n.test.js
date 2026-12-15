@@ -33,6 +33,12 @@ const {boot,listJs,read,flush}=require("./html");
   ev("Object.assign(ob,obFresh());render();T.use('en')");
   for(const t of ["more","settings","settings-about"])ev(`tab=${JSON.stringify(t)};render()`);
   ok("More, Settings and About show no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  /* Corrupt-state recovery view. */
+  ev(`globalThis.__rec=recovery;T.use('en');recovery=true;render()`);
+  if(!ev(`!!document.querySelector('[data-act="recexp"]')`))throw new Error("the corrupt-records view did not render");
+  ok("the corrupt-records view shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the corrupt-records view shows English text",ev(`document.querySelector("#view").textContent`).includes("Your records could not be read")&&ev(`document.querySelector("#view").textContent`).includes("Export raw data")&&ev("T.missing()").length===0,ev(`document.querySelector("#view").textContent`));
+  ev(`recovery=globalThis.__rec;delete globalThis.__rec;T.use('en');render()`);
   /* Pulse: open the real More-tab row with one saved measurement. */
   ev(`globalThis.__plE=S.pulse;globalThis.__plOb=S.settings.obDone;S.pulse=[{id:1,day:dayKey(),time:"10:00",bpm:72}];S.settings.obDone=true;T.use('en');tab='more';render();document.querySelector('[data-pl="open"]').click()`);
   if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-pl]')`))throw new Error("the pulse sheet did not open");

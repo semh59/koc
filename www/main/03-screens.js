@@ -301,7 +301,7 @@ function viewSettings(){
 }
 
 const COPIES=[["nw_state_corrupt","Okunamayan eski kayıt kopyası"],["nw_state_previous","Geri yüklemeden önceki güvenlik kopyası"]];
-const recView=()=>`<div class="card todo" role="alert"><h3>Kayıtların okunamadı</h3><p class="hint">Telefondaki kayıt bozuk görünüyor. Hiçbir şey silinmedi ve yeni kayıt yazılmıyor. Önce ham veriyi dışa aktar; sonra yeniden dene ya da boş başla.</p><div class="btns"><button class="btn" data-act="recexp">Ham veriyi dışa aktar</button><button class="btn ghost" data-act="rectry">Yeniden dene</button><button class="btn ghost" data-act="recnew">Boş başla</button></div></div>`;
+const recView=()=>`<div class="card todo" role="alert"><h3>${T("Kayıtların okunamadı")}</h3><p class="hint">${T("Telefondaki kayıt bozuk görünüyor. Hiçbir şey silinmedi ve yeni kayıt yazılmıyor. Önce ham veriyi dışa aktar; sonra yeniden dene ya da boş başla.")}</p><div class="btns"><button class="btn" data-act="recexp">${T("Ham veriyi dışa aktar")}</button><button class="btn ghost" data-act="rectry">${T("Yeniden dene")}</button><button class="btn ghost" data-act="recnew">${T("Boş başla")}</button></div></div>`;
 function render(){
   if(isEmulator() && obNeeded()){
     S.settings.obSkipped=true;

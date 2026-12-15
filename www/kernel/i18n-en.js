@@ -617,6 +617,13 @@ T.add("en",{
   "Büyük tansiyon alt":"Lower systolic limit",
   "Küçük tansiyon alt":"Lower diastolic limit",
   "Şeker alt":"Lower glucose limit",
+  /* Corrupt records recovery */
+  "Kayıtların okunamadı":"Your records could not be read",
+  "Telefondaki kayıt bozuk görünüyor. Hiçbir şey silinmedi ve yeni kayıt yazılmıyor. Önce ham veriyi dışa aktar; sonra yeniden dene ya da boş başla.":"The data on the phone appears to be corrupt. Nothing was deleted and no new records are being written. Export the raw data first, then try again or start empty.",
+  "Ham veriyi dışa aktar":"Export raw data",
+  "Yeniden dene":"Try again",
+  "Boş başla":"Start empty",
+
   /* Medication alarm records */
   "Yalnızca telefondaki uygulamada çalışır":"Works only in the app on the phone",
   "Kayıtlar okunamadı":"The records could not be read",
