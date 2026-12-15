@@ -433,6 +433,12 @@ const {boot,listJs,read,flush}=require("./html");
   ok("the doctor PDF sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ok("the doctor PDF sheet shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Questions you want to ask your doctor")&&ev(`document.querySelector("#sheet").textContent`).includes("Prepare PDF")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
   ev(`closeSheet();docSt=null;T.use('en')`);
+  /* Workout import: feed a Strong-format CSV to the real parser and check the preview sheet. */
+  ev(`T.use('en');impText("date,workoutname,exercisename,setorder,weightkg,reps\\n2026-12-10,A,Bench,1,50,8","gym.csv")`);
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.querySelector('[data-imp="go"]')`))throw new Error("the workout import preview did not open");
+  ok("the workout import preview shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the workout import preview shows English text",ev(`document.querySelector("#sheet").textContent`).includes("Import workout history")&&ev(`document.querySelector("#sheet").textContent`).includes("Confirm and import")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev("closeSheet();impSt=null;T.use('en')");
   /* Drive backup: open through the real Data button and check the encrypted-password sheet. */
   ev(`T.use('en');tab='settings-data';render();document.querySelector('[data-act="drive"]').click()`);
   await flush();

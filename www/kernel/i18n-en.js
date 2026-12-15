@@ -617,6 +617,22 @@ T.add("en",{
   "Büyük tansiyon alt":"Lower systolic limit",
   "Küçük tansiyon alt":"Lower diastolic limit",
   "Şeker alt":"Lower glucose limit",
+  /* Workout history import */
+  "Dosya okunamadı. Strong ya da Hevy CSV dosyası olduğundan emin ol":"The file could not be read. Make sure it is a Strong or Hevy CSV file.",
+  "Egzersiz: {0} kütüphanede eşleşti, {1} yeni (kendi egzersizin olarak eklenir).":"Exercises: {0} matched in the library, {1} new (added as your own exercises).",
+  "{0} antrenman zaten kayıtlı, atlanır.":"{0} workouts are already recorded and will be skipped.",
+  "{0} set ve {1} satır okunamadı ya da sınır dışı, atlanır.":"{0} sets and {1} rows could not be read or were out of range and will be skipped.",
+  "Yeni egzersiz sınırı ({0}) aşıldı; şu egzersizlerin setleri alınmaz: {1}.":"The new-exercise limit ({0}) was exceeded; sets for these exercises are not imported: {1}.",
+  "Depolama uyarısı: {0} antrenman bu telefondaki boş yere sığmaz{1}. Önce yedek al ya da eski kayıtları sil.":"Storage warning: {0} workouts do not fit in the free space on this phone{1}. Back up first or delete old records.",
+  "; en yeni {0} antrenman sığar":"; the newest {0} workouts fit",
+  "{0} dosyası":"{0} file",
+  "Ağırlık birimi (dosyada yazmıyor)":"Weight unit (not stated in the file)",
+  "İçe aktarılacak yeni antrenman yok.":"No new workouts to import.",
+  "Geçmiş antrenmanlar için spor ve kalori kaydı oluşturulmaz; günlük kalori ve dakika toplamların değişmez.":"No exercise or calorie entries are created for past workouts; your daily calorie and minute totals do not change.",
+  "En yeni {0} antrenmanı içe aktar":"Import the newest {0} workouts",
+  "Onayla ve içe aktar":"Confirm and import",
+  "{0} antrenman içe aktarıldı":"{0} workouts imported",
+
   /* Doctor PDF sheet */
   "Seçtiğin dönemdeki kayıtların tek PDF'te toplanır. Kayıtlar olduğu gibi yazılır; yorum ve değerlendirme yoktur. PDF, aşağıdan şifrelemezsen şifresizdir ve paylaştığın yere gider. Tahlil sayfaları tüm sonuçları içerir.":"Your records for the chosen period are collected in one PDF. They are written as recorded; there is no interpretation or assessment. The PDF is unencrypted unless you encrypt it below and goes to where you share it. Lab pages include all results.",
   "Hangi dönem?":"Which period?",
