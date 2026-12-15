@@ -116,6 +116,13 @@ const {boot,listJs,read,flush}=require("./html");
   ev(`document.getElementById("mat").value="";document.querySelector('[data-md^="atsave:"]').click()`);
   ok("the taken-time validation is English",ev(`document.getElementById("matw").textContent`)==="Enter a time, e.g. 08:30"&&ev("T.missing()").length===0,ev(`document.getElementById("matw").textContent`));
   ev(`closeSheet();S.meds=globalThis.__mds;S.medLog=globalThis.__mlg;S.settings.medOn=globalThis.__mOn;S.settings.obDone=globalThis.__mOb;delete globalThis.__mds;delete globalThis.__mlg;delete globalThis.__mOn;delete globalThis.__mOb;T.use('en');render()`);
+  /* Alarm records: fake only the phone's alarm-log plugin, with no detected problems. */
+  ev(`globalThis.__capW=window.Capacitor;window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:{MedWake:{log:async()=>({items:[{a:"SET",n:1,t:1},{a:"WAKE",t:2}],state:{},sdk:34})}}};T.use('en');medWakeLog()`);
+  await flush();
+  if(!ev(`document.querySelector("#sheet").classList.contains("on")&&!!document.getElementById("wlog")`))throw new Error("the alarm records sheet did not open");
+  ok("the alarm records sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the alarm records sheet shows English labels",ev(`document.querySelector("#sheet").textContent`).includes("Alarm logs")&&ev(`document.querySelector("#sheet").textContent`).includes("Recent records")&&ev(`document.querySelector("#sheet").textContent`).includes("Clear records")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
+  ev(`closeSheet();window.Capacitor=globalThis.__capW;delete globalThis.__capW;T.use('en')`);
   ev("T.use('en');S.settings.obDone=true;tab='meds';render();document.querySelector('[data-md=\"new\"]').click()");
   ok("the medication add sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev("medClose();S.settings.obDone=false");

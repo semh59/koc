@@ -65,15 +65,15 @@ async function medRealTest(){
 }
 /* Alarm log: the last 20 alarm/setup entries and likely problems; Copy shares them for support. */
 async function medWakeLog(){
-  const w=MW();if(!w)return toast("Yalnızca telefondaki uygulamada çalışır");
-  let r;try{r=await w.log()}catch(e){return toast("Kayıtlar okunamadı")}
+  const w=MW();if(!w)return toast(T("Yalnızca telefondaki uygulamada çalışır"));
+  let r;try{r=await w.log()}catch(e){return toast(T("Kayıtlar okunamadı"))}
   const items=r.items||[],st=r.state||{},issues=MedLib.wakeIssues(st,items),lines=items.map(MedLib.wakeLine).reverse();
-  medWakeText=["NeoWell alarm kaydı (Android "+(r.sdk||"?")+")",...issues.map(i=>"Sorun: "+i.t),MedLib.wakeLine(st),...lines].join("\n");
-  openSheet(`<h3>Alarm kayıtları</h3>
-  <div class="lbl">Olası sorunlar</div>${issues.length?issues.map(i=>`<div class="row"><span class="grow sm">${esc(i.t)}</span>${i.to?`<button class="chip" data-md="wset:${i.to}:${i.id||""}">Ayarı aç</button>`:""}</div>`).join(""):`<p class="m0 mut sm">Görünür bir sorun yok.</p>`}
-  <div class="lbl">Son kayıtlar (yeniden eskiye)</div><div id="wlog">${lines.length?lines.map(l=>`<div class="pv-1 sm">${esc(l)}</div>`).join(""):`<p class="m0 mut sm">Kayıt yok.</p>`}</div>
-  <p class="hint">Kayıt yalnız bu telefonda tutulur, ilaç adı içermez.</p>
-  <div class="btns"><button class="btn" data-md="wcopy">Kopyala</button><button class="btn ghost" data-md="wclear">Kayıtları temizle</button><button class="btn ghost" data-md="close">Kapat</button></div>`);
+  medWakeText=[T`NeoWell alarm kaydı (Android ${r.sdk||"?"})`,...issues.map(i=>"Sorun: "+i.t),MedLib.wakeLine(st),...lines].join("\n");
+  openSheet(`<h3>${T("Alarm kayıtları")}</h3>
+  <div class="lbl">${T("Olası sorunlar")}</div>${issues.length?issues.map(i=>`<div class="row"><span class="grow sm">${esc(i.t)}</span>${i.to?`<button class="chip" data-md="wset:${i.to}:${i.id||""}">${T("Ayarı aç")}</button>`:""}</div>`).join(""):`<p class="m0 mut sm">${T("Görünür bir sorun yok.")}</p>`}
+  <div class="lbl">${T("Son kayıtlar (yeniden eskiye)")}</div><div id="wlog">${lines.length?lines.map(l=>`<div class="pv-1 sm">${esc(l)}</div>`).join(""):`<p class="m0 mut sm">${T("Kayıt yok.")}</p>`}</div>
+  <p class="hint">${T("Kayıt yalnız bu telefonda tutulur, ilaç adı içermez.")}</p>
+  <div class="btns"><button class="btn" data-md="wcopy">${T("Kopyala")}</button><button class="btn ghost" data-md="wclear">${T("Kayıtları temizle")}</button><button class="btn ghost" data-md="close">${T("Kapat")}</button></div>`);
 }
 
 /* ---- Today's doses (Today card and the Meds screen) ---- */

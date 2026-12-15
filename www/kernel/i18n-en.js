@@ -617,6 +617,18 @@ T.add("en",{
   "Büyük tansiyon alt":"Lower systolic limit",
   "Küçük tansiyon alt":"Lower diastolic limit",
   "Şeker alt":"Lower glucose limit",
+  /* Medication alarm records */
+  "Yalnızca telefondaki uygulamada çalışır":"Works only in the app on the phone",
+  "Kayıtlar okunamadı":"The records could not be read",
+  "NeoWell alarm kaydı (Android {0})":"NeoWell alarm log (Android {0})",
+  "Olası sorunlar":"Possible problems",
+  "Ayarı aç":"Open setting",
+  "Görünür bir sorun yok.":"No visible problem.",
+  "Son kayıtlar (yeniden eskiye)":"Recent records (newest first)",
+  "Kayıt yok.":"No records.",
+  "Kayıt yalnız bu telefonda tutulur, ilaç adı içermez.":"The log stays on this phone and contains no medication names.",
+  "Kayıtları temizle":"Clear records",
+
   /* Walk location disclosure */
   "Yürüyüşte konum":"Location during walks",
   "Hareket algılama açıkken NeoWell, adım uzunluğunu öğrenmek için yalnız senin başlattığın yürüyüşte GPS'i kısa süre açar: iyi sinyalde yaklaşık 1 dakika, en çok 10 dakika. Ölçüm sürerken bildirim görünür, ekranı kapatsan da bu süre içinde sürer. Öğrenilen adım uzunluğu yürüyüşlerinin (otomatik algılanan ve elle kaydedilen) mesafesini düzeltir.":"While motion detection is on, NeoWell turns on GPS briefly only in a walk you started yourself, to learn your step length: about one minute with good signal, at most ten. A notification is shown while measuring and continues even if you turn off the screen. The learned step length corrects the distance of your walks, both auto-detected and recorded by hand.",
