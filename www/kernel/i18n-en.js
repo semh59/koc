@@ -619,6 +619,20 @@ T.add("en",{
   "Şeker alt":"Lower glucose limit",
   "{0}{1} tekrar":"{0}{1} reps",
   "Gizlilik":"Privacy",
+  /* Notification test */
+  "Ayar ekranı açılamadı, telefon ayarlarında Alarmlar ve hatırlatıcılar'ı bul":"The settings screen could not be opened; find Alarms and reminders in the phone settings",
+  "Hatırlatmalar tam saatinde çalacak":"Reminders will ring at the exact time",
+  "İzin verilmedi. Hatırlatmalar birkaç dakika gecikebilir":"Permission was not granted. Reminders may be a few minutes late",
+  "Bildirimler yalnızca telefondaki uygulamada çalışır":"Notifications work only in the app on the phone",
+  "açık":"on",
+  "henüz sorulmadı":"not asked yet",
+  "bilinmiyor":"unknown",
+  "Bildirim izni: {0}. Tam saat alarmı: {1}. Kurulu hatırlatma: {2}.":"Notification permission: {0}. Exact alarm: {1}. Scheduled reminder: {2}.",
+  "Test bildirimi çalışıyor":"Test notification is working",
+  "Bildirim izni yok. Telefon ayarlarından NeoWell için bildirimleri aç":"Notification permission is off. Enable notifications for NeoWell in the phone settings",
+  "5 saniye içinde bildirim gelmeli. İstersen uygulamadan çık":"A notification should arrive within 5 seconds. You can leave the app if you like",
+  "Bildirim denemesi yapılamadı. Bildirim iznini kontrol edip tekrar dene.":"The notification test could not run. Check notification permission and try again",
+
   /* Automatic backup */
   "Bu telefonda parola güvenle saklanamıyor, otomatik yedek kullanılamaz":"The password cannot be stored securely on this phone, so automatic backup is unavailable",
   "Otomatik yedek":"Automatic backup",

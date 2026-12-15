@@ -109,9 +109,9 @@ function setNotif(s){notifStatus=s;if(tab==="settings-reminders")render()}
 /* After the permission is granted the earlier approximate alarms do not turn exact by themselves; they are rescheduled. */
 async function exactAsk(){
   const ln=LN();if(!ln)return;
-  try{exactOk=(await ln.changeExactNotificationSetting()).exact_alarm!=="denied"}catch{return toast("Ayar ekranı açılamadı, telefon ayarlarında Alarmlar ve hatırlatıcılar'ı bul")}
+  try{exactOk=(await ln.changeExactNotificationSetting()).exact_alarm!=="denied"}catch{return toast(T("Ayar ekranı açılamadı, telefon ayarlarında Alarmlar ve hatırlatıcılar'ı bul"))}
   setNotif(await scheduleReminders());render();
-  toast(exactOk?"Hatırlatmalar tam saatinde çalacak":"İzin verilmedi. Hatırlatmalar birkaç dakika gecikebilir");
+  toast(exactOk?T("Hatırlatmalar tam saatinde çalacak"):T("İzin verilmedi. Hatırlatmalar birkaç dakika gecikebilir"));
 }
 let notifDiag="",oem="";
 const DH=()=>plugin("DeviceHelp");
@@ -130,16 +130,16 @@ function sheetOem(){
   <div class="btns"><button class="btn" data-pm="close">${T("Kapat")}</button></div>`);
 }
 async function notifTest(){
-  const ln=LN();if(!ln)return toast("Bildirimler yalnızca telefondaki uygulamada çalışır");
+  const ln=LN();if(!ln)return toast(T("Bildirimler yalnızca telefondaki uygulamada çalışır"));
   try{
     const p=await ln.checkPermissions();
     let ex="bilinmiyor";try{ex=(await ln.checkExactNotificationSetting()).exact_alarm}catch{}
     const pend=(await ln.getPending()).notifications.length;
-    const tr={granted:"açık",denied:"kapalı",prompt:"henüz sorulmadı","prompt-with-rationale":"henüz sorulmadı"};
-    notifDiag=`Bildirim izni: ${tr[p.display]||"bilinmiyor"}. Tam saat alarmı: ${tr[ex]||"bilinmiyor"}. Kurulu hatırlatma: ${pend}.`;
-    if(p.display!=="granted"){render();return toast("Bildirim izni yok. Telefon ayarlarından NeoWell için bildirimleri aç")}
-    await lnSchedule(ln,[{id:99,title:"NeoWell",body:"Test bildirimi çalışıyor",schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]);
-    render();toast("5 saniye içinde bildirim gelmeli. İstersen uygulamadan çık");
-  }catch(e){notifDiag="Bildirim denemesi yapılamadı. Bildirim iznini kontrol edip tekrar dene.";render()}
+    const tr={granted:T("açık"),denied:T("kapalı"),prompt:T("henüz sorulmadı"),"prompt-with-rationale":T("henüz sorulmadı")};
+    notifDiag=T`Bildirim izni: ${tr[p.display]||T("bilinmiyor")}. Tam saat alarmı: ${tr[ex]||T("bilinmiyor")}. Kurulu hatırlatma: ${pend}.`;
+    if(p.display!=="granted"){render();return toast(T("Bildirim izni yok. Telefon ayarlarından NeoWell için bildirimleri aç"))}
+    await lnSchedule(ln,[{id:99,title:"NeoWell",body:T("Test bildirimi çalışıyor"),schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]);
+    render();toast(T("5 saniye içinde bildirim gelmeli. İstersen uygulamadan çık"));
+  }catch(e){notifDiag=T("Bildirim denemesi yapılamadı. Bildirim iznini kontrol edip tekrar dene.");render()}
 }
 

@@ -101,6 +101,11 @@ const {boot,listJs,read,flush}=require("./html");
   ok("the manual settings sheet shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ok("the manual settings sheet shows English path",ev(`document.querySelector("#sheet").textContent`).includes("Open the setting yourself")&&ev(`document.querySelector("#sheet").textContent`).includes("Autostart > enable NeoWell")&&ev("T.missing()").length===0,ev(`document.querySelector("#sheet").textContent`));
   ev(`closeSheet();window.Capacitor=globalThis.__capDh;delete globalThis.__capDh;T.use('en')`);
+  /* Notification test: fake only the phone notification plugin, then check the diagnostic text. */
+  ev(`globalThis.__capN=window.Capacitor;window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:{LocalNotifications:{checkPermissions:async()=>({display:"denied"}),checkExactNotificationSetting:async()=>({exact_alarm:"denied"}),getPending:async()=>({notifications:[]})}}};T.use('en');notifTest()`);
+  await flush();
+  ok("the notification test diagnostic is English",ev("notifDiag").includes("Notification permission: off")&&ev("notifDiag").includes("Exact alarm: off")&&ev("T.missing()").length===0,ev("notifDiag"));
+  ev(`window.Capacitor=globalThis.__capN;delete globalThis.__capN;T.use('en')`);
   /* Medication notify-close-one: open through the real Settings > Modules button, check the validation message, then restore the number without saving. */
   ev(`globalThis.__near=S.settings.medNear;globalThis.__nearOn=S.settings.medOn;globalThis.__nearOb=S.settings.obDone;S.settings.medNear="";S.settings.medOn=true;T.use('en');S.settings.obDone=true;tab='settings-modules';render();document.querySelector('[data-md="near"]').click()`);
   if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the medication notify-close-one sheet did not open");
