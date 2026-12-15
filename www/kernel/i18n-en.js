@@ -619,6 +619,22 @@ T.add("en",{
   "Şeker alt":"Lower glucose limit",
   "{0}{1} tekrar":"{0}{1} reps",
   "Gizlilik":"Privacy",
+  /* App lock */
+  "NeoWell kilitli":"NeoWell is locked",
+  "Kilidi açmak için telefonun ekran kilidini kullan.":"Use your phone's screen lock to unlock.",
+  "Kilidi aç":"Unlock",
+  "Kilidi açmak için doğrula.":"Authenticate to unlock.",
+  "Doğrulanamadı, tekrar dene.":"Could not authenticate; try again.",
+  "NeoWell kilidi":"NeoWell lock",
+  "Telefonda ekran kilidi kalmadı, uygulama kilidi kapatıldı":"The phone no longer has a screen lock, so the app lock was turned off",
+  "Uygulama kilidi yalnız telefondaki uygulamada çalışır":"App lock works only in the app on the phone",
+  "Kilit durumu okunamadı":"Lock status could not be read",
+  "Önce telefonda bir ekran kilidi (PIN, desen ya da parmak izi) ayarla":"First set a screen lock on the phone (PIN, pattern or fingerprint)",
+  "Uygulama kilidini aç":"Unlock the app",
+  "Doğrulanamadı, kilit açılmadı":"Could not authenticate; the lock was not opened",
+  "Uygulama kilidi kapatıldı":"App lock turned off",
+  "Uygulama kilidi açıldı":"App lock turned on",
+
   /* Notification test */
   "Ayar ekranı açılamadı, telefon ayarlarında Alarmlar ve hatırlatıcılar'ı bul":"The settings screen could not be opened; find Alarms and reminders in the phone settings",
   "Hatırlatmalar tam saatinde çalacak":"Reminders will ring at the exact time",

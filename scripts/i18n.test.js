@@ -106,6 +106,13 @@ const {boot,listJs,read,flush}=require("./html");
   await flush();
   ok("the notification test diagnostic is English",ev("notifDiag").includes("Notification permission: off")&&ev("notifDiag").includes("Exact alarm: off")&&ev("T.missing()").length===0,ev("notifDiag"));
   ev(`window.Capacitor=globalThis.__capN;delete globalThis.__capN;T.use('en')`);
+  /* App lock screen: fake only the phone biometric prompt. */
+  ev(`globalThis.__capL=window.Capacitor;window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:{AppLock:{authenticate:async()=>({ok:false,cancelled:true}),status:async()=>({secure:true}),setSecure:async()=>({})}}};T.use('en');lockShow()`);
+  await flush();
+  if(!ev(`!document.getElementById("lock").hidden`))throw new Error("the app lock screen did not open");
+  ok("the app lock screen shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
+  ok("the app lock screen shows English text",ev(`document.getElementById("lock").textContent`).includes("NeoWell is locked")&&ev(`document.getElementById("lock").textContent`).includes("Authenticate to unlock")&&ev("T.missing()").length===0,ev(`document.getElementById("lock").textContent`));
+  ev(`lockOpen();window.Capacitor=globalThis.__capL;delete globalThis.__capL;T.use('en')`);
   /* Medication notify-close-one: open through the real Settings > Modules button, check the validation message, then restore the number without saving. */
   ev(`globalThis.__near=S.settings.medNear;globalThis.__nearOn=S.settings.medOn;globalThis.__nearOb=S.settings.obDone;S.settings.medNear="";S.settings.medOn=true;T.use('en');S.settings.obDone=true;tab='settings-modules';render();document.querySelector('[data-md="near"]').click()`);
   if(!ev(`document.querySelector("#sheet").classList.contains("on")`))throw new Error("the medication notify-close-one sheet did not open");
