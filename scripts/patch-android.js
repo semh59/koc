@@ -149,6 +149,8 @@ patchGradle("signingConfigs", /android \{/, `android {
         // lintVitalRelease does not know the documented device_* domains in nw_data_rules.xml (false positive).
         disable "FullBackupContent"
     }`);
+// Capacitor's default template defines `minifyEnabled false` in a later buildTypes.release block; flip it to true so R8 + shrinkResources work cleanly.
+gradle = gradle.replace(/minifyEnabled\s+false/g, "minifyEnabled true");
 // Copy custom R8/ProGuard keep rules for Capacitor 8 plugins, Billing v8, and dynamic ML Kit.
 if (fs.existsSync("assets/android/proguard-rules.pro")) {
   fs.copyFileSync("assets/android/proguard-rules.pro", "android/app/proguard-rules.pro");
