@@ -422,3 +422,6 @@ button:is(.row,.prow,.rrow){width:100%}
 .fc-cue{position:absolute;bottom:12px;left:12px;right:12px;padding:8px 12px;border-radius:var(--r-s);background:rgba(15,23,42,.86);color:#f8fafc;font-size:var(--fs-s);font-weight:600;text-align:center;border:1px solid rgba(148,163,184,.3)}
 .fc-cue[data-st="ok"]{border-color:var(--ok)}
 .fc-cue[data-st="warn"]{border-color:var(--warn)}
+/* Smart Nutrition Intelligence Hub */
+.ni-card{padding:12px;margin:8px 0}
+.ni-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
