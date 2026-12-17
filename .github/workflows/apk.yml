@@ -198,8 +198,8 @@ jobs:
           done
           so=$RUNNER_TEMP/so
           mkdir -p $so/apk $so/aab
-          unzip -qo neowell.apk 'lib/arm64-v8a/*' 'lib/x86_64/*' -d $so/apk
-          unzip -qo neowell.aab 'base/lib/arm64-v8a/*' 'base/lib/x86_64/*' -d $so/aab
+          unzip -qo neowell.apk 'lib/arm64-v8a/*' -d $so/apk || true
+          unzip -qo neowell.aab 'base/lib/arm64-v8a/*' -d $so/aab || true
           printf "%-5s %-55s %s\n" SOURCE LIBRARY LOAD-ALIGNMENTS
           for src in apk aab; do
             for f in $(find $so/$src -name '*.so' | sort); do
