@@ -1,0 +1,42 @@
+{
+  "styleBase": "Clean two-panel side-by-side studio 3D fitness exercise demonstration on a solid deep navy-charcoal background (#0f172a). Left half: sleek matte charcoal 3D anatomical athlete mannequin in START position. Right half: exact same 3D anatomical mannequin in PEAK position, exact same camera angle and scale. Highlight active target muscles with a subtle luminous crimson-coral anatomical glow. Photorealistic 3D CGI studio render with crisp cool cyan-white rim lighting, NO text, NO arrows, NO numbers, NO labels, NO divider line, NO watermark. Aspect ratio 16:9 landscape.",
+  "completed": ["body-front", "body-back", "squat", "bench", "hinge", "row"],
+  "batches": [
+    {
+      "batch": 2,
+      "estimatedCoverageAfter": "640/885 (72%)",
+      "items": [
+        { "key": "ohp", "covers": ["ohp"], "exCount": 65, "desc": "STANDING DUMBBELL OVERHEAD SHOULDER PRESS — left: dumbbells held at shoulder height elbows bent; right: arms pressed straight overhead lockout. Glow: deltoids, triceps, upper traps." },
+        { "key": "curl", "covers": ["curl"], "exCount": 64, "desc": "STANDING DUMBBELL BICEP CURL — left: arms hanging straight down holding dumbbells at sides; right: elbows pinned at torso, dumbbells curled up to shoulders. Glow: biceps, forearms." },
+        { "key": "crunch", "covers": ["crunch", "situp"], "exCount": 57, "desc": "FLOOR ABDOMINAL CRUNCH — left: lying flat on back, knees bent, hands lightly behind head; right: upper back and shoulders curled up off the floor contracting abs. Glow: rectus abdominis, obliques." },
+        { "key": "stretch", "covers": ["stretch", "hamstretch", "qstretch", "armstretch", "neckstretch", "twiststretch"], "exCount": 112, "desc": "STANDING HAMSTRING & FULL-BODY MOBILITY STRETCH — left: standing tall upright neutral posture; right: smooth controlled forward hip fold reaching toward shins with long neutral spine. Glow: hamstrings, calves, lower back." },
+        { "key": "latraise", "covers": ["latraise", "raise", "frontraise"], "exCount": 39, "desc": "STANDING DUMBBELL LATERAL RAISE — left: standing upright holding dumbbells at thighs; right: arms raised out laterally to shoulder height with slight elbow bend. Glow: lateral and anterior deltoids." },
+        { "key": "pushup", "covers": ["pushup"], "exCount": 22, "desc": "CLASSIC FLOOR PUSH-UP — left: high plank position with arms straight and body in a rigid straight line; right: chest lowered just above floor with elbows at 45 degrees. Glow: pectorals, front deltoids, triceps." }
+      ]
+    },
+    {
+      "batch": 3,
+      "estimatedCoverageAfter": "815/885 (92%)",
+      "items": [
+        { "key": "pushdown", "covers": ["pushdown", "tricep", "overheadext", "skull", "kickback"], "exCount": 45, "desc": "CABLE TRICEP PUSHDOWN — left: standing upright holding cable rope at chest height with elbows tucked at ribs; right: forearms pressed all the way down to full elbow lockout. Glow: triceps." },
+        { "key": "lunge", "covers": ["lunge", "stepup"], "exCount": 26, "desc": "DUMBBELL FORWARD LUNGE — left: standing tall holding dumbbells at sides; right: stepped forward into a deep 90-90 lunge with back knee just above floor. Glow: quadriceps, glutes." },
+        { "key": "fly", "covers": ["fly"], "exCount": 19, "desc": "FLAT BENCH DUMBBELL CHEST FLY — left: lying on flat bench with arms opened wide in a slight arc holding dumbbells; right: dumbbells brought together cleanly above chest. Glow: pectorals, front deltoids." },
+        { "key": "pullup", "covers": ["pullup", "pulldown", "hangraise"], "exCount": 21, "desc": "OVERHAND PULL-UP — left: full dead hang from overhead pull-up bar with arms extended; right: chest pulled up to the bar with elbows driven down. Glow: latissimus dorsi, biceps, upper back." },
+        { "key": "calf", "covers": ["calf"], "exCount": 12, "desc": "STANDING CALF RAISE — left: standing upright with heels flat on low platform; right: pressed high onto the balls of the feet at peak ankle plantarflexion. Glow: calves (gastrocnemius, soleus)." },
+        { "key": "plank", "covers": ["plank", "climber", "legraise"], "exCount": 18, "desc": "FOREARM CORE PLANK — left: kneeling setup placing forearms on floor; right: full rigid horizontal forearm plank with glutes and core braced tightly. Glow: rectus abdominis, obliques, deep core." }
+      ]
+    },
+    {
+      "batch": 4,
+      "estimatedCoverageAfter": "885/885 (100%)",
+      "items": [
+        { "key": "dips", "covers": ["dips"], "exCount": 5, "desc": "PARALLEL BAR DIPS — left: arms locked straight supporting body on parallel bars; right: body lowered until shoulders are at elbow level. Glow: lower chest, triceps, front deltoids." },
+        { "key": "bridge", "covers": ["bridge", "glute", "backext"], "exCount": 14, "desc": "GLUTE BRIDGE / HIP THRUST — left: lying on back with knees bent, hips resting on floor; right: hips driven straight up forming a flat bridge from knees to shoulders. Glow: glutes, hamstrings." },
+        { "key": "legcurl", "covers": ["legcurl", "legext", "legpress", "legspread"], "exCount": 19, "desc": "LYING HAMSTRING LEG CURL — left: lying prone on leg curl bench with legs extended straight; right: heels curled tightly toward glutes. Glow: hamstrings, calves." },
+        { "key": "shrug", "covers": ["shrug"], "exCount": 8, "desc": "DUMBBELL SHOULDER SHRUG — left: standing tall holding heavy dumbbells at sides with shoulders relaxed down; right: shoulders elevated straight up toward ears. Glow: upper trapezius." },
+        { "key": "woodchop", "covers": ["woodchop", "sidebend"], "exCount": 9, "desc": "STANDING CABLE WOODCHOP — left: athletic stance holding cable handle high above one shoulder; right: torso rotated powerfully pulling handle diagonally down across opposite hip. Glow: obliques, core." },
+        { "key": "run", "covers": ["run", "walk", "highknees", "jack", "cycle", "jumprope", "onefoot", "balwalk", "balwalk2", "sidestep", "tandem"], "exCount": 24, "desc": "ATHLETIC SPRINT / HIGH-KNEE STRIDE — left: left knee driven high with opposite arm forward; right: right knee driven high in mid-stride propulsion. Glow: quadriceps, calves, glutes, core." }
+      ]
+    }
+  ]
+}

@@ -26,7 +26,7 @@ echo "NW-DIAG: $diag"
 adb logcat -d -b crash | grep -qE "Process: $P|>>> $P <<<" && { adb logcat -d -b crash; die "RELEASE APP CRASHED"; }
 [ -n "$(adb shell pidof $P)" ] || die "RELEASE APP DID NOT START"
 # Every plugin must show at least one @PluginMethod (=0: the class did not load or its methods were removed by shrinking).
-for p in LocalNotifications Share Filesystem App BarcodeScanner MedWake AppLock KeyVault DeviceHelp StepCounter Ocr QuickLog Motion Widget Speech PlayBilling Review BackupFolder Health; do
+for p in LocalNotifications Share Filesystem App BarcodeScanner MedWake AppLock KeyVault DeviceHelp StepCounter Ocr QuickLog Motion Widget Speech PlayBilling Review BackupFolder Health Pose; do
   echo "$diag" | grep -qE "(^|[ :])$p=[1-9]" || die "RELEASE: PLUGIN MISSING OR ITS METHODS REMOVED: $p"
 done
 step "JS bridge side effects"

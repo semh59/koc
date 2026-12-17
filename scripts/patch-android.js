@@ -159,6 +159,8 @@ patchGradle("play-services-location", /dependencies \{/, m => m + '\n    impleme
 patchGradle("billingclient:billing", /dependencies \{/, m => m + '\n    implementation "com.android.billingclient:billing:8.3.0"');
 // Google Play In-App Review API (2.0.2) for organic rating velocity.
 patchGradle("play:review", /dependencies \{/, m => m + '\n    implementation "com.google.android.play:review:2.0.2"');
+// On-device optional MediaPipe PoseLandmarker (0.10.26, 16 KB ELF aligned) for live camera form check.
+patchGradle("mediapipe:tasks-vision", /dependencies \{/, m => m + '\n    implementation "com.google.mediapipe:tasks-vision:0.10.26"');
 // ART Baseline Profile Installer (1.4.1) for faster cold start on Android 12-16 (16 KB page-size friendly).
 patchGradle("profileinstaller", /dependencies \{/, m => m + '\n    implementation "androidx.profileinstaller:profileinstaller:1.4.1"');
 // APK size: no 32-bit x86; x86_64 stays for the x86_64 CI smoke emulator (Play AAB strips x86_64 automatically for ARM phones).

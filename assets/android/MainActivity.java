@@ -28,6 +28,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SpeechPlugin.class);
         registerPlugin(BillingPlugin.class);
         registerPlugin(ReviewPlugin.class);
+        registerPlugin(PosePlugin.class);
         registerPlugin(BackupFolderPlugin.class);
         super.onCreate(savedInstanceState);
         diag(getIntent());
@@ -40,7 +41,7 @@ public class MainActivity extends BridgeActivity {
     private void diag(Intent in) {
         if (in == null || !in.getBooleanExtra("nw_diag", false)) return;
         StringBuilder sb = new StringBuilder();
-        for (String n : new String[] {"LocalNotifications", "Share", "Filesystem", "App", "BarcodeScanner", "MedWake", "AppLock", "KeyVault", "DeviceHelp", "StepCounter", "Ocr", "QuickLog", "Motion", "Widget", "Speech", "PlayBilling", "Review", "BackupFolder", "Health"}) {
+        for (String n : new String[] {"LocalNotifications", "Share", "Filesystem", "App", "BarcodeScanner", "MedWake", "AppLock", "KeyVault", "DeviceHelp", "StepCounter", "Ocr", "QuickLog", "Motion", "Widget", "Speech", "PlayBilling", "Review", "BackupFolder", "Health", "Pose"}) {
             PluginHandle h = getBridge() == null ? null : getBridge().getPlugin(n);
             int k = 0;
             if (h != null && h.getInstance() != null)

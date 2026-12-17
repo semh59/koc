@@ -24,10 +24,12 @@
 # Google Play In-App Review
 -keep class com.google.android.play.core.review.** { *; }
 
-# ML Kit dynamic Play Services (OCR & Barcode)
+# ML Kit dynamic Play Services (OCR & Barcode) & MediaPipe Tasks Vision
 -keep class com.google.mlkit.vision.** { *; }
+-keep class com.google.mediapipe.** { *; }
 
 # Suppress harmless warnings for optional platform classes
 -dontwarn com.google.android.gms.**
 -dontwarn com.google.mlkit.**
+-dontwarn com.google.mediapipe.**
 -dontwarn androidx.webkit.**
