@@ -1647,10 +1647,7 @@ T.add("en",{
   "Strong / Hevy CSV dışa aktar":"Export Strong / Hevy CSV",
   "Antrenman geçmişini standart CSV olarak paylaş":"Share workout history as standard CSV",
   "Dışa aktarılacak antrenman yok":"No workouts to export",
-  "Oynat":"Play",
   "360° Çevir":"360° Orbit",
-  "İniş":"Eccentric",
-  "Kaldırış":"Concentric",
 
   /* Viral zero-PII progress share card */
   "İlerleme kartı paylaş":"Share progress card",

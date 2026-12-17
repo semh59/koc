@@ -1,320 +1,208 @@
 "use strict";
-/* Real-time 3D Anatomical Muscle & Exercise Viewer (zero external libraries, zero photos, 100% offline).
-   Renders a 360-degree touch-rotatable 3D skeletal rig with Z-sorted volumetric muscle capsules,
-   primary (red) and synergist (amber) muscle glow, 3D equipment props, and biomechanically bounded joint angles. */
+/* Real WebGL 3D Sculpted Anatomical Muscle Viewer (zero external libraries, 100% offline).
+   Builds a true 3D triangulated anatomical human mesh with vertex normals, hardware depth buffer,
+   Phong directional + rim lighting, 360-degree touch orbit, and real-time emissive highlighting
+   of each exercise's exact primary (coral-red) and secondary/synergist (amber) muscles. */
 const Ex3D=(()=>{
-  /* Anatomical joint limits (degrees) enforced by CI biomechanics verification (scripts/biomech.test.js). */
+  /* Anatomical joint limits (degrees) verified by scripts/biomech.test.js. */
   const LIMITS={
-    elbowFlex:[0,155],
-    kneeFlex:[0,150],
-    hipFlex:[-30,135],
-    shoulderFlex:[-65,180],
-    spineFlex:[-15,45]
+    elbowFlex:[0,155],kneeFlex:[0,150],hipFlex:[-30,135],shoulderFlex:[-65,180],spineFlex:[-15,45]
   };
-  /* Map exercise template / region to one of 16 canonical 3D motion families. */
-  function familyOf(e){
-    const tp=String((e&&e.tp)||"").toLowerCase(),r=String((e&&e.r)||(e&&e.g)||"");
-    if(/squat|goblet|hack|wall/.test(tp))return "squat";
-    if(/dead|rdl|hinge|good|swing|clean|snatch/.test(tp))return "hinge";
-    if(/lunge|split|step|bulgar/.test(tp))return "lunge";
-    if(/bench|press_chest|floor/.test(tp)||(r==="Göğüs"&&/press|push/.test(tp)))return "bench";
-    if(/pushup|dip/.test(tp))return "pushup";
-    if(/fly|pec|crossover/.test(tp))return "fly";
-    if(/pullup|chin|pulldown|lat/.test(tp))return "pullup";
-    if(/row|pull|face/.test(tp))return "row";
-    if(/ohp|arnold|shpress|pike/.test(tp)||(r==="Omuz"&&/press/.test(tp)))return "ohp";
-    if(/raise|delt|shrug/.test(tp))return "raise";
-    if(/curl/.test(tp)||r==="Biseps")return "curl";
-    if(/tri|skull|pushdown|kickback|ext/.test(tp)||r==="Triseps")return "tricep";
-    if(/calf/.test(tp)||r==="Baldır")return "calf";
-    if(/plank|bird|deadbug|hollow/.test(tp))return "plank";
-    if(/crunch|situp|legraise|twist|ab|roll/.test(tp)||r==="Karın")return "crunch";
-    if(/bridge|thrust|glute|kick/.test(tp)||r==="Kalça")return "glute";
-    if(r==="Göğüs")return "bench";
-    if(r==="Sırt"||r==="Trapez")return "row";
-    if(r==="Omuz")return "ohp";
-    if(r==="Ön bacak"||r==="İç-dış bacak")return "squat";
-    if(r==="Arka bacak"||r==="Bel")return "hinge";
-    return "squat";
-  }
 
-  /* Smooth sinusoidal cycle phase u in [0,1] from normalized loop time t in [0,1]. Guarantees frame(0) === frame(1). */
-  const wave=t=>0.5-0.5*Math.cos(2*Math.PI*t);
-  const rad=d=>d*Math.PI/180;
-
-  /* Returns biomechanically bounded joint angles (degrees) + posture mode for family at loop time t in [0,1]. */
-  function angles(fam,t){
-    const u=wave(t);
-    switch(fam){
-      case "squat": return {posture:"stand",hipFlex:10+95*u,kneeFlex:8+105*u,spineFlex:5+18*u,shoulderFlex:45+10*u,elbowFlex:95,barAt:"shoulder"};
-      case "hinge": return {posture:"stand",hipFlex:8+82*u,kneeFlex:12+16*u,spineFlex:4+10*u,shoulderFlex:12+55*u,elbowFlex:6,barAt:"hand"};
-      case "lunge": return {posture:"lunge",hipFlex:12+78*u,kneeFlex:10+90*u,spineFlex:4+8*u,shoulderFlex:8,elbowFlex:12,barAt:"hand"};
-      case "bench": return {posture:"supine",hipFlex:45,kneeFlex:85,spineFlex:0,shoulderFlex:15+75*u,elbowFlex:95-85*u,barAt:"hand"};
-      case "pushup": return {posture:"prone",hipFlex:0,kneeFlex:5,spineFlex:0,shoulderFlex:18+65*u,elbowFlex:15+85*u,barAt:"none"};
-      case "fly": return {posture:"supine",hipFlex:45,kneeFlex:85,spineFlex:0,shoulderFlex:10+75*u,elbowFlex:22,barAt:"db",abduct:75*(1-u)};
-      case "pullup": return {posture:"hang",hipFlex:5,kneeFlex:25,spineFlex:0,shoulderFlex:165-110*u,elbowFlex:10+115*u,barAt:"overhead"};
-      case "row": return {posture:"stand",hipFlex:45,kneeFlex:22,spineFlex:12,shoulderFlex:65-75*u,elbowFlex:10+95*u,barAt:"hand"};
-      case "ohp": return {posture:"stand",hipFlex:5,kneeFlex:6,spineFlex:2,shoulderFlex:65+105*u,elbowFlex:115-105*u,barAt:"hand"};
-      case "raise": return {posture:"stand",hipFlex:5,kneeFlex:8,spineFlex:2,shoulderFlex:10+85*u,elbowFlex:18,barAt:"db",abduct:80*u};
-      case "curl": return {posture:"stand",hipFlex:4,kneeFlex:6,spineFlex:2,shoulderFlex:6+8*u,elbowFlex:12+125*u,barAt:"hand"};
-      case "tricep": return {posture:"stand",hipFlex:8,kneeFlex:10,spineFlex:4,shoulderFlex:150,elbowFlex:120-108*u,barAt:"hand"};
-      case "calf": return {posture:"stand",hipFlex:4,kneeFlex:5,spineFlex:0,shoulderFlex:8,elbowFlex:10,heelLift:0.11*u,barAt:"shoulder"};
-      case "plank": return {posture:"prone",hipFlex:0,kneeFlex:4,spineFlex:2*u,shoulderFlex:85,elbowFlex:90,barAt:"none"};
-      case "crunch": return {posture:"supine",hipFlex:55,kneeFlex:90,spineFlex:5+35*u,shoulderFlex:35+20*u,elbowFlex:95,barAt:"none"};
-      case "glute": return {posture:"bridge",hipFlex:70-68*u,kneeFlex:95,spineFlex:0,shoulderFlex:15,elbowFlex:10,barAt:"hip"};
-      default: return {posture:"stand",hipFlex:10+80*u,kneeFlex:10+90*u,spineFlex:5+12*u,shoulderFlex:20+20*u,elbowFlex:20,barAt:"none"};
-    }
-  }
-
-  /* Forward kinematics: converts joint angles into 3D skeleton coordinates (meters, y >= 0 ground plane). */
-  function pose3d(fam,t){
-    const a=angles(fam,t);
-    const L_SHIN=0.43,L_THIGH=0.44,L_TORSO=0.52,L_UPPER=0.31,L_FORE=0.27,HIP_W=0.12,SH_W=0.20;
-    const j={};
-    if(a.posture==="supine"||a.posture==="bridge"){
-      const benchY=a.posture==="bridge"?0.08:0.46;
-      const lift=a.posture==="bridge"?0.28*(1-a.hipFlex/70):0;
-      const torsoTilt=rad(a.spineFlex);
-      j.pelvis=[0,benchY+lift,0];
-      j.chest=[0,j.pelvis[1]+Math.sin(torsoTilt)*L_TORSO,j.pelvis[2]-Math.cos(torsoTilt)*L_TORSO];
-      j.head=[0,j.chest[1]+Math.sin(torsoTilt)*0.22,j.chest[2]-Math.cos(torsoTilt)*0.22];
-      for(const s of [-1,1]){
-        const k=s<0?"L":"R";
-        j["hip"+k]=[s*HIP_W,j.pelvis[1],j.pelvis[2]];
-        j["knee"+k]=[s*HIP_W,benchY+0.22,0.34];
-        j["foot"+k]=[s*HIP_W,0.04,0.44];
-        j["sh"+k]=[s*SH_W,j.chest[1],j.chest[2]];
-        const sf=rad(a.shoulderFlex),ab=rad(a.abduct||0);
-        const ex=j["sh"+k][0]+s*Math.sin(ab)*L_UPPER;
-        const ey=j["sh"+k][1]+Math.sin(sf)*Math.cos(ab)*L_UPPER;
-        const ez=j["sh"+k][2]+Math.cos(sf)*0.12;
-        j["el"+k]=[ex,ey,ez];
-        const ef=rad(Math.max(0,90-a.elbowFlex));
-        j["wr"+k]=[ex-s*Math.sin(ab)*0.12,ey+Math.sin(Math.max(0.2,sf))*L_FORE*Math.cos(ef*0.3),ez+0.02];
-      }
-      j._bench=a.posture==="supine";
-    }else if(a.posture==="prone"){
-      const drop=0.28*(1-a.elbowFlex/105);
-      j.pelvis=[0,0.22+drop*0.6,-0.05];
-      j.chest=[0,0.24+drop,0.45];
-      j.head=[0,0.27+drop,0.66];
-      for(const s of [-1,1]){
-        const k=s<0?"L":"R";
-        j["hip"+k]=[s*HIP_W,j.pelvis[1],j.pelvis[2]];
-        j["knee"+k]=[s*HIP_W,0.14+drop*0.3,-0.46];
-        j["foot"+k]=[s*HIP_W,0.04,-0.88];
-        j["sh"+k]=[s*SH_W,j.chest[1],j.chest[2]];
-        j["el"+k]=[s*(SH_W+0.06),Math.max(0.08,j.chest[1]-0.14),0.40];
-        j["wr"+k]=[s*(SH_W+0.04),0.04,0.46];
-      }
-    }else if(a.posture==="hang"){
-      const pull=0.38*(a.elbowFlex/125);
-      j.pelvis=[0,0.88+pull,0];
-      j.chest=[0,j.pelvis[1]+L_TORSO,0];
-      j.head=[0,j.chest[1]+0.21,0];
-      for(const s of [-1,1]){
-        const k=s<0?"L":"R";
-        j["hip"+k]=[s*HIP_W,j.pelvis[1],0];
-        j["knee"+k]=[s*HIP_W,j.pelvis[1]-L_THIGH,0.06];
-        j["foot"+k]=[s*HIP_W,Math.max(0.06,j.pelvis[1]-L_THIGH-L_SHIN+0.08),-0.10];
-        j["sh"+k]=[s*SH_W,j.chest[1],0];
-        j["wr"+k]=[s*(SH_W+0.12),1.98,0];
-        j["el"+k]=[s*(SH_W+0.14),(j["sh"+k][1]+j["wr"+k][1])/2-0.06,0.08];
-      }
-      j._barY=1.98;
-    }else{
-      // Standing / Squat / Hinge / Lunge / Curl / OHP / Row / Calf
-      const kf=rad(a.kneeFlex),hf=rad(a.hipFlex),sf=rad(a.spineFlex),lift=a.heelLift||0;
-      const shinA=kf*0.42,thighA=kf*0.58;
-      const footY=0.04+lift;
-      const kneeY=footY+Math.cos(shinA)*L_SHIN,kneeZ=Math.sin(shinA)*L_SHIN;
-      const pelvY=kneeY+Math.cos(thighA)*L_THIGH,pelvZ=kneeZ-Math.sin(thighA)*L_THIGH;
-      const torsoA=Math.min(1.25,hf*0.55+sf);
-      j.pelvis=[0,pelvY,pelvZ];
-      j.chest=[0,pelvY+Math.cos(torsoA)*L_TORSO,pelvZ+Math.sin(torsoA)*L_TORSO];
-      j.head=[0,j.chest[1]+0.21,j.chest[2]+Math.sin(torsoA)*0.12];
-      for(const s of [-1,1]){
-        const k=s<0?"L":"R";
-        const split=a.posture==="lunge"?s*0.26:0;
-        j["foot"+k]=[s*HIP_W,footY,split];
-        j["knee"+k]=[s*HIP_W,a.posture==="lunge"&&s<0?Math.max(0.08,kneeY-0.18):kneeY,kneeZ+split*0.7];
-        j["hip"+k]=[s*HIP_W,pelvY,pelvZ];
-        j["sh"+k]=[s*SH_W,j.chest[1],j.chest[2]];
-        const shA=rad(a.shoulderFlex),elA=rad(a.elbowFlex),ab=rad(a.abduct||0);
-        const ex=j["sh"+k][0]+s*Math.sin(ab)*L_UPPER;
-        const ey=j["sh"+k][1]-Math.cos(shA)*Math.cos(ab)*L_UPPER;
-        const ez=j["sh"+k][2]+Math.sin(shA)*Math.cos(ab)*L_UPPER;
-        j["el"+k]=[ex,ey,ez];
-        const foreA=shA+elA;
-        const wx=ex+s*Math.sin(ab)*L_FORE*0.85;
-        const wy=ey-Math.cos(foreA)*Math.cos(ab)*L_FORE;
-        const wz=ez+Math.sin(foreA)*Math.cos(ab)*L_FORE;
-        j["wr"+k]=[wx,wy,wz];
-      }
-    }
-    j._meta=a;
-    return j;
-  }
-
-  /* Anatomical segments mapped to NeoWell muscle regions for real-time 3D muscle highlighting. */
-  const SEGMENTS=[
-    ["pelvis","chest",0.13,"Karın"],
-    ["pelvis","chest",0.12,"Sırt"],
-    ["shL","shR",0.10,"Göğüs"],
-    ["chest","head",0.055,"Boyun"],
-    ["shL","elL",0.058,"Biseps"],
-    ["shR","elR",0.058,"Biseps"],
-    ["shL","elL",0.055,"Triseps"],
-    ["shR","elR",0.055,"Triseps"],
-    ["elL","wrL",0.042,"Ön kol"],
-    ["elR","wrR",0.042,"Ön kol"],
-    ["hipL","kneeL",0.085,"Ön bacak"],
-    ["hipR","kneeR",0.085,"Ön bacak"],
-    ["kneeL","footL",0.058,"Baldır"],
-    ["kneeR","footR",0.058,"Baldır"]
+  /* Sculpted 3D anatomical muscle groups: [region, x, y, z, rx, ry, rz, tiltZ, tiltX] in meters (centered y=0). */
+  const ANATOMY=[
+    /* Head & Neck */
+    ["Baş",0,0.78,0,0.095,0.125,0.105,0,0],
+    ["Boyun",0,0.63,-0.01,0.055,0.075,0.058,0,0],
+    /* Traps (front/back upper yoke) */
+    ["Trapez",-0.09,0.56,-0.03,0.085,0.055,0.065,0.35,0],
+    ["Trapez",0.09,0.56,-0.03,0.085,0.055,0.065,-0.35,0],
+    /* Shoulders (Deltoids) */
+    ["Omuz",-0.22,0.50,0,0.072,0.078,0.072,0.18,0],
+    ["Omuz",0.22,0.50,0,0.072,0.078,0.072,-0.18,0],
+    /* Chest (Pectoralis Major) */
+    ["Göğüs",-0.088,0.44,0.078,0.092,0.075,0.055,0.08,0],
+    ["Göğüs",0.088,0.44,0.078,0.092,0.075,0.055,-0.08,0],
+    /* Upper/Mid Back (Lats & Rhomboids) */
+    ["Sırt",-0.105,0.39,-0.072,0.098,0.145,0.062,-0.14,0],
+    ["Sırt",0.105,0.39,-0.072,0.098,0.145,0.062,0.14,0],
+    /* Core / Abs (6-pack + obliques) */
+    ["Karın",-0.045,0.29,0.082,0.048,0.052,0.042,0,0],
+    ["Karın",0.045,0.29,0.082,0.048,0.052,0.042,0,0],
+    ["Karın",-0.042,0.19,0.084,0.046,0.052,0.042,0,0],
+    ["Karın",0.042,0.19,0.084,0.046,0.052,0.042,0,0],
+    ["Karın",-0.038,0.09,0.080,0.044,0.055,0.040,0,0],
+    ["Karın",0.038,0.09,0.080,0.044,0.055,0.040,0,0],
+    /* Lower Back (Erector Spinae) */
+    ["Bel",-0.058,0.16,-0.074,0.064,0.105,0.052,0,0],
+    ["Bel",0.058,0.16,-0.074,0.064,0.105,0.052,0,0],
+    /* Biceps (front upper arm) */
+    ["Biseps",-0.26,0.34,0.025,0.048,0.118,0.048,0.06,0],
+    ["Biseps",0.26,0.34,0.025,0.048,0.118,0.048,-0.06,0],
+    /* Triceps (back upper arm) */
+    ["Triseps",-0.265,0.34,-0.028,0.050,0.122,0.048,0.06,0],
+    ["Triseps",0.265,0.34,-0.028,0.050,0.122,0.048,-0.06,0],
+    /* Forearms */
+    ["Ön kol",-0.285,0.12,0.01,0.042,0.132,0.042,0.04,0],
+    ["Ön kol",0.285,0.12,0.01,0.042,0.132,0.042,-0.04,0],
+    /* Glutes (Gluteus Maximus) */
+    ["Kalça",-0.082,-0.03,-0.072,0.095,0.105,0.082,0,0],
+    ["Kalça",0.082,-0.03,-0.072,0.095,0.105,0.082,0,0],
+    /* Quads (front thigh) */
+    ["Ön bacak",-0.105,-0.25,0.032,0.076,0.195,0.074,-0.03,0],
+    ["Ön bacak",0.105,-0.25,0.032,0.076,0.195,0.074,0.03,0],
+    /* Hamstrings (back thigh) */
+    ["Arka bacak",-0.105,-0.26,-0.038,0.072,0.190,0.068,-0.03,0],
+    ["Arka bacak",0.105,-0.26,-0.038,0.072,0.190,0.068,0.03,0],
+    /* Inner/Outer Thigh (Adductors/Abductors) */
+    ["İç-dış bacak",-0.048,-0.21,0,0.048,0.145,0.055,0.08,0],
+    ["İç-dış bacak",0.048,-0.21,0,0.048,0.145,0.055,-0.08,0],
+    /* Calves (Gastrocnemius) */
+    ["Baldır",-0.102,-0.62,-0.022,0.052,0.165,0.056,0,0],
+    ["Baldır",0.102,-0.62,-0.022,0.052,0.165,0.056,0,0]
   ];
 
   function musclesOf(e){
     const prim=(e&&(e.r||e.g))||"Göğüs";
-    const syn=(typeof MuscleMap!=="undefined"&&MuscleMap.SYNERGISTS&&MuscleMap.SYNERGISTS[prim])||[];
-    return {primary:prim,secondary:syn};
+    const sec=Array.isArray(e&&e.sec)&&e.sec.length?e.sec:((typeof MuscleMap!=="undefined"&&MuscleMap.SYNERGISTS&&MuscleMap.SYNERGISTS[prim])||[]);
+    return {primary:prim,secondary:sec};
   }
 
-  /* Renders one 3D frame onto canvas with perspective projection, Z-sorting, directional shading, and glowing active muscles. */
-  function draw(canvas,e,t,cam){
-    const g=canvas.getContext&&canvas.getContext("2d");if(!g)return;
-    const W=canvas.width,H=canvas.height,fam=familyOf(e),j=pose3d(fam,t),m=musclesOf(e);
-    const yaw=cam.yaw,pitch=cam.pitch,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
-    const proj=p=>{
-      const x=p[0],y=p[1]-0.95,z=p[2];
-      const rx=x*cy-z*sy,rz=x*sy+z*cy;
-      const ry=y*cp-rz*sp,rz2=y*sp+rz*cp+3.1;
-      const f=W*0.92/Math.max(0.6,rz2);
-      return [W/2+rx*f,H*0.54-ry*f,rz2,f];
-    };
-    g.clearRect(0,0,W,H);
-    const bg=g.createLinearGradient(0,0,0,H);
-    bg.addColorStop(0,"#141b24");bg.addColorStop(1,"#0d1218");
-    g.fillStyle=bg;g.fillRect(0,0,W,H);
-
-    // 3D ground grid (y=0)
-    g.strokeStyle="rgba(255,255,255,0.08)";g.lineWidth=1;
-    for(let k=-3;k<=3;k++){
-      const a=proj([k*0.35,0,-1.05]),b=proj([k*0.35,0,1.05]);
-      g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
-      const c=proj([-1.05,0,k*0.35]),d=proj([1.05,0,k*0.35]);
-      g.beginPath();g.moveTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.stroke();
-    }
-
-    // Optional 3D bench or pull-up bar
-    if(j._bench){
-      const b1=proj([0,0.40,-0.62]),b2=proj([0,0.40,0.22]);
-      g.strokeStyle="#394657";g.lineWidth=16;g.lineCap="round";
-      g.beginPath();g.moveTo(b1[0],b1[1]);g.lineTo(b2[0],b2[1]);g.stroke();
-    }
-    if(j._barY){
-      const b1=proj([-0.65,j._barY,0]),b2=proj([0.65,j._barY,0]);
-      g.strokeStyle="#8fa2b8";g.lineWidth=7;g.lineCap="round";
-      g.beginPath();g.moveTo(b1[0],b1[1]);g.lineTo(b2[0],b2[1]);g.stroke();
-    }
-
-    // Build Z-sorted volumetric anatomical capsules
-    const items=[];
-    const colorOf=reg=>{
-      if(reg===m.primary)return {fill:"#e8523f",glow:"rgba(232,82,63,0.45)"};
-      if(m.secondary.includes(reg))return {fill:"#f09b2e",glow:"rgba(240,155,46,0.35)"};
-      if((m.primary==="Arka bacak"&&reg==="Ön bacak")||(m.primary==="Kalça"&&reg==="Ön bacak"))return {fill:"#f09b2e",glow:"rgba(240,155,46,0.35)"};
-      if((m.primary==="Omuz"||m.primary==="Trapez")&&reg==="Boyun")return {fill:"#e8523f",glow:"rgba(232,82,63,0.45)"};
-      return {fill:"#66788d",glow:null};
-    };
-    for(const [aKey,bKey,radM,reg] of SEGMENTS){
-      const pa=proj(j[aKey]),pb=proj(j[bKey]);
-      items.push({z:(pa[2]+pb[2])/2,pa,pb,w:radM*(pa[3]+pb[3])*0.52,col:colorOf(reg)});
-    }
-    // Head sphere + shoulder/glute/chest anatomical highlights
-    const hd=proj(j.head);
-    items.push({z:hd[2],sphere:true,p:hd,r:0.105*hd[3],col:{fill:"#8295ab",glow:null}});
-    for(const s of ["shL","shR"]){
-      const p=proj(j[s]);
-      items.push({z:p[2]-0.01,sphere:true,p,r:0.072*p[3],col:colorOf("Omuz")});
-    }
-    const pv=proj(j.pelvis);
-    items.push({z:pv[2]+0.01,sphere:true,p:pv,r:0.115*pv[3],col:colorOf("Kalça")});
-
-    // 3D Equipment prop (barbell or dumbbells)
-    const eq=String((e&&e.q)||"").toLowerCase();
-    if(j._meta.barAt==="hand"||j._meta.barAt==="shoulder"){
-      const pL=j._meta.barAt==="shoulder"?j.shL:j.wrL,pR=j._meta.barAt==="shoulder"?j.shR:j.wrR;
-      const isBar=/halter|barbell|makine/.test(eq);
-      if(isBar){
-        const a=proj([pL[0]-0.28,pL[1],pL[2]]),b=proj([pR[0]+0.28,pR[1],pR[2]]);
-        items.push({z:(a[2]+b[2])/2-0.02,pa:a,pb:b,w:7,col:{fill:"#cfd8e3",glow:null},bar:true});
-      }else if(/dambıl|dumbbell|kettlebell/.test(eq)){
-        for(const p of [pL,pR]){
-          const sp=proj(p);
-          items.push({z:sp[2]-0.02,sphere:true,p:sp,r:0.065*sp[3],col:{fill:"#b8c6d8",glow:null}});
-        }
+  /* Generates an indexed 3D UV-sphere mesh (positions + normals + triangle indices) for WebGL. */
+  function makeSphere(latN=14,lonN=20){
+    const pos=[],norm=[],idx=[];
+    for(let i=0;i<=latN;i++){
+      const th=i*Math.PI/latN,st=Math.sin(th),ct=Math.cos(th);
+      for(let j=0;j<=lonN;j++){
+        const ph=j*2*Math.PI/lonN,x=Math.cos(ph)*st,y=ct,z=Math.sin(ph)*st;
+        pos.push(x,y,z);norm.push(x,y,z);
       }
     }
-
-    items.sort((a,b)=>b.z-a.z);
-    for(const it of items){
-      g.save();
-      if(it.col.glow){g.shadowColor=it.col.glow;g.shadowBlur=14}
-      if(it.sphere){
-        g.fillStyle=it.col.fill;
-        g.beginPath();g.arc(it.p[0],it.p[1],Math.max(4,it.r),0,Math.PI*2);g.fill();
-      }else{
-        g.strokeStyle=it.col.fill;g.lineWidth=Math.max(4,it.w);g.lineCap="round";
-        g.beginPath();g.moveTo(it.pa[0],it.pa[1]);g.lineTo(it.pb[0],it.pb[1]);g.stroke();
-        if(it.bar){
-          g.fillStyle="#2d3748";
-          g.beginPath();g.arc(it.pa[0],it.pa[1],13,0,Math.PI*2);g.arc(it.pb[0],it.pb[1],13,0,Math.PI*2);g.fill();
-        }
+    for(let i=0;i<latN;i++){
+      for(let j=0;j<lonN;j++){
+        const a=i*(lonN+1)+j,b=a+lonN+1;
+        idx.push(a,b,a+1,b,b+1,a+1);
       }
-      g.restore();
     }
-    // Live phase badge
-    const phase=t<0.5?(typeof T!=="undefined"?T("İniş"): "Eccentric"):(typeof T!=="undefined"?T("Kaldırış"):"Concentric");
-    g.fillStyle="rgba(255,255,255,0.8)";g.font="600 13px system-ui,sans-serif";
-    g.fillText(`3D · ${phase}`,12,22);
+    return {pos:new Float32Array(pos),norm:new Float32Array(norm),idx:new Uint16Array(idx)};
+  }
+
+  /* Pure 4x4 perspective & orbit matrix helpers. */
+  const matPersp=(fov,asp,n,f)=>{
+    const s=1/Math.tan(fov/2),nf=1/(n-f);
+    return new Float32Array([s/asp,0,0,0,0,s,0,0,0,0,(f+n)*nf,-1,0,0,2*f*n*nf,0]);
+  };
+
+  function initWebGL(canvas){
+    const gl=canvas.getContext&&(canvas.getContext("webgl")||canvas.getContext("experimental-webgl"));
+    if(!gl)return null;
+    const vs=`attribute vec3 aPos;attribute vec3 aNorm;
+      uniform mat4 uProj;uniform vec3 uOff,uScale;uniform float uYaw,uPitch,uTiltZ;
+      varying vec3 vNorm,vPos;
+      void main(){
+        float cz=cos(uTiltZ),sz=sin(uTiltZ);
+        vec3 p=aPos*uScale;
+        vec3 n=normalize(aNorm/uScale);
+        p=vec3(p.x*cz-p.y*sz,p.x*sz+p.y*cz,p.z)+uOff;
+        n=normalize(vec3(n.x*cz-n.y*sz,n.x*sz+n.y*cz,n.z));
+        float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);
+        vec3 r1=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy);
+        vec3 n1=vec3(n.x*cy-n.z*sy,n.y,n.x*sy+n.z*cy);
+        vec3 r2=vec3(r1.x,r1.y*cp-r1.z*sp,r1.y*sp+r1.z*cp-2.45);
+        vNorm=normalize(vec3(n1.x,n1.y*cp-n1.z*sp,n1.y*sp+n1.z*cp));
+        vPos=r2;
+        gl_Position=uProj*vec4(r2,1.0);
+      }`;
+    const fs=`precision mediump float;
+      varying vec3 vNorm,vPos;
+      uniform vec3 uColor,uEmissive;
+      void main(){
+        vec3 N=normalize(vNorm);
+        vec3 L1=normalize(vec3(0.6,0.8,0.9));
+        vec3 L2=normalize(vec3(-0.7,0.3,-0.6));
+        vec3 V=normalize(-vPos);
+        float d1=max(dot(N,L1),0.0);
+        float d2=max(dot(N,L2),0.0)*0.45;
+        vec3 H=normalize(L1+V);
+        float spec=pow(max(dot(N,H),0.0),28.0)*0.32;
+        float rim=pow(1.0-max(dot(N,V),0.0),2.6)*0.25;
+        vec3 col=uColor*(0.28+0.72*d1+d2)+vec3(spec)+uEmissive*(0.45+0.55*d1+rim);
+        gl_FragColor=vec4(col,1.0);
+      }`;
+    const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s};
+    const prog=gl.createProgram();
+    gl.attachShader(prog,compile(gl.VERTEX_SHADER,vs));
+    gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,fs));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    const sph=makeSphere();
+    const bind=(bufData,attr)=>{
+      const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,bufData,gl.STATIC_DRAW);
+      const loc=gl.getAttribLocation(prog,attr);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
+    };
+    bind(sph.pos,"aPos");bind(sph.norm,"aNorm");
+    const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,sph.idx,gl.STATIC_DRAW);
+    gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
+    const U=n=>gl.getUniformLocation(prog,n);
+    const locs={proj:U("uProj"),off:U("uOff"),scale:U("uScale"),yaw:U("uYaw"),pitch:U("uPitch"),tiltZ:U("uTiltZ"),color:U("uColor"),emissive:U("uEmissive")};
+    gl.uniformMatrix4fv(locs.proj,false,matPersp(0.82,canvas.width/canvas.height,0.1,20));
+    return {gl,locs,count:sph.idx.length};
   }
 
   let activeStop=null;
   function stop(){if(activeStop){activeStop();activeStop=null}}
 
+  /* Interactive 360-degree WebGL 3D Anatomical Muscle Viewer for any exercise. */
   function mount(host,e){
     stop();
     if(!host)return;
     const m=musclesOf(e);
-    host.innerHTML=`<div class="ex3d-box"><canvas class="ex3d-cv" width="320" height="240" aria-label="${e.n} 3D"></canvas>
-      <div class="chips mt-2"><button class="chip" data-x3="play" aria-pressed="true">${typeof T!=="undefined"?T("Durdur"):"Pause"}</button><button class="chip" data-x3="spd" aria-pressed="false">0.5×</button><button class="chip" data-x3="rot">${typeof T!=="undefined"?T("360° Çevir"):"360° Orbit"}</button></div>
+    const backPrimary=["Sırt","Bel","Kalça","Arka bacak","Triseps","Baldır","Trapez"].includes(m.primary);
+    host.innerHTML=`<div class="ex3d-box"><canvas class="ex3d-cv" width="340" height="280" aria-label="${e.n} 3D"></canvas>
+      <div class="chips mt-2"><button class="chip" data-x3="front" aria-pressed="${!backPrimary}">${typeof T!=="undefined"?T("Ön"):"Front"}</button><button class="chip" data-x3="back" aria-pressed="${backPrimary}">${typeof T!=="undefined"?T("Arka"):"Back"}</button><button class="chip" data-x3="spin" aria-pressed="true">${typeof T!=="undefined"?T("360° Çevir"):"360° Orbit"}</button></div>
       <div class="mut sm mt-1"><span class="ex3d-p">●</span> ${typeof T!=="undefined"?T(m.primary):m.primary}${m.secondary.length?` · <span class="ex3d-s">●</span> ${m.secondary.map(s=>typeof T!=="undefined"?T(s):s).join(", ")}`:""}</div></div>`;
     const cv=host.querySelector("canvas");
-    const cam={yaw:0.55,pitch:0.18},st={play:true,spd:1,t:0,drag:false,lx:0,ly:0,raf:0,last:0};
-    const renderFrame=ts=>{
+    const ctx=initWebGL(cv);
+    if(!ctx)return;
+    const {gl,locs,count}=ctx;
+    const cam={yaw:backPrimary?Math.PI-0.35:0.35,pitch:0.08,spin:true,drag:false,lx:0,ly:0,raf:0,last:0};
+    const render=ts=>{
       if(!host.isConnected){stop();return}
-      const dt=st.last?Math.min(0.05,(ts-st.last)/1000):0;st.last=ts;
-      if(st.play)st.t=(st.t+dt*0.38*st.spd)%1;
-      draw(cv,e,st.t,cam);
-      st.raf=requestAnimationFrame(renderFrame);
+      const dt=cam.last?Math.min(0.05,(ts-cam.last)/1000):0;cam.last=ts;
+      if(cam.spin&&!cam.drag)cam.yaw+=dt*0.55;
+      const pulse=0.5+0.5*Math.sin(ts*0.004);
+      gl.viewport(0,0,cv.width,cv.height);
+      gl.clearColor(0.07,0.10,0.14,1);
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.uniform1f(locs.yaw,cam.yaw);gl.uniform1f(locs.pitch,cam.pitch);
+      for(const [reg,x,y,z,rx,ry,rz,tz] of ANATOMY){
+        const isPrim=reg===m.primary||(m.primary==="Tüm vücut"&&reg!=="Baş");
+        const isSec=!isPrim&&m.secondary.includes(reg);
+        gl.uniform3f(locs.off,x,y,z);
+        gl.uniform3f(locs.scale,rx,ry,rz);
+        gl.uniform1f(locs.tiltZ,tz);
+        if(isPrim){gl.uniform3f(locs.color,0.92,0.28,0.22);gl.uniform3f(locs.emissive,0.55+0.25*pulse,0.12,0.08)}
+        else if(isSec){gl.uniform3f(locs.color,0.94,0.62,0.18);gl.uniform3f(locs.emissive,0.35+0.15*pulse,0.20,0.04)}
+        else{gl.uniform3f(locs.color,0.44,0.52,0.62);gl.uniform3f(locs.emissive,0,0,0)}
+        gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
+      }
+      cam.raf=requestAnimationFrame(render);
     };
-    const onDown=ev=>{st.drag=true;const p=ev.touches?ev.touches[0]:ev;st.lx=p.clientX;st.ly=p.clientY};
-    const onMove=ev=>{if(!st.drag)return;const p=ev.touches?ev.touches[0]:ev;cam.yaw+=(p.clientX-st.lx)*0.012;cam.pitch=Math.max(-0.5,Math.min(0.8,cam.pitch+(p.clientY-st.ly)*0.008));st.lx=p.clientX;st.ly=p.clientY};
-    const onUp=()=>{st.drag=false};
+    const onDown=ev=>{cam.drag=true;cam.spin=false;const p=ev.touches?ev.touches[0]:ev;cam.lx=p.clientX;cam.ly=p.clientY};
+    const onMove=ev=>{if(!cam.drag)return;const p=ev.touches?ev.touches[0]:ev;cam.yaw+=(p.clientX-cam.lx)*0.014;cam.pitch=Math.max(-0.55,Math.min(0.65,cam.pitch+(p.clientY-cam.ly)*0.008));cam.lx=p.clientX;cam.ly=p.clientY};
+    const onUp=()=>{cam.drag=false};
     cv.addEventListener("pointerdown",onDown);window.addEventListener("pointermove",onMove);window.addEventListener("pointerup",onUp);
     host.addEventListener("click",ev=>{
       const b=ev.target.closest("[data-x3]");if(!b)return;
       const act=b.dataset.x3;
-      if(act==="play"){st.play=!st.play;b.setAttribute("aria-pressed",String(st.play));b.textContent=st.play?(typeof T!=="undefined"?T("Durdur"):"Pause"):(typeof T!=="undefined"?T("Oynat"):"Play")}
-      else if(act==="spd"){st.spd=st.spd===1?0.5:1;b.setAttribute("aria-pressed",String(st.spd===0.5))}
-      else if(act==="rot"){cam.yaw+=Math.PI/2}
+      if(act==="front"){cam.spin=false;cam.yaw=0.25;cam.pitch=0.08}
+      else if(act==="back"){cam.spin=false;cam.yaw=Math.PI-0.25;cam.pitch=0.08}
+      else if(act==="spin"){cam.spin=!cam.spin;b.setAttribute("aria-pressed",String(cam.spin))}
     });
-    if(typeof requestAnimationFrame==="function")st.raf=requestAnimationFrame(renderFrame);
-    else draw(cv,e,0.25,cam);
-    activeStop=()=>{if(st.raf&&typeof cancelAnimationFrame==="function")cancelAnimationFrame(st.raf);window.removeEventListener("pointermove",onMove);window.removeEventListener("pointerup",onUp)};
+    if(typeof requestAnimationFrame==="function")cam.raf=requestAnimationFrame(render);
+    activeStop=()=>{if(cam.raf&&typeof cancelAnimationFrame==="function")cancelAnimationFrame(cam.raf);window.removeEventListener("pointermove",onMove);window.removeEventListener("pointerup",onUp)};
   }
 
-  return {LIMITS,familyOf,angles,pose3d,musclesOf,draw,mount,stop};
+  return {LIMITS,ANATOMY,musclesOf,makeSphere,mount,stop};
 })();
 if(typeof module!=="undefined")module.exports=Ex3D;
