@@ -62,8 +62,23 @@ const Ex3D=(()=>{
   }
 
   function moveKey(ex){
-    const tp=ex&&ex.tp;
-    return tp&&MOVES[tp]?MOVES[tp]:null;
+    if(!ex||!ex.tp||!MOVES[ex.tp])return null;
+    const key=MOVES[ex.tp];
+    const en=(typeof EX_GLOBAL!=="undefined"&&EX_GLOBAL.EN&&EX_GLOBAL.EN[ex.id])||ex.en||ex.n||"";
+    const s=(en+" "+(ex.n||"")).toLowerCase();
+    // Reject obvious visual mismatches so real exercise-specific photos + 3D muscle body show instead
+    if(/\b(wrist|finger|neck|sled|prowler|throw|slam|sprint|handstand|car driver|crucifix|iron cross|rollout|roller|cat|inchworm|pistol|hack|smith|machine|ball|band|cable|seated|lying|decline|incline|floor|preacher|spider|concentration|upright|rotation|halo|windmill|stone|keg|tire|yoke|farmer|carry)\b/.test(s)){
+      if(key==="pushdown"&&/\bcable\b/.test(s))return key;
+      if(key==="legcurl"&&/\b(lying|machine)\b/.test(s)&&/\b(leg curl|hamstring)\b/.test(s))return key;
+      if(key==="crunch"&&/\blying\b/.test(s))return key;
+      return null;
+    }
+    if(key==="bench"&&(/\b(dumbbell|dambıl|kettlebell|single|one-arm|one arm)\b/.test(s)||(ex.r&&ex.r!=="Göğüs")))return null;
+    if(key==="squat"&&s.trim()&&!/\bsquat\b/.test(s))return null;
+    if(key==="row"&&(/\b(pull-up|pullup|chin|muscle|upright|rower)\b/.test(s)||(ex.r&&ex.r!=="Sırt")))return null;
+    if(key==="stretch"&&s.trim()&&!/\b(hamstring|toe touch|forward)\b/.test(s))return null;
+    if(key==="curl"&&ex.r&&ex.r!=="Biseps")return null;
+    return key;
   }
 
   function defaultSide(pri){

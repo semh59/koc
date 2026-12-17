@@ -68,16 +68,31 @@ const EX_GLOBAL=(()=>{
     cablewrist:"Cable wrist curl",calfpress:"Calf press machine",calfdbstep:"Dumbbell standing calf raise",
     clean:"Barbell clean",cleanpull:"Clean pull",cleanshrug:"Clean shrug",cleanjerk:"Clean and jerk",
     decdbtri:"Decline dumbbell triceps extension",kbwindmill:"Kettlebell windmill",bbabrollknee:"Kneeling barbell ab rollout",
-    bbinccurl:"Incline lying barbell curl",bbguillotine:"Barbell guillotine bench press"
+    bbinccurl:"Incline lying barbell curl",bbguillotine:"Barbell guillotine bench press",
+    hamcalfstretch:"Hamstring and calf stretch",elevquad:"Elevated quad stretch",sidequad:"Side-lying quad stretch",
+    standhipflexor:"Standing hip flexor stretch",kneeacross:"Knee across body stretch",kneechest:"Knee-to-chest stretch",
+    seatedglute:"Seated glute stretch",wallcalf:"Wall calf stretch",seatedcalfstretch:"Seated calf stretch",
+    chestshoulder:"Chest and front shoulder stretch",dynchest:"Dynamic chest stretch",behindchest:"Behind-head chest stretch",
+    upstretch:"Overhead stretch",chinchest:"Chin-to-chest neck stretch",midback:"Mid-back stretch",upperback:"Upper-back stretch",
+    overheadlat:"Overhead lat stretch",lowerbackcurl:"Lower-back curl stretch",wgstretch:"World's greatest stretch",groiners:"Groin stretch"
   };
+  const SYN={kalf:"baldir calf",dambil:"dumbbell",halter:"barbell",mekik:"crunch situp",sinav:"pushup",barfiks:"pullup",bicep:"biceps",tricep:"triceps"};
+  const norm=s=>String(s||"").replace(/İ/g,"i").replace(/I/g,"i").toLowerCase().replace(/ı/g,"i").replace(/ç/g,"c").replace(/ğ/g,"g").replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u").replace(/[-_/.,()]+/g," ").replace(/\s+/g," ").trim();
   const name=e=>!e?"":((typeof T!=="undefined"&&T.lang()!=="tr"&&EN[e.id])||e.n);
   const matches=(e,q)=>{
     if(!q)return true;
-    const low=tr(q);
-    if(tr(e.n).includes(low))return true;
-    const en=EN[e.id];
-    if(en&&en.toLowerCase().includes(low))return true;
-    return e.id.includes(low.replace(/[\s-]+/g,""));
+    const nq=norm(q);if(!nq)return true;
+    const hay=norm([e.n,EN[e.id]||e.en||"",e.r||"",e.g||"",e.id].join(" "));
+    if(hay.includes(nq))return true;
+    const words=nq.split(" ");
+    return words.every(w=>{
+      if(hay.includes(w))return true;
+      const al=SYN[w];
+      if(al&&al.split(" ").some(a=>hay.includes(a)))return true;
+      if(w.endsWith("s")&&w.length>3&&hay.includes(w.slice(0,-1)))return true;
+      if(hay.includes(w+"s"))return true;
+      return false;
+    });
   };
   return {EN,name,matches};
 })();

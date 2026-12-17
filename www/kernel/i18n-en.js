@@ -1757,6 +1757,7 @@ T.add("en",{
   "Kameraya biraz yaklaş":"Move slightly closer to the camera",
   "Kalçanı biraz indir":"Lower your hips slightly",
   "Kürek kemiklerini sıkarak çek":"Pull by squeezing your shoulder blades",
+  "Ekipman":"Equipment",
 
   /* Viral zero-PII progress share card */
   "İlerleme kartı paylaş":"Share progress card",

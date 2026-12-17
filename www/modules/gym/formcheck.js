@@ -26,7 +26,22 @@ const FormCheck=(()=>{
 
   function ruleFor(ex){
     const tp=ex&&ex.tp;
-    return tp&&MAP[tp]?MAP[tp]:null;
+    if(!tp||!MAP[tp])return null;
+    const kind=MAP[tp];
+    const en=(typeof EX_GLOBAL!=="undefined"&&EX_GLOBAL.EN&&EX_GLOBAL.EN[ex.id])||ex.en||ex.n||"";
+    const s=(en+" "+(ex.n||"")).toLowerCase();
+    // Exclude exercises that cannot be accurately measured by standing/floor 2D/3D camera posture checks
+    if(/\b(lying|seated|machine|smith|wrist|finger|neck|sled|prowler|throw|slam|sprint|handstand|stretch|smr|foam|rollout|roller|cat|inchworm|ball|preacher|spider|concentration|hamstring|calf|ring|depth jump|split jerk|box jump|stairs|straight-arm|scap|pull-apart|rotator|rotation|crucifix|iron cross|car driver|windmill|stone|keg|tire|yoke|farmer|carry|rower|pullover|high cable|incline|decline|floor|tgu|turkish get|side plank)\b/.test(s)){
+      if(kind==="pushup"&&/\bfloor\b/.test(s)&&!/\b(depth jump|side plank)\b/.test(s))return kind;
+      if(kind==="plank"&&/\bplank\b/.test(s)&&!/\bside plank\b/.test(s))return kind;
+      return null;
+    }
+    if(kind==="curl"&&ex.r&&ex.r!=="Biseps")return null;
+    if(kind==="squat"&&ex.r&&ex.r!=="Ön bacak"&&ex.r!=="Kalça")return null;
+    if(kind==="latraise"&&ex.r&&ex.r!=="Omuz")return null;
+    if(kind==="row"&&ex.r&&ex.r!=="Sırt")return null;
+    if(kind==="pullup"&&ex.r&&ex.r!=="Sırt")return null;
+    return kind;
   }
 
   /* Interior 2D angle ABC in degrees (0..180). */

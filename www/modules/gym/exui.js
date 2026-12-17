@@ -10,7 +10,7 @@ function exDef(e){
   else if(e.pr)d.prop={k:e.pr.split("@")[0],at:e.pr.split("@")[1]==="sh"?"shoulder":"wrist"};
   return d;
 }
-const exFig=(e,anim)=>{const d=exDef(e);return d?FigLib.svg(d,{anim,label:e.n}):""};
+const exFig=(e,anim)=>{const d=exDef(e);return d?FigLib.svg(d,{anim,label:EX_GLOBAL.name(e)}):""};
 
 /* ---- library screen ---- */
 function exFiltered(){
@@ -19,7 +19,7 @@ function exFiltered(){
 }
 function exListHtml(){
   const all=exFiltered(),list=all.slice(0,gLN);
-  return (gLQ||exFilterN()?`<p class="hint flush">${T`${all.length} sonuç`}</p>`:"")+list.map(e=>`<button class="prow exrow" data-g="exinfo:${e.id}"><span class="exthumb" aria-hidden="true">${e.tp?exFig(e,false):""}</span><span class="grow"><b>${esc(EX_GLOBAL.name(e))}</b><span class="mut sm">${T(e.r||e.g)}${e.q?" · "+T(e.q.toLowerCase()):""}${e.l?" · "+exLv(e.l):""}</span></span><span class="plus">›</span></button>`).join("")
+  return (gLQ||exFilterN()?`<p class="hint flush">${T`${all.length} sonuç`}</p>`:"")+list.map(e=>`<button class="prow exrow" data-g="exinfo:${e.id}"><span class="exthumb" aria-hidden="true">${e.tp?exFig(e,false):""}</span><span class="grow"><b>${esc(EX_GLOBAL.name(e))}</b><span class="mut sm">${T(e.r||e.g)}${e.q?" · "+T(e.q):""}${e.l?" · "+exLv(e.l):""}</span></span><span class="plus">›</span></button>`).join("")
     +(all.length>list.length?`<button class="lnk" data-g="lmore">${T("Daha fazla göster")}</button>`:"")+(all.length?"":`<p class="hint">${T("Eşleşen egzersiz yok. Başka bir ad dene ya da filtreleri temizle.")}</p>`);
 }
 const exChips=(arr,cur,act)=>arr.map(x=>`<button class="chip" data-g="${act}:${x}" aria-pressed="${x===cur}">${T(x)}</button>`).join("");
@@ -39,7 +39,7 @@ function exFilterSheet(){
   <button class="btn" data-g="closesheet" id="glok">${T`${exFiltered().length} sonucu göster`}</button><button class="lnk" data-g="lclear">${T("Filtreleri temizle")}</button>`);
 }
 const exRefreshChips=()=>{
-  const fb=$("#glfb");if(fb)fb.innerHTML=exFilterBtn();const ok=$("#glok");if(ok)ok.textContent=`${exFiltered().length} sonucu göster`;
+  const fb=$("#glfb");if(fb)fb.innerHTML=exFilterBtn();const ok=$("#glok");if(ok)ok.textContent=T`${exFiltered().length} sonucu göster`;
   for(const [,id,act,arr,cur] of exFilters()){const el=$("#"+id);if(el)el.innerHTML=exChips(arr,cur,act)}
   const l=$("#gllist");if(l)l.innerHTML=exListHtml();
 };
@@ -109,7 +109,7 @@ function exSheet(id){
 }
 function gSheetHistSimple(exId,h){
   const ex=gEx(exId);
-  openSheet(`<h3>${esc(ex.n)}</h3>${h.length?`<table><thead><tr><th>${T("Tarih")}</th><th>${T("Setler")}</th></tr></thead><tbody>${h.slice(0,gExHist).map(x=>`<tr><td>${fd(x.w.day)}</td><td class="num">${x.sets.map(s=>gSetLine(exId,s)).join(" · ")}</td></tr>`).join("")}</tbody></table>${h.length>gExHist?`<button class="lnk" data-g="hmore:${exId}">${T`Daha fazla göster (${h.length-gExHist})`}</button>`:""}`:`<p class="hint">${T("Bu egzersizle tamamladığın setler burada görünür.")}</p>`}<button class="btn" data-g="closesheet">${T("Kapat")}</button>`);
+  openSheet(`<h3>${esc(EX_GLOBAL.name(ex))}</h3>${h.length?`<table><thead><tr><th>${T("Tarih")}</th><th>${T("Setler")}</th></tr></thead><tbody>${h.slice(0,gExHist).map(x=>`<tr><td>${fd(x.w.day)}</td><td class="num">${x.sets.map(s=>gSetLine(exId,s)).join(" · ")}</td></tr>`).join("")}</tbody></table>${h.length>gExHist?`<button class="lnk" data-g="hmore:${exId}">${T`Daha fazla göster (${h.length-gExHist})`}</button>`:""}`:`<p class="hint">${T("Bu egzersizle tamamladığın setler burada görünür.")}</p>`}<button class="btn" data-g="closesheet">${T("Kapat")}</button>`);
 }
 const exKindSec=(id,sec)=>gKind(id)==="c"?T`${Math.round(sec/60)} dk`:T`${sec} sn`;
 
