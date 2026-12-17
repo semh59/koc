@@ -134,15 +134,11 @@ patchGradle("signingConfigs", /android \{/, `android {
         }
     }
     buildTypes {
-        debug {
-            ndk { abiFilters "arm64-v8a", "armeabi-v7a", "x86_64" }
-        }
         release {
             signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
-            ndk { abiFilters "arm64-v8a", "armeabi-v7a" }
         }
     }
     lint {
@@ -165,6 +161,8 @@ patchGradle("billingclient:billing", /dependencies \{/, m => m + '\n    implemen
 patchGradle("play:review", /dependencies \{/, m => m + '\n    implementation "com.google.android.play:review:2.0.2"');
 // ART Baseline Profile Installer (1.4.1) for faster cold start on Android 12-16 (16 KB page-size friendly).
 patchGradle("profileinstaller", /dependencies \{/, m => m + '\n    implementation "androidx.profileinstaller:profileinstaller:1.4.1"');
+// APK size: no 32-bit x86; x86_64 stays for the x86_64 CI smoke emulator (Play AAB strips x86_64 automatically for ARM phones).
+patchGradle("abiFilters", /defaultConfig \{/, m => m + '\n        ndk { abiFilters "arm64-v8a", "armeabi-v7a", "x86_64" }');
 // The barcode is read with Google's scanner screen (scan); the plugin's embedded barcode engine (startScan, readBarcodesFromImage) is never called, so it is not packaged.
 patchGradle("libbarhopper_v3.so", /android \{/, `android {
     packaging {

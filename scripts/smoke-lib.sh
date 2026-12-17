@@ -7,8 +7,8 @@ ui_texts() { ui_dump | grep -oE ' (text|content-desc)="[^"]+"' | sort -u | tr "\
 skip_intro() {
   local b h w cy
   # If the app is already on the home screen (intro auto-skipped on emulator), skip the tap
-  ui_dump | grep -q 'Bugün' && return 0
-  b=$(ui_dump | grep 'Şimdilik geç' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1 | grep -oE '[0-9]+')
+  ui_dump | grep -qE 'Bugün|Today' && return 0
+  b=$(ui_dump | grep -E 'Şimdilik geç|Skip for now' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1 | grep -oE '[0-9]+')
   [ -n "$b" ] || return 1
   set -- $b
   read w h <<< "$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr 'x' ' ')"
@@ -17,7 +17,7 @@ skip_intro() {
   echo "UI before tap: $(ui_texts)"
   adb shell input tap $(( ($1 + $3) / 2 )) $cy
   sleep 2
-  ui_dump | grep -q 'Şimdilik geç' && return 1
+  ui_dump | grep -qE 'Şimdilik geç|Skip for now' && return 1
   echo "UI after tap: $(ui_texts)"
   return 0
 }

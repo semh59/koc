@@ -54,7 +54,7 @@ ok("keep awake: keepAwake is a plugin method that adds/clears the flag on the UI
   ok("permission: the torch is not used, FLASHLIGHT is unnecessary",!/enableTorch|toggleTorch/.test(www));
   const java=fs.readdirSync(path.join(__dirname,"../assets/android")).filter(f=>f.endsWith(".java")).map(f=>[f,rd("assets/android/"+f)]);
   ok("permission: Java code that sets exact alarms without USE_EXACT_ALARM handles the rejection (SecurityException or canScheduleExactAlarms)",java.filter(([,s])=>/setExact|setAlarmClock/.test(s)).every(([,s])=>/catch \(SecurityException|canScheduleExactAlarms/.test(s)));
-  ok("size: release ships arm64/armeabi-v7a with R8 shrinking, debug keeps x86_64 for the smoke emulator; no 32-bit x86",patch.includes('ndk { abiFilters "arm64-v8a", "armeabi-v7a" }')&&patch.includes('ndk { abiFilters "arm64-v8a", "armeabi-v7a", "x86_64" }')&&patch.includes("minifyEnabled true")&&patch.includes("shrinkResources true")&&/arch: x86_64/.test(rd(".github/workflows/apk.yml")));
+  ok("size: arm64, armeabi-v7a and x86_64 (stripped by Play AAB on ARM phones) with R8 shrinking; no 32-bit x86",patch.includes('ndk { abiFilters "arm64-v8a", "armeabi-v7a", "x86_64" }')&&patch.includes("minifyEnabled true")&&patch.includes("shrinkResources true")&&/arch: x86_64/.test(rd(".github/workflows/apk.yml")));
   ok("size: the bundled barcode engine is not packaged and the app does not call it (scan only)",patch.includes('excludes += ["**/libbarhopper_v3.so"]')&&!/startScan|readBarcodesFromImage/.test(www)&&/bs\.scan\(/.test(www));
 }
 { // a long interval is not discarded but saved in pieces
