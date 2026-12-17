@@ -145,7 +145,7 @@ function cleanHealthState(r){
   if(o.meds)f("medLog",()=>MedLib.cleanLog(r.medLog,o.meds));
   f("moves",()=>MotionLib.clean(r.moves));f("measures",()=>Algo.cleanMeasures(r.measures));f("walk",()=>Algo.cleanWalk(r.walk,Date.now()));
   f("favFoods",()=>LogLib.cleanFav(r.favFoods));f("recipes",()=>LogLib.cleanRecipes(r.recipes));f("mealTpl",()=>LogLib.cleanTpl(r.mealTpl));
-  f("fast",()=>HabitLib.cleanFast(r.fast));f("sleep",()=>HabitLib.cleanSleep(r.sleep));f("mood",()=>HabitLib.cleanMood(r.mood));
+  f("fast",()=>HabitLib.cleanFast(r.fast));f("sleep",()=>HabitLib.cleanSleep(r.sleep));f("mood",()=>HabitLib.cleanMood(r.mood));f("habits",()=>HabitLib.cleanHabits(r.habits));
   return o;
 }
 const MYFOODS_MAX=2000; // Nutrition.putMy refuses beyond this, so the cap never drops an accepted food

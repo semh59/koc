@@ -12,7 +12,7 @@ const state={kcal:2000,days:Array.from({length:7},()=>[-1,-2,-1])};
   ok("per-portion grams are summed across all seven days",get("Soğan")===2100&&get("Domates")===700&&get("Zeytinyağı")===35,list);
   ok("the list is sorted by amount and has no duplicate ingredient",list.length===3&&list[0].n==="Soğan"&&new Set(list.map(x=>x.n)).size===3);
   ok("missing plans or unknown recipes give no list",M.shopping(null,recipes)===null&&M.shopping({days:[[99,99,99]]},[]).length===0);
-  const ready=R.readyRecipes(),plan=M.plan(2000,ready.map(r=>({id:r.id,n:r.n,k:Math.round(global.LogLib.recipeFood(r).k*global.LogLib.recipeFood(r).u[0][1]/100)})));
+  const ready=R.readyRecipes(),plan=M.plan(2000,ready.map(r=>({id:r.id,n:r.n,m:r.m,d:r.d,k:Math.round(global.LogLib.recipeFood(r).k*global.LogLib.recipeFood(r).u[0][1]/100)})));
   const real=M.shopping(plan,ready);
   ok("a real ready-recipe menu yields a usable shopping list",real.length>=8&&real.every(x=>x.g>0&&/^[0-9.,]+ g$/.test(`${x.g} g`))&&real[0].g>=real[real.length-1].g,real.slice(0,3));
 

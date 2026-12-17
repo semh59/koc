@@ -189,7 +189,7 @@ function viewTrend(){
   <div class="card">${chart(N,mask)}${stats}</div>`:empty}${goalCard(mask)}
   
   ${tabBar}
-  <details class="acc more"><summary>${T("Daha fazla ölçüm")}</summary><div class="card">${vTrendCards(mask)}${labTrendCard()}${navRow('data-tab="gym"',"exercise",T("Haftalık spor"),mask?T("Sayılar gizli"):T`${Math.round(sw)} / ${st.sportWeek} dk, ${sd} gün aktif`)}${navRow('data-pv="export"',"share",T("Raporlar ve dışa aktarma"),T("PDF raporları, tablolar, tek paket"))}${navRow('data-sc="share"',"share",T("İlerleme kartı paylaş"),T("Kişisel verisiz haftalık özet görseli"))}</div></details>
+  <details class="acc more"><summary>${T("Daha fazla ölçüm")}</summary><div class="card">${vTrendCards(mask)}${labTrendCard()}${navRow('data-tab="gym"',"exercise",T("Haftalık spor"),mask?T("Sayılar gizli"):T`${Math.round(sw)} / ${st.sportWeek} dk, ${sd} gün aktif`)}${navRow('data-pv="export"',"share",T("Raporlar ve dışa aktarma"),T("PDF raporları, tablolar, tek paket"))}${navRow('data-sc="share"',"share",T("İlerleme kartı paylaş"),T("Kişisel verisiz haftalık özet görseli"))}${navRow('data-sc="story"',"share",T("9:16 Story kartı paylaş"),T("Instagram ve WhatsApp için dikey özet"))}${navRow('data-imp="export"',"share",T("Strong / Hevy CSV dışa aktar"),T("Antrenman geçmişini standart CSV olarak paylaş"))}</div></details>
   <div class="card tipc"><p class="tip">${esc(dailyTip())}</p></div>`;
 }
 

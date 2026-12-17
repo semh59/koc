@@ -52,6 +52,11 @@ document.addEventListener("click",ev=>{
   const el=ev.target.closest("[data-imp]");if(!el)return;
   const [a,arg]=el.dataset.imp.split(":");
   if(a==="open")impPick();
+  else if(a==="export"){
+    const ws=Gym.workouts();if(!ws.length)return toast(T("Dışa aktarılacak antrenman yok"));
+    const csv=ImportLib.exportStrongCsv(ws,id=>{const e=gExAll().find(x=>x.id===id);return e?EX_GLOBAL.name(e):id});
+    shareFile(`neowell-strong-${dayKey()}.csv`,T("Strong / Hevy CSV dışa aktar"),"text/csv",csv,true);
+  }
   else if(a==="close"){impSt=null;closeSheet()}
   else if(a==="unit"){impSt.unit=arg;impSt.keep=null;impSt.raw=ImportLib.read(impSt.text,{unit:arg});impSheet()}
   else if(a==="fit"){impSt.keep=impSt.p.fitN;impSheet()}

@@ -25,7 +25,7 @@ function fastTodo(){
   const f=S.fast,st=S.settings;if(!st.fastOn)return [];
   const s=HabitLib.fastState(f,Date.now()),r=risk(),hard=r.hard.length;
   const warn=r.block?`<small class="mut sm">${esc((hard?r.hard:r.soft).join(". "))}. ${hard?"Oruç önerilmez, hekimine danış.":"Oruç öncesi hekimine danış."}</small>`:"";
-  return [s?`<div class="row"><span>${Icons.svg("fast")} Oruç ${f.plan}:${24-f.plan} · <b class="num">${hbDur(s.elapsed)}</b> geçti<small class="mut sm num">${s.done?"Hedef doldu":hbDur(s.left)+" kaldı"}</small>${warn}</span><button class="chip" data-hb="fastend">Orucu bitir</button></div>`
+  return [s?`<div class="row"><span>${Icons.svg("fast")} Oruç ${f.plan}:${24-f.plan} · <b class="num">${hbDur(s.elapsed)}</b> geçti<small class="mut sm num">${s.done?"Hedef doldu":hbDur(s.left)+" kaldı"} · ${T(s.phase.label)}</small>${warn}</span><button class="chip" data-hb="fastend">Orucu bitir</button></div>`
     :`<div class="row"><span>${Icons.svg("fast")} Oruç ${f.plan}:${24-f.plan}${warn||`<small class="mut sm">Plan Ayarlar > Modüller'de değişir</small>`}</span>${hard?"":r.block?`<button class="chip" data-act="riskok">Hekimime danıştım</button>`:`<button class="chip" data-hb="fastgo">Orucu başlat</button>`}</div>`];
 }
 function fastInfo(){
@@ -84,7 +84,13 @@ function sheetSleepMood(){
   const sum=sl.length?`<div class="row"><span class="grow">${T`Son ${sl.length} gecenin ortalaması`}<small class="db mut">${sq.length?T`Ortalama kalite: ${T(MOODN[Math.round(avg(sq.map(x=>x.q)))-1]).toLowerCase()}`:T("Kalite girilmedi")}</small></span><b class="num">${hbDur(Math.round(avg(sl.map(x=>x.min))))}</b></div>`:`<p class="mut">${T("Henüz uyku kaydı yok. Saatten alabilir ya da elle ekleyebilirsin.")}</p>`;
   const nights=sl.slice().reverse().map(x=>`<div class="prow"><button class="grow pbtn" data-hb="sedit:${x.day}"><span class="grow">${fd(x.day)}${x.src==="hc"?`<small class="db mut">${T("Saatten (Health Connect)")}</small>`:x.q?`<small class="db mut">${T`Kalite: ${T(MOODN[x.q-1]).toLowerCase()}`}</small>`:""}</span><b class="num">${hbDur(x.min)}</b></button></div>`).join("");
   const moods=mo.length?`<h4 class="grp">${T("Ruh hali")}</h4>${mo.slice().reverse().map(x=>`<div class="prow"><button class="grow pbtn" data-hb="medit:${x.day}"><span class="grow"><span aria-hidden="true">${MOODS[x.v-1]}</span> ${T(MOODN[x.v-1])}<small class="db mut ell">${fd(x.day)}${x.t?" · "+esc(x.t):""}</small></span></button></div>`).join("")}`:"";
-  openSheet(`<h3>${T("Uyku ve ruh hali")}</h3>${sum}${nights?`<h4 class="grp">${T("Geceler")}</h4>${nights}`:""}${moods}<div class="bgrid mb-3 mt-2"><button class="btn" data-hb="sleep">${T("Uyku ekle")}</button><button class="btn" data-hb="mood">${T("Ruh hali ekle")}</button></div>`);
+  const t=dayKey(),hs=Array.isArray(S.habits)?S.habits:[];
+  const hlist=hs.map(h=>{
+    const done=h.done.includes(t),st=HabitLib.habitStreak(h,t);
+    return `<div class="prow"><button class="grow pbtn" data-hb="htog:${esc(h.id)}" aria-pressed="${done}"><span class="grow"><b>${done?"✓ ":""}${esc(h.n)}</b>${st?`<small class="db mut num">${T`${st} gün seri`}</small>`:""}</span></button><button class="del" data-hb="hdel:${esc(h.id)}" aria-label="${T("Kaydı sil")}">${Icons.svg("x")}</button></div>`;
+  }).join("");
+  const hbox=`<h4 class="grp">${T("Alışkanlıklar")}</h4>${hlist||`<p class="mut sm">${T("Kendi günlük alışkanlığını ekle ve tek dokunuşla takip et.")}</p>`}<div class="row mt-2"><input class="in grow" id="hbadd" maxlength="50" placeholder="${T("örn. 10 dk esneme")}" autocomplete="off"><button class="chip" data-hb="hadd">${T("Ekle")}</button></div>`;
+  openSheet(`<h3>${T("Uyku ve ruh hali")}</h3>${sum}${nights?`<h4 class="grp">${T("Geceler")}</h4>${nights}`:""}${moods}<div class="bgrid mb-3 mt-2"><button class="btn" data-hb="sleep">${T("Uyku ekle")}</button><button class="btn" data-hb="mood">${T("Ruh hali ekle")}</button></div>${hbox}`);
 }
 function sleepSave(){
   const b=$("#hbb").value,w=$("#hbw").value,h=num($("#hbh").value);
@@ -132,5 +138,20 @@ document.addEventListener("click",ev=>{
   else if(a.startsWith("sdel:")){closeSheet();hbSet("sleep",S.sleep.filter(x=>x.day!==a.slice(5)),T("Uyku kaydı silindi"))}
   else if(a.startsWith("mdel:")){closeSheet();hbSet("mood",S.mood.filter(x=>x.day!==a.slice(5)),T("Ruh hali kaydı silindi"))}
   else if(a.startsWith("fdel:"))hbSet("fast",{...S.fast,log:S.fast.log.filter(x=>x.t0!==+a.slice(5))},"Oruç kaydı silindi");
+  else if(a==="hadd"){
+    const inp=$("#hbadd"),name=inp?inp.value.trim():"";if(!name)return toast(T("Alışkanlık adını yaz"));
+    const cur=Array.isArray(S.habits)?S.habits:[];
+    if(cur.length>=HabitLib.MAX_HABITS)return toast(T`En çok ${HabitLib.MAX_HABITS} alışkanlık eklenebilir`);
+    S.habits=HabitLib.cleanHabits(cur.concat({id:"h"+Date.now().toString(36),n:name,freq:7,done:[]}));
+    save();render();sheetSleepMood();
+  }
+  else if(a.startsWith("htog:")){
+    S.habits=HabitLib.toggleHabit(S.habits||[],a.slice(5),dayKey());
+    save();render();sheetSleepMood();
+  }
+  else if(a.startsWith("hdel:")){
+    S.habits=(S.habits||[]).filter(h=>h.id!==a.slice(5));
+    save();render();sheetSleepMood();
+  }
 });
 document.addEventListener("change",ev=>{if(ev.target.id==="fday"&&$("#hbn"))moodFill()});

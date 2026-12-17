@@ -399,3 +399,10 @@ button:is(.row,.prow,.rrow){width:100%}
 [dir="rtl"] .ring.mini,[dir="rtl"] .ring.mini .rc,[dir="rtl"] .rbtn.dline,[dir="rtl"] .hbt,[dir="rtl"] .tip,[dir="rtl"] .tl{text-align:right}
 [dir="rtl"] .ring.mini .rc small{margin-left:0;margin-right:var(--sp-1)}
 [dir="rtl"] .todo .row>span+:is(.chip,button,.acts),[dir="rtl"] .log .row>.vl{margin-left:0;margin-right:auto}
+
+/* Interactive 3D Anatomical Muscle & Exercise Viewer */
+.ex3d-box{text-align:center}
+.ex3d-cv{width:100%;max-width:340px;height:auto;border-radius:var(--r);touch-action:none;cursor:grab;display:block;margin:0 auto;border:1px solid var(--line)}
+.ex3d-cv:active{cursor:grabbing}
+.ex3d-p{color:#e8523f}
+.ex3d-s{color:#f09b2e}

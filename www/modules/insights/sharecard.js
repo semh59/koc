@@ -129,7 +129,10 @@ const ShareCard=(()=>{
 
 if(typeof document!=="undefined"){
   document.addEventListener("click",ev=>{
-    if(ev.target.closest('[data-sc="share"]'))ShareCard.share();
+    const el=ev.target.closest("[data-sc]");if(!el)return;
+    const act=el.dataset.sc;
+    if(act==="share")ShareCard.share("square");
+    else if(act==="story")ShareCard.share("story");
   });
 }
 if(typeof module!=="undefined")module.exports=ShareCard;
