@@ -1750,6 +1750,13 @@ T.add("en",{
   "Kişisel kayıt özeti — tıbbi teşhis değildir":"Personal record summary — not a medical diagnosis",
   "Özeti paylaş (PNG)":"Share summary (PNG)",
   "Özet oluşturulamadı":"Could not create summary",
+  "Sesli koç":"Voice coach",
+  "Sadece say":"Count only",
+  "Sessiz":"Mute",
+  "Kameradan biraz geri çekil":"Step back slightly from the camera",
+  "Kameraya biraz yaklaş":"Move slightly closer to the camera",
+  "Kalçanı biraz indir":"Lower your hips slightly",
+  "Kürek kemiklerini sıkarak çek":"Pull by squeezing your shoulder blades",
 
   /* Viral zero-PII progress share card */
   "İlerleme kartı paylaş":"Share progress card",

@@ -1,11 +1,16 @@
 "use strict";
 /* Pure biomechanical exercise form checker & auto-rep counter (zero DOM, 100% deterministic & unit-tested).
-   Consumes normalized 2D pose landmarks {ls,rs,le,re,lw,rw,lh,rh,lk,rk,la,ra} where each point is {x,y,v} in 0..1.
-   Outputs live joint angle, form status ("ok" | "warn" | "idle"), Turkish cue key (for T()), and rep/hold count. */
+   Upgraded with:
+   - One-Euro Filter (1€ Filter) per landmark coordinate to eliminate jitter without lag
+   - Camera-angle invariant 3D joint angles via MediaPipe worldLandmarks (with 2D fallback)
+   - Auto framing & distance calibration check (bounding-box height & edge clipping)
+   - Anti-double-count guard (MIN_REP_MS = 650 ms) & Rep Quality Score (0-100)
+   - 10 exercise families: squat, pushup, plank, lunge, curl, ohp, hinge, latraise, pullup, row */
 const FormCheck=(()=>{
-  const MIN_V=0.4;
+  const MIN_V=0.5;
+  const MIN_REP_MS=650;
 
-  /* Map exercise movement template (tp) to one of 8 biomechanical analyzers */
+  /* Map exercise movement template (tp) to one of 10 biomechanical analyzers */
   const MAP={
     squat:"squat",chairstand:"squat",
     pushup:"pushup",
@@ -13,8 +18,10 @@ const FormCheck=(()=>{
     lunge:"lunge",stepup:"lunge",
     curl:"curl",
     ohp:"ohp",
-    hinge:"hinge",
-    latraise:"latraise",raise:"latraise",frontraise:"latraise"
+    hinge:"hinge",backext:"hinge",
+    latraise:"latraise",raise:"latraise",frontraise:"latraise",
+    pullup:"pullup",pulldown:"pullup",
+    row:"row",seatedrow:"row"
   };
 
   function ruleFor(ex){
@@ -22,7 +29,7 @@ const FormCheck=(()=>{
     return tp&&MAP[tp]?MAP[tp]:null;
   }
 
-  /* Interior angle ABC in degrees (0..180). Returns null if degenerate. */
+  /* Interior 2D angle ABC in degrees (0..180). */
   function angle(a,b,c){
     if(!a||!b||!c)return null;
     const ux=a.x-b.x,uy=a.y-b.y,vx=c.x-b.x,vy=c.y-b.y;
@@ -30,6 +37,74 @@ const FormCheck=(()=>{
     if(du<1e-5||dv<1e-5)return null;
     const cos=Math.max(-1,Math.min(1,(ux*vx+uy*vy)/(du*dv)));
     return Math.round(Math.acos(cos)*180/Math.PI);
+  }
+
+  /* Camera-angle invariant 3D interior angle ABC in degrees (0..180) when z is present. */
+  function angle3D(a,b,c){
+    if(!a||!b||!c)return null;
+    if(a.z==null||b.z==null||c.z==null)return angle(a,b,c);
+    const ux=a.x-b.x,uy=a.y-b.y,uz=a.z-b.z;
+    const vx=c.x-b.x,vy=c.y-b.y,vz=c.z-b.z;
+    const du=Math.hypot(ux,uy,uz),dv=Math.hypot(vx,vy,vz);
+    if(du<1e-5||dv<1e-5)return null;
+    const cos=Math.max(-1,Math.min(1,(ux*vx+uy*vy+uz*vz)/(du*dv)));
+    return Math.round(Math.acos(cos)*180/Math.PI);
+  }
+
+  /* Lightweight One-Euro Filter for smooth, low-latency landmark filtering. */
+  function makeOneEuro(minCutoff=1.2,beta=0.04,dCutoff=1.0){
+    const alpha=(dt,cut)=>{const r=2*Math.PI*cut*dt;return r/(r+1)};
+    let xPrev=null,dxPrev=0,tPrev=0;
+    return (x,tMs)=>{
+      if(xPrev==null){xPrev=x;tPrev=tMs;return x}
+      const dt=Math.max(0.016,Math.min(0.5,(tMs-tPrev)/1000));
+      tPrev=tMs;
+      const dx=(x-xPrev)/dt;
+      const aD=alpha(dt,dCutoff);
+      const dxHat=aD*dx+(1-aD)*dxPrev;
+      dxPrev=dxHat;
+      const cut=minCutoff+beta*Math.abs(dxHat);
+      const a=alpha(dt,cut);
+      xPrev=a*x+(1-a)*xPrev;
+      return xPrev;
+    };
+  }
+
+  function makePoseSmoother(){
+    const filters=new Map();
+    const filt=(k,v,ts)=>{
+      let f=filters.get(k);
+      if(!f){f=makeOneEuro();filters.set(k,f)}
+      return f(v,ts);
+    };
+    return (lm,ts)=>{
+      if(!lm)return null;
+      const out={};
+      for(const k of Object.keys(lm)){
+        const p=lm[k];if(!p)continue;
+        out[k]={
+          x:filt(k+"_x",p.x,ts),
+          y:filt(k+"_y",p.y,ts),
+          v:p.v
+        };
+        if(p.z!=null)out[k].z=filt(k+"_z",p.z,ts);
+      }
+      return out;
+    };
+  }
+
+  /* Auto framing & distance check on normalized 2D landmarks */
+  function checkFrame(lm,needsLower){
+    if(!lm)return {ok:false,cue:"Tüm vücudun kadrajda görünsün"};
+    const keys=needsLower?["ls","rs","lh","rh","lk","rk","la","ra"]:["ls","rs","le","re","lw","rw","lh","rh"];
+    const vis=keys.map(k=>lm[k]).filter(p=>p&&p.v>=MIN_V);
+    if(vis.length<3)return {ok:false,cue:needsLower?"Tüm vücudun kadrajda görünsün":"Üst gövde ve kollar kadrajda olsun"};
+    let minY=1,maxY=0;
+    for(const p of vis){if(p.y<minY)minY=p.y;if(p.y>maxY)maxY=p.y}
+    const span=maxY-minY;
+    if(span>0.93)return {ok:false,cue:"Kameradan biraz geri çekil"};
+    if(span<0.28)return {ok:false,cue:"Kameraya biraz yaklaş"};
+    return {ok:true,span:Math.round(span*100)};
   }
 
   /* Pick whichever body side (left or right) has higher average visibility for the required joints. */
@@ -51,29 +126,46 @@ const FormCheck=(()=>{
   }
 
   function createSession(kind){
-    const st={kind,reps:0,holdSec:0,phase:"up",minAng:180,maxAng:0,lastTs:0,cue:"Kameraya yan ya da çapraz dur",status:"idle",angle:null};
+    const smooth2d=makePoseSmoother();
+    const smooth3d=makePoseSmoother();
+    const st={
+      kind,reps:0,holdSec:0,phase:"up",minAng:180,maxAng:0,
+      lastTs:0,lastRepTs:0,quality:100,faultsInRep:0,
+      cue:"Kameraya yan ya da çapraz dur",status:"idle",angle:null
+    };
 
     function snap(){return Object.assign({},st)}
 
-    function step(lm,ts){
+    function countRep(now){
+      if(st.lastRepTs&&(now-st.lastRepTs)<MIN_REP_MS)return false;
+      st.reps++;
+      st.lastRepTs=now;
+      st.quality=Math.max(55,100-st.faultsInRep*15);
+      st.faultsInRep=0;
+      return true;
+    }
+
+    function step(lmRaw,ts,worldRaw){
       const now=ts||Date.now();
       const dt=st.lastTs?Math.min(1,Math.max(0,(now-st.lastTs)/1000)):0;
       st.lastTs=now;
+      const lm=smooth2d(lmRaw,now);
+      const src=worldRaw?smooth3d(worldRaw,now):lm;
 
       if(kind==="squat"||kind==="lunge"){
-        const s=pickSide(lm,["s","h","k","a"]);
+        const s=pickSide(src,["s","h","k","a"]);
         if(!s){st.status="idle";st.cue="Tüm vücudun kadrajda görünsün";st.angle=null;return snap()}
-        const knee=angle(s.h,s.k,s.a);
+        const knee=angle3D(s.h,s.k,s.a);
         const torsoLean=Math.round(Math.abs(Math.atan2(s.s.x-s.h.x,s.h.y-s.s.y))*180/Math.PI);
         st.angle=knee;
         if(knee<125){
           st.phase="down";
           if(knee<st.minAng)st.minAng=knee;
-          if(torsoLean>48){st.status="warn";st.cue="Göğsünü daha dik tut"}
+          if(torsoLean>48){st.status="warn";st.faultsInRep++;st.cue="Göğsünü daha dik tut"}
           else if(knee<=102){st.status="ok";st.cue="Harika derinlik"}
           else{st.status="warn";st.cue="Biraz daha derin in"}
         }else if(knee>155){
-          if(st.phase==="down"&&st.minAng<=118){st.reps++;st.status="ok";st.cue="Harika tekrar"}
+          if(st.phase==="down"&&st.minAng<=118&&countRep(now)){st.status="ok";st.cue="Harika tekrar"}
           else{st.status="ok";st.cue="Hazır — kontrollü in"}
           st.phase="up";st.minAng=180;
         }
@@ -81,19 +173,24 @@ const FormCheck=(()=>{
       }
 
       if(kind==="pushup"){
-        const s=pickSide(lm,["s","e","w","h","a"]);
+        const s=pickSide(src,["s","e","w","h","a"]);
         if(!s){st.status="idle";st.cue="Yan profilden tüm vücut görünsün";st.angle=null;return snap()}
-        const elb=angle(s.s,s.e,s.w);
-        const body=angle(s.s,s.h,s.a);
+        const elb=angle3D(s.s,s.e,s.w);
+        const body=angle3D(s.s,s.h,s.a);
         st.angle=elb;
-        if(body<150){st.status="warn";st.cue="Belini ve kalçanı düz tut";return snap()}
+        if(body<150){
+          st.status="warn";st.faultsInRep++;
+          const midY=(s.s.y+s.a.y)/2;
+          st.cue=s.h.y>midY?"Belini ve kalçanı düz tut":"Kalçanı biraz indir";
+          return snap();
+        }
         if(elb<115){
           st.phase="down";
           if(elb<st.minAng)st.minAng=elb;
           st.status=elb<=98?"ok":"warn";
           st.cue=elb<=98?"Harika derinlik":"Biraz daha derin in";
         }else if(elb>152){
-          if(st.phase==="down"&&st.minAng<=112){st.reps++;st.status="ok";st.cue="Harika tekrar"}
+          if(st.phase==="down"&&st.minAng<=112&&countRep(now)){st.status="ok";st.cue="Harika tekrar"}
           else{st.status="ok";st.cue="Duruş iyi — devam et"}
           st.phase="up";st.minAng=180;
         }
@@ -101,9 +198,9 @@ const FormCheck=(()=>{
       }
 
       if(kind==="plank"){
-        const s=pickSide(lm,["s","h","a"]);
+        const s=pickSide(src,["s","h","a"]);
         if(!s){st.status="idle";st.cue="Yan profilden tüm vücut görünsün";st.angle=null;return snap()}
-        const body=angle(s.s,s.h,s.a);
+        const body=angle3D(s.s,s.h,s.a);
         st.angle=body;
         if(body>=158){
           st.holdSec+=dt;
@@ -111,25 +208,26 @@ const FormCheck=(()=>{
           st.cue="Duruş harika — sabit kal";
         }else{
           st.status="warn";
-          st.cue="Kalçanı hizala, belini düz tut";
+          const midY=(s.s.y+s.a.y)/2;
+          st.cue=s.h.y>midY?"Kalçanı hizala, belini düz tut":"Kalçanı biraz indir";
         }
         return snap();
       }
 
       if(kind==="curl"){
-        const s=pickSide(lm,["s","e","w","h"]);
+        const s=pickSide(src,["s","e","w","h"]);
         if(!s){st.status="idle";st.cue="Üst gövde ve kollar kadrajda olsun";st.angle=null;return snap()}
-        const elb=angle(s.s,s.e,s.w);
+        const elb=angle3D(s.s,s.e,s.w);
         const uaLen=Math.hypot(s.e.x-s.s.x,s.e.y-s.s.y)||0.1;
         const swing=Math.abs(s.e.x-s.s.x)/uaLen;
         st.angle=elb;
-        if(swing>0.55){st.status="warn";st.cue="Dirsekleri gövdede sabitle"}
+        if(swing>0.55){st.status="warn";st.faultsInRep++;st.cue="Dirsekleri gövdede sabitle"}
         if(elb<75){
           st.phase="peak";
           if(elb<st.minAng)st.minAng=elb;
           if(swing<=0.55){st.status="ok";st.cue="Tepe kasılma — yavaş indir"}
         }else if(elb>142){
-          if(st.phase==="peak"&&st.minAng<=70){st.reps++;st.status="ok";st.cue="Harika tekrar"}
+          if(st.phase==="peak"&&st.minAng<=70&&countRep(now)){st.status="ok";st.cue="Harika tekrar"}
           else if(swing<=0.55){st.status="ok";st.cue="Kontrollü kaldır"}
           st.phase="down";st.minAng=180;
         }
@@ -137,16 +235,16 @@ const FormCheck=(()=>{
       }
 
       if(kind==="ohp"){
-        const s=pickSide(lm,["s","e","w"]);
+        const s=pickSide(src,["s","e","w"]);
         if(!s){st.status="idle";st.cue="Üst gövde ve kollar kadrajda olsun";st.angle=null;return snap()}
-        const elb=angle(s.s,s.e,s.w);
+        const elb=angle3D(s.s,s.e,s.w);
         st.angle=elb;
         const overhead=s.w.y<s.s.y;
         if(elb>155&&overhead){
           st.phase="peak";
           st.status="ok";st.cue="Tam açılım — kontrollü indir";
         }else if(elb<105){
-          if(st.phase==="peak"){st.reps++;st.status="ok";st.cue="Harika tekrar"}
+          if(st.phase==="peak"&&countRep(now)){st.status="ok";st.cue="Harika tekrar"}
           else{st.status="ok";st.cue="Yukarı kontrollü it"}
           st.phase="down";
         }
@@ -154,16 +252,16 @@ const FormCheck=(()=>{
       }
 
       if(kind==="hinge"){
-        const s=pickSide(lm,["s","h","k"]);
+        const s=pickSide(src,["s","h","k"]);
         if(!s){st.status="idle";st.cue="Yan profilden tüm vücut görünsün";st.angle=null;return snap()}
-        const hip=angle(s.s,s.h,s.k);
+        const hip=angle3D(s.s,s.h,s.k);
         st.angle=hip;
         if(hip<125){
           st.phase="down";
           if(hip<st.minAng)st.minAng=hip;
           st.status="ok";st.cue="Kalçadan iterek doğrul";
         }else if(hip>160){
-          if(st.phase==="down"&&st.minAng<=122){st.reps++;st.status="ok";st.cue="Harika tekrar"}
+          if(st.phase==="down"&&st.minAng<=122&&countRep(now)){st.status="ok";st.cue="Harika tekrar"}
           else{st.status="ok";st.cue="Sırtı düz tutup kalçayı geriye al"}
           st.phase="up";st.minAng=180;
         }
@@ -171,17 +269,34 @@ const FormCheck=(()=>{
       }
 
       if(kind==="latraise"){
-        const s=pickSide(lm,["h","s","e"]);
+        const s=pickSide(src,["h","s","e"]);
         if(!s){st.status="idle";st.cue="Üst gövde ve kollar kadrajda olsun";st.angle=null;return snap()}
-        const abd=angle(s.h,s.s,s.e);
+        const abd=angle3D(s.h,s.s,s.e);
         st.angle=abd;
         if(abd>72){
           st.phase="peak";
           st.status="ok";st.cue="Omuz hizasında — yavaş indir";
         }else if(abd<30){
-          if(st.phase==="peak"){st.reps++;st.status="ok";st.cue="Harika tekrar"}
+          if(st.phase==="peak"&&countRep(now)){st.status="ok";st.cue="Harika tekrar"}
           else{st.status="ok";st.cue="Kolları yana omuz hizasına kaldır"}
           st.phase="down";
+        }
+        return snap();
+      }
+
+      if(kind==="pullup"||kind==="row"){
+        const s=pickSide(src,["s","e","w"]);
+        if(!s){st.status="idle";st.cue="Üst gövde ve kollar kadrajda olsun";st.angle=null;return snap()}
+        const elb=angle3D(s.s,s.e,s.w);
+        st.angle=elb;
+        if(elb<85){
+          st.phase="peak";
+          if(elb<st.minAng)st.minAng=elb;
+          st.status="ok";st.cue="Tepe kasılma — yavaş indir";
+        }else if(elb>145){
+          if(st.phase==="peak"&&st.minAng<=85&&countRep(now)){st.status="ok";st.cue="Harika tekrar"}
+          else{st.status="ok";st.cue="Kürek kemiklerini sıkarak çek"}
+          st.phase="down";st.minAng=180;
         }
         return snap();
       }
@@ -192,6 +307,6 @@ const FormCheck=(()=>{
     return {step,state:()=>st};
   }
 
-  return {MAP,ruleFor,angle,pickSide,createSession};
+  return {MAP,ruleFor,angle,angle3D,makeOneEuro,checkFrame,pickSide,createSession};
 })();
 if(typeof module!=="undefined")module.exports=FormCheck;

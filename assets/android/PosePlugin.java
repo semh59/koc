@@ -3,6 +3,7 @@ package com.neowell.app;
 import android.Manifest;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.os.SystemClock;
 import android.util.Base64;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -13,6 +14,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import com.google.mediapipe.framework.image.BitmapImageBuilder;
+import com.google.mediapipe.tasks.components.containers.Landmark;
 import com.google.mediapipe.tasks.components.containers.NormalizedLandmark;
 import com.google.mediapipe.tasks.core.BaseOptions;
 import com.google.mediapipe.tasks.vision.core.RunningMode;
@@ -29,6 +31,8 @@ import java.util.concurrent.Executors;
 
 /**
  * Optional on-device pose landmark detector using MediaPipe PoseLandmarker (16 KB aligned tasks-vision).
+ * - RunningMode.VIDEO with monotonic timestamps for fast temporal tracking (zero per-frame re-detection jitter).
+ * - Returns 19 normalized 2D landmarks (overlay & framing) AND 19 3D metric worldLandmarks (camera-angle invariant angles).
  * - Downloads the official ~5.5 MB pose_landmarker_lite.task once into app-private filesDir/models/ ONLY when the user opts in.
  * - Zero video storage, zero cloud upload; frames are decoded in RAM, analyzed locally, and recycled immediately.
  */
@@ -42,11 +46,22 @@ public class PosePlugin extends Plugin {
     private static final String MODEL_URL =
         "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
     private static final String MODEL_NAME = "pose_landmarker_lite.task";
-    private static final String[] KEYS = { "ls", "rs", "le", "re", "lw", "rw", "lh", "rh", "lk", "rk", "la", "ra" };
-    private static final int[] IDXS = { 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28 };
+    private static final String[] KEYS = {
+        "no", "lear", "rear",
+        "ls", "rs", "le", "re", "lw", "rw",
+        "lh", "rh", "lk", "rk", "la", "ra",
+        "lhl", "rhl", "lt", "rt"
+    };
+    private static final int[] IDXS = {
+        0, 7, 8,
+        11, 12, 13, 14, 15, 16,
+        23, 24, 25, 26, 27, 28,
+        29, 30, 31, 32
+    };
 
     private final ExecutorService exec = Executors.newSingleThreadExecutor();
     private volatile PoseLandmarker landmarker;
+    private long lastTsMs = 0L;
 
     private File modelFile() {
         File dir = new File(getContext().getFilesDir(), "models");
@@ -106,12 +121,14 @@ public class PosePlugin extends Plugin {
                     BaseOptions base = BaseOptions.builder().setModelAssetPath(f.getAbsolutePath()).build();
                     PoseLandmarker.PoseLandmarkerOptions opts = PoseLandmarker.PoseLandmarkerOptions.builder()
                         .setBaseOptions(base)
-                        .setRunningMode(RunningMode.IMAGE)
+                        .setRunningMode(RunningMode.VIDEO)
                         .setNumPoses(1)
-                        .setMinPoseDetectionConfidence(0.45f)
-                        .setMinPosePresenceConfidence(0.45f)
+                        .setMinPoseDetectionConfidence(0.5f)
+                        .setMinPosePresenceConfidence(0.5f)
+                        .setMinTrackingConfidence(0.5f)
                         .build();
                     landmarker = PoseLandmarker.createFromOptions(getContext(), opts);
+                    lastTsMs = 0L;
                 }
                 JSObject r = new JSObject();
                 r.put("ready", true);
@@ -143,7 +160,11 @@ public class PosePlugin extends Plugin {
                     call.resolve(new JSObject());
                     return;
                 }
-                PoseLandmarkerResult res = pl.detect(new BitmapImageBuilder(bmp).build());
+                long now = SystemClock.uptimeMillis();
+                if (now <= lastTsMs) now = lastTsMs + 1;
+                lastTsMs = now;
+
+                PoseLandmarkerResult res = pl.detectForVideo(new BitmapImageBuilder(bmp).build(), now);
                 JSObject out = new JSObject();
                 List<List<NormalizedLandmark>> poses = res != null ? res.landmarks() : null;
                 if (poses != null && !poses.isEmpty()) {
@@ -162,6 +183,24 @@ public class PosePlugin extends Plugin {
                     }
                     out.put("landmarks", lm);
                 }
+                List<List<Landmark>> wPoses = res != null ? res.worldLandmarks() : null;
+                if (wPoses != null && !wPoses.isEmpty()) {
+                    List<Landmark> wPts = wPoses.get(0);
+                    JSObject wlm = new JSObject();
+                    for (int i = 0; i < KEYS.length; i++) {
+                        int idx = IDXS[i];
+                        if (idx < wPts.size()) {
+                            Landmark p = wPts.get(idx);
+                            JSObject j = new JSObject();
+                            j.put("x", p.x());
+                            j.put("y", p.y());
+                            j.put("z", p.z());
+                            j.put("v", p.visibility().orElse(1.0f));
+                            wlm.put(KEYS[i], j);
+                        }
+                    }
+                    out.put("worldLandmarks", wlm);
+                }
                 call.resolve(out);
             } catch (Exception e) {
                 call.resolve(new JSObject());
@@ -178,6 +217,7 @@ public class PosePlugin extends Plugin {
                 if (landmarker != null) {
                     landmarker.close();
                     landmarker = null;
+                    lastTsMs = 0L;
                 }
             } catch (Exception ignored) {}
             call.resolve();
