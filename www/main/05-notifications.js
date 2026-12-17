@@ -9,7 +9,7 @@ async function lnSchedule(ln,list){
      MedWakeReceiver's: "nw_med" public, "nw_medp" private). Medication ones also with the app lock on: no medication name reaches the lock screen then. */
   const med=n=>n.channelId==="nw_med"||n.id>=1e6&&!RamadanLib.isNid(n.id);
   const sens=n=>n.id!==MED_TEST_NID&&(med(n)?medPriv:priv&&(n.id===CycleLib.NID||n.id<1000&&MEAS_REM.includes(Math.floor(n.id/100))));
-  return ln.schedule({notifications:list.map(n=>({...n,...sens(n)&&{title:"NeoWell: hatırlatma",body:"Açmak için dokun"},...medPriv&&n.channelId==="nw_med"&&{channelId:"nw_medp"},isExactNotification}))});
+  return ln.schedule({notifications:list.map(n=>({...n,...sens(n)&&{title:T("NeoWell: hatırlatma"),body:T("Açmak için dokun")},...medPriv&&n.channelId==="nw_med"&&{channelId:"nw_medp"},isExactNotification}))});
 }
 /* Lock-screen detail for medication: the native channel twin follows the same flag (mw.set detail), so the JS channel choice always exists on the phone. */
 const medLockDetail=()=>S.settings.lockDetail&&!S.settings.lockOn;
@@ -57,7 +57,7 @@ async function scheduleOnce(){
     }catch{}
     lastSched=0;
     /* The plugin's daily repeat sets an alarm that Doze defers after the first notification. So every day is scheduled as its own one-shot alarm that pierces idle mode. */
-    try{await ln.registerActionTypes({types:[{id:"water",actions:[{id:"water",title:`+${S.settings.glass} ml`}]},{id:"med",actions:[{id:"med",title:"✓ Aldım"},{id:"medskip",title:"Atla"}]},{id:"medgrp",actions:[{id:"med",title:"✓ Hepsini aldım"}]}]})}catch{}
+    try{await ln.registerActionTypes({types:[{id:"water",actions:[{id:"water",title:`+${S.settings.glass} ml`}]},{id:"med",actions:[{id:"med",title:T("✓ Aldım")},{id:"medskip",title:T("Atla")}]},{id:"medgrp",actions:[{id:"med",title:T("✓ Hepsini aldım")}]}]})}catch{}
     let list=[];const medList=[],now=Date.now(),lb=S.settings.lastBackup;
     const fastBlock=!!risk().block;
     const preg=risk().pregnant;
@@ -68,7 +68,7 @@ async function scheduleOnce(){
         if(i===0&&water){const ad=dayAt(at.getTime());if(sum("water",ad,ad)>=S.settings.waterMl)continue}
         if(r.dow!=null&&at.getDay()!==r.dow)continue;
         if(r.id===BACKUP_REM&&(Log.all().length<10||(lb&&Algo.dayNum(dayKey(at))-Algo.dayNum(lb)<7)))continue;
-        if(at.getTime()>now+LEAD_MS)list.push(Object.assign({id:r.id*100+i,title:r.title,body:r.body,schedule:{at,allowWhileIdle:true}},water?{actionTypeId:"water",extra:{act:"water",v:S.settings.glass,at:at.getTime()}}:r.id===WEEKLY_REM?{extra:{act:"open",tab:"trend"}}:r.id===BACKUP_REM?{extra:{act:"open",tab:"settings-data"}}:r.id===1?{extra:{act:"open",tab:"weight"}}:r.id===7||r.id===8?{extra:{act:"open",tab:"bp"}}:r.id===9?{extra:{act:"open",tab:"glucose"}}:{}));
+        if(at.getTime()>now+LEAD_MS)list.push(Object.assign({id:r.id*100+i,title:T(r.title),body:T(r.body),schedule:{at,allowWhileIdle:true}},water?{actionTypeId:"water",extra:{act:"water",v:S.settings.glass,at:at.getTime()}}:r.id===WEEKLY_REM?{extra:{act:"open",tab:"trend"}}:r.id===BACKUP_REM?{extra:{act:"open",tab:"settings-data"}}:r.id===1?{extra:{act:"open",tab:"weight"}}:r.id===7||r.id===8?{extra:{act:"open",tab:"bp"}}:r.id===9?{extra:{act:"open",tab:"glucose"}}:{}));
       }
     }
     if(S.settings.medOn){

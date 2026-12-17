@@ -342,3 +342,41 @@ Lower Back Curl|lowerbackcurl|Bel kıvırma|Bel|crunch|none|t
 Windmills|windmills|Yel değirmeni|Tüm vücut|twiststretch|none|t
 World's Greatest Stretch|wgstretch|Dünyanın en iyi esnemesi|Tüm vücut|lunge|none|t
 Groiners|groiners|Kasık esnetme|İç-dış bacak|lunge|none|t
+
+# Global expansion (36 verified free-exercise-db exercises)
+Ab Crunch Machine|abcrunchmach|Karın crunch makinesi|Karın|crunch|none|w
+Alternate Incline Dumbbell Curl|altinccurl|Dönüşümlü eğimli dumbbell curl|Biseps|curl|db|w
+Alternating Cable Shoulder Press|altcableohp|Dönüşümlü kablo omuz press|Omuz|ohp|none|w
+Alternating Kettlebell Press|altkbpress|Dönüşümlü kettlebell press|Omuz|ohp|kb|w
+Alternating Kettlebell Row|altkbrow|Dönüşümlü kettlebell kürek|Sırt|row|kb|w
+Back Flyes - With Bands|bandbackfly|Lastikle arka omuz açış|Omuz|latraise|none|w
+Barbell Hack Squat|bbhacksquat|Halterli hack squat|Ön bacak|squat|bar|w
+Barbell Rear Delt Row|bbreardelt|Halterli arka omuz küreği|Omuz|row|bar|w
+Barbell Seated Calf Raise|bbseatedcalf|Oturarak halterli calf raise|Baldır|calf|bar|w
+Barbell Shrug Behind The Back|bbshrugback|Arkadan halterli omuz silkme|Trapez|shrug|bar|w
+Barbell Side Split Squat|bbsidesplit|Halterli yan split squat|Ön bacak|lunge|bar@sh|w
+Barbell Squat To A Bench|bbsquatbench|Sıraya halterli squat|Ön bacak|squat|bar@sh|w
+Barbell Walking Lunge|bbwalklunge|Halterli yürüyüş hamlesi|Ön bacak|lunge|bar@sh|w
+Bent-Arm Barbell Pullover|bbpullover|Halterli pullover|Sırt|bench|bar|w
+Bent Over Two-Dumbbell Row With Palms In|dbrowneutral|Nötr tutuş dumbbell kürek|Sırt|row|db|w
+Cable Incline Pushdown|cableincpush|Eğimli kablo pushdown|Sırt|pulldown|none|w
+Cable Incline Triceps Extension|cableinctri|Eğimli kablo triceps|Triseps|overheadext|none|w
+Cable Internal Rotation|cableintrot|Kablo iç rotasyon|Omuz|curl|none|w
+Cable Iron Cross|cableiron|Kablo iron cross|Göğüs|fly|none|w
+Cable Lying Triceps Extension|cablelyetri|Yatarak kablo triceps|Triseps|skull|none|w
+Cable Preacher Curl|cablepreacher|Kablo preacher curl|Biseps|curl|none|w
+Cable Reverse Crunch|cablerevcrunch|Kablo ters crunch|Karın|legraise|none|w
+Cable Rope Rear-Delt Rows|cableroperear|İple arka omuz küreği|Omuz|seatedrow|none|w
+Cable Seated Crunch|cableseatcrunch|Oturarak kablo crunch|Karın|crunch|none|w
+Cable Wrist Curl|cablewrist|Kablo bilek curl|Ön kol|curl|none|w
+Calf Press|calfpress|Calf press makinesi|Baldır|calf|none|w
+Calf Raise On A Dumbbell|calfdbstep|Dambıl üstünde calf raise|Baldır|calf|db|w
+Clean|clean|Clean (halter)|Arka bacak|hinge|bar|w
+Clean Pull|cleanpull|Clean pull|Ön bacak|hinge|bar|w
+Clean Shrug|cleanshrug|Clean omuz silkme|Trapez|shrug|bar|w
+Clean and Jerk|cleanjerk|Silkme (clean and jerk)|Omuz|ohp|bar|w
+Decline Dumbbell Triceps Extension|decdbtri|Ters eğimli dumbbell triceps|Triseps|skull|db|w
+Advanced Kettlebell Windmill|kbwindmill|Kettlebell yel değirmeni|Karın|sidebend|kb|w
+Barbell Ab Rollout - On Knees|bbabrollknee|Dizde halterle rollout|Karın|plank|bar|w
+Barbell Curls Lying Against An Incline|bbinccurl|Eğimli sırada halter curl|Biseps|curl|bar|w
+Barbell Guillotine Bench Press|bbguillotine|Giyotin bench press|Göğüs|bench|bar|w

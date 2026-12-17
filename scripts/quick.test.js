@@ -28,4 +28,11 @@ ok("alternatives: picking another hit keeps the written quantity",(r=>{const a=Q
 ok("real food list: common sentences resolve without throwing",(rows=>rows.length===3&&rows.every(r=>!r.miss))(Q.parse("2 dilim ekmek, yarım simit, 200 g tavuk",FOODS)));
 ok("garbage and empty input do not throw",Q.parse("",L).length===0&&Q.parse(null,L).length===0&&Q.parse("%%% ,,, ;;",L).length<=3);
 ok("quick: a thousands dot before grams means thousands (1.500 g = 1500 g), a decimal stays a decimal",require("../www/modules/nutrition/quicklib.js").piece("1.500 g pilav").grams===1500&&require("../www/modules/nutrition/quicklib.js").piece("2.5 g tuz").grams===2.5);
+const en1 = Q.piece("2 slices of white bread");
+const en2 = Q.piece("2 oz almonds");
+const en3 = Q.piece("half cup oats");
+ok("multilingual QuickLib parses English units (slices, oz, half cup)",
+  en1.q === 2 && en1.unit === "dilim" && en1.name === "white bread" &&
+  en2.grams === 56.7 && en2.name === "almonds" &&
+  en3.q === 0.5 && en3.unit === "su bardagi" && en3.name === "oats", [en1, en2, en3]);
 finish();

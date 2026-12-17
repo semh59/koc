@@ -94,11 +94,11 @@ public class NeoWidget extends AppWidgetProvider {
     }
 
     private static String num(long n) {
-        return String.format(Locale.US, "%,d", n).replace(',', '.');
+        return String.format(Locale.getDefault(), "%,d", n);
     }
 
     private static String liters(int ml) {
-        return String.format(Locale.US, "%.1f", ml / 1000.0).replace('.', ',');
+        return String.format(Locale.getDefault(), "%.1f", ml / 1000.0);
     }
 
     private static Intent go(Context c, String what) {
@@ -113,12 +113,12 @@ public class NeoWidget extends AppWidgetProvider {
         // Big number first, its unit under it: the figure is what the eye looks for, so it gets the large type.
         String kcal, unit;
         if (!isToday || !(o.has("kcalLeft") || o.has("kcalEaten"))) { kcal = "–"; unit = "kcal"; }
-        else if (o.has("kcalEaten")) { kcal = num(o.optInt("kcalEaten")); unit = "kcal yedin"; }
-        else if (o.isNull("kcalLeft")) { kcal = "–"; unit = "hedef yok"; }
+        else if (o.has("kcalEaten")) { kcal = num(o.optInt("kcalEaten")); unit = c.getString(R.string.nw_w_eaten); }
+        else if (o.isNull("kcalLeft")) { kcal = "–"; unit = c.getString(R.string.nw_w_nogoal); }
         else {
             int left = o.optInt("kcalLeft");
             kcal = num(Math.abs(left));
-            unit = left >= 0 ? "kcal kaldı" : "kcal fazla";
+            unit = left >= 0 ? c.getString(R.string.nw_w_left) : c.getString(R.string.nw_w_over);
         }
         // The user can make steps the hero figure: the big slot shows steps and calories move to the small line.
         boolean stepsBig = "steps".equals(o.optString("focus")) && !hide && o.has("steps") && !o.isNull("steps");
@@ -126,12 +126,12 @@ public class NeoWidget extends AppWidgetProvider {
         if (stepsBig) {
             if (!"–".equals(kcal) && !kcal.isEmpty()) secondary = kcal + " " + unit;
             kcal = stepsFresh(o) ? num(o.optLong("steps")) : "–";
-            unit = "adım";
+            unit = c.getString(R.string.nw_w_steps);
         }
         // Figures hidden: say so plainly (smaller type, it is a sentence) instead of an empty widget; the buttons still work.
         v.setTextViewTextSize(R.id.nw_kcal, TypedValue.COMPLEX_UNIT_SP, hide ? 20 : 32);
-        v.setTextViewText(R.id.nw_kcal, hide ? "Rakamlar gizli" : kcal);
-        v.setTextViewText(R.id.nw_kcalu, hide ? ("lock".equals(o.optString("why")) ? "Uygulama kilidi açık" : "Ayarlarda gizli") : unit);
+        v.setTextViewText(R.id.nw_kcal, hide ? c.getString(R.string.nw_w_hidden) : kcal);
+        v.setTextViewText(R.id.nw_kcalu, hide ? ("lock".equals(o.optString("why")) ? c.getString(R.string.nw_w_locked) : c.getString(R.string.nw_w_hidden_set)) : unit);
         int goal = o.optInt("waterGoal");
         v.setTextViewText(R.id.nw_water, hide ? "" : (isToday ? liters(o.optInt("water")) : "–") + " / " + (goal > 0 ? liters(goal) : "–") + " L");
         v.setViewVisibility(R.id.nw_wbar, hide ? View.GONE : View.VISIBLE);
@@ -139,7 +139,7 @@ public class NeoWidget extends AppWidgetProvider {
         boolean steps = !hide && o.has("steps") && !o.isNull("steps") && !stepsBig;
         boolean kcalLine = !hide && stepsBig && !secondary.isEmpty();
         v.setViewVisibility(R.id.nw_steps, steps || kcalLine ? View.VISIBLE : View.GONE);
-        if (steps) v.setTextViewText(R.id.nw_steps, (stepsFresh(o) ? num(o.optLong("steps")) : "–") + " adım");
+        if (steps) v.setTextViewText(R.id.nw_steps, (stepsFresh(o) ? num(o.optLong("steps")) : "–") + " " + c.getString(R.string.nw_w_steps));
         else if (kcalLine) v.setTextViewText(R.id.nw_steps, secondary);
         // Ramadan: the app pushes the last imsak and iftar it knew; the remaining time is worked out here, at every refresh, also with the app closed
         // (the pair rolls forward by days, so the line then says "~"). It does not depend on the app day.
@@ -148,7 +148,8 @@ public class NeoWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.nw_iftar, left > 0 ? View.VISIBLE : View.GONE);
         if (left > 0) {
             long m = Math.max(1, left / 60000);
-            v.setTextViewText(R.id.nw_iftar, "İftara " + (iftarAt <= nowMs ? "~" : "") + (m >= 60 ? (m / 60) + " sa" + (m % 60 > 0 ? " " + (m % 60) + " dk" : "") : m + " dk"));
+            String hr = c.getString(R.string.nw_w_hr), mn = c.getString(R.string.nw_w_min);
+            v.setTextViewText(R.id.nw_iftar, c.getString(R.string.nw_w_iftar) + " " + (iftarAt <= nowMs ? "~" : "") + (m >= 60 ? (m / 60) + " " + hr + (m % 60 > 0 ? " " + (m % 60) + " " + mn : "") : m + " " + mn));
         }
         int glass = o.optInt("glass", 250);
         v.setTextViewText(R.id.nw_add, "+" + glass + " ml");

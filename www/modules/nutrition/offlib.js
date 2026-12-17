@@ -5,7 +5,7 @@
            bad = values inconsistent or impossible (not used)
            none = no product or no calorie information */
 const OffLib=(()=>{
-  const FIELDS="code,product_name,product_name_tr,brands,nutriments,serving_quantity,product_quantity";
+  const FIELDS="code,product_name,product_name_tr,product_name_en,brands,nutriments,serving_quantity,product_quantity";
   const nm=x=>{const v=typeof x==="string"?parseFloat(x.replace(",",".")):x;return Number.isFinite(v)?v:null};
   const r1=x=>x==null?null:Math.round(x*10)/10;
   const within=(x,max)=>x!=null&&x>=0&&x<=max?x:null;
@@ -15,7 +15,8 @@ const OffLib=(()=>{
     let k=nm(n["energy-kcal_100g"]);
     if(k==null){const kj=nm(n["energy-kj_100g"]!=null?n["energy-kj_100g"]:n.energy_100g);if(kj!=null)k=kj/4.184}
     const pr=nm(n.proteins_100g),c=nm(n.carbohydrates_100g),f=nm(n.fat_100g);
-    const brand=String(p.brands||"").split(",")[0].trim(),base=String(p.product_name_tr||p.product_name||"").trim();
+    const en=typeof T!=="undefined"&&T.lang()!=="tr";
+    const brand=String(p.brands||"").split(",")[0].trim(),base=String(en?(p.product_name_en||p.product_name||p.product_name_tr||""):(p.product_name_tr||p.product_name||p.product_name_en||"")).trim();
     if(!base||k==null)return {status:"none",why:"Üründe ad ya da kalori bilgisi yok"};
     const name=(brand&&!base.toLowerCase().includes(brand.toLowerCase())?`${base} (${brand})`:base).slice(0,60);
     if(!(k>=0&&k<=900))return {status:"bad",why:"Kalori değeri makul değil"};

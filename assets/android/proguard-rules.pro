@@ -1,0 +1,33 @@
+# NeoWell R8 / ProGuard rules (Capacitor 8 + Play Billing 8 + ML Kit + Health Connect + AndroidX)
+
+# Capacitor plugins and methods are invoked via reflection
+-keep @com.getcapacitor.annotation.CapacitorPlugin public class * { *; }
+-keepclassmembers class * extends com.getcapacitor.Plugin {
+    @com.getcapacitor.PluginMethod <methods>;
+}
+-keep public class com.neowell.app.MainActivity { *; }
+-keep public class com.neowell.app.AlarmActivity { *; }
+-keep public class com.neowell.app.NeoWidget { *; }
+-keep public class com.neowell.app.WaterReceiver { *; }
+-keep public class com.neowell.app.MedWakeReceiver { *; }
+-keep public class com.neowell.app.MotionReceiver { *; }
+-keep public class com.neowell.app.MotionGpsService { *; }
+-keep public class com.neowell.app.StepSnapshotReceiver { *; }
+
+# Keep Capacitor bridge and annotations
+-keep class com.getcapacitor.** { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+
+# Google Play Billing Library v8
+-keep class com.android.billingclient.api.** { *; }
+
+# Google Play In-App Review
+-keep class com.google.android.play.core.review.** { *; }
+
+# ML Kit dynamic Play Services (OCR & Barcode)
+-keep class com.google.mlkit.vision.** { *; }
+
+# Suppress harmless warnings for optional platform classes
+-dontwarn com.google.android.gms.**
+-dontwarn com.google.mlkit.**
+-dontwarn androidx.webkit.**

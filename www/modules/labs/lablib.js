@@ -8,7 +8,7 @@ const LabLib=(()=>{
 
   /* [key, display name, aliases (folded below), category, what it is (a definition only, no comment)] */
   const DICT=[
-    ["glukoz","Glukoz",["glukoz (aclik)","glukoz","glikoz","glucose","aclik kan sekeri","kan sekeri","aks","aclik glukoz","fasting glucose"],"Şeker","Kandaki şeker (glukoz) miktarının ölçümü."],
+    ["glukoz","Glukoz",["glukoz (aclik)","glukoz","glikoz","glucose","aclik kan sekeri","kan sekeri","aks","aclik glukoz","fasting glucose","fasting blood glucose","blood glucose"],"Şeker","Kandaki şeker (glukoz) miktarının ölçümü."],
     ["hba1c","HbA1c",["hemoglobin a1c","hemoglobin a1c (hba1c)","hba1c","hb a1c","a1c","glikozile hemoglobin","glikolize hemoglobin","glycated hemoglobin","glycohemoglobin"],"Şeker","Kırmızı kan hücrelerine bağlanmış şeker (glukoz) oranının ölçümü."],
     ["insulin","İnsülin",["insulin","insulin (aclik)","aclik insulin"],"Hormon","Pankreasın salgıladığı, kandaki şekerle ilgili insülin hormonunun ölçümü."],
     ["kolesterol","Total kolesterol",["total kolesterol","kolesterol (total)","kolesterol total","kolesterol","cholesterol","total cholesterol"],"Yağ profili","Kanda dolaşan toplam yağ (lipit) maddesinin ölçümü."],
@@ -20,23 +20,23 @@ const LabLib=(()=>{
     ["ft4","Serbest T4",["serbest t4","st4","ft4","free t4","t4 serbest","t4 (serbest)"],"Tiroit","Kanda serbest dolaşan tiroit hormonu T4'ün ölçümü."],
     ["ft3","Serbest T3",["serbest t3","ft3","free t3","t3 serbest","t3 (serbest)"],"Tiroit","Kanda serbest dolaşan tiroit hormonu T3'ün ölçümü."],
     ["b12","Vitamin B12",["vitamin b12","vitamin b-12","vit b12","vit. b12","b12 vitamini","b12","cobalamin"],"Vitamin ve mineral","Kandaki B12 vitamininin (kobalamin) ölçümü."],
-    ["d3","D vitamini (25-OH)",["25-oh vitamin d","25 oh vitamin d","25(oh) vitamin d","25-hidroksi vitamin d","25-oh d vitamini","25 hidroksi vitamin d","vitamin d total","vitamin d3","vitamin d","d vitamini","d vit"],"Vitamin ve mineral","Kandaki D vitamininin dolaşımdaki biçiminin (25-OH) ölçümü."],
-    ["folat","Folat",["folik asit","folat","folate"],"Vitamin ve mineral","Kandaki folat (B9 vitamini, folik asit) miktarının ölçümü."],
+    ["d3","D vitamini (25-OH)",["25-oh vitamin d","25 oh vitamin d","25(oh) vitamin d","25-hidroksi vitamin d","25-oh d vitamini","25 hidroksi vitamin d","25-hydroxy vitamin d","vitamin d, 25-hydroxy","vitamin d total","vitamin d3","vitamin d","d vitamini","d vit"],"Vitamin ve mineral","Kandaki D vitamininin dolaşımdaki biçiminin (25-OH) ölçümü."],
+    ["folat","Folat",["folik asit","folat","folate","folic acid"],"Vitamin ve mineral","Kandaki folat (B9 vitamini, folik asit) miktarının ölçümü."],
     ["ferritin","Ferritin",["ferritin"],"Demir","Vücudun depoladığı demirle ilişkili ferritin proteininin ölçümü."],
-    ["demir","Demir",["demiri","demir (serum)","demir","iron"],"Demir","Kandaki demir miktarının ölçümü."],
-    ["tdbk","Demir bağlama kapasitesi",["total demir baglama kapasitesi","demir baglama kapasitesi","demir baglama","tdbk","tibc","dbk"],"Demir","Kandaki proteinlerin bağlayabildiği toplam demir miktarının ölçümü."],
+    ["demir","Demir",["demiri","demir (serum)","demir","iron","serum iron"],"Demir","Kandaki demir miktarının ölçümü."],
+    ["tdbk","Demir bağlama kapasitesi",["total demir baglama kapasitesi","demir baglama kapasitesi","demir baglama","tdbk","tibc","dbk","total iron binding capacity"],"Demir","Kandaki proteinlerin bağlayabildiği toplam demir miktarının ölçümü."],
     ["hgb","Hemoglobin",["hemoglobin","hgb","hb"],"Tam kan sayımı","Kırmızı kan hücrelerindeki oksijen taşıyan hemoglobin proteininin ölçümü."],
-    ["hct","Hematokrit",["hematokrit","hct"],"Tam kan sayımı","Kan hacminin kırmızı hücrelerin oluşturduğu yüzdesinin ölçümü."],
-    ["wbc","Lökosit",["lokosit","wbc","beyaz kure","beyaz kan hucresi"],"Tam kan sayımı","Kandaki beyaz kan hücresi (lökosit) sayısının ölçümü."],
-    ["rbc","Eritrosit",["eritrosit","rbc","kirmizi kure"],"Tam kan sayımı","Kandaki kırmızı kan hücresi (eritrosit) sayısının ölçümü."],
-    ["plt","Trombosit",["trombosit","plt","platelet"],"Tam kan sayımı","Kandaki trombosit (kan pulcuğu) sayısının ölçümü."],
+    ["hct","Hematokrit",["hematokrit","hematocrit","hct"],"Tam kan sayımı","Kan hacminin kırmızı hücrelerin oluşturduğu yüzdesinin ölçümü."],
+    ["wbc","Lökosit",["lokosit","wbc","beyaz kure","beyaz kan hucresi","white blood cell","white blood cells","leukocytes"],"Tam kan sayımı","Kandaki beyaz kan hücresi (lökosit) sayısının ölçümü."],
+    ["rbc","Eritrosit",["eritrosit","rbc","kirmizi kure","red blood cell","red blood cells","erythrocytes"],"Tam kan sayımı","Kandaki kırmızı kan hücresi (eritrosit) sayısının ölçümü."],
+    ["plt","Trombosit",["trombosit","plt","platelet","platelets"],"Tam kan sayımı","Kandaki trombosit (kan pulcuğu) sayısının ölçümü."],
     ["mcv","MCV",["mcv"],"Tam kan sayımı","Kırmızı kan hücrelerinin ortalama hacminin ölçümü."],
     ["kreatinin","Kreatinin",["kreatinin","creatinine"],"Böbrek","Kanda bulunan kreatinin adlı atık maddenin ölçümü."],
-    ["ure","Üre",["kan ure azotu","ure","bun","urea"],"Böbrek","Kanda bulunan üre (kan üre azotu) adlı atık maddenin ölçümü."],
+    ["ure","Üre",["kan ure azotu","ure","bun","urea","blood urea nitrogen"],"Böbrek","Kanda bulunan üre (kan üre azotu) adlı atık maddenin ölçümü."],
     ["alt","ALT",["alt (sgpt)","alt","sgpt","alanin aminotransferaz","alanine aminotransferase"],"Karaciğer","Başta karaciğerde bulunan ALT enziminin kandaki ölçümü."],
     ["ast","AST",["ast (sgot)","ast","sgot","aspartat aminotransferaz","aspartate aminotransferase"],"Karaciğer","Karaciğer ve kasta bulunan AST enziminin kandaki ölçümü."],
-    ["ggt","GGT",["gama gt","gama glutamil transferaz","ggt","gamma gt"],"Karaciğer","Karaciğer ve safra yollarında bulunan GGT enziminin kandaki ölçümü."],
-    ["alp","ALP",["alkalen fosfataz","alkalin fosfataz","alp"],"Karaciğer","Karaciğer ve kemikte bulunan alkalen fosfataz enziminin kandaki ölçümü."],
+    ["ggt","GGT",["gama gt","gama glutamil transferaz","ggt","gamma gt","gamma glutamyl transferase"],"Karaciğer","Karaciğer ve safra yollarında bulunan GGT enziminin kandaki ölçümü."],
+    ["alp","ALP",["alkalen fosfataz","alkalin fosfataz","alkaline phosphatase","alp"],"Karaciğer","Karaciğer ve kemikte bulunan alkalen fosfataz enziminin kandaki ölçümü."],
     ["bil_t","Bilirubin (total)",["bilirubin total","bilirubin (total)","total bilirubin","bilirubin t"],"Karaciğer","Kandaki toplam bilirubin (kırmızı hücre yıkımından oluşan sarı madde) ölçümü."],
     ["bil_d","Bilirubin (direkt)",["bilirubin direkt","bilirubin (direkt)","direkt bilirubin","bilirubin d"],"Karaciğer","Kandaki direkt (konjuge) bilirubin ölçümü."],
     ["urikasit","Ürik asit",["urik asit","uric acid"],"Böbrek","Kanda bulunan ürik asit adlı atık maddenin ölçümü."],
@@ -58,7 +58,7 @@ const LabLib=(()=>{
   const isL=c=>/[a-z0-9]/.test(c||"");
 
   /* Patient and document lines: never a result, never stored. */
-  const SKIP=/(^|[^a-z])(tc|t\.c|kimlik|protokol|dogum|hasta|adi|soyad|telefon|tel|gsm|adres|barkod|sayfa|page|doktor|dr|uzm|prof|dop|yas|cinsiyet|kurum|hastane|laboratuvar|laboratuar|numune|ornek|rapor|onay|tarih|sigorta|sgk|talep|istem|e-posta|mail|web|www|fax|faks|imza)([^a-z]|$)/;
+  const SKIP=/(^|[^a-z])(tc|t\.c|kimlik|protokol|dogum|hasta|adi|soyad|telefon|tel|gsm|adres|barkod|sayfa|page|doktor|dr|uzm|prof|dop|yas|cinsiyet|kurum|hastane|laboratuvar|laboratuar|numune|ornek|rapor|onay|tarih|sigorta|sgk|talep|istem|e-posta|mail|web|www|fax|faks|imza|patient|dob|birth|physician|ordering|specimen|collected|reported|accession|mrn|hospital|laboratory|clinic|phone|address)([^a-z]|$)/;
   const FLAGS=new Set(["h","l","*","h*","l*","yuksek","dusuk","high","low","(h)","(l)","↑","↓","h↑","l↓","h/","l/"]);
 
   const UNIT=/^(?:[a-zA-Zµμ%°\/^·×*][a-zA-Z0-9µμ%°\/^·×*³⁹¹²\-\.]*|10[\^*]?[0-9³⁶⁹]\/[a-zA-Zµμ]+)$/;

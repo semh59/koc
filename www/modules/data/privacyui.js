@@ -34,6 +34,7 @@ function sheetPrivacy(){
     <li>${T`<b>Open Food Facts</b> (barkod araması): yalnızca barkod numarası gider. Hizmet, her internet isteğinde olduğu gibi IP adresini görür.`}</li>
     <li>${T`<b>Ezan vakitleri</b> (yalnız Ramazan modunu açarsan): saatler telefonda hesaplanır; doğrulamak için en yakın il merkezinin ilçe numarası gönderilir ve Diyanet vakit tablosunun internetteki bir kopyasından (ezanvakti.emushaf.net) o tablo alınır. Konumun gönderilmez. Hizmet IP adresini görür; ilçe numarası yaklaşık bölgeni gösterir.`}</li>
     <li>${T`<b>Google barkod tarayıcı</b> (Play hizmetleri): görüntü telefonda işlenir, NeoWell görüntüyü almaz. Google, kendi koşullarına göre kullanım ve tanılama bilgisi toplayabilir.`}</li>
+    <li>${T`<b>Google Play Faturalandırma</b> (yalnız isteğe bağlı NeoWell Plus satın alma/geri yükleme): ödeme ve abonelik doğrulaması doğrudan Google Play tarafından yapılır; NeoWell kart bilgisi ya da hesap bilgisi almaz.`}</li>
     <li>${T`<b>Google Drive</b>: yalnızca sen yedeği paylaşım ekranından Drive'a gönderirsen. Yedek parolayla şifrelenir.`}</li>
   </ul>
   ${netLogHtml()}</details>

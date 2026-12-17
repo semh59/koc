@@ -426,11 +426,13 @@ function gTick(){
 /* ---- sheets ---- */
 function gPickHtml(){
   const q=tr(gQuery),w=gActive();
-  const all=gExAll().filter(e=>(gGroup==="Tümü"||(e.r||e.g)===gGroup)&&(!q||tr(e.n).includes(q))),list=all.slice(0,gPickMax);
+  const match=e=>typeof EX_GLOBAL!=="undefined"&&EX_GLOBAL.matches?EX_GLOBAL.matches(e,q):tr(e.n).includes(q);
+  const nameOf=e=>typeof EX_GLOBAL!=="undefined"&&EX_GLOBAL.name?EX_GLOBAL.name(e):e.n;
+  const all=gExAll().filter(e=>(gGroup==="Tümü"||(e.r||e.g)===gGroup)&&(!q||match(e))),list=all.slice(0,gPickMax);
   const inW=new Set(gTeOn?gTe.ex:gWeOn?gWe.ex.map(x=>x.id):w?w.ex.map(x=>x.id):[]);
   return list.map(e=>{
     const h=gHistory(e.id)[0],last=h?(gTimed(e.id)?T`son ${h.sets[0].sec} sn`:T`son ${gW(Math.max(...h.sets.map(s=>s.kg||0)))||0} ${Units.wu()} × ${h.sets[0].reps}`):T("henüz yok");
-    return `<button class="prow" data-g="addex:${e.id}"><span><b>${esc(e.n)}</b><span class="mut sm">${T(e.r||e.g)}${e.q?", "+T(e.q).toLowerCase():""}, ${last}</span></span>${inW.has(e.id)?`<span class="tag">${T("Eklendi")}</span>`:`<span class="plus">+</span>`}</button>`;
+    return `<button class="prow" data-g="addex:${e.id}"><span><b>${esc(nameOf(e))}</b><span class="mut sm">${T(e.r||e.g)}${e.q?", "+T(e.q).toLowerCase():""}, ${last}</span></span>${inW.has(e.id)?`<span class="tag">${T("Eklendi")}</span>`:`<span class="plus">+</span>`}</button>`;
   }).join("")+(all.length>list.length?`<button class="lnk" data-g="pickmore">${T("Daha fazla göster")}</button>`:"")||`<p class="hint">${T("Eşleşen egzersiz yok. Başka bir ad dene.")}</p>`;
 }
 function gSheetPick(te,we){

@@ -27,7 +27,15 @@ const PrgLib=(()=>{
       {n:"Bacak A",ex:[["squat",4,"6-8"],["rdl",3,"8-10"],["legpress",3,"10-12"],["legcurl",3,"10-12"],["calf",4,"12-15"],["cablecrunch",3,"12-15"]]},
       {n:"İtiş B",ex:[["incbench",4,"8-10"],["cableohp",3,"10-12"],["crossover",3,"12-15"],["cablelat",3,"12-15"],["vbarpushdown",3,"10-12"]]},
       {n:"Çekiş B",ex:[["closepulldown",4,"8-10"],["seatedrow",4,"8-10"],["straightarm",3,"12-15"],["cablerear",3,"12-15"],["cablecurl",3,"10-12"]]},
-      {n:"Bacak B",ex:[["hacksquat",4,"8-10"],["hipthrust",3,"8-10"],["legext",3,"12-15"],["seatedcurl",3,"10-12"],["seatedcalf",4,"12-15"],["plank",3,"45s"]]}]}
+      {n:"Bacak B",ex:[["hacksquat",4,"8-10"],["hipthrust",3,"8-10"],["legext",3,"12-15"],["seatedcurl",3,"10-12"],["seatedcalf",4,"12-15"],["plank",3,"45s"]]}]},
+    {id:"db3",n:"Evde dambıl tüm vücut",q:"Ev tipi",lv:"Başlangıç",d:[3,3],about:"Yalnızca bir çift dambılla haftada 3 gün tüm vücut güç antrenmanı.",days:[
+      {n:"Gün A",ex:[["goblet",3,"10-12"],["dbbench",3,"8-12"],["dbrow1",3,"10-12"],["ohp",3,"10-12"],["curl",3,"10-12"],["plank",3,"40s"]]},
+      {n:"Gün B",ex:[["dbstiffdl",3,"10-12"],["incdb",3,"10-12"],["dbrow",3,"10-12"],["lat",3,"12-15"],["dboverhead",3,"10-12"],["deadbug",3,"10-12"]]},
+      {n:"Gün C",ex:[["dblunge",3,"10-12"],["floorpress",3,"10-12"],["incrow",3,"10-12"],["arnold",3,"10-12"],["hammer",3,"10-12"],["sidebend",3,"12-15"]]}]},
+    {id:"glute3",n:"Alt vücut ve kalça odaklı",q:"Salon",lv:"Orta",d:[3,3],about:"Haftada 3 gün: kalça ve bacak ağırlıklı, dengeli üst gövde destekli program.",days:[
+      {n:"Gün A",ex:[["hipthrust",4,"8-10"],["rdl",3,"8-10"],["splitsquat",3,"10-12"],["abductor",3,"12-15"],["pulldown",3,"10-12"],["plank",3,"45s"]]},
+      {n:"Gün B",ex:[["squat",4,"8-10"],["cablekick",3,"12-15"],["legcurl",3,"10-12"],["calf",3,"12-15"],["incdb",3,"10-12"],["seatedrow",3,"10-12"]]},
+      {n:"Gün C",ex:[["hipthrust",4,"10-12"],["sumodl",3,"6-8"],["legpress",3,"10-12"],["pullthrough",3,"12-15"],["ohp",3,"10-12"],["cablecrunch",3,"12-15"]]}]}
   ];
   /* Template target from a row (the gym.js tg shape). */
   const tg=([,sets,r])=>{

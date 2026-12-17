@@ -5,9 +5,9 @@ const src=fs.readFileSync(path.join(__dirname,"../assets/android/NeoWidget.java"
 const js=fs.readFileSync(path.join(__dirname,"../www/main/03-screens.js"),"utf8");
 (async()=>{
   ok("widget payload carries the big-metric choice",/focus:st\.todayBig==="steps"\?"steps":"kcal"/.test(js));
-  ok("Java reads the focus key and swaps the hero number",/boolean stepsBig = "steps"\.equals\(o\.optString\("focus"\)\)/.test(src)&&/unit = "adım";/.test(src));
+  ok("Java reads the focus key and swaps the hero number",/boolean stepsBig = "steps"\.equals\(o\.optString\("focus"\)\)/.test(src)&&/unit = c\.getString\(R\.string\.nw_w_steps\);/.test(src));
   ok("calories move to the small line and stay labelled",/secondary = kcal \+ " " \+ unit;/.test(src)&&/else if \(kcalLine\) v\.setTextViewText\(R\.id\.nw_steps, secondary\);/.test(src));
-  ok("hidden figures and the existing hero text are unchanged",/hide \? "Rakamlar gizli" : kcal/.test(src)&&/hide \? 20 : 32/.test(src)&&/"kcal kaldı"/.test(src)&&/"kcal yedin"/.test(src));
+  ok("hidden figures and the existing hero text are localized and unchanged in structure",/hide \? c\.getString\(R\.string\.nw_w_hidden\) : kcal/.test(src)&&/hide \? 20 : 32/.test(src)&&/R\.string\.nw_w_left/.test(src)&&/R\.string\.nw_w_eaten/.test(src));
   ok("steps stay small unless the user chose them",/boolean steps = !hide && o\.has\("steps"\) && !o\.isNull\("steps"\) && !stepsBig;/.test(src));
   finish();
 })().catch(e=>{console.error(e);process.exit(1)});

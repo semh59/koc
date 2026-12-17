@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nw_sc_water">Water</string>
+    <string name="nw_sc_water_long">Add water: glass size ready</string>
+    <string name="nw_sc_food">Food</string>
+    <string name="nw_sc_food_long">Add food</string>
+    <string name="nw_sc_weight">Weight</string>
+    <string name="nw_sc_weight_long">Log weight</string>
+    <string name="nw_sc_exercise">Workout</string>
+    <string name="nw_sc_exercise_long">Log workout</string>
+    <string name="nw_w_eaten">kcal eaten</string>
+    <string name="nw_w_nogoal">no goal</string>
+    <string name="nw_w_left">kcal left</string>
+    <string name="nw_w_over">kcal over</string>
+    <string name="nw_w_steps">steps</string>
+    <string name="nw_w_hidden">Numbers hidden</string>
+    <string name="nw_w_locked">App lock active</string>
+    <string name="nw_w_hidden_set">Hidden in settings</string>
+    <string name="nw_w_iftar">Iftar in</string>
+    <string name="nw_w_hr">h</string>
+    <string name="nw_w_min">m</string>
+</resources>

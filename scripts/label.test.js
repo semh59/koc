@@ -73,4 +73,29 @@ ok("OCR boxes become table rows",lines.length===5&&lines[1].startsWith("Enerji")
 ok("a label comes out of the OCR lines",eq(P(lines),{k:440,p:8.5,c:70,f:13}),P(lines));
 ok("an empty OCR result is safe",L.ocrToLines(null).length===0&&L.ocrToLines({lines:[]}).length===0&&L.ocrToLines({lines:[{t:"x",x:0,y:0,w:1,h:0}]}).length===0);
 ok("a lab line is read from OCR",(()=>{const ls=L.ocrToLines({lines:[box("Glukoz",50,100),box("98",400,101,40),box("mg/dL",500,100),box("70 - 100",650,99)]});const r=L.parseLine(ls[0]);return r&&r.k==="glukoz"&&r.v===98&&r.hi===100})());
+
+// US FDA per-serving Nutrition Facts normalization (no 100 g column)
+const fda = LB.parse([
+  "Nutrition Facts",
+  "Serving size 2/3 cup (55g)",
+  "Amount per serving",
+  "Calories 230",
+  "Total Fat 8g 10%",
+  "Saturated Fat 1g 5%",
+  "Sodium 160mg 7%",
+  "Total Carbohydrate 37g 13%",
+  "Dietary Fiber 4g 14%",
+  "Total Sugars 12g",
+  "Includes 10g Added Sugars 20%",
+  "Protein 3g"
+]);
+ok("US FDA per-serving label is detected and normalized to per 100 g",
+  fda.basis === "serving" && fda.servingG === 55 && fda.servingUnit === "g" &&
+  eq(fda.food, { k: 418.2, p: 5.5, c: 67.3, f: 14.5 }) &&
+  Math.abs(fda.food.fb - 7.3) < 0.2 && Math.abs(fda.food.sg - 21.8) < 0.2 && Math.abs(fda.food.na - 290.9) < 0.5 &&
+  LB.check("Granola", fda.food).status === "ok", fda);
+
+const dual = LB.parse(["Besin Değerleri 100 g başına Porsiyon (30 g) başına","Enerji 440 kcal 132 kcal","Yağ 13 g 3,9 g","Karbonhidrat 70 g 21 g","Protein 8,5 g 2,6 g"]);
+ok("dual-column EU/TR label stays per-100g while still extracting servingG",
+  dual.basis === "100g" && dual.servingG === 30 && eq(dual.food, { k: 440, p: 8.5, c: 70, f: 13 }), dual);
 finish();

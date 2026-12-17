@@ -52,5 +52,45 @@ const MuscleMap=(()=>{
     <div class="mmp">${GROUPS.map(([g,L])=>[g,g==="Diğer"?extra:L]).filter(([,L])=>L.length).map(([g,L])=>`<div class="mmg" role="group" aria-label="${T(g)}"><div class="lbl">${T(g)}</div><div class="chips">${L.map(k=>`<button class="chip" data-g="mm:${k}" aria-pressed="false" aria-label="${lab(btnName(k),regs[k]||0)}">${btnName(k)}${regs[k]>0?" "+regs[k]:""}</button>`).join("")}</div></div>`).join("")}</div>
     <div class="mmleg" aria-label="${T("Renk açıklaması")}">${LEG.map((t,i)=>`<span><i class="l${i}"></i>${T(t)}</span>`).join("")}</div></div>`;
   }
-  return {html,lvl,tx,REGIONS,LO};
+  /* Synergist (secondary) muscles receive 0.5x set credit; 72-hour linear recovery model estimates readiness % per muscle region. */
+  const SYNERGISTS={
+    "Göğüs":["Triseps","Omuz"],
+    "Sırt":["Biseps","Ön kol","Bel"],
+    "Omuz":["Triseps","Trapez"],
+    "Ön bacak":["Kalça","Arka bacak"],
+    "Arka bacak":["Kalça","Bel"]
+  };
+  function weightedSets(workouts,regionOf,fromMs,toMs){
+    const out={};
+    for(const w of Array.isArray(workouts)?workouts:[]){
+      if(!w||!w.t1||w.t1<fromMs||w.t1>toMs)continue;
+      for(const ex of w.ex||[]){
+        const reg=regionOf(ex.id);if(!reg)continue;
+        const n=(ex.sets||[]).filter(s=>s.done!==false&&!s.w).length;
+        if(!n)continue;
+        out[reg]=(out[reg]||0)+n;
+        for(const syn of SYNERGISTS[reg]||[])out[syn]=(out[syn]||0)+n*0.5;
+      }
+    }
+    return out;
+  }
+  function recovery(workouts,regionOf,nowMs=Date.now()){
+    const H72=72*36e5,fatigue={};
+    for(const w of Array.isArray(workouts)?workouts:[]){
+      if(!w||!w.t1||nowMs-w.t1>H72||w.t1>nowMs)continue;
+      const decay=1-(nowMs-w.t1)/H72;
+      for(const ex of w.ex||[]){
+        const reg=regionOf(ex.id);if(!reg)continue;
+        const n=(ex.sets||[]).filter(s=>s.done!==false&&!s.w).length;
+        if(!n)continue;
+        fatigue[reg]=(fatigue[reg]||0)+n*12*decay;
+        for(const syn of SYNERGISTS[reg]||[])fatigue[syn]=(fatigue[syn]||0)+n*6*decay;
+      }
+    }
+    const pct={};
+    for(const r of REGIONS)pct[r]=Math.max(0,Math.min(100,Math.round(100-(fatigue[r]||0))));
+    return pct;
+  }
+  return {html,lvl,tx,REGIONS,LO,SYNERGISTS,weightedSets,recovery};
 })();
+if(typeof module!=="undefined")module.exports=MuscleMap;

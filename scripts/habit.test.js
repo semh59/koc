@@ -24,4 +24,11 @@ e=H.endFast(F(1e12),1e12+16*H1);
 ok("endFast: a normal fast is written as is",!e.capped&&e.min===960&&e.fast.log[0].t1===1e12+16*H1,e);
 ok("endFast: no record for under 1 minute, a future start or a clock set back; the fast closes",[H.endFast(F(1e12),1e12+59e3),H.endFast(F(1e12+H1),1e12),H.endFast(F(1e12,[{t0:1,t1:2}]),1e12-5)].map(r=>[r.fast.t0,r.min,r.fast.log.length].join()).join("|")===",0,0|,0,0|,0,1");
 ok("habit day: 2026-02-31 is rejected",H.cleanMood([{day:"2026-02-31",v:3},{day:"2026-02-28",v:4}]).map(x=>x.day).join()==="2026-02-28");
+ok("fastPhase maps elapsed minutes to metabolic stages",H.fastPhase(60).id==="digest"&&H.fastPhase(600).id==="glycogen"&&H.fastPhase(800).id==="fat"&&H.fastPhase(1020).id==="extended");
+ok("effectiveWaterMl applies drink hydration factors",H.effectiveWaterMl(250,"water")===250&&H.effectiveWaterMl(200,"coffee")===160&&H.effectiveWaterMl(200,"milk")===220&&H.effectiveWaterMl(200,"tea")===190);
+const hs=H.cleanHabits([{id:"walk",n:"10 dk esneme",freq:7,done:["2026-10-08","2026-10-09"]},{n:""}]);
+const toggled=H.toggleHabit(hs,"walk","2026-10-10");
+ok("custom habits: cleanHabits, toggleHabit and guilt-free habitStreak work cleanly",
+  hs.length===1&&H.habitStreak(hs[0],"2026-10-10")===2&&H.habitStreak(toggled[0],"2026-10-10")===3&&
+  H.toggleHabit(toggled,"walk","2026-10-10")[0].done.length===2);
 finish();

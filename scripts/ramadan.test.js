@@ -76,5 +76,9 @@ ok("a daytime over 16 hours is flagged long (summer)",R.now(()=>["03:00","20:30"
   ok("medMap: a time in the fast goes to the nearer of sahur and iftar, others are left out",JSON.stringify(R.medMap(["02:00","08:00","14:00","22:00"],d))==='{"08:00":"04:30","14:00":"18:40"}'&&Object.keys(R.medMap(["20:00"],d)).length===0);
   ok("ids: the sahur and iftar ids are recognised, medication ids and the cycle id are not",R.isNid(7000000)&&R.isNid(7000061)&&!R.isNid(1001040)&&!R.isNid(2001040)&&!R.isNid(6999999));
   ok("bayram: only after the mode was opened in Ramadan and the 10th Hijri month began",R.bayram("2027-02-20",Date.UTC(2027,2,12))&&!R.bayram("2027-02-20",Date.UTC(2027,2,5))&&!R.bayram("2026-10-06",Date.UTC(2026,10,20)));
+  const lon=R.timesGlobal("2026-03-01",51.5074,-0.1278,0),riy=R.timesGlobal("2026-03-01",24.7136,46.6753,180),nyc=R.timesGlobal("2026-03-01",40.7128,-74.006,-300);
+  ok("timesGlobal: calculates imsak/iftar worldwide (London, Riyadh, New York) and rejects polar/invalid coords",
+    Array.isArray(lon)&&lon[0]<lon[1]&&Array.isArray(riy)&&riy[0]<riy[1]&&Array.isArray(nyc)&&nyc[0]<nyc[1]&&
+    R.timesGlobal("2026-03-01",75,0,0)===null&&R.GLOBAL_CITIES.length>=16,[lon,riy,nyc]);
 }
 finish();

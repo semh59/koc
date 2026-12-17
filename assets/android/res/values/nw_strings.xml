@@ -8,4 +8,15 @@
     <string name="nw_sc_weight_long">Kilo ekle</string>
     <string name="nw_sc_exercise">Antrenman</string>
     <string name="nw_sc_exercise_long">Antrenman ekle</string>
+    <string name="nw_w_eaten">kcal yedin</string>
+    <string name="nw_w_nogoal">hedef yok</string>
+    <string name="nw_w_left">kcal kaldı</string>
+    <string name="nw_w_over">kcal fazla</string>
+    <string name="nw_w_steps">adım</string>
+    <string name="nw_w_hidden">Rakamlar gizli</string>
+    <string name="nw_w_locked">Uygulama kilidi açık</string>
+    <string name="nw_w_hidden_set">Ayarlarda gizli</string>
+    <string name="nw_w_iftar">İftara</string>
+    <string name="nw_w_hr">sa</string>
+    <string name="nw_w_min">dk</string>
 </resources>

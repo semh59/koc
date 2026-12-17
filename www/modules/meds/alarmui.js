@@ -18,22 +18,22 @@ const alarmNames=()=>alarmShowName()||!!alarm?.reveal;
 
 function alarmDraw(){
   const a=alarm,v=AlarmLib.view(a.items,alarmNames()),done=AlarmLib.allDone(a.items);
-  const st=i=>i.st==="t"?"Alındı":"Atlandı";
+  const st=i=>i.st==="t"?T("Alındı"):T("Atlandı");
   const rows=v.rows.map((r,k)=>{
-    const i=a.items[k],dy=i.day===MedLib.key(new Date())?"":" · dün",lab=(alarmNames()?`${r.name} ${r.slot}`:`${r.slot} dozu`)+(dy?", dün":"");
-    return `<div class="row wrap"><span class="grow"><b>${esc(r.name)}</b><small class="db mut"><span class="num">${r.slot}</span>${dy}${r.dose?" · "+esc(r.dose):""}</small></span>${i.st
+    const i=a.items[k],dy=i.day===MedLib.key(new Date())?"":` · ${T("dün")}`,lab=(alarmNames()?`${r.name} ${r.slot}`:T`${r.slot} dozu`)+(dy?`, ${T("dün")}`:"");
+    return `<div class="row wrap"><span class="grow"><b>${esc(T(r.name))}</b><small class="db mut"><span class="num">${r.slot}</span>${dy}${r.dose?" · "+esc(r.dose):""}</small></span>${i.st
       ?`<b class="alst">${i.st==="t"?Icons.svg("check")+" ":""}${st(i)}</b>`
-      :`<span class="alact"><button class="btn" data-al="t:${k}" aria-label="${esc(lab)}: aldım">${Icons.svg("check")} Aldım</button><button class="btn ghost" data-al="s:${k}" aria-label="${esc(lab)}: atla">Atla</button></span>`}</div>`;
+      :`<span class="alact"><button class="btn" data-al="t:${k}" aria-label="${esc(lab)}: ${T("aldım")}">${Icons.svg("check")} ${T("Aldım")}</button><button class="btn ghost" data-al="s:${k}" aria-label="${esc(lab)}: ${T("atla")}">${T("Atla")}</button></span>`}</div>`;
   }).join("");
   const left=a.items.filter(i=>!i.st).length,grp=AlarmLib.groups(a.items);
   $("#allive").textContent=a.say||"";
   $("#albody").innerHTML=`
     <div class="alclk num" aria-hidden="true">${MedLib.hm(new Date())}</div>
-    <h2 id="alt" tabindex="-1">İlaç zamanı</h2>
-    <p id="allead" class="allead">${esc(done&&a.items.length?(a.items.every(i=>i.st==="t")?"Tüm dozlar alındı.":`${a.items.length} doz işlendi.`):v.lead)}${v.count&&!done?` <span class="num">${v.count}</span>`:""}</p>
+    <h2 id="alt" tabindex="-1">${T("İlaç zamanı")}</h2>
+    <p id="allead" class="allead">${esc(done&&a.items.length?(a.items.every(i=>i.st==="t")?T("Tüm dozlar alındı."):T`${a.items.length} doz işlendi.`):T(v.lead))}${v.count&&!done?` <span class="num">${T(v.count)}</span>`:""}</p>
     ${rows?`<div class="card">${rows}</div>`:""}
-    ${a.ask?`<div class="card alask" role="group" aria-label="Çift doz sorusu"><p>${esc(a.ask.text)}</p><div class="albar"><button class="btn" data-al="askno">Hayır, kaydetme</button><button class="btn ghost" data-al="askyes">Evet, kaydet</button></div></div>`:""}
-    <div class="albar">${grp.length&&!alarmNames()?`<button class="btn ghost" data-al="names">Adları göster</button>`:""}${grp.map(g=>`<button class="btn ghost" data-al="all:${g[0]}">Hepsini aldım${grp.length>1?` <span class="num">${a.items[g[0]].slot}</span>`:""}</button>`).join("")}${left?`<button class="btn ghost" data-al="snooze">10 dk sonra hatırlat</button>`:""}<button class="lnk" data-al="open">Uygulamayı aç</button></div>`;
+    ${a.ask?`<div class="card alask" role="group" aria-label="${T("Çift doz sorusu")}"><p>${esc(a.ask.text)}</p><div class="albar"><button class="btn" data-al="askno">${T("Hayır, kaydetme")}</button><button class="btn ghost" data-al="askyes">${T("Evet, kaydet")}</button></div></div>`:""}
+    <div class="albar">${grp.length&&!alarmNames()?`<button class="btn ghost" data-al="names">${T("Adları göster")}</button>`:""}${grp.map(g=>`<button class="btn ghost" data-al="all:${g[0]}">${T("Hepsini aldım")}${grp.length>1?` <span class="num">${a.items[g[0]].slot}</span>`:""}</button>`).join("")}${left?`<button class="btn ghost" data-al="snooze">${T("10 dk sonra hatırlat")}</button>`:""}<button class="lnk" data-al="open">${T("Uygulamayı aç")}</button></div>`;
 }
 
 /* o.quiet: when there is no dose to show, nothing opens (late tap on a notification). */
@@ -87,8 +87,8 @@ async function alarmSnooze(){
   try{
     if(ln)await lnSchedule(ln,[AlarmLib.snoozeNote(items,alarmShowName(),at)]);
     if(w?.snooze)await w.snooze({at});
-    alarmClose();toast("10 dakika sonra yeniden hatırlatacağım");
-  }catch(e){a.say="Erteleme kurulamadı";alarmDraw()}
+    alarmClose();toast(T("10 dakika sonra yeniden hatırlatacağım"));
+  }catch(e){a.say=T("Erteleme kurulamadı");alarmDraw()}
 }
 /* Android back key and Escape: the alarm screen closes and the app shows (doses stay unmarked, notifications stay). */
 function alarmBack(){if(!alarm)return false;alarmClose();return true}

@@ -55,4 +55,9 @@ ok("table: every id exists in the library",Object.entries(I.MAP).every(([k,id])=
  ok("Strong: Set Order D and F become set types, not skipped",sd.length===3&&sd[1].t==="d"&&sd[2].t==="f");}
 for(const [s,e] of [["1.234,5",1234.5],["1,234.5",1234.5],["62,5",62.5],["62.5",62.5],["1.234.567",1234567],["1,234,567",1234567],["-5",-5],["",null],["abc",null],["1e3",null],["1.2.3x",null]])
   ok(`ImportLib.num(${JSON.stringify(s)})`,I.num(s)===e,I.num(s));
+const exp = I.exportStrongCsv([{day:"2026-10-10",t0:Date.UTC(2026,9,10,9,0),t1:Date.UTC(2026,9,10,9,45),name:"Push",ex:[{id:"bp",note:"=SUM(A1)",sets:[{kg:60,reps:10,w:true,done:true},{kg:80,reps:8,rpe:8.5,done:true}]}]}], id => id === "bp" ? "Bench Press (Barbell)" : id);
+ok("exportStrongCsv exports Strong/Hevy format with warmup/RPE and neutralizes CSV formula injection",
+  exp.startsWith("Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE\n") &&
+  exp.includes(",Bench Press (Barbell),W,60,10,0,0,'=SUM(A1),,") &&
+  exp.includes(",Bench Press (Barbell),2,80,8,0,0,'=SUM(A1),,8.5"), exp);
 finish();

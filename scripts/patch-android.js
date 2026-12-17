@@ -32,8 +32,8 @@ addToApp("AlarmActivity", '<activity android:name=".AlarmActivity" android:expor
 addToApp("MedWakeReceiver", `<receiver android:name=".MedWakeReceiver" android:exported="false">${filter("android.intent.action.BOOT_COMPLETED", "android.intent.action.MY_PACKAGE_REPLACED", "android.intent.action.TIME_SET", "android.intent.action.TIMEZONE_CHANGED", "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED")}</receiver>`);
 // Health Connect (Android 14+): without the permission-usage screen the system grants no read permission.
 addToApp("HEALTH_PERMISSIONS", '<activity-alias android:name=".HealthPermissionUsage" android:targetActivity=".MainActivity" android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE"><intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/><category android:name="android.intent.category.HEALTH_PERMISSIONS"/></intent-filter></activity-alias>');
-// The barcode scanner module is downloaded when the app is installed (Google ML Kit).
-addToApp("com.google.mlkit.vision.DEPENDENCIES", '<meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui"/>');
+// Barcode scanner and OCR text recognition modules are downloaded via Google Play Services at install time (no bundled ~12 MB static model).
+addToApp("com.google.mlkit.vision.DEPENDENCIES", '<meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui,ocr"/>');
 // Home-screen widget: the system sends APPWIDGET_UPDATE, so exported=true is required; the water button is not handled here but in WaterReceiver.
 addToApp("NeoWidget", '<receiver android:name=".NeoWidget" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/nw_widget_info"/></receiver>');
 // Widget "+water": exported=false keeps other apps out; it works because the widget's PendingIntent is sent in the app's name.
@@ -134,24 +134,35 @@ patchGradle("signingConfigs", /android \{/, `android {
         }
     }
     buildTypes {
+        debug {
+            ndk { abiFilters "arm64-v8a", "armeabi-v7a", "x86_64" }
+        }
         release {
             signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            ndk { abiFilters "arm64-v8a", "armeabi-v7a" }
         }
     }
     lint {
         // lintVitalRelease does not know the documented device_* domains in nw_data_rules.xml (false positive).
         disable "FullBackupContent"
     }`);
-patchGradle("dataBinding", /android \{/, `android {
-    buildFeatures {
-        dataBinding true
-    }`);
-// ML Kit text recognition for label and lab photos (the model ships inside the app, no internet needed).
-patchGradle("mlkit:text-recognition", /dependencies \{/, m => m + '\n    implementation "com.google.mlkit:text-recognition:16.0.1"');
+// Copy custom R8/ProGuard keep rules for Capacitor 8 plugins, Billing v8, and dynamic ML Kit.
+if (fs.existsSync("assets/android/proguard-rules.pro")) {
+  fs.copyFileSync("assets/android/proguard-rules.pro", "android/app/proguard-rules.pro");
+}
+// Unbundled ML Kit text recognition via Google Play Services (19.0.2): cuts ~4 MB AAB / ~12 MB universal APK.
+patchGradle("play-services-mlkit-text-recognition", /dependencies \{/, m => m + '\n    implementation "com.google.android.gms:play-services-mlkit-text-recognition:19.0.2"');
 // Google Play services location library for the activity-recognition transitions (walk/run detection).
 patchGradle("play-services-location", /dependencies \{/, m => m + '\n    implementation "com.google.android.gms:play-services-location:21.3.0"');
-// APK size: there are no 32-bit x86 phones; x86_64 stays for the emulator smoke test (text recognition included).
-patchGradle("abiFilters", /defaultConfig \{/, m => m + '\n        ndk { abiFilters "arm64-v8a", "armeabi-v7a", "x86_64" }');
+// Google Play Billing v8 (8.3.0) for zero-login Play Store purchases, PENDING flows, and automatic restore.
+patchGradle("billingclient:billing", /dependencies \{/, m => m + '\n    implementation "com.android.billingclient:billing:8.3.0"');
+// Google Play In-App Review API (2.0.2) for organic rating velocity.
+patchGradle("play:review", /dependencies \{/, m => m + '\n    implementation "com.google.android.play:review:2.0.2"');
+// ART Baseline Profile Installer (1.4.1) for faster cold start on Android 12-16 (16 KB page-size friendly).
+patchGradle("profileinstaller", /dependencies \{/, m => m + '\n    implementation "androidx.profileinstaller:profileinstaller:1.4.1"');
 // The barcode is read with Google's scanner screen (scan); the plugin's embedded barcode engine (startScan, readBarcodesFromImage) is never called, so it is not packaged.
 patchGradle("libbarhopper_v3.so", /android \{/, `android {
     packaging {

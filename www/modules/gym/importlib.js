@@ -208,6 +208,33 @@ const ImportLib=(()=>{
     const keep=p.workouts.slice().sort((a,b)=>b.t0-a.t0).slice(0,n),used=new Set(keep.flatMap(w=>w.ex.map(x=>x.id))),newEx=p.newEx.filter(e=>used.has(e.id));
     return {...p,workouts:keep.sort((a,b)=>a.id-b.id),newEx,stats:{...p.stats,...summary(keep,newEx)}};
   }
-  return {parse,read,num,matcher,plan,bytes,fit,cut,MAP,MAX_NEW};
+  /* Two-way portability: exports NeoWell workouts to Strong/Hevy compatible CSV with CSV-injection protection. */
+  const csvEsc=v=>{
+    let s=String(v==null?"":v);
+    if(/^[=+\-@\t\r]/.test(s))s="'"+s;
+    return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;
+  };
+  function exportStrongCsv(workouts,nameOf){
+    const head="Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE";
+    const rows=[head];
+    const fmtDate=ms=>{const d=new Date(ms||0);const p=n=>String(n).padStart(2,"0");return `${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:00`};
+    for(const w of Array.isArray(workouts)?workouts:[]){
+      const dt=w.t0?fmtDate(w.t0):`${w.day||"2026-01-01"} 12:00:00`;
+      const durMin=w.t0&&w.t1&&w.t1>w.t0?Math.max(1,Math.round((w.t1-w.t0)/6e4)):30;
+      const wName=w.name||"Workout";
+      for(const ex of Array.isArray(w.ex)?w.ex:[]){
+        const exName=typeof nameOf==="function"?nameOf(ex.id):String(ex.id);
+        let order=0;
+        for(const s of Array.isArray(ex.sets)?ex.sets:[]){
+          if(s.done===false)continue;
+          order++;
+          const setOrder=s.w?"W":s.t==="d"?"D":s.t==="f"?"F":String(order);
+          rows.push([dt,wName,`${durMin}m`,exName,setOrder,s.kg!=null?s.kg:0,s.reps!=null?s.reps:0,0,s.sec!=null?s.sec:0,ex.note||"","",s.rpe!=null?s.rpe:""].map(csvEsc).join(","));
+        }
+      }
+    }
+    return rows.join("\n");
+  }
+  return {parse,read,num,matcher,plan,bytes,fit,cut,exportStrongCsv,MAP,MAX_NEW};
 })();
 if(typeof module!=="undefined")module.exports=ImportLib;

@@ -31,7 +31,7 @@ const state={kcal:2000,days:Array.from({length:7},()=>[-1,-2,-1])};
   const groups=M.groupShopping(list);
   ok("grouping keeps every item and orders categories deterministically",groups.flatMap(g=>g[1]).length===3&&groups[0][0]==="Sebze ve meyve"&&groups[1][0]==="Yağ ve baharat");
   const box=q("[data-sh]");box.checked=true;box.dispatchEvent(new w.Event("change",{bubbles:true}));
-  const key=ev("LogLib.key(shopItems[0].n)");
+  const key=ev(`LogLib.key(shopItems[${+box.dataset.sh}].n)`);
   ok("a checked item is persisted and survives a cleanSettings round trip",ev("S.settings.shopChecked.length")===1&&ev("S.settings.shopChecked[0]")===key&&ev(`cleanSettings({shopChecked:['${key}']}).shopChecked[0]`)===key,ev("JSON.stringify(S.settings.shopChecked)"));
   q('[data-mn="clearshop"]').click();
   ok("clearing removes marks from state and the reopened sheet",ev("S.settings.shopChecked.length")===0&&!q("[data-sh]").checked);

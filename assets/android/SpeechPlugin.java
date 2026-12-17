@@ -38,6 +38,7 @@ public class SpeechPlugin extends Plugin {
     private volatile int speechGeneration;
     private volatile boolean ready;
     private volatile String lastId = "";
+    private volatile String listenLang = "tr-TR";
     private int seq;
     private AudioManager am;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -91,6 +92,8 @@ public class SpeechPlugin extends Plugin {
         if (!SpeechRecognizer.isRecognitionAvailable(getContext())) {
             JSObject r = new JSObject(); r.put("started", false); r.put("reason", "unavailable"); call.resolve(r); return;
         }
+        listenLang = call.getString("lang", "tr-TR");
+        if (listenLang == null || listenLang.isEmpty()) listenLang = "tr-TR";
         if (getPermissionState("microphone") != PermissionState.GRANTED) {
             requestPermissionForAlias("microphone", call, "afterMicrophone"); return;
         }
@@ -127,8 +130,8 @@ public class SpeechPlugin extends Plugin {
                     }
                 });
                 Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR");
-                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "tr-TR");
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, listenLang);
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, listenLang);
                 i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
                 recognizer.startListening(i);
             } catch (SecurityException e) {
@@ -164,9 +167,14 @@ public class SpeechPlugin extends Plugin {
     @PluginMethod
     public void speak(PluginCall call) {
         String text = call.getString("text", "");
+        String lang = call.getString("lang", "");
         JSObject r = new JSObject();
         boolean ok = false;
         if (ready && text != null && !text.isEmpty()) {
+            if (lang != null && !lang.isEmpty()) {
+                Locale loc = Locale.forLanguageTag(lang);
+                if (tts.isLanguageAvailable(loc) >= TextToSpeech.LANG_AVAILABLE) tts.setLanguage(loc);
+            }
             String id = "nw" + (++seq);
             lastId = id;
             requestFocus();

@@ -188,3 +188,148 @@ Tavuk nugget, patates ve ketçap | raw | 1 porsiyon | Çıtır tavuk şerit (res
 Taco, 2 adet (tavuklu) | raw | 2 adet | Tavuklu soft taco (restoran) 196 | taco | ~30
 Burrito ve kola | raw | 1 menü | Fasulyeli peynirli burrito (restoran) 185;Kola (gazlı içecek) 370 | - | ~30
 Hash brown, sahanda yumurta ve ekmek | raw | 1 tabak | Hash brown patates (restoran) 77;Sahanda yumurta 92;Ekmek (beyaz) 30 | kahvalti | ~30
+
+# --- Global fitness, bowls, shakes & international meals ---
+Meyveli chia yulaf kasesi | raw | 1 kase | Yulaf (çiğ) 50;Süt 200;Yaban mersini 60;Chia tohumu 10 | overnight oats berries chia | ~20
+Proteinli yulaf ve fıstık ezmesi | raw | 1 kase | Yulaf (çiğ) 50;Protein tozu (peynir altı suyu) 30;Fıstık ezmesi 15;Su 200 | protein oats oatmeal | ~20
+Süzme yoğurt, granola ve yaban mersini | raw | 1 kase | Süzme yoğurt (az yağlı) 200;Granola 40;Yaban mersini 60 | greek yogurt granola bowl | ~20
+Protein shake (sütlü) | raw | 1 bardak | Protein tozu (peynir altı suyu) 30;Yarım yağlı süt 250 | whey protein shake milk | ~15
+Protein shake (muzlu ve yulaflı) | raw | 1 bardak | Protein tozu (peynir altı suyu) 30;Yarım yağlı süt 250;Muz 100;Yulaf (çiğ) 30 | protein smoothie banana oats | ~15
+Ispanaklı meyveli protein smoothie | raw | 1 bardak | Protein tozu (peynir altı suyu) 30;Badem sütü (şekersiz) 250;Ispanak (çiğ) 40;Yaban mersini 70;Muz 60 | green protein smoothie | ~15
+Tavuk göğsü, esmer pirinç ve brokoli | raw | 1 tabak | Tavuk göğsü (fırında) 150;Esmer pirinç (haşlanmış) 150;Brokoli (çiğ) 100;Zeytinyağı 5 | chicken brown rice broccoli meal prep | ~20
+Somon, kinoa ve avokado kasesi | raw | 1 kase | Izgara somon 150;Kinoa (haşlanmış) 150;Avokado 60;Ispanak (çiğ) 60 | salmon quinoa avocado bowl | ~20
+Ton balığı ve nohut salatası | raw | 1 kase | Ton balığı (konserve, suda) 120;Nohut (haşlanmış) 100;Domates 80;Salatalık 80;Zeytinyağı 10 | tuna chickpea salad | ~20
+Biftek, tatlı patates ve kuşkonmaz | raw | 1 tabak | Dana eti (haşlanmış, yağlı) 150;Tatlı patates 180;Kuşkonmaz 100;Zeytinyağı 5 | steak sweet potato asparagus | ~20
+Hindi ve peynirli tortilla dürüm | raw | 1 dürüm | Tortilla (buğday) 65;Hindi göğsü (fırında) 100;Çedar peyniri 25;Marul 30;Domates 40 | turkey cheese wrap | ~20
+Tavuklu avokadolu tortilla dürüm | raw | 1 dürüm | Tortilla (buğday) 65;Tavuk göğsü (fırında) 120;Avokado 50;Marul 30;Domates 40 | chicken avocado wrap | ~20
+Yumurta akı ve ıspanaklı omlet | raw | 1 porsiyon | Yumurta akı 150;Haşlanmış yumurta 50;Ispanak (çiğ) 60;Mozzarella 25;Zeytinyağı 5 | egg white spinach omelette | ~20
+Tofu, esmer pirinç ve brokoli kasesi | raw | 1 kase | Tofu 150;Esmer pirinç (haşlanmış) 150;Brokoli (çiğ) 100;Havuç 60;Zeytinyağı 10 | tofu brown rice bowl vegan | ~20
+Humus ve sebze tabağı | raw | 1 tabak | Humus (ev yapımı) 90;Havuç 80;Salatalık 80;Kırmızı biber (çiğ) 60 | hummus veggie plate | ~20
+Cottage peyniri ve ananas kasesi | raw | 1 kase | Cottage peyniri 150;Ananas 100 | cottage cheese pineapple | ~15
+Cottage peyniri ve yaban mersini | raw | 1 kase | Cottage peyniri 150;Yaban mersini 80;Ceviz 15 | cottage cheese berries | ~15
+Elma dilimleri ve fıstık ezmesi | raw | 1 porsiyon | Elma 150;Fıstık ezmesi 20 | apple peanut butter snack | ~15
+Yağsız dana kıyma ve beyaz pirinç kasesi | raw | 1 kase | Dana kıyma (ızgara, %15 yağlı) 140;Beyaz pirinç (haşlanmış) 160;Yeşil biber (çiğ) 60;Domates 80 | lean ground beef rice bowl | ~20
+Karidesli makarna ve domates | raw | 1 tabak | Karides (haşlanmış) 120;Makarna (haşlanmış) 180;Domates 100;Zeytinyağı 10 | shrimp pasta tomato | ~20
+Mercimek ve kinoa protein salatası | raw | 1 kase | Mercimek (haşlanmış) 120;Kinoa (haşlanmış) 120;Salatalık 70;Domates 70;Zeytinyağı 10 | lentil quinoa salad | ~20
+Fırın tavuk but, patates ve taze fasulye | raw | 1 tabak | Tavuk but (derisiz, fırında) 150;Haşlanmış patates 160;Taze fasulye (haşlanmış) 100;Zeytinyağı 5 | chicken thigh potato green beans | ~20
+Bitter çikolata ve badem ara öğünü | raw | 1 porsiyon | Bitter çikolata 20;Badem 25 | dark chocolate almonds snack | ~15
+Badem sütlü ballı latte | raw | 1 bardak | Badem sütü (şekersiz) 240;Espresso 30;Bal 5 | almond milk latte honey | ~15
+Tam buğday makarna ve yağsız kıyma | raw | 1 tabak | Tam buğday makarna (haşlanmış) 180;Dana kıyma (ızgara, %15 yağlı) 120;Domates 120;Zeytinyağı 5 | whole wheat pasta beef bolognese | ~20
+Yumurta, avokado ve çedarlı dürüm | raw | 1 dürüm | Tortilla (buğday) 65;Haşlanmış yumurta 100;Avokado 50;Çedar peyniri 25 | breakfast burrito egg avocado | ~20
+Edamame ve esmer pirinç kasesi | raw | 1 kase | Edamame (haşlanmış) 120;Esmer pirinç (haşlanmış) 150;Havuç 60;Salatalık 60;Susam 5 | edamame brown rice bowl | ~20
+Fırın morina, pirinç ve bezelye | raw | 1 tabak | Morina (fırında) 160;Beyaz pirinç (haşlanmış) 150;Bezelye (haşlanmış) 80;Zeytinyağı 5 | baked cod rice peas | ~20
+Tavuk göğsü ve tatlı patates tabağı | raw | 1 tabak | Tavuk göğsü (fırında) 160;Tatlı patates 180;Yeşil salata 80;Zeytinyağı 5 | chicken sweet potato plate | ~20
+Hindi, humus ve ıspanaklı dürüm | raw | 1 dürüm | Tortilla (buğday) 65;Hindi göğsü (fırında) 100;Humus (ev yapımı) 40;Ispanak (çiğ) 40 | turkey hummus spinach wrap | ~20
+Fıstık ezmeli reçelli sandviç | raw | 1 adet | Ekmek (tam buğday) 60;Fıstık ezmesi 25;Meyve reçeli 20 | pbj peanut butter jelly sandwich | ~15
+Çedar peynirli tam buğday tost | raw | 1 adet | Ekmek (tam buğday) 60;Çedar peyniri 40;Tereyağı 5 | grilled cheese cheddar | ~15
+Ricotta, bal ve cevizli tost | raw | 1 porsiyon | Ekmek (tam buğday) 60;Ricotta (tam yağlı) 60;Bal 10;Ceviz 15 | ricotta honey walnut toast | ~15
+Mozzarella, domates ve zeytinyağı (Caprese) | raw | 1 tabak | Mozzarella 90;Domates 150;Zeytinyağı 10 | caprese salad mozzarella tomato | ~15
+Izgara uskumru ve yeşil salata | raw | 1 tabak | Uskumru (ızgara) 150;Yeşil salata 100;Domates 80;Zeytinyağı 10 | grilled mackerel green salad | ~20
+Cottage peynirli fırın patates | raw | 1 porsiyon | Haşlanmış patates 220;Cottage peyniri 120;Yeşil soğan 15 | baked potato cottage cheese | ~15
+Kinoa, beyaz peynir ve salatalık kasesi | raw | 1 kase | Kinoa (haşlanmış) 150;Beyaz peynir 40;Salatalık 80;Domates 80;Zeytinyağı 10 | quinoa feta cucumber bowl | ~20
+Tavuk, kinoa ve tatlı patates kasesi | raw | 1 kase | Tavuk göğsü (fırında) 150;Kinoa (haşlanmış) 120;Tatlı patates 120;Ispanak (çiğ) 50 | chicken quinoa sweet potato bowl | ~20
+Kıymalı makarna ve parmesan | raw | 1 tabak | Makarna (haşlanmış) 180;Dana kıyma (ızgara, %15 yağlı) 120;Parmesan 15;Domates 100 | beef pasta parmesan | ~20
+Süzme yoğurt ve kuruyemiş kasesi | raw | 1 kase | Süzme yoğurt (tam yağlı) 180;Karışık kuruyemiş (kavrulmuş, tuzsuz) 30;Bal 10 | greek yogurt mixed nuts | ~15
+Yulaf, soya sütü ve muz kasesi | raw | 1 kase | Yulaf (çiğ) 50;Soya sütü 220;Muz 100 | vegan oatmeal soy milk banana | ~15
+Yumurta ve cottage peyniri tabağı | raw | 1 tabak | Haşlanmış yumurta 100;Cottage peyniri 120;Domates 80;Ekmek (tam buğday) 30 | egg cottage cheese breakfast | ~15
+Somon, esmer pirinç ve brokoli | raw | 1 tabak | Izgara somon 150;Esmer pirinç (haşlanmış) 150;Brokoli (çiğ) 100 | salmon brown rice broccoli | ~20
+
+# İspanyolca & Latin Amerika mutfağı (ES / LatAm)
+Deniz ürünlü paella | raw | 1 tabak | Beyaz pirinç (haşlanmış) 200;Karides (haşlanmış) 80;Tavuk göğsü (fırında) 60;Bezelye (haşlanmış) 40;Kırmızı biber (çiğ) 40;Zeytinyağı 12 | paella de mariscos pollo spain | ~20
+İspanyol patatesli omlet (Tortilla) | raw | 1 porsiyon | Haşlanmış patates 160;Haşlanmış yumurta 120;Soğan 40;Zeytinyağı 15 | tortilla espanola de patatas | ~20
+Gazpacho soğuk domates çorbası | raw | 1 kase | Domates 180;Salatalık 60;Yeşil biber (çiğ) 40;Ekmek (beyaz) 20;Zeytinyağı 12 | gazpacho andaluz cold tomato soup | ~20
+Etli empanada | bake | 1 adet | Buğday unu 55;Dana kıyma (ızgara, %15 yağlı) 50;Soğan 25;Zeytinyağı 10 | empanada de carne argentina | ~20
+Peynirli arepa | raw | 1 adet | Mısır unu 70;Su 70;Mozzarella 50;Tereyağı 8 | arepa con queso venezuela colombia | ~20
+Tavuklu enchilada | raw | 1 porsiyon | Tortilla (buğday) 70;Tavuk göğsü (fırında) 100;Domates 80;Çedar peyniri 35;Zeytinyağı 8 | enchiladas de pollo mexico | ~20
+Balık ceviche | raw | 1 kase | Morina (fırında) 150;Limon suyu 40;Soğan 35;Domates 50;Avokado 50 | ceviche de pescado peru | ~20
+Guacamole ve mısır cipsi | raw | 1 porsiyon | Avokado 100;Domates 40;Soğan 20;Limon suyu 10;Mısır cipsi (tortilla, tuzlu) 45 | guacamole con totopos tortilla chips | ~20
+Huevos rancheros | raw | 1 tabak | Tortilla (buğday) 60;Haşlanmış yumurta 100;Kuru fasulye (haşlanmış) 80;Domates 80;Avokado 40;Zeytinyağı 8 | huevos rancheros mexico breakfast | ~20
+Gallo pinto (pirinç ve fasulye) | raw | 1 tabak | Beyaz pirinç (haşlanmış) 160;Kuru fasulye (haşlanmış) 110;Soğan 30;Kırmızı biber (çiğ) 30;Zeytinyağı 8 | gallo pinto arroz con frijoles | ~20
+Tavuklu chilaquiles | raw | 1 tabak | Mısır cipsi (tortilla, tuzlu) 60;Tavuk göğsü (fırında) 90;Domates 80;Beyaz peynir 25;Yoğurt 30 | chilaquiles verdes rojos pollo | ~20
+Tavuklu pozole çorbası | raw | 1 kase | Tavuk göğsü (fırında) 100;Tatlı mısır (çiğ) 120;Marul 40;Turp 30;Zeytinyağı 6 | pozole rojo blanco mexico | ~20
+Tavuklu tamale | raw | 1 adet | Mısır unu 65;Tavuk göğsü (fırında) 60;Domates 40;Zeytinyağı 12 | tamale de pollo mexico | ~20
+Patatas bravas | raw | 1 porsiyon | Haşlanmış patates 200;Domates 60;Zeytinyağı 18 | patatas bravas tapas spain | ~20
+
+# Almanca / DACH mutfağı (DE)
+Magerquark ve yaban mersini kasesi | raw | 1 kase | Quark (CIQUAL vekili) 250;Yaban mersini 70;Yulaf (çiğ) 25;Bal 10 | magerquark heidelbeeren haferflocken | ~15
+Tavuk şinitzel ve patates salatası | raw | 1 tabak | Tavuk göğsü (fırında) 150;Galeta unu 25;Zeytinyağı 15;Haşlanmış patates 160 | schnitzel kartoffelsalat wien | ~20
+Bratwurst ve ekmek | raw | 1 porsiyon | Sosis (dana) 120;Ekmek (beyaz) 60;Hardal 10 | bratwurst brotchen senf | ~20
+Currywurst ve patates | raw | 1 tabak | Sosis (dana) 130;Haşlanmış patates 160;Zeytinyağı 14;Ketçap 30 | currywurst pommes berlin | ~20
+Alman patates salatası | raw | 1 kase | Haşlanmış patates 220;Salatalık turşusu 40;Soğan 25;Zeytinyağı 12;Sirke 10 | kartoffelsalat deutsch | ~20
+Peynirli spätzle (Käsespätzle) | raw | 1 tabak | Yumurtalı erişte (haşlanmış) 200;Kaşar 65;Soğan 40;Tereyağı 10 | kasespatzle kaesespaetzle | ~20
+Alman mercimek güveci (Linseneintopf) | raw | 1 kase | Mercimek (haşlanmış) 180;Haşlanmış patates 100;Havuç 60;Sosis (dana) 50;Zeytinyağı 8 | linseneintopf deutsch soup | ~20
+Elmalı strudel (Apfelstrudel) | bake | 1 dilim | Buğday unu 45;Elma 120;Şeker 20;Tereyağı 15;Kuru üzüm 15 | apfelstrudel apple strudel | ~20
+Peynirli tam tahıllı sandviç (Vollkornbrötchen) | raw | 1 adet | Çavdar ekmeği 75;Kaşar 40;Domates 40;Salatalık 30;Tereyağı 5 | vollkornbrotchen kasebrot | ~15
+Çırpılmış yumurta ve çavdar ekmeği (Rührei) | raw | 1 porsiyon | Yumurta (çırpılmış, pişmiş) 140;Çavdar ekmeği 60;Domates 60 | ruhrei ruehrei vollkornbrot | ~15
+Brezel ve tereyağı (Butterbrezel) | raw | 1 adet | Pretzel (tuzlu, sert) 80;Tereyağı 15 | butterbrezel laugenbrezel | ~15
+
+# Fransızca mutfağı (FR)
+Baget peynirli ve jambonlu sandviç | raw | 1 adet | Ekmek (beyaz) 90;Hindi füme 60;Kaşar 35;Tereyağı 8 | jambon beurre baguette sandwich | ~15
+Fromage blanc ve çilek kasesi | raw | 1 kase | Quark (CIQUAL vekili) 200;Çilek 100;Bal 10 | fromage blanc fraises france | ~15
+Quiche Lorraine | bake | 1 dilim | Buğday unu 45;Haşlanmış yumurta 60;Süt 60;Kaşar 40;Hindi füme 40;Tereyağı 15 | quiche lorraine france | ~20
+Ratatouille sebze güveci | stew | 1 tabak | Patlıcan 100;Kabak (çiğ) 100;Domates 120;Kırmızı biber (çiğ) 60;Soğan 50;Zeytinyağı 15 | ratatouille provence vegan | ~20
+Croque-monsieur | raw | 1 adet | Ekmek (beyaz) 70;Hindi füme 50;Kaşar 45;Tereyağı 10 | croque monsieur france toast | ~20
+Niçoise salatası | raw | 1 kase | Ton balığı (konserve, suda) 100;Haşlanmış yumurta 50;Haşlanmış patates 80;Taze fasulye (haşlanmış) 60;Domates 80;Siyah zeytin 20;Zeytinyağı 12 | salade nicoise france | ~20
+Muzlu Fransız krep | raw | 1 adet | Buğday unu 45;Süt 80;Haşlanmış yumurta 40;Muz 70;Tereyağı 6 | crepe banane france | ~20
+Yumurtalı karabuğday galette | raw | 1 adet | Tam buğday unu 55;Haşlanmış yumurta 60;Kaşar 35;Hindi füme 40;Tereyağı 6 | galette bretonne complete | ~20
+Fransız dana yahni (Boeuf bourguignon) | stew | 1 tabak | Dana kuşbaşı (çiğ) 160;Havuç 80;Soğan 60;Mantar (çiğ) 60;Zeytinyağı 10 | boeuf bourguignon france beef stew | ~20
+Fransız soğan çorbası | soup | 1 kase | Soğan 180;Tereyağı 15;Ekmek (beyaz) 30;Kaşar 30;Su 180 | soupe a loignon french onion soup | ~20
+Tartiflette (patatesli peynirli fırın) | raw | 1 porsiyon | Haşlanmış patates 200;Kaşar 65;Hindi füme 45;Soğan 40;Tereyağı 8 | tartiflette savoie france | ~20
+Tavuklu kuskus (Couscous royal) | raw | 1 tabak | Kuskus (haşlanmış) 180;Tavuk göğsü (fırında) 120;Nohut (haşlanmış) 60;Havuç 60;Kabak (haşlanmış) 60;Zeytinyağı 8 | couscous royal poulet maghreb france | ~20
+
+# Portekizce / Brezilya & Portekiz mutfağı (PT)
+Brezilya pirinç ve fasulye (Arroz com feijão) | raw | 1 tabak | Beyaz pirinç (haşlanmış) 160;Kuru fasulye (haşlanmış) 130;Soğan 25;Zeytinyağı 8 | arroz com feijao brasil brazil | ~20
+Feijoada (Brezilya fasulye yahnisi) | raw | 1 tabak | Kuru fasulye (haşlanmış) 180;Dana kuşbaşı (çiğ) 100;Beyaz pirinç (haşlanmış) 120;Portakal 50;Zeytinyağı 10 | feijoada brasileira brasil | ~20
+Pão de queijo (Brezilya peynirli ekmeği) | bake | 3 adet | Mısır nişastası 60;Kaşar 45;Süt 45;Haşlanmış yumurta 30;Zeytinyağı 10 | pao de queijo brasil cheese bread | ~20
+Tavuklu peynirli tapioka | raw | 1 adet | Mısır nişastası 60;Tavuk göğsü (fırında) 80;Mozzarella 30;Domates 30 | tapioca recheada frango queijo brasil | ~20
+Açaí, muz ve granola kasesi | raw | 1 kase | Yaban mersini 150;Muz 90;Granola 40;Bal 10 | acai na tigela brasil bowl | ~20
+Balıklı moqueca | stew | 1 tabak | Morina (fırında) 150;Domates 80;Kırmızı biber (çiğ) 50;Soğan 50;Hindistan cevizi 25;Zeytinyağı 12 | moqueca de peixe baiana brasil | ~20
+Izgara picanha, pirinç ve salata | raw | 1 tabak | Dana eti (haşlanmış, yağlı) 150;Beyaz pirinç (haşlanmış) 150;Domates 70;Marul 50 | picanha grelhada churrasco brasil | ~20
+Portekiz lahana çorbası (Caldo verde) | soup | 1 kase | Haşlanmış patates 160;Ispanak (çiğ) 70;Soğan 40;Zeytinyağı 10;Su 150 | caldo verde portugal soup | ~20
+Bacalhau à Brás (morinalı yumurtalı patates) | raw | 1 tabak | Morina (fırında) 130;Haşlanmış patates 130;Haşlanmış yumurta 80;Soğan 40;Zeytinyağı 12 | bacalhau a bras portugal | ~20
+Tavuklu coxinha | fry | 2 adet | Buğday unu 60;Tavuk göğsü (fırında) 65;Krem peynir 20;Zeytinyağı 14 | coxinha de frango brasil | ~20
+Pastel de nata | bake | 1 adet | Buğday unu 28;Süt 40;Haşlanmış yumurta 25;Şeker 20;Tereyağı 12 | pastel de nata belem portugal | ~20
+
+# Arapça / Orta Doğu & Kuzey Afrika mutfağı (AR / MENA)
+Falafel dürüm | raw | 1 dürüm | Pide ekmeği 80;Nohut (haşlanmış) 110;Tahin 15;Domates 50;Salatalık 40;Zeytinyağı 12 | falafel wrap sandwich فلافل | ~20
+Tavuk şavurma dürüm (Shawarma) | raw | 1 dürüm | Tortilla (buğday) 70;Tavuk but (derisiz, fırında) 130;Yoğurt 30;Salatalık turşusu 25;Domates 40 | chicken shawarma wrap شاورما دجاج | ~20
+Tavuklu kabsa (baharatlı Arap pilavı) | raw | 1 tabak | Beyaz pirinç (haşlanmış) 200;Tavuk but (derisiz, fırında) 150;Domates 60;Soğan 40;Zeytinyağı 12;Badem 10 | chicken kabsa كبسة دجاج saudi | ~20
+Foul medames (bakla ezmesi) | raw | 1 kase | Bakla (haşlanmış) 200;Zeytinyağı 14;Limon suyu 15;Domates 50;Maydanoz 10 | foul medames ful فلافل فول مدمس | ~20
+Fettuş salatası (Fattoush) | raw | 1 kase | Marul 80;Domates 80;Salatalık 80;Pide ekmeği 35;Zeytinyağı 12;Limon suyu 15 | fattoush salad فتوش | ~20
+Tabbule salatası (Tabbouleh) | raw | 1 kase | Maydanoz 80;Bulgur (haşlanmış) 70;Domates 90;Yeşil soğan 20;Zeytinyağı 12;Limon suyu 20 | tabbouleh taboule تبولة | ~20
+Babagannuş (Baba Ghanoush) | raw | 1 kase | Patlıcan (haşlanmış) 180;Tahin 25;Zeytinyağı 10;Limon suyu 15 | baba ghanoush mutabal بابا غنوج | ~20
+Müceddere (mercimekli pirinç) | raw | 1 tabak | Mercimek (haşlanmış) 140;Beyaz pirinç (haşlanmış) 140;Soğan 60;Zeytinyağı 14 | mujadara mjadara مجدرة | ~20
+Zahterli manaşiş (Manakish) | bake | 1 adet | Buğday unu 85;Zeytinyağı 16;Susam 10;Su 45 | manakish zaatar مناقيش زعتر | ~20
+Maklube (tavuklu patlıcanlı pirinç) | raw | 1 tabak | Beyaz pirinç (haşlanmış) 180;Tavuk göğsü (fırında) 130;Patlıcan (haşlanmış) 80;Havuç 40;Zeytinyağı 12 | maqluba maklube مقلوبة | ~20
+Mısır koşari (Kushari) | raw | 1 kase | Beyaz pirinç (haşlanmış) 110;Makarna (haşlanmış) 90;Mercimek (haşlanmış) 90;Nohut (haşlanmış) 60;Domates 80;Zeytinyağı 10 | kushari koshary كشري egypt | ~20
+Şiş tavuk tabağı (Shish Tawook) | raw | 1 tabak | Izgara tavuk göğsü 160;Pide ekmeği 60;Humus (ev yapımı) 50;Yeşil salata 80 | shish tawook شيش طاووق | ~20
+
+# Küresel en çok aranan dünya mutfakları (Hindistan, Japonya, Kore, Çin, Tayland, Vietnam, İtalya, UK, Yunanistan)
+Hint mercimek köri ve pirinç (Dal Tadka) | raw | 1 tabak | Mercimek (haşlanmış) 180;Beyaz pirinç (haşlanmış) 160;Domates 60;Soğan 40;Tereyağı 10 | dal tadka chawal indian lentil curry | ~20
+Tavuk Tikka Masala ve pirinç | raw | 1 tabak | Tavuk göğsü (fırında) 140;Beyaz pirinç (haşlanmış) 160;Domates 100;Yoğurt 40;Tereyağı 12 | chicken tikka masala indian curry | ~20
+Tereyağlı tavuk köri (Butter Chicken) | raw | 1 tabak | Tavuk but (derisiz, fırında) 140;Domates 100;Tereyağı 18;Krema 25;Beyaz pirinç (haşlanmış) 140 | butter chicken murgh makhani india | ~20
+Chana Masala (Hint nohut köri) | raw | 1 kase | Nohut (haşlanmış) 200;Domates 100;Soğan 60;Zeytinyağı 12 | chana masala chickpea curry vegan india | ~20
+Ispanaklı peynirli köri (Palak Paneer) | raw | 1 kase | Ispanak (haşlanmış) 160;Hellim (CoFID) 90;Domates 50;Soğan 40;Tereyağı 10 | palak paneer indian spinach cheese | ~20
+Tavuk Biryani | raw | 1 tabak | Beyaz pirinç (haşlanmış) 210;Tavuk but (derisiz, fırında) 140;Yoğurt 40;Soğan 40;Tereyağı 12 | chicken biryani hyderabadi india | ~20
+Hint tam buğday lavaşı (Roti / Chapati) | bake | 2 adet | Tam buğday unu 75;Su 45;Zeytinyağı 4 | roti chapati phulka indian flatbread | ~15
+Hint masala dosa | raw | 1 adet | Beyaz pirinç (haşlanmış) 120;Haşlanmış patates 110;Soğan 30;Zeytinyağı 10 | masala dosa south indian | ~20
+Hint fasulyeli pirinç (Rajma Chawal) | raw | 1 tabak | Barbunya (haşlanmış) 160;Beyaz pirinç (haşlanmış) 160;Domates 60;Soğan 40;Zeytinyağı 8 | rajma chawal kidney beans rice india | ~20
+Hint sebzeli samosa | fry | 2 adet | Buğday unu 55;Haşlanmış patates 80;Bezelye (haşlanmış) 30;Zeytinyağı 14 | samosa vegetable indian snack | ~20
+Somonlu suşi rulo (6 adet Maki) | raw | 6 adet | Beyaz pirinç (haşlanmış) 140;Somon (çiğ) 60;Salatalık 30;Avokado 30 | sushi salmon maki roll japan | ~15
+Tavuklu ramen çorbası | raw | 1 kase | Yumurtalı erişte (haşlanmış) 160;Tavuk göğsü (fırında) 100;Haşlanmış yumurta 50;Ispanak (çiğ) 40;Yeşil soğan 15;Su 200 | chicken ramen noodle soup japan | ~20
+Miso çorbası ve tofu | raw | 1 kase | Tofu 70;Yeşil soğan 15;Su 220 | miso soup tofu japan | ~15
+Somonlu poke kasesi | raw | 1 kase | Beyaz pirinç (haşlanmış) 160;Somon (çiğ) 110;Avokado 50;Edamame (haşlanmış) 50;Salatalık 50;Susam 5 | salmon poke bowl hawaii japan | ~20
+Teriyaki tavuklu pirinç kasesi | raw | 1 kase | Tavuk göğsü (fırında) 140;Beyaz pirinç (haşlanmış) 170;Brokoli (çiğ) 80;Bal 12;Susam 5 | teriyaki chicken rice bowl japan | ~20
+Kore bibimbap kasesi | raw | 1 kase | Beyaz pirinç (haşlanmış) 170;Dana kıyma (ızgara, %15 yağlı) 90;Haşlanmış yumurta 50;Ispanak (haşlanmış) 60;Havuç 50;Zeytinyağı 8 | bibimbap korean rice bowl | ~20
+Yumurtalı kızarmış pirinç (Egg Fried Rice) | raw | 1 tabak | Beyaz pirinç (haşlanmış) 200;Haşlanmış yumurta 80;Bezelye (haşlanmış) 40;Havuç 40;Zeytinyağı 12 | egg fried rice chinese | ~20
+Tavuklu erişte (Chow Mein) | raw | 1 tabak | Yumurtalı erişte (haşlanmış) 180;Tavuk göğsü (fırında) 110;Beyaz lahana 60;Havuç 40;Zeytinyağı 12 | chicken chow mein stir fry noodles | ~20
+Tayland Pad Thai (tavuklu) | raw | 1 tabak | Yumurtalı erişte (haşlanmış) 170;Tavuk göğsü (fırında) 100;Haşlanmış yumurta 50;Yer fıstığı 20;Zeytinyağı 12;Bal 10 | pad thai chicken thailand | ~20
+Vietnam dana pho çorbası | raw | 1 kase | Yumurtalı erişte (haşlanmış) 150;Dana eti (haşlanmış, yağlı) 100;Soğan 30;Nane (taze) 10;Su 250 | beef pho vietnamese noodle soup | ~20
+Spagetti Bolonez | raw | 1 tabak | Makarna (haşlanmış) 200;Dana kıyma (ızgara, %15 yağlı) 110;Domates 120;Soğan 40;Zeytinyağı 10;Parmesan 10 | spaghetti bolognese pasta italy | ~20
+Kıymalı lazanya | raw | 1 dilim | Makarna (haşlanmış) 130;Dana kıyma (ızgara, %15 yağlı) 100;Domates 90;Mozzarella 45;Süt 50 | beef lasagna lasagne italy | ~20
+Makarna Carbonara | raw | 1 tabak | Makarna (haşlanmış) 200;Haşlanmış yumurta 60;Parmesan 35;Hindi füme 50;Zeytinyağı 8 | pasta carbonara italy | ~20
+Mantarlı risotto | raw | 1 tabak | Beyaz pirinç (haşlanmış) 200;Mantar (çiğ) 100;Parmesan 25;Tereyağı 12;Soğan 30 | mushroom risotto italy | ~20
+Yunan salatası (Greek Salad) | raw | 1 kase | Domates 120;Salatalık 100;Yeşil biber (çiğ) 40;Soğan 25;Beyaz peynir 60;Siyah zeytin 25;Zeytinyağı 14 | greek salad horiatiki feta | ~15
+Tavuklu gyros pita | raw | 1 adet | Pide ekmeği 85;Izgara tavuk göğsü 120;Yoğurt 40;Domates 50;Soğan 20 | chicken gyros souvlaki pita greece | ~20
+Balık ve patates (Fish and Chips) | raw | 1 tabak | Morina (fırında) 150;Buğday unu 30;Haşlanmış patates 180;Zeytinyağı 24 | fish and chips uk british | ~20
+Fırın patates ve fasulye (Jacket Potato) | raw | 1 porsiyon | Haşlanmış patates 240;Kuru fasulye (haşlanmış) 130;Çedar peyniri 30 | jacket potato baked beans uk | ~15

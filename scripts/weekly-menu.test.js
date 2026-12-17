@@ -17,6 +17,15 @@ const R=[{id:-1,n:"A",k:400},{id:-2,n:"B",k:700},{id:-3,n:"C",k:900},{id:-4,n:"D
   ok("swap changes only the chosen day",!!swapped&&JSON.stringify(swapped.days[0])===JSON.stringify(p.days[0])&&JSON.stringify(swapped.days[2])===JSON.stringify(p.days[2])&&JSON.stringify(swapped.days[1])!==JSON.stringify(p.days[1])&&M.swap(p,R,99)===null);
   ok("breakfast is nearer a quarter and dinner nearer two fifths of the target",M.kcalOf(p.days[0][0],R)<=M.kcalOf(p.days[0][2],R));
   const ready=Ready.readyRecipes(),rp=M.plan(2000,ready),drawn=[];
+  const byId=new Map(ready.map(r=>[r.id,r]));
+  ok("meal-type aware menu puts breakfast recipes at breakfast and lunch/dinner recipes at dinner",
+    rp.days.every(row=>byId.get(row[0]).m.includes("b")&&byId.get(row[1]).m.includes("l")&&byId.get(row[2]).m.includes("d")));
+  const veg=M.plan(2000,ready,7,{diet:"veg"});
+  ok("vegetarian diet filter selects only veg-tagged recipes",
+    veg.days.every(row=>row.every(id=>byId.get(id).d.includes("veg"))));
+  const s1=M.shopping(rp,ready,1),s2=M.shopping(rp,ready,2);
+  ok("shopping list scales cleanly by household size (people=2)",
+    s1.length===s2.length&&Math.abs(s2[0].g-s1[0].g*2)<0.2);
   const ctx={fillRect(){},fillText(s){drawn.push(String(s))},set fillStyle(v){},set font(v){},set textBaseline(v){}};
   M.drawPage(ctx,rp,ready,{today:"2026-11-29"});
   ok("the PDF page draws the week and the shopping list",drawn.some(s=>/Haftalık menü/.test(s))&&drawn.some(s=>/Alışveriş listesi/.test(s))&&drawn.filter(s=>/^\d+\. gün$/.test(s)).length===7&&drawn.some(s=>/ g$/.test(s)));

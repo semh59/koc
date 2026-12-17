@@ -63,18 +63,28 @@ public class DeviceHelpPlugin extends Plugin {
 
     @PluginMethod
     public void openAutostart(PluginCall call) {
-        Intent i = new Intent().setComponent(new ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"));
-        // The component name is unverified on HyperOS: the action name is the second attempt, the app details screen the last.
-        if (start(i) || start(new Intent("miui.intent.action.OP_AUTO_START").addCategory(Intent.CATEGORY_DEFAULT))) opened(call, "autostart");
-        else details(call);
+        Intent[] intents = new Intent[] {
+            new Intent().setComponent(new ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")),
+            new Intent("miui.intent.action.OP_AUTO_START").addCategory(Intent.CATEGORY_DEFAULT),
+            new Intent().setComponent(new ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity")),
+            new Intent().setComponent(new ComponentName("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity")),
+            new Intent().setComponent(new ComponentName("com.oplus.battery", "com.oplus.powermanager.fuelgaue.PowerUsageModelActivity")),
+            new Intent().setComponent(new ComponentName("com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager"))
+        };
+        for (Intent i : intents) {
+            if (start(i)) { opened(call, "autostart"); return; }
+        }
+        details(call);
     }
 
     @PluginMethod
     public void openBattery(PluginCall call) {
-        Intent i = new Intent().setComponent(new ComponentName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity"));
-        i.putExtra("package_name", getContext().getPackageName());
-        i.putExtra("package_label", "NeoWell");
-        if (start(i)) opened(call, "battery");
+        Intent miui = new Intent().setComponent(new ComponentName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity"));
+        miui.putExtra("package_name", getContext().getPackageName());
+        miui.putExtra("package_label", "NeoWell");
+        Intent samsung = new Intent().setComponent(new ComponentName("com.samsung.android.lool", "com.samsung.android.sm.battery.ui.BatteryActivity"));
+        Intent huawei = new Intent().setComponent(new ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"));
+        if (start(miui) || start(samsung) || start(huawei)) opened(call, "battery");
         else if (start(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) opened(call, "battery-generic");
         else details(call);
     }

@@ -42,7 +42,7 @@ const ymShift=(ym,n)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7)-1+n,1);ret
 const calGrid=(ym,label,cell)=>{
   let cells="<span></span>".repeat((new Date(+ym.slice(0,4),+ym.slice(5,7)-1,1).getDay()+6)%7);
   for(let d=1,n=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();d<=n;d++)cells+=cell(`${ym}-${pad(d)}`,d);
-  return `<div class="cyg" role="group" aria-label="${T`${label} takvimi`}">${[...WEEKDAYS_SHORT.slice(1),WEEKDAYS_SHORT[0]].map(w=>`<span class="cyw" aria-hidden="true">${w}</span>`).join("")}${cells}</div>`;
+  return `<div class="cyg" role="group" aria-label="${T`${label} takvimi`}">${[1,2,3,4,5,6,0].map(i=>`<span class="cyw" aria-hidden="true">${T.weekdayShort(i)}</span>`).join("")}${cells}</div>`;
 };
 /* Display date: the year is left out for the current year. */
 const fd=k=>T.fdate(k,k.slice(0,4)!==dayKey().slice(0,4));
@@ -50,7 +50,7 @@ const tr=s=>s.replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase();
 
 /* ---------- data ---------- */
 const DEF={
-  settings:{vCtx:"",exLast:"",exMin:0,foodVoiceConsent:false,foodVoiceConsentAt:"",foodVoiceConsentVersion:0,obSkipped:false,obNudge:false,obAt:"",modAsked:false,medNear:"",trial:null,ramOn:false,ramLat:0,ramLon:0,ramName:"",ramSahur:false,ramIftar:false,ramFrom:"",ramSkip:"",ramRemNo:false,ramWater:false,ramMedsNo:false,ramMeds:{},ramMedsRef:{},comfy:false,pregnant:false,pregAt:"",nursing:false,edFlag:false,riskOff:"",fastEdOk:false,hideStreak:false,hideNums:false,goalKg:0,kcal:0,waterMl:2500,glass:250,dayStart:0,sportWeek:150,macroP:0,macroC:0,macroF:0,heightCm:0,age:0,sex:"",act:1,healthNote:"",noticeOk:false,lockGrace:30,hideRecents:false,lockDetail:false,sealOut:false,recentsAsked:false,widgetHide:false,copyAt:"",goalSugAt:"",lastBackup:"",alarmWarnDay:"",lateOkDay:"",bkSnoozeAt:"",comfyAsked:false,obDone:false,stepsOn:false,stepsAsked:false,bpOn:false,bsOn:false,medOn:false,medNudgeOff:false,medLogWarn:false,medShowName:false,lockOn:false,hcOn:false,hcFrom:"",cycleOn:false,cycleRem:false,fastOn:false,awakeOn:true,gdVoice:true,gdVib:true,theme:"",todayBig:"kcal",lang:"tr",rpeOn:false,motionOn:false,stepSource:"max",stepHours:{},menuPlan:null,shopChecked:[],bpSysHi:0,bpDiaHi:0,bpSysLo:0,bpDiaLo:0,gFastLo:0,gFastHi:0,gPostLo:0,gPostHi:0,stepGoal:8000,stepLengthCm:0,moveKcalOn:false,stepWarnDay:"",stepMoveAt:0,stepsFrom:"",autoBk:false,lastAutoBk:"",riskClearedAt:"",fastInfoOk:false,fastLongOk:false,reminders:[
+  settings:{vCtx:"",exLast:"",exMin:0,foodVoiceConsent:false,foodVoiceConsentAt:"",foodVoiceConsentVersion:0,obSkipped:false,obNudge:false,obAt:"",modAsked:false,medNear:"",trial:null,ramOn:false,ramLat:0,ramLon:0,ramName:"",ramSahur:false,ramIftar:false,ramFrom:"",ramSkip:"",ramRemNo:false,ramWater:false,ramMedsNo:false,ramMeds:{},ramMedsRef:{},comfy:false,pregnant:false,pregAt:"",nursing:false,edFlag:false,riskOff:"",fastEdOk:false,hideStreak:false,hideNums:false,goalKg:0,kcal:0,waterMl:2500,glass:250,dayStart:0,sportWeek:150,macroP:0,macroC:0,macroF:0,heightCm:0,age:0,sex:"",act:1,healthNote:"",noticeOk:false,lockGrace:30,hideRecents:false,lockDetail:false,sealOut:false,recentsAsked:false,widgetHide:false,copyAt:"",goalSugAt:"",lastBackup:"",alarmWarnDay:"",lateOkDay:"",bkSnoozeAt:"",comfyAsked:false,obDone:false,stepsOn:false,stepsAsked:false,bpOn:false,bsOn:false,medOn:false,medNudgeOff:false,medLogWarn:false,medShowName:false,lockOn:false,hcOn:false,hcFrom:"",cycleOn:false,cycleRem:false,fastOn:false,awakeOn:true,gdVoice:true,gdVib:true,theme:"",todayBig:"kcal",lang:"tr",plusSku:"",rpeOn:false,motionOn:false,stepSource:"max",stepHours:{},menuPlan:null,shopChecked:[],bpSysHi:0,bpDiaHi:0,bpSysLo:0,bpDiaLo:0,gFastLo:0,gFastHi:0,gPostLo:0,gPostHi:0,stepGoal:8000,stepLengthCm:0,moveKcalOn:false,stepWarnDay:"",stepMoveAt:0,stepsFrom:"",autoBk:false,lastAutoBk:"",riskClearedAt:"",fastInfoOk:false,fastLongOk:false,reminders:[
     {id:1,t:"09:00",on:true,dow:1,name:"Haftalık tartı (Pazartesi)",title:"Günaydın ☀️",body:"Tartıl ve kilonu kaydet."},
     {id:2,t:"11:30",on:true,name:"Su (öğle öncesi)",title:"💧 Su molası",body:"Bir bardak su iç ve kaydet."},
     {id:3,t:"14:30",on:true,name:"Su (öğleden sonra)",title:"💧 Su molası",body:"Bir bardak su iç ve kaydet."},
@@ -115,7 +115,8 @@ function cleanSettings(raw){
   d.pregnant=d.pregnant||/(^|,)preg($|,)/.test(cr);d.edFlag=d.edFlag||/(^|,)ed($|,)/.test(cr);
   d.riskOff=["preg","nurs"].filter(k=>String(o.riskOff).includes(k)).join(",");
   if(o.theme==="light"||o.theme==="dark")d.theme=o.theme;
-  if(o.lang==="tr"||o.lang==="en")d.lang=o.lang;
+  if(T.supported(o.lang))d.lang=o.lang;
+  d.plusSku=BillingLib.clean(o.plusSku);
   if(o.todayBig==="kcal"||o.todayBig==="steps")d.todayBig=o.todayBig;
   if(o.stepSource==="max"||o.stepSource==="watch")d.stepSource=o.stepSource;
   if(Array.isArray(o.shopChecked))d.shopChecked=[...new Set(o.shopChecked.filter(x=>typeof x==="string"&&x.length>0&&x.length<=60))].slice(0,200);
@@ -147,7 +148,7 @@ function cleanHealthState(r){
   f("fast",()=>HabitLib.cleanFast(r.fast));f("sleep",()=>HabitLib.cleanSleep(r.sleep));f("mood",()=>HabitLib.cleanMood(r.mood));
   return o;
 }
-const MYFOODS_MAX=200; // Nutrition.putMy refuses beyond this, so the cap never drops an accepted food
+const MYFOODS_MAX=2000; // Nutrition.putMy refuses beyond this, so the cap never drops an accepted food
 function cleanMyFoods(arr){
   const out=[],seen=new Set();
   for(const x of (Array.isArray(arr)?arr:[]).slice(0,MYFOODS_MAX)){
@@ -235,6 +236,7 @@ const assemble=m=>{
 };
 let lastShard={};
 var S=load();
+if(window.Capacitor?.isNativePlatform?.()&&!Store.sharded&&Store.get("nw_state")==null&&typeof navigator!=="undefined"&&/Android/i.test(navigator.userAgent||"")&&navigator.language)S.settings.lang=T.detectLocale(navigator.language);
 T.use(S.settings.lang);
 function load(){
   let r=null,raw;recovery=null;

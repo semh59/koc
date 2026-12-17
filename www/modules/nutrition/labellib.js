@@ -21,24 +21,42 @@ const LabelLib=(()=>{
   /* [field, row-start pattern, [unit, multiplier] options, multiplier for a bare number]. Fibre, sugar and sodium require a unit,
      so a "%12" in the ingredients line or a "%30 less sugar" on the package is not taken as a number. */
   const ROWS=[
-    ["k",/^(enerji|energy|kalori|energie)\b/],
-    ["f",/^(toplam\s+)?(yag|yaglar|fat)\b/,[["g",1]],1],
-    ["c",/^(toplam\s+)?(karbonhidrat|karbonhidratlar|carbohydrate|carbohydrates)\b/,[["g",1]],1],
-    ["p",/^(protein|proteinler)\b/,[["g",1]],1],
-    ["fb",/^(diyet\s+lifi|lif|lifler|posa|dietary\s+fib(?:re|er)|fib(?:re|er))\b/,[["g",1]],null],
-    ["sg",/^(toplam\s+)?(seker\w*|sugars?)\b/,[["g",1]],null],
-    ["na",/^(tuz|salt)\b/,[["mg",0.4],["g",400]],400],
-    ["na",/^(sodyum|sodium)\b/,[["mg",1],["g",1000]],null]
+    ["k",/^(enerji|energy|kalori|calories|calorias|energie|brennwert|valor\s+energetico)\b/],
+    ["f",/^((?:toplam|total)\s+)?(yag|yaglar|fat|fett|grasas|gorduras|lipides|matieres\s+grasses)\b/,[["g",1]],1],
+    ["c",/^((?:toplam|total)\s+)?(karbonhidrat|karbonhidratlar|carbohydrates?|carbs?|kohlenhydrate|glucides|hidratos\s+de\s+carbono|carboidratos)\b/,[["g",1]],1],
+    ["p",/^(protein|proteinler|proteins|proteinas|proteines|eiweiss|eiweis)\b/,[["g",1]],1],
+    ["fb",/^(diyet\s+lifi|lif|lifler|posa|dietary\s+fib(?:re|er)|fib(?:re|er)|fibra|ballaststoffe|fibres)\b/,[["g",1]],null],
+    ["sg",/^((?:toplam|total)\s+)?(seker\w*|sugars?|azucares|acucares|zucker|sucres)\b/,[["g",1]],null],
+    ["na",/^(tuz|salt|salz|sal|sel)\b/,[["mg",0.4],["g",400]],400],
+    ["na",/^(sodyum|sodium|natrium|sodio)\b/,[["mg",1],["g",1000]],null]
   ];
-  const SKIP={f:/doymus|saturated|trans|tekli|coklu|mono|poli/,sg:/alkol|poliol|polyol/};
-  // "Karbonhidrat 12 g, bunun şekere 4 g": the sub-item is read as its own line, otherwise on a two-column label the sugar value would be taken as carbs.
-  const SUB=/\s*[,;(]?\s*\b(?:bunun|bunlardan|of which)\s+/i;
+  const SKIP={f:/doymus|saturated|gesattigt|satures|saturadas|trans|tekli|coklu|mono|poli/,sg:/alkol|poliol|polyol|added|eklenmis/};
+  // "Karbonhidrat 12 g, bunun şekere 4 g" / "of which sugars" / "davon Zucker" / "dont sucres" / "de los cuales azúcares": split into separate lines.
+  const SUB=/\s*[,;(]?\s*\b(?:bunun|bunlardan|of which|davon|dont|de los cuales|dos quais)\s+/i;
   const split=l=>{const m=SUB.exec(l);return m?[l.slice(0,m.index),l.slice(m.index+m[0].length)].filter(Boolean):[l]};
   const pick=(arr,i)=>arr.length?arr[i]??arr[0]:null;
   const numbers=s=>[...s.matchAll(new RegExp(NUM,"g"))].map(m=>toN(m[1]));
-  // lines: grouped line texts. Returns {food:{k,p,c,f,fb,sg,na}}; fields not found are undefined.
+  // Detects whether the label reports per-100g/ml or per-serving (e.g. US FDA Nutrition Facts) and extracts serving grams/ml.
+  function servingInfo(lines){
+    let has100=false,hasServing=false,servingG=0,servingUnit="g";
+    for(const l of lines){
+      const f=fold(l);
+      if(/\b100\s*(g|ml)\b/.test(f))has100=true;
+      if(/serving\s*size|amount\s+per\s+serving|per\s+serving|porsiyon|porcion|portion/.test(f))hasServing=true;
+      if(!servingG&&/serving\s*size|porsiyon|porcion|portion/.test(f)){
+        const m=f.match(/(?:serving\s*size|porsiyon|porcion|portion)[^0-9]*.*?\(?\s*(\d+(?:[.,]\d+)?)\s*(g|ml)\b/);
+        if(m){
+          const g=toN(m[1]);
+          if(g>0&&g<=2000){servingG=Math.round(g*10)/10;servingUnit=m[2]}
+        }
+      }
+    }
+    const basis=!has100&&hasServing&&servingG>0?"serving":"100g";
+    return {basis,servingG,servingUnit};
+  }
+  // lines: grouped line texts. Returns {food:{k,p,c,f,fb,sg,na},basis,servingG,servingUnit}; fields not found are undefined.
   function parse(lines){
-    const ci=col100(lines),res={};
+    const ci=col100(lines),si=servingInfo(lines),res={};
     for(const raw of lines.flatMap(split)){
       const f=fold(raw).replace(/^[\s\-–•*:]+/,"");
       for(const [key,re,units,bare] of ROWS){
@@ -47,7 +65,7 @@ const LabelLib=(()=>{
         if(key==="k"){
           const kc=pairs(raw,"kcal"),kj=pairs(raw,"kj");
           v=kc.length?pick(kc,ci):kj.length?pick(kj,ci)/4.184:null;
-          if(v==null){// unit in the heading: "Enerji (kcal) 440"
+          if(v==null){// unit in the heading: "Enerji (kcal) 440" or US FDA "Calories 230"
             const n=pick(numbers(raw.replace(/^\D*/,"")),ci);
             if(n!=null)v=/kj/i.test(raw)&&!/kcal/i.test(raw)?n/4.184:n;
           }
@@ -61,7 +79,11 @@ const LabelLib=(()=>{
         if(v!=null)res[key]=Math.round(v*10)/10;
       }
     }
-    return {food:{k:res.k,p:res.p,c:res.c,f:res.f,fb:res.fb,sg:res.sg,na:res.na}};
+    if(si.basis==="serving"&&si.servingG>0){
+      const scale=100/si.servingG;
+      for(const k of Object.keys(res))res[k]=Math.round(res[k]*scale*10)/10;
+    }
+    return {food:{k:res.k,p:res.p,c:res.c,f:res.f,fb:res.fb,sg:res.sg,na:res.na},basis:si.basis,servingG:si.servingG,servingUnit:si.servingUnit};
   }
   // OffLib consistency check: {status:ok|partial|bad|none, why}.
   function check(name,food){

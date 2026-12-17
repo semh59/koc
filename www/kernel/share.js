@@ -13,7 +13,7 @@ function canvasPdf(count,draw){
    right away but before the next write and at every start. Even an encrypted backup file does not need to sit on the phone. */
 async function cacheClean(){
   const fs=plugin("Filesystem");if(!fs)return;
-  try{const r=await fs.readdir({path:"",directory:"CACHE"});for(const f of r.files||[]){const n=f.name||f;if(/^neowell-.+\.(json|pdf|csv|txt|zip)$/.test(n))await fs.deleteFile({path:n,directory:"CACHE"}).catch(()=>{})}}catch(e){}
+  try{const r=await fs.readdir({path:"",directory:"CACHE"});for(const f of r.files||[]){const n=f.name||f;if(/^neowell-.+\.(json|pdf|csv|txt|zip|png)$/.test(n))await fs.deleteFile({path:n,directory:"CACHE"}).catch(()=>{})}}catch(e){}
 }
 /* Hands the file to the share sheet (on the phone) or downloads it (in a browser). data: text when utf8 is true, base64 otherwise.
    Returns whether the file was handed over; a cancelled share is silent, a failed one shows a toast. */

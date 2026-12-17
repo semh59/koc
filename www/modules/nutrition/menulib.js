@@ -2,22 +2,31 @@
 /* Weekly menu from local recipes: a deterministic, estimated split of the calorie target into three meals. No server, no medical claim. */
 const MenuLib=(()=>{
   const SHARE=[0.25,0.35,0.40]; // breakfast, lunch, dinner
+  const MEALS=["b","l","d"];
   const closest=(target,recipes)=>[...recipes].sort((a,b)=>Math.abs(a.k-target)-Math.abs(b.k-target)||a.id-b.id);
-  /* kcal: daily target; recipes: [{id,n,k}] with k = kcal per portion. Returns 7 days of three recipe ids. */
-  function plan(kcal,recipes,days=7){
+  const poolFor=(recipes,mealIdx,diet)=>{
+    let list=diet?recipes.filter(r=>Array.isArray(r.d)&&r.d.includes(diet)):recipes;
+    if(!list.length)list=recipes;
+    const tag=MEALS[mealIdx],typed=list.filter(r=>Array.isArray(r.m)&&r.m.includes(tag));
+    return typed.length?typed:list;
+  };
+  /* kcal: daily target; recipes: [{id,n,k,m?,d?}] with k = kcal per portion. Returns 7 days of three meal-appropriate recipe ids. */
+  function plan(kcal,recipes,days=7,opts={}){
     if(!(Number.isFinite(kcal)&&kcal>=800&&kcal<=8000)||!Array.isArray(recipes)||!recipes.length||!(days>=1&&days<=14))return null;
-    const ranked=SHARE.map(s=>closest(kcal*s,recipes).slice(0,3));
+    const diet=opts&&typeof opts.diet==="string"?opts.diet:"";
+    const ranked=SHARE.map((s,m)=>closest(kcal*s,poolFor(recipes,m,diet)).slice(0,4));
     if(ranked.some(r=>!r.length))return null;
     const out=[];
     for(let d=0;d<days;d++){
       out.push(SHARE.map((_,m)=>ranked[m][(d+m)%ranked[m].length].id));
     }
-    return {kcal:Math.round(kcal),days:out};
+    return {kcal:Math.round(kcal),days:out,...(diet?{diet}:{})};
   }
   /* Rotate one day to the next-best candidate for each meal; never repeats the same day twice in a row. */
-  function swap(state,recipes,day){
+  function swap(state,recipes,day,opts={}){
     if(!state||!Array.isArray(state.days)||!(day>=0&&day<state.days.length)||!Array.isArray(recipes)||!recipes.length)return null;
-    const ranked=SHARE.map(s=>closest(state.kcal*s,recipes)),row=state.days[day],next=[];
+    const diet=(opts&&opts.diet)||state.diet||"";
+    const ranked=SHARE.map((s,m)=>closest(state.kcal*s,poolFor(recipes,m,diet))),row=state.days[day],next=[];
     for(let m=0;m<3;m++){
       const i=ranked[m].findIndex(r=>r.id===row[m]);
       next.push(ranked[m][(i+1+ranked[m].length)%ranked[m].length].id);
@@ -27,14 +36,15 @@ const MenuLib=(()=>{
   }
   const kcalOf=(id,recipes)=>{const r=recipes.find(x=>x.id===id);return r?Math.round(r.k):null};
   const nameOf=(id,recipes)=>{const r=recipes.find(x=>x.id===id);return r?r.n:""};
-  /* Shopping list: raw ingredient grams of every selected portion across the week, merged by ingredient name. */
-  function shopping(state,recipes){
+  /* Shopping list: raw ingredient grams of every selected portion across the week, scaled by people (1-6) and merged by ingredient name. */
+  function shopping(state,recipes,people=1){
     if(!state||!Array.isArray(state.days)||!Array.isArray(recipes))return null;
+    const mult=Number.isFinite(people)&&people>=1&&people<=6?people:1;
     const by=new Map(recipes.filter(r=>r&&r.items&&r.s>0).map(r=>[r.id,r])),sums=new Map();
     for(const row of state.days)for(const id of row){
       const r=by.get(id);if(!r)continue;
       for(const it of r.items){
-        const g=it.g/r.s;if(!(g>0))continue;
+        const g=(it.g/r.s)*mult;if(!(g>0))continue;
         const k=LogLib.key(it.n)||it.n,prev=sums.get(k);
         sums.set(k,prev?{n:prev.n,g:prev.g+g}:{n:it.n,g});
       }

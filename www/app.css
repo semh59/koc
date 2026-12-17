@@ -394,3 +394,8 @@ button:is(.row,.prow,.rrow){width:100%}
 @media (prefers-color-scheme:dark){:root[data-comfy]:not([data-theme="light"]){--mut:#b4c2c7}}
 :root[data-comfy][data-theme="dark"]{--mut:#b4c2c7}
 :root[data-comfy] nav button{font-size:min(16px,max(12px,3.8vw))}
+/* RTL layout support for Arabic and other right-to-left locales. */
+[dir="rtl"] #back .i,[dir="rtl"] .prow .arw{transform:scaleX(-1)}
+[dir="rtl"] .ring.mini,[dir="rtl"] .ring.mini .rc,[dir="rtl"] .rbtn.dline,[dir="rtl"] .hbt,[dir="rtl"] .tip,[dir="rtl"] .tl{text-align:right}
+[dir="rtl"] .ring.mini .rc small{margin-left:0;margin-right:var(--sp-1)}
+[dir="rtl"] .todo .row>span+:is(.chip,button,.acts),[dir="rtl"] .log .row>.vl{margin-left:0;margin-right:auto}

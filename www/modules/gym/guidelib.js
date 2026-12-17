@@ -88,17 +88,20 @@ const GuideLib=(()=>{
     });
   }
 
-  /* Voice command texts in one place: short, Turkish. The native side queues a text under 20 characters behind the sentence being spoken, while a longer one cuts the previous. */
-  const amount=p=>p.reps?`${p.reps} tekrar`:`${p.sec} saniye`;
+  /* Voice command texts in one place: short. The native side queues a text under 20 characters behind the sentence being spoken, while a longer one cuts the previous. */
+  const isEn=()=>typeof T!=="undefined"&&T.lang()!=="tr";
+  const amount=p=>isEn()?(p.reps?`${p.reps} reps`:`${p.sec} seconds`):(p.reps?`${p.reps} tekrar`:`${p.sec} saniye`);
   const SAY={next:(n,p)=>`Sıradaki: ${n}, ${amount(p)}`,nextShort:n=>`Sıradaki: ${n}`,go:"3, 2, 1, başla",rest:"Dinlen",start:(n,p)=>`${n}, ${amount(p)}. Başla`,end:"Bitti. Tebrikler",pause:"Duraklatıldı"};
+  const SAY_EN={next:(n,p)=>`Up next: ${n}, ${amount(p)}`,nextShort:n=>`Up next: ${n}`,go:"3, 2, 1, go",rest:"Rest",start:(n,p)=>`${n}, ${amount(p)}. Go`,end:"Done. Great job",pause:"Paused"};
+  const say=(k,...a)=>{const s=isEn()?SAY_EN:SAY;return typeof s[k]==="function"?s[k](...a):s[k]};
   const SHORT_REST=10; // seconds; the countdown is spoken in the last 3 s, and on a shorter rest the long sentence would not finish before it
   /* Text spoken when a phase starts. cd: the countdown was already spoken during the previous rest, so "başla" is not repeated. */
   function cue(st,name,cd){
-    if(over(st))return SAY.end;
+    if(over(st))return say("end");
     const p=st.ph[st.i];
-    if(p.k==="r"){const nx=nextWork(st);return !nx?SAY.rest:p.sec<SHORT_REST?SAY.nextShort(name(nx.ex)):(st.i?SAY.rest+". ":"")+SAY.next(name(nx.ex),nx)}
-    return cd?"":SAY.start(name(p.ex),p);
+    if(p.k==="r"){const nx=nextWork(st);return !nx?say("rest"):p.sec<SHORT_REST?say("nextShort",name(nx.ex)):(st.i?say("rest")+". ":"")+say("next",name(nx.ex),nx)}
+    return cd?"":say("start",name(p.ex),p);
   }
-  return {TEMPO,PREP,phases,start,tick,finish,skip,back,pause,resume,left,elapsed,total,remain,cadence,stepsLeft,nextWork,works,over,result,tabata,hiit,stretch,FLOWS,fromTpl,SAY,cue};
+  return {TEMPO,PREP,phases,start,tick,finish,skip,back,pause,resume,left,elapsed,total,remain,cadence,stepsLeft,nextWork,works,over,result,tabata,hiit,stretch,FLOWS,fromTpl,SAY,say,cue};
 })();
 if(typeof module!=="undefined")module.exports=GuideLib;

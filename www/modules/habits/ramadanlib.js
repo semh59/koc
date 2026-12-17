@@ -18,8 +18,8 @@ const RamadanLib=(()=>{
   /* Epoch ms of "HH:MM" Turkish time on a day. */
   const dayAt=(day,t)=>Date.parse(day+"T00:00:00Z")+mins(t)*6e4-TR_MS;
   const addDay=(k,n)=>{const d=new Date(Date.parse(k+"T00:00:00Z")+n*864e5);return d.toISOString().slice(0,10)};
-  /* Low-precision solar position (NOAA formulas): minutes after midnight, UTC+3, of imsak and sunset. */
-  function sun(day,lat,lon){
+  /* Low-precision solar position (NOAA formulas): minutes after midnight in tzMin (default +180 for UTC+3) of imsak and sunset. */
+  function sun(day,lat,lon,tzMin=180){
     const [y,m,d]=day.split("-").map(Number),jd=Date.UTC(y,m-1,d,12)/864e5+2440587.5,T=(jd-2451545)/36525;
     const L0=(280.46646+T*(36000.76983+T*0.0003032))%360,M=357.52911+T*(35999.05029-0.0001537*T),e=0.016708634-T*(0.000042037+0.0000001267*T);
     const C=Math.sin(rad(M))*(1.914602-T*(0.004817+0.000014*T))+Math.sin(rad(2*M))*(0.019993-0.000101*T)+Math.sin(rad(3*M))*0.000289;
@@ -27,14 +27,26 @@ const RamadanLib=(()=>{
     const eps=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60+0.00256*Math.cos(rad(om));
     const dec=deg(Math.asin(Math.sin(rad(eps))*Math.sin(rad(lam)))),yy=Math.tan(rad(eps/2))**2;
     const eq=4*deg(yy*Math.sin(2*rad(L0))-2*e*Math.sin(rad(M))+4*e*yy*Math.sin(rad(M))*Math.cos(2*rad(L0))-0.5*yy*yy*Math.sin(4*rad(L0))-1.25*e*e*Math.sin(2*rad(M)));
-    const noon=720-4*lon-eq+180,H=a=>deg(Math.acos((Math.sin(rad(-a))-Math.sin(rad(lat))*Math.sin(rad(dec)))/(Math.cos(rad(lat))*Math.cos(rad(dec)))));
+    const noon=720-4*lon-eq+tzMin,H=a=>deg(Math.acos((Math.sin(rad(-a))-Math.sin(rad(lat))*Math.sin(rad(dec)))/(Math.cos(rad(lat))*Math.cos(rad(dec)))));
     return {imsak:noon-4*H(ANGLE),sunset:noon+4*H(HORIZON)};
   }
   const inTurkey=(lat,lon)=>Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=35.5&&lat<=42.5&&lon>=25.5&&lon<=45;
-  /* [imsak, iftar] as "HH:MM" for a day and place, or null (outside Turkey, polar, nonsense). */
+  /* [imsak, iftar] as "HH:MM" for a day and place in Turkey (UTC+3), or null (outside Turkey, polar, nonsense). */
   function times(day,lat,lon){
     if(!dayOk(day)||!inTurkey(lat,lon))return null;
-    const r=sun(day,lat,lon),im=Math.round(r.imsak+IM_OFF),ft=Math.round(r.sunset+IF_OFF);
+    const r=sun(day,lat,lon,180),im=Math.round(r.imsak+IM_OFF),ft=Math.round(r.sunset+IF_OFF);
+    return Number.isFinite(im)&&Number.isFinite(ft)&&im>0&&ft>im&&ft<1440?[hm(im),hm(ft)]:null;
+  }
+  /* Global solar imsak/iftar calculation for any non-polar coordinate (-60..60 lat) and local timezone offset in minutes (e.g. 0 London, 180 Riyadh, -300 New York, 420 Jakarta). */
+  const GLOBAL_CITIES=[
+    ["London",51.5074,-0.1278,0],["Berlin",52.52,13.405,60],["Paris",48.8566,2.3522,60],["Madrid",40.4168,-3.7038,60],
+    ["Riyadh",24.7136,46.6753,180],["Mecca",21.4225,39.8262,180],["Cairo",30.0444,31.2357,120],["Dubai",25.2048,55.2708,240],
+    ["Casablanca",33.5731,-7.5898,60],["Jakarta",-6.2088,106.8456,420],["Kuala Lumpur",3.139,101.6869,480],["Karachi",24.8607,67.0011,300],
+    ["Dhaka",23.8103,90.4125,360],["New York",40.7128,-74.006,-300],["Toronto",43.6532,-79.3832,-300],["Sao Paulo",-23.5505,-46.6333,-180]
+  ];
+  function timesGlobal(day,lat,lon,tzMin){
+    if(!dayOk(day)||!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(tzMin)||lat<-60||lat>60||lon<-180||lon>180||tzMin<-720||tzMin>840)return null;
+    const r=sun(day,lat,lon,tzMin),im=Math.round(r.imsak),ft=Math.round(r.sunset+2);
     return Number.isFinite(im)&&Number.isFinite(ft)&&im>0&&ft>im&&ft<1440?[hm(im),hm(ft)]:null;
   }
   /* Nearest provincial centre: {i, km}. */
@@ -135,6 +147,13 @@ const RamadanLib=(()=>{
   /* The holiday has started: the mode was opened in the 9th Hijri month (Ramadan) and the 10th has begun. */
   const bayram=(fromDay,nowMs)=>hijri(Date.parse(fromDay+"T12:00:00Z"))===9&&hijri(nowMs)===10;
   const nightMin=d=>1440-(mins(d[1])-mins(d[0]));
-  return {NID,isNid,dayAt,nightMin,shift,medMap,inFast,mins,bayram,times,nearest,inTurkey,parse,verify,clean,source,now,reminders,dur,tr,addDay,CITIES,TOL};
+  /* Qada (kaza) fasting tracker: counts missed vs made-up days cleanly with zero religious ruling. */
+  function qadaSummary(list){
+    const arr=Array.isArray(list)?list:[];
+    let missed=0,madeUp=0;
+    for(const x of arr){if(x&&x.st==="missed")missed++;else if(x&&x.st==="made")madeUp++}
+    return {missed,madeUp,remaining:Math.max(0,missed-madeUp)};
+  }
+  return {NID,isNid,dayAt,nightMin,shift,medMap,inFast,mins,bayram,times,timesGlobal,GLOBAL_CITIES,qadaSummary,nearest,inTurkey,parse,verify,clean,source,now,reminders,dur,tr,addDay,CITIES,TOL};
 })();
 if(typeof module!=="undefined")module.exports=RamadanLib;

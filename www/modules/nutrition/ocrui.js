@@ -1,7 +1,7 @@
 "use strict";
 /* Photo text reading UI: nutrition label and lab report. Reading runs on the phone (ML Kit); the photo is sent nowhere.
    Works with S, save, toast, openSheet, closeSheet, esc, dayKey, sheetPortion, Nutrition, MYFOODS_MAX from the main shell. */
-let labelWarned=false;
+let labelWarned=false,labelMeta=null;
 /* A scanned barcode that Open Food Facts does not know: the next label saved from a photo is stored under it, so the next scan finds it on the phone. Cleared whenever a sheet closes; photo reading hands it over. */
 let pendingBarcode="";
 const setPendingBarcode=c=>{pendingBarcode=c||""};
@@ -50,10 +50,12 @@ const KCAL_MAX=900;
 const LABEL_FIELDS=[["k","Kalori","kcal",KCAL_MAX],["p","Protein","g",100],["c","Karbonhidrat","g",100],["f","Yağ","g",100],["fb","Lif","g",100],["sg","Şeker","g",100],["na","Sodyum","mg",40000]];
 function labelReview(r){
   labelWarned=false;
+  labelMeta={basis:r.basis||"100g",servingG:r.servingG||0,servingUnit:r.servingUnit||"g"};
   const f=r.food,miss=LABEL_FIELDS.slice(0,4).filter(([k])=>f[k]==null).map(x=>T(x[1]).toLocaleLowerCase(T.locale()));
   const inp=(k,ph)=>`<input class="in num" id="e${k}" value="${labelNum(f[k])}" placeholder="${ph}" inputmode="decimal" autocomplete="off">`;
+  const basisNote=labelMeta.basis==="serving"&&labelMeta.servingG?T`${labelMeta.servingG} ${labelMeta.servingUnit} porsiyon etiketi 100 g değerine çevrildi.`:T("100 g başına değerler.");
   openSheet(`<h3>${T("Etiketten okunan")}</h3><input class="in" id="en" aria-label="${T("Ürünün adı")}" placeholder="${T("Ürünün adı (zorunlu)")}" autocomplete="off" autofocus>
-  <div class="mb-2 mut sm">${T("100 g başına değerler.")} ${miss.length?T`Okunamayan: ${miss.join(", ")}. Etiketten bakıp yaz.`:T("Etiketle karşılaştırıp kontrol et.")}</div>
+  <div class="mb-2 mut sm">${basisNote} ${miss.length?T`Okunamayan: ${miss.join(", ")}. Etiketten bakıp yaz.`:T("Etiketle karşılaştırıp kontrol et.")}</div>
   <div class="g2">${LABEL_FIELDS.slice(0,4).map(([k,n,u])=>`<div><label class="lbl" for="e${k}">${T(n)} (${u})</label>${inp(k,u)}</div>`).join("")}</div>
   <div class="g3 mt-2">${LABEL_FIELDS.slice(4).map(([k,n,u])=>`<div><label class="lbl" for="e${k}">${T(n)}</label>${inp(k,u)}</div>`).join("")}</div>
   <div class="hint" id="ewarn" role="alert"></div><button class="btn" data-ocr="esave">${T("Kaydet ve ekle")}</button><button class="mt-2 btn ghost" data-ocr="close">${T("Vazgeç")}</button>`);
@@ -77,7 +79,8 @@ function labelSave(){
     labelWarned=true;ew.textContent=T`${T(c.why)}. Fotoğraf yanlış okunmuş olabilir: değerleri etiketle karşılaştır. Doğruysa tekrar Kaydet'e dokun.`;return;
   }
   if(!(f.k>=0&&f.k<=KCAL_MAX))return toast(T("Kalori 100 g için 0-900 olmalı"));
-  const food={n:name,u:[["100 g",100]]};
+  const units=labelMeta&&labelMeta.servingG>0&&labelMeta.servingG!==100?[[`${labelMeta.servingG} ${labelMeta.servingUnit||"g"}`,labelMeta.servingG],["100 g",100]]:[["100 g",100]];
+  const food={n:name,u:units};
   for(const [k] of LABEL_FIELDS)if(f[k]!=null)food[k]=Math.round(f[k]*10)/10;
   if(pendingBarcode)food.b=pendingBarcode;
   if(!Nutrition.putMy(food))return toast(T`Besin listesi dolu (en çok ${MYFOODS_MAX})`);

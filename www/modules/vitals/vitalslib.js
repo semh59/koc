@@ -104,6 +104,15 @@ const VitalsLib=(()=>{
     for(const [c] of CTX){const g=by.get(c);if(g)byCtx[c]={n:g.length,avg:r1(mean(g))}}
     return {n:a.length,avg:r1(mean(a,r=>r.g)),min,max,byCtx};
   }
+  /* Neutral Time-in-Range distribution against the user's own doctor-set bounds [lo, hi] in mg/dL (no diagnosis or label). */
+  function timeInRange(rows,lo=70,hi=180){
+    const a=(Array.isArray(rows)?rows:[]).filter(r=>r&&r.k==="s"&&Number.isFinite(r.g));
+    if(!a.length||!(lo>0&&hi>lo))return null;
+    let below=0,inR=0,above=0;
+    for(const r of a){if(r.g<lo)below++;else if(r.g>hi)above++;else inR++}
+    const n=a.length;
+    return {n,belowPct:Math.round(below*100/n),inRangePct:Math.round(inR*100/n),abovePct:Math.round(above*100/n)};
+  }
   /* Emergency box: only for readings dated today. */
   const crisis=(r,today)=>r.day===today&&(r.k==="t"?(r.sys>=CRISIS.sys||r.dia>=CRISIS.dia):(r.g<CRISIS.gLow||r.g>CRISIS.gHigh));
   /* Today's reading -> "low" | "high" (emergency box), "ask" (neutral line) or null. my: {sys, dia, g, sysLo, diaLo, gLo} doctor limits in mg/dL, 0 = default. */
@@ -196,6 +205,6 @@ const VitalsLib=(()=>{
     }
     ctx.fillStyle=C.mut;ctx.font="22px sans-serif";ctx.fillText(`NeoWell · sayfa ${info.page}/${info.total}`+(items.some(r=>r.dose)?" · Süreler uygulamaya yazılan kayıtlara göredir.":""),RM,RH-45);
   }
-  return {MAX_ROWS,newSid,CTX,SESSIONS,ctxName,sessionName,LIM,check,clean,sessions,homeAvg,before,gStats,crisis,level,needsConfirm,latest,cmpAt,reportRows,paginate,drawPage,drawChart,RW,RH};
+  return {MAX_ROWS,newSid,CTX,SESSIONS,ctxName,sessionName,LIM,check,clean,sessions,homeAvg,before,gStats,timeInRange,crisis,level,needsConfirm,latest,cmpAt,reportRows,paginate,drawPage,drawChart,RW,RH};
 })();
 if(typeof module!=="undefined")module.exports=VitalsLib;

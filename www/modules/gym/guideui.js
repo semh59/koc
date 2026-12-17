@@ -3,9 +3,9 @@
 let gd=null,guideFrom=null;
 const GD_NID=9003; // 9001 (timed set) and 9002 (rest) can be armed at the same time
 const gdOn=()=>!!gd&&!gd.fin;
-const gdName=id=>gEx(id).n;
+const gdName=id=>EX_GLOBAL.name(gEx(id));
 /* speechSynthesis makes no sound in the Android WebView, so only the native plugin speaks. Without it the flow stays silent. */
-function gdSay(t){const sp=plugin("Speech");if(t&&S.settings.gdVoice&&sp)sp.speak({text:t}).catch(()=>{})}
+function gdSay(t){const sp=plugin("Speech");if(t&&S.settings.gdVoice&&sp)sp.speak({text:t,lang:T.locale()}).catch(()=>{})}
 function gdVib(p){if(S.settings.gdVib)gVib(p)}
 const gdDur=steps=>Math.max(1,Math.round(GuideLib.total(GuideLib.phases(steps))/60));
 /* Interval walks: neutral step-rate feedback from the phone counter at phase boundaries. It is context, never a score. */
@@ -69,7 +69,7 @@ function gdTick(){
   if(GuideLib.tick(st,now))return gdEnter();
   if(gdCadOn()&&now-(gd.syncAt||0)>=3000){gd.syncAt=now;stepsSync()}
   const p=st.ph[st.i],l=GuideLib.left(st,now);
-  if(p.k==="r"&&st.pause==null&&l!=null&&l<=3000&&gd.cd!==st.i&&GuideLib.nextWork(st)){gd.cd=st.i;gdSay(GuideLib.SAY.go)}
+  if(p.k==="r"&&st.pause==null&&l!=null&&l<=3000&&gd.cd!==st.i&&GuideLib.nextWork(st)){gd.cd=st.i;gdSay(GuideLib.say("go"))}
   gdUpd();
 }
 const GD_C=2*Math.PI*52;
@@ -79,34 +79,34 @@ function gdUpd(){
   const set=(s,f)=>{const e=$(s);if(e)f(e)};
   set("#gdpg",e=>e.setAttribute("stroke-dashoffset",(GD_C*fr).toFixed(1)));
   if(!p.reps)set("#gdt",e=>{e.textContent=gClock(l+999)});
-  set("#gdrem",e=>{e.textContent=`Kalan ${gClock(GuideLib.remain(st,now)*1000)} · ${GuideLib.stepsLeft(st)} adım`});
+  set("#gdrem",e=>{e.textContent=T`Kalan ${gClock(GuideLib.remain(st,now)*1000)} · ${GuideLib.stepsLeft(st)} adım`});
   set("#gdbar",e=>{e.style.width=(100*(1-GuideLib.remain(st,now)/tot)).toFixed(1)+"%"});
-  set("#gdcad",e=>{e.hidden=gd.cad==null;e.textContent=gd.cad==null?"":`${gd.cadFor}: ~${gd.cad} adım/dk · tahmini, iyi/kötü değerlendirmesi değil`});
+  set("#gdcad",e=>{e.hidden=gd.cad==null;e.textContent=gd.cad==null?"":T`${gd.cadFor}: ~${gd.cad} adım/dk · tahmini, iyi/kötü değerlendirmesi değil`});
 }
 function gdRender(){
   const el=$("#guide");if(!gd)return;
   if(gd.fin)return void(el.innerHTML=gdSumHtml());
   const st=gd.st,p=st.ph[st.i],ws=[];
   for(let i=st.i;i<st.ph.length&&ws.length<2;i++)if(st.ph[i].k==="w")ws.push(i);
-  const cur=st.ph[ws[0]],nx=st.ph[ws[1]],e=cur&&gEx(cur.ex),fig=e&&e.tp?exFig(e,true):"",cue=e&&(EXCUE[e.tp]||[])[0];
-  const lbl=p.k==="w"?(p.n>1?`Set ${p.r}/${p.n}`:"Çalış"):st.i?"Dinlen, sıradaki":"Hazırlan, ilk egzersiz";
+  const cur=st.ph[ws[0]],nx=st.ph[ws[1]],e=cur&&gEx(cur.ex),fig=e&&e.tp?exFig(e,true):"",cue=e&&((T.lang()!=="tr"?EXCUE_EN:EXCUE)[e.tp]||[])[0];
+  const lbl=p.k==="w"?(p.n>1?T`Set ${p.r}/${p.n}`:T("Çalış")):st.i?T("Dinlen, sıradaki"):T("Hazırlan, ilk egzersiz");
   const k=st.ph.slice(0,ws[0]+1).filter(x=>x.k==="w").length,paused=st.pause!=null,rest=p.k==="r";
   const ring=`<div class="gdring${rest?" gdrs":""}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pg" id="gdpg" cx="60" cy="60" r="52" stroke-dasharray="${GD_C.toFixed(1)}" stroke-dashoffset="0"/></svg>
-    <div class="gdtm">${p.reps?`<b class="num">${p.reps}</b><span class="mut sm">tekrar</span>`:`<b class="num" id="gdt" role="timer"></b><span class="mut sm">${paused?"duraklatıldı":rest?(st.i?"dinlenme":"hazırlık"):"saniye"}</span>`}</div></div>`;
-  el.innerHTML=`<div class="gdtop"><button class="gdx" data-gd="end" aria-label="Akışı bitir">✕</button><b>${esc(gd.meta.n)}</b><span class="num mut sm">${k}/${GuideLib.works(st)}</span></div>
+    <div class="gdtm">${p.reps?`<b class="num">${p.reps}</b><span class="mut sm">${T("tekrar")}</span>`:`<b class="num" id="gdt" role="timer"></b><span class="mut sm">${paused?T("duraklatıldı"):rest?(st.i?T("dinlenme"):T("hazırlık")):T("saniye")}</span>`}</div></div>`;
+  el.innerHTML=`<div class="gdtop"><button class="gdx" data-gd="end" aria-label="${T("Akışı bitir")}">✕</button><b>${esc(T(gd.meta.n))}</b><span class="num mut sm">${k}/${GuideLib.works(st)}</span></div>
   <div class="gdbar" aria-hidden="true"><i id="gdbar"></i></div>
   <div class="gdbody"><div class="gdA"><div class="gdfig">${fig}</div>
   <div class="gdl">${lbl}</div><h2 class="gdn">${e?esc(e.n):""}</h2>${cue?`<p class="gdc">${esc(cue)}</p>`:""}</div>
-  <div class="gdB">${ring}${p.reps?`<p class="gdc">Bitince Bitti'ye dokun · kılavuz ~${p.sec} sn</p>`:""}
-  ${nx?`<div class="gdnx"><span class="mut sm">Sonra</span><b>${esc(gdName(nx.ex))}</b><span class="num mut sm">${nx.reps?nx.reps+" tekrar":nx.sec+" sn"}</span></div>`:`<div class="gdnx"><span class="mut sm">Son egzersiz</span></div>`}
+  <div class="gdB">${ring}${p.reps?`<p class="gdc">${T`Bitince Bitti'ye dokun · kılavuz ~${p.sec} sn`}</p>`:""}
+  ${nx?`<div class="gdnx"><span class="mut sm">${T("Sıradaki")}</span><b>${esc(gdName(nx.ex))}</b><span class="num mut sm">${nx.reps?T`${nx.reps} tekrar`:T`${nx.sec} sn`}</span></div>`:`<div class="gdnx"><span class="mut sm">${T("Son egzersiz")}</span></div>`}
   <p class="gdcad mut sm" id="gdcad" hidden></p>
-  <div class="gdctl"><button class="btn ghost" data-gd="back">Geri</button><button class="btn${paused?"":" ghost"}" data-gd="${paused?"resume":"pause"}">${paused?"Devam":"Duraklat"}</button><button class="btn${p.reps&&!paused?"":" ghost"}" data-gd="${p.k==="w"&&p.reps?"done":"skip"}">${p.k==="w"&&p.reps?"Bitti":"Geç"}</button></div>
-  <p class="gdrem num mut sm" id="gdrem"></p><p class="hint">Genel bilgidir, tıbbi tavsiye değildir. ${gPainNote}</p></div></div>`;
+  <div class="gdctl"><button class="btn ghost" data-gd="back">${T("Geri")}</button><button class="btn${paused?"":" ghost"}" data-gd="${paused?"resume":"pause"}">${paused?T("Devam"):T("Duraklat")}</button><button class="btn${p.reps&&!paused?"":" ghost"}" data-gd="${p.k==="w"&&p.reps?"done":"skip"}">${p.k==="w"&&p.reps?T("Bitti"):T("Geç")}</button></div>
+  <p class="gdrem num mut sm" id="gdrem"></p><p class="hint">${T("Genel bilgidir, tıbbi tavsiye değildir.")} ${T(gPainNote)}</p></div></div>`;
   gdUpd();
 }
 function gdFinish(natural){
   gd.fin=true;gd.t1=Date.now();gNotifyCancel(GD_NID);
-  if(natural){gdSay(GuideLib.SAY.end);gdVib([300,120,300])}
+  if(natural){gdSay(GuideLib.say("end"));gdVib([300,120,300])}
   gdRender();gAwake(true);
 }
 function gdSumHtml(){
@@ -152,7 +152,7 @@ function gdBack(){if(!gd)return false;if(!gd.fin)gdEnd();else if(!GuideLib.resul
 function gdClick(a){
   const st=gd&&gd.st,now=Date.now();if(!st)return;
   switch(a){
-    case "pause":GuideLib.pause(st,now);gdSay(GuideLib.SAY.pause);gdSched();return gdRender();
+    case "pause":GuideLib.pause(st,now);gdSay(GuideLib.say("pause"));gdSched();return gdRender();
     case "resume":GuideLib.resume(st,now);gdSched();return gdRender();
     case "skip":if(GuideLib.skip(st,now))gdEnter();return;
     case "done":if(GuideLib.finish(st,now))gdEnter();return;

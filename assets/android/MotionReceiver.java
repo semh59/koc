@@ -20,7 +20,8 @@ import java.util.TimeZone;
 /** Activity-recognition transitions (walking/running started or ended): opens and closes the interval. It never starts GPS, since no location is used in the background. Re-registers after boot. */
 public class MotionReceiver extends BroadcastReceiver {
     private static final String ACTION = "com.neowell.app.MOTION", TICK = "com.neowell.app.MOTION_TICK";
-    private static final long TICK_MS = 150000, ROLL_MS = 3L * 3600 * 1000, STALE_MS = 30L * 60000;
+    /** 10-minute checkpoint interval keeps AlarmManager wakeups <= 6/hr (below Android Vitals 10/hr threshold). */
+    private static final long TICK_MS = 10L * 60 * 1000, ROLL_MS = 3L * 3600 * 1000, STALE_MS = 30L * 60000;
     /** A transition notification that arrives with at most this delay uses the event time; a later one uses the current time so it stays consistent with the step counter. */
     private static final long MAX_DELAY_MS = 90000;
 

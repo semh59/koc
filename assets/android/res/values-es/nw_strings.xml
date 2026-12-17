@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nw_sc_water">Agua</string>
+    <string name="nw_sc_water_long">Añadir agua</string>
+    <string name="nw_sc_food">Comida</string>
+    <string name="nw_sc_food_long">Añadir comida</string>
+    <string name="nw_sc_weight">Peso</string>
+    <string name="nw_sc_weight_long">Registrar peso</string>
+    <string name="nw_sc_exercise">Entreno</string>
+    <string name="nw_sc_exercise_long">Registrar entrenamiento</string>
+    <string name="nw_w_eaten">kcal comidas</string>
+    <string name="nw_w_nogoal">sin meta</string>
+    <string name="nw_w_left">kcal restantes</string>
+    <string name="nw_w_over">kcal de más</string>
+    <string name="nw_w_steps">pasos</string>
+    <string name="nw_w_hidden">Cifras ocultas</string>
+    <string name="nw_w_locked">Bloqueo activo</string>
+    <string name="nw_w_hidden_set">Oculto en ajustes</string>
+    <string name="nw_w_iftar">Iftar en</string>
+    <string name="nw_w_hr">h</string>
+    <string name="nw_w_min">min</string>
+</resources>

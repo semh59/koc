@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nw_sc_water">الماء</string>
+    <string name="nw_sc_water_long">إضافة ماء</string>
+    <string name="nw_sc_food">طعام</string>
+    <string name="nw_sc_food_long">إضافة طعام</string>
+    <string name="nw_sc_weight">الوزن</string>
+    <string name="nw_sc_weight_long">تسجيل الوزن</string>
+    <string name="nw_sc_exercise">تمرين</string>
+    <string name="nw_sc_exercise_long">تسجيل تمرين</string>
+    <string name="nw_w_eaten">سعرة مستهلكة</string>
+    <string name="nw_w_nogoal">بلا هدف</string>
+    <string name="nw_w_left">سعرة متبقية</string>
+    <string name="nw_w_over">سعرة إضافية</string>
+    <string name="nw_w_steps">خطوة</string>
+    <string name="nw_w_hidden">الأرقام مخفية</string>
+    <string name="nw_w_locked">القفل مفعل</string>
+    <string name="nw_w_hidden_set">مخفي بالإعدادات</string>
+    <string name="nw_w_iftar">الإفطار بعد</string>
+    <string name="nw_w_hr">س</string>
+    <string name="nw_w_min">د</string>
+</resources>

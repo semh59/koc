@@ -15,11 +15,11 @@ const exFig=(e,anim)=>{const d=exDef(e);return d?FigLib.svg(d,{anim,label:e.n}):
 /* ---- library screen ---- */
 function exFiltered(){
   const q=tr(gLQ);
-  return gExAll().filter(e=>(gLReg==="Tümü"||(e.r||e.g)===gLReg)&&(gLCat==="Tümü"||EXCAT[e.c]===gLCat)&&(gLEq==="Tümü"||e.q===gLEq)&&(!q||tr(e.n).includes(q)));
+  return gExAll().filter(e=>(gLReg==="Tümü"||(e.r||e.g)===gLReg)&&(gLCat==="Tümü"||EXCAT[e.c]===gLCat)&&(gLEq==="Tümü"||e.q===gLEq)&&(!q||EX_GLOBAL.matches(e,q)));
 }
 function exListHtml(){
   const all=exFiltered(),list=all.slice(0,gLN);
-  return (gLQ||exFilterN()?`<p class="hint flush">${T`${all.length} sonuç`}</p>`:"")+list.map(e=>`<button class="prow exrow" data-g="exinfo:${e.id}"><span class="exthumb" aria-hidden="true">${e.tp?exFig(e,false):""}</span><span class="grow"><b>${esc(e.n)}</b><span class="mut sm">${T(e.r||e.g)}${e.q?" · "+T(e.q.toLowerCase()):""}${e.l?" · "+exLv(e.l):""}</span></span><span class="plus">›</span></button>`).join("")
+  return (gLQ||exFilterN()?`<p class="hint flush">${T`${all.length} sonuç`}</p>`:"")+list.map(e=>`<button class="prow exrow" data-g="exinfo:${e.id}"><span class="exthumb" aria-hidden="true">${e.tp?exFig(e,false):""}</span><span class="grow"><b>${esc(EX_GLOBAL.name(e))}</b><span class="mut sm">${T(e.r||e.g)}${e.q?" · "+T(e.q.toLowerCase()):""}${e.l?" · "+exLv(e.l):""}</span></span><span class="plus">›</span></button>`).join("")
     +(all.length>list.length?`<button class="lnk" data-g="lmore">${T("Daha fazla göster")}</button>`:"")+(all.length?"":`<p class="hint">${T("Eşleşen egzersiz yok. Başka bir ad dene ya da filtreleri temizle.")}</p>`);
 }
 const exChips=(arr,cur,act)=>arr.map(x=>`<button class="chip" data-g="${act}:${x}" aria-pressed="${x===cur}">${T(x)}</button>`).join("");
@@ -90,7 +90,7 @@ function exCharts(id){
 function exSheet(id){
   const e=gEx(id),d=e.tp?exDef(e):null;
   const photos=e.im>0?`<span class="exph" aria-hidden="true"><img src="ex/${e.id}/0.webp" alt="" loading="lazy">${e.im>1?`<img class="b" src="ex/${e.id}/1.webp" alt="" loading="lazy">`:""}</span>`:"";
-  const cues=((T.lang()==="en"?EXCUE_EN:EXCUE)[e.tp]||[]).map(c=>`<li>${esc(c)}</li>`).join("");
+  const cues=((T.lang()!=="tr"?EXCUE_EN:EXCUE)[e.tp]||[]).map(c=>`<li>${esc(c)}</li>`).join("");
   const w=gActive(),inW=w&&w.ex.some(x=>x.id===id);
   openSheet(`<h3>${esc(e.n)}</h3><div class="mut sm">${T(e.r||e.g)}${e.q?" · "+T(e.q):""}${e.l?" · "+exLv(e.l):""}${e.c?" · "+T(EXCAT[e.c]):""}</div>
   ${d||photos?`<div class="exvis">${d?`<div class="exfig">${FigLib.svg(d,{anim:true,label:e.n})}</div>`:""}${photos}</div>`:""}
