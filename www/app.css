@@ -393,4 +393,4 @@ button:is(.row,.prow,.rrow){width:100%}
 :root[data-comfy]{--mut:#3d4d54}
 @media (prefers-color-scheme:dark){:root[data-comfy]:not([data-theme="light"]){--mut:#b4c2c7}}
 :root[data-comfy][data-theme="dark"]{--mut:#b4c2c7}
-:root[data-comfy] nav button{font-size:16px}
+:root[data-comfy] nav button{font-size:min(16px,max(12px,3.8vw))}
