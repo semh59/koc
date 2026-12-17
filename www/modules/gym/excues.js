@@ -54,7 +54,11 @@ const EXCUE={
   hamstretch:["Sırtı düz tutarak öne uzan.","Gerginlik hisset, zorlama."],
   armstretch:["Kolu rahat ve yavaş çek, omuzlar gevşek.","Nefes almayı sürdür."],
   neckstretch:["Başı yavaşça yana eğ, omuzları düşük tut.","Zorlama, hafif gerginlik yeter."],
-  twiststretch:["Gövdeyi yavaşça döndür, kalça sabit.","Nefes ver ve gevşe."]
+  twiststretch:["Gövdeyi yavaşça döndür, kalça sabit.","Nefes ver ve gevşe."],
+  stretch:["Sırtı düz tutarak kontrollü esne.","Gerginlik hisset, acı noktasında dur; nefesini tutma."],
+  raise:["Dirsekler hafif bükük, ağırlığı kontrollü omuz hizasına kaldır.","Gövdeyi sallamadan yavaşça indir."],
+  tricep:["Üst kolları sabit tut, hareketi yalnızca dirsekten yap.","Tepe noktada trisepsi sık, kontrollü dön."],
+  glute:["Topuklardan iterek kalçayı kaldır ve üstte sık.","Beli aşırı çukurlaştırmadan kontrollü in."]
 };
 const EXCUE_EN={
   squat:["Feet shoulder-width apart, knees in line with your toes.","Heels on the floor, chest upright; sit your hips back and down."],
@@ -110,5 +114,9 @@ const EXCUE_EN={
   hamstretch:["Keeping your back flat, reach forward.","Feel a stretch, don't force it."],
   armstretch:["Pull your arm gently and slowly, shoulders relaxed.","Keep breathing."],
   neckstretch:["Tilt your head slowly to the side, keep your shoulders down.","Don't force it; a light stretch is enough."],
-  twiststretch:["Turn your torso slowly, hips still.","Breathe out and relax."]
+  twiststretch:["Turn your torso slowly, hips still.","Breathe out and relax."],
+  stretch:["Stretch smoothly with a neutral spine.","Feel gentle tension, never sharp pain; keep breathing."],
+  raise:["With elbows slightly bent, lift with control to shoulder height.","Lower slowly without swinging your torso."],
+  tricep:["Keep your upper arms fixed and move only at the elbow.","Squeeze your triceps at extension and return with control."],
+  glute:["Drive through your heels to lift and squeeze your glutes at the top.","Lower with control without over-arching your lower back."]
 };

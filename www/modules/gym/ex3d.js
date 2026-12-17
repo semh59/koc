@@ -5,27 +5,27 @@
 const Ex3D=(()=>{
   const _t=s=>typeof T==="function"?T(s):s;
 
-  /* 3D movement sprites under www/ex3d/mv/<key>-{0,1}.webp (19 studio 3D archetypes covering ~95% of EXDB) */
+  /* Strict 1-to-1 movement sprites under www/ex3d/mv/<key>-{0,1}.webp (never show a mismatched exercise image) */
   const MOVES={
-    squat:"squat",chairstand:"squat",legpress:"squat",
-    bench:"bench",incline:"bench",
-    hinge:"hinge",backext:"hinge",
-    row:"row",seatedrow:"row",
+    squat:"squat",
+    bench:"bench",
+    hinge:"hinge",
+    row:"row",
     ohp:"ohp",
     curl:"curl",
-    crunch:"crunch",situp:"crunch",
-    stretch:"stretch",hamstretch:"stretch",qstretch:"stretch",armstretch:"stretch",neckstretch:"stretch",twiststretch:"stretch",
-    latraise:"latraise",raise:"latraise",frontraise:"latraise",
+    crunch:"crunch",
+    hamstretch:"stretch",stretch:"stretch",
+    latraise:"latraise",
     pushup:"pushup",
-    pushdown:"pushdown",tricep:"pushdown",overheadext:"pushdown",skull:"pushdown",kickback:"pushdown",
-    lunge:"lunge",stepup:"lunge",
+    pushdown:"pushdown",
+    lunge:"lunge",
     fly:"fly",
-    pullup:"pullup",pulldown:"pullup",hangraise:"pullup",
+    pullup:"pullup",
     calf:"calf",
-    plank:"plank",climber:"plank",legraise:"plank",
+    plank:"plank",
     dips:"dips",
     shrug:"shrug",
-    legcurl:"legcurl",legext:"legcurl",legspread:"legcurl"
+    legcurl:"legcurl"
   };
 
   /* Posterior-dominant muscles auto-open the Back 3D anatomical view */
@@ -90,7 +90,7 @@ const Ex3D=(()=>{
     const mv=moveKey(ex);
     let mode=mv?"mv":"body";
     let side=defaultSide(pri);
-    let playing=true,peak=false,timer=null;
+    let playing=true,prog=0,raf=0,t0=0;
 
     host.innerHTML=`<div class="ex3d-box">
       <div class="ex3d-stage" id="ex3dstg"></div>
@@ -101,26 +101,38 @@ const Ex3D=(()=>{
     const stg=host.querySelector("#ex3dstg");
     const ctl=host.querySelector("#ex3dctl");
 
-    function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+    function stopTimer(){if(raf){cancelAnimationFrame(raf);raf=0}}
+
+    function applyProg(p){
+      prog=Math.max(0,Math.min(1,p));
+      const imgB=stg.querySelector(".ex3d-mv-b");
+      const tag=stg.querySelector(".ex3d-tag");
+      const rng=stg.querySelector(".ex3d-rng");
+      if(imgB)imgB.style.opacity=prog.toFixed(3);
+      if(tag)tag.textContent=prog>=0.5?_t("Tepe"):_t("Başlangıç");
+      if(rng&&document.activeElement!==rng)rng.value=String(Math.round(prog*100));
+    }
 
     function startTimer(){
       stopTimer();
       if(!playing||mode!=="mv")return;
-      timer=setInterval(()=>{
-        if(!document.body.contains(host)){stopTimer();return}
-        peak=!peak;
-        const box=stg.querySelector(".ex3d-mv");
-        const tag=stg.querySelector(".ex3d-tag");
-        if(box)box.classList.toggle("peak",peak);
-        if(tag)tag.textContent=peak?_t("Tepe"):_t("Başlangıç");
-      },1400);
+      t0=performance.now();
+      const tick=now=>{
+        if(!playing||mode!=="mv"||!document.body.contains(host)){stopTimer();return}
+        const phase=((now-t0)%3200)/3200;
+        const p=0.5-0.5*Math.cos(phase*Math.PI*2);
+        applyProg(p);
+        raf=requestAnimationFrame(tick);
+      };
+      raf=requestAnimationFrame(tick);
     }
 
     function render(){
       stopTimer();
       if(mode==="mv"&&mv){
-        peak=false;
-        stg.innerHTML=`<div class="ex3d-mv"><img src="ex3d/mv/${mv}-0.webp" alt=""><img class="ex3d-mv-b" src="ex3d/mv/${mv}-1.webp" alt=""><span class="ex3d-tag">${_t("Başlangıç")}</span></div>`;
+        stg.innerHTML=`<div class="ex3d-mv"><img src="ex3d/mv/${mv}-0.webp" alt=""><img class="ex3d-mv-b" src="ex3d/mv/${mv}-1.webp" alt=""><span class="ex3d-tag">${_t("Başlangıç")}</span><input type="range" min="0" max="100" value="0" class="ex3d-rng" aria-label="${_t("Başlangıç")} - ${_t("Tepe")}"></div>`;
+        const rng=stg.querySelector(".ex3d-rng");
+        if(rng)rng.oninput=()=>{playing=false;stopTimer();applyProg(+rng.value/100);const pb=ctl.querySelector('[data-e3="play"]');if(pb){pb.textContent=_t("Oynat");pb.setAttribute("aria-pressed","false")}};
         ctl.innerHTML=`<button type="button" class="chip" data-e3="mv" aria-pressed="true">${_t("3D Hareket")}</button><button type="button" class="chip" data-e3="body" aria-pressed="false">${_t("3D Kaslar")}</button><button type="button" class="chip" data-e3="play" aria-pressed="${playing}">${playing?_t("Duraklat"):_t("Oynat")}</button>`;
         startTimer();
       }else{

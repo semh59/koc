@@ -91,7 +91,8 @@ function exSheet(id){
   const e=gEx(id);
   const has3dMv=typeof Ex3D!=="undefined"&&!!Ex3D.moveKey(e);
   const photos=!has3dMv&&e.im>0?`<span class="exph" aria-hidden="true"><img src="ex/${e.id}/0.webp" alt="" loading="lazy">${e.im>1?`<img class="b" src="ex/${e.id}/1.webp" alt="" loading="lazy">`:""}</span>`:"";
-  const rawSteps=Array.isArray(e.st)&&e.st.length?e.st:((T.lang()!=="tr"?EXCUE_EN:EXCUE)[e.tp]||[]);
+  const lang=T.lang();
+  const rawSteps=lang==="tr"?(EXCUE[e.tp]||[]):lang==="en"?(Array.isArray(e.st)&&e.st.length?e.st:(EXCUE_EN[e.tp]||[])):(EXCUE_EN[e.tp]||[]);
   const cues=rawSteps.map(c=>`<li>${esc(c)}</li>`).join("");
   const canForm=typeof FormCheck!=="undefined"&&!!FormCheck.ruleFor(e);
   const w=gActive(),inW=w&&w.ex.some(x=>x.id===id);
