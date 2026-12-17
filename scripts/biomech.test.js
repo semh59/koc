@@ -27,12 +27,10 @@ ok("Layer 2: imported free-exercise-db exercises carry real secondary muscles an
 
 const requiredRegions = ["Göğüs","Sırt","Omuz","Trapez","Boyun","Biseps","Triseps","Ön kol","Karın","Bel","Kalça","Ön bacak","Arka bacak","İç-dış bacak","Baldır"];
 const missingRegions = requiredRegions.filter(r => !Ex3D.MUSCLES[r]);
+const moveKeys = ["squat","bench","hinge","row","ohp","curl","crunch","stretch","latraise","pushup","pushdown","lunge","fly","pullup","calf","plank","dips","shrug","legcurl"];
 const requiredAssets = [
   "www/ex3d/body-front.webp", "www/ex3d/body-back.webp",
-  "www/ex3d/mv/squat-0.webp", "www/ex3d/mv/squat-1.webp",
-  "www/ex3d/mv/bench-0.webp", "www/ex3d/mv/bench-1.webp",
-  "www/ex3d/mv/hinge-0.webp", "www/ex3d/mv/hinge-1.webp",
-  "www/ex3d/mv/row-0.webp", "www/ex3d/mv/row-1.webp"
+  ...moveKeys.flatMap(k => [`www/ex3d/mv/${k}-0.webp`, `www/ex3d/mv/${k}-1.webp`])
 ];
 const missingAssets = requiredAssets.filter(f => !fs.existsSync(path.join(__dirname, "..", f)));
 ok("Layer 3: Studio 3D anatomical WebP renders exist on disk and Ex3D covers all 15 muscle regions",

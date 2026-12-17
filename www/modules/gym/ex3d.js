@@ -5,12 +5,27 @@
 const Ex3D=(()=>{
   const _t=s=>typeof T==="function"?T(s):s;
 
-  /* 3D movement sprites under www/ex3d/mv/<key>-{0,1}.webp */
+  /* 3D movement sprites under www/ex3d/mv/<key>-{0,1}.webp (19 studio 3D archetypes covering ~95% of EXDB) */
   const MOVES={
-    squat:"squat",chairstand:"squat",
+    squat:"squat",chairstand:"squat",legpress:"squat",
     bench:"bench",incline:"bench",
-    hinge:"hinge",
-    row:"row",seatedrow:"row"
+    hinge:"hinge",backext:"hinge",
+    row:"row",seatedrow:"row",
+    ohp:"ohp",
+    curl:"curl",
+    crunch:"crunch",situp:"crunch",
+    stretch:"stretch",hamstretch:"stretch",qstretch:"stretch",armstretch:"stretch",neckstretch:"stretch",twiststretch:"stretch",
+    latraise:"latraise",raise:"latraise",frontraise:"latraise",
+    pushup:"pushup",
+    pushdown:"pushdown",tricep:"pushdown",overheadext:"pushdown",skull:"pushdown",kickback:"pushdown",
+    lunge:"lunge",stepup:"lunge",
+    fly:"fly",
+    pullup:"pullup",pulldown:"pullup",hangraise:"pullup",
+    calf:"calf",
+    plank:"plank",climber:"plank",legraise:"plank",
+    dips:"dips",
+    shrug:"shrug",
+    legcurl:"legcurl",legext:"legcurl",legspread:"legcurl"
   };
 
   /* Posterior-dominant muscles auto-open the Back 3D anatomical view */
