@@ -1739,6 +1739,17 @@ T.add("en",{
   "Zeytinyağı / fıstık ezmesi":"Olive oil / nut butter",
   "1 Dilim":"1 Slice",
   "Ekmek / peynir":"Bread / cheese",
+  "30 Günlük Sağlık Özeti":"30-Day Health Summary",
+  "Doktor ve diyetisyen için tek sayfalık özet":"One-page summary for doctors & dietitians",
+  "Kilo trendi":"Weight trend",
+  "Beslenme ortalaması":"Nutrition average",
+  "Tansiyon ortalaması":"Blood pressure average",
+  "Kan şekeri (TIR)":"Blood glucose (TIR)",
+  "Aktivite ve antrenman":"Activity & workouts",
+  "İlaç uyumu":"Medication adherence",
+  "Kişisel kayıt özeti — tıbbi teşhis değildir":"Personal record summary — not a medical diagnosis",
+  "Özeti paylaş (PNG)":"Share summary (PNG)",
+  "Özet oluşturulamadı":"Could not create summary",
 
   /* Viral zero-PII progress share card */
   "İlerleme kartı paylaş":"Share progress card",

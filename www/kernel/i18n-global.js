@@ -145,3 +145,69 @@ T.add("ar",{
   "Sağlığın yeni kaynağı":"مصدرك الجديد للصحة","Yedekle veya geri yükle":"النسخ الاحتياطي والاستعادة","Tüm verileri sil":"حذف جميع البيانات",
   "NeoWell Plus":"NeoWell Plus","Satın almayı geri yükle":"استعادة الشراء","Paylaş":"مشاركة","İlerleme kartı paylaş":"مشاركة بطاقة التقدم"
 });
+
+/* Extended global UI packs for 3D Viewer, Camera Form Check, Smart Nutrition (6 pillars), and 30-Day Health Summary */
+T.add("es",{
+  "3D Hareket":"Movimiento 3D","3D Kaslar":"Músculos 3D","Birincil":"Principal","İkincil":"Secundario","Ön":"Frente","Arka":"Espalda","Başlangıç":"Inicio","Tepe":"Pico","Oynat":"Reproducir",
+  "Kamera ile form kontrolü (Beta)":"Control de postura por cámara (Beta)","Form Kontrolü":"Control de postura","Kamera çevir":"Cambiar cámara","Sıfırla":"Reiniciar",
+  "Akıllı Beslenme":"Nutrición Inteligente","Bu saatte sık yediklerin":"Frecuentes a esta hora","Evde Ne Var?":"¿Qué hay en casa?","Kalite & Banka":"Calidad y Banco","Gerçek TDEE":"TDEE Real","El Porsiyonu":"Porciones manuales",
+  "Kalan bütçe":"Presupuesto restante","Tokluk":"Saciedad","Bu öğünü bugüne ekle":"Añadir esta comida hoy","Beslenme Kalitesi":"Calidad Nutricional","Haftalık Kalori Bankası":"Banco Calórico Semanal",
+  "Gerçek Harcama (Adaptif TDEE)":"Gasto Real (TDEE Adaptativo)","Hafta sonu farkı tespit edildi":"Diferencia de fin de semana detectada","Geçici su tutulumu olasılığı":"Posible retención temporal de líquidos",
+  "30 Günlük Sağlık Özeti":"Resumen de Salud (30 días)","Doktor ve diyetisyen için tek sayfalık özet":"Resumen de una página para médicos y nutricionistas","Kilo trendi":"Tendencia de peso",
+  "Beslenme ortalaması":"Promedio nutricional","Tansiyon ortalaması":"Promedio de presión arterial","Kan şekeri (TIR)":"Glucosa en sangre (TIR)","Aktivite ve antrenman":"Actividad y entrenamientos","İlaç uyumu":"Adherencia a medicamentos",
+  "Kişisel kayıt özeti — tıbbi teşhis değildir":"Resumen personal — no es un diagnóstico médico","Özeti paylaş (PNG)":"Compartir resumen (PNG)",
+  "Besin ara":"Buscar alimento","Mikrofon":"Micrófono","Kendin yaz":"Escribir manualmente","Etiket oku":"Leer etiqueta","Öğün":"Comida","Kahvaltı":"Desayuno","Öğle":"Almuerzo","Akşam":"Cena","Ara öğün":"Merienda",
+  "Karbonhidrat":"Carbohidratos","Yağ":"Grasas","Lif":"Fibra","Antrenmana ekle":"Añadir al entrenamiento","Filtre":"Filtro","Yedek al":"Hacer copia","Raporlar ve dışa aktarma":"Informes y exportación","Veri yok":"Sin datos"
+});
+
+T.add("de",{
+  "3D Hareket":"3D-Bewegung","3D Kaslar":"3D-Muskeln","Birincil":"Primär","İkincil":"Sekundär","Ön":"Vorne","Arka":"Hinten","Başlangıç":"Start","Tepe":"Spitze","Oynat":"Abspielen",
+  "Kamera ile form kontrolü (Beta)":"Kamera-Formcheck (Beta)","Form Kontrolü":"Formcheck","Kamera çevir":"Kamera wechseln","Sıfırla":"Zurücksetzen",
+  "Akıllı Beslenme":"Smarte Ernährung","Bu saatte sık yediklerin":"Oft zu dieser Uhrzeit","Evde Ne Var?":"Was ist zu Hause?","Kalite & Banka":"Qualität & Konto","Gerçek TDEE":"Echter TDEE","El Porsiyonu":"Handportionen",
+  "Kalan bütçe":"Restbudget","Tokluk":"Sättigung","Bu öğünü bugüne ekle":"Heute hinzufügen","Beslenme Kalitesi":"Ernährungsqualität","Haftalık Kalori Bankası":"Wöchentliches Kalorienkonto",
+  "Gerçek Harcama (Adaptif TDEE)":"Echter Verbrauch (Adaptiver TDEE)","Hafta sonu farkı tespit edildi":"Wochenend-Differenz erkannt","Geçici su tutulumu olasılığı":"Vorübergehende Wassereinlagerung wahrscheinlich",
+  "30 Günlük Sağlık Özeti":"30-Tage-Gesundheitsbericht","Doktor ve diyetisyen için tek sayfalık özet":"Einseitige Übersicht für Arzt & Ernährungsberatung","Kilo trendi":"Gewichtstrend",
+  "Beslenme ortalaması":"Ernährungsdurchschnitt","Tansiyon ortalaması":"Blutdruck-Durchschnitt","Kan şekeri (TIR)":"Blutzucker (TIR)","Aktivite ve antrenman":"Aktivität & Training","İlaç uyumu":"Medikamententreue",
+  "Kişisel kayıt özeti — tıbbi teşhis değildir":"Persönliche Übersicht — keine medizinische Diagnose","Özeti paylaş (PNG)":"Bericht teilen (PNG)",
+  "Besin ara":"Lebensmittel suchen","Mikrofon":"Mikrofon","Kendin yaz":"Selbst eingeben","Etiket oku":"Etikett scannen","Öğün":"Mahlzeit","Kahvaltı":"Frühstück","Öğle":"Mittagessen","Akşam":"Abendessen","Ara öğün":"Snack",
+  "Karbonhidrat":"Kohlenhydrate","Yağ":"Fett","Lif":"Ballaststoffe","Antrenmana ekle":"Zum Training hinzufügen","Filtre":"Filter","Yedek al":"Backup erstellen","Raporlar ve dışa aktarma":"Berichte & Export","Veri yok":"Keine Daten"
+});
+
+T.add("fr",{
+  "3D Hareket":"Mouvement 3D","3D Kaslar":"Muscles 3D","Birincil":"Principal","İkincil":"Secondaire","Ön":"Avant","Arka":"Arrière","Başlangıç":"Début","Tepe":"Pic","Oynat":"Lire",
+  "Kamera ile form kontrolü (Beta)":"Contrôle posture caméra (Bêta)","Form Kontrolü":"Contrôle posture","Kamera çevir":"Changer de caméra","Sıfırla":"Réinitialiser",
+  "Akıllı Beslenme":"Nutrition Intelligente","Bu saatte sık yediklerin":"Fréquents à cette heure","Evde Ne Var?":"Qu'y a-t-il chez vous ?","Kalite & Banka":"Qualité & Banque","Gerçek TDEE":"TDEE Réel","El Porsiyonu":"Portions à la main",
+  "Kalan bütçe":"Budget restant","Tokluk":"Satiété","Bu öğünü bugüne ekle":"Ajouter ce repas aujourd'hui","Beslenme Kalitesi":"Qualité Nutritionnelle","Haftalık Kalori Bankası":"Banque Calorique Hebdomadaire",
+  "Gerçek Harcama (Adaptif TDEE)":"Dépense Réelle (TDEE Adaptatif)","Hafta sonu farkı tespit edildi":"Écart du week-end détecté","Geçici su tutulumu olasılığı":"Rétention d'eau temporaire probable",
+  "30 Günlük Sağlık Özeti":"Bilan Santé (30 jours)","Doktor ve diyetisyen için tek sayfalık özet":"Synthèse d'une page pour médecin et diététicien","Kilo trendi":"Tendance du poids",
+  "Beslenme ortalaması":"Moyenne nutritionnelle","Tansiyon ortalaması":"Tension artérielle moyenne","Kan şekeri (TIR)":"Glycémie (TIR)","Aktivite ve antrenman":"Activité et séances","İlaç uyumu":"Observance médicamenteuse",
+  "Kişisel kayıt özeti — tıbbi teşhis değildir":"Résumé personnel — pas un diagnostic médical","Özeti paylaş (PNG)":"Partager le bilan (PNG)",
+  "Besin ara":"Chercher un aliment","Mikrofon":"Micro","Kendin yaz":"Saisir soi-même","Etiket oku":"Lire l'étiquette","Öğün":"Repas","Kahvaltı":"Petit-déjeuner","Öğle":"Déjeuner","Akşam":"Dîner","Ara öğün":"Collation",
+  "Karbonhidrat":"Glucides","Yağ":"Lipides","Lif":"Fibres","Antrenmana ekle":"Ajouter à la séance","Filtre":"Filtre","Yedek al":"Sauvegarder","Raporlar ve dışa aktarma":"Rapports et export","Veri yok":"Aucune donnée"
+});
+
+T.add("pt",{
+  "3D Hareket":"Movimento 3D","3D Kaslar":"Músculos 3D","Birincil":"Principal","İkincil":"Secundário","Ön":"Frente","Arka":"Costas","Başlangıç":"Início","Tepe":"Pico","Oynat":"Reproduzir",
+  "Kamera ile form kontrolü (Beta)":"Análise de postura por câmera (Beta)","Form Kontrolü":"Análise de postura","Kamera çevir":"Trocar câmera","Sıfırla":"Redefinir",
+  "Akıllı Beslenme":"Nutrição Inteligente","Bu saatte sık yediklerin":"Frequentes neste horário","Evde Ne Var?":"O que tem em casa?","Kalite & Banka":"Qualidade & Banco","Gerçek TDEE":"TDEE Real","El Porsiyonu":"Porções manuais",
+  "Kalan bütçe":"Saldo restante","Tokluk":"Saciedade","Bu öğünü bugüne ekle":"Adicionar refeição hoje","Beslenme Kalitesi":"Qualidade Nutricional","Haftalık Kalori Bankası":"Banco Calórico Semanal",
+  "Gerçek Harcama (Adaptif TDEE)":"Gasto Real (TDEE Adaptativo)","Hafta sonu farkı tespit edildi":"Diferença no fim de semana detectada","Geçici su tutulumu olasılığı":"Provável retenção hídrica temporária",
+  "30 Günlük Sağlık Özeti":"Resumo de Saúde (30 dias)","Doktor ve diyetisyen için tek sayfalık özet":"Resumo de uma página para médico e nutricionista","Kilo trendi":"Tendência de peso",
+  "Beslenme ortalaması":"Média nutricional","Tansiyon ortalaması":"Média da pressão arterial","Kan şekeri (TIR)":"Glicemia (TIR)","Aktivite ve antrenman":"Atividade e treinos","İlaç uyumu":"Adesão aos medicamentos",
+  "Kişisel kayıt özeti — tıbbi teşhis değildir":"Resumo pessoal — não é diagnóstico médico","Özeti paylaş (PNG)":"Compartilhar resumo (PNG)",
+  "Besin ara":"Buscar alimento","Mikrofon":"Microfone","Kendin yaz":"Digitar manualmente","Etiket oku":"Ler rótulo","Öğün":"Refeição","Kahvaltı":"Café da manhã","Öğle":"Almoço","Akşam":"Jantar","Ara öğün":"Lanche",
+  "Karbonhidrat":"Carboidratos","Yağ":"Gorduras","Lif":"Fibras","Antrenmana ekle":"Adicionar ao treino","Filtre":"Filtro","Yedek al":"Fazer backup","Raporlar ve dışa aktarma":"Relatórios e exportação","Veri yok":"Sem dados"
+});
+
+T.add("ar",{
+  "3D Hareket":"حركة ثلاثية الأبعاد","3D Kaslar":"العضلات ثلاثية الأبعاد","Birincil":"أساسي","İkincil":"ثانوي","Ön":"أمام","Arka":"خلف","Başlangıç":"البداية","Tepe":"الذروة","Oynat":"تشغيل",
+  "Kamera ile form kontrolü (Beta)":"فحص الأداء بالكاميرا (تجريبي)","Form Kontrolü":"فحص الأداء","Kamera çevir":"تبديل الكاميرا","Sıfırla":"إعادة ضبط",
+  "Akıllı Beslenme":"التغذية الذكية","Bu saatte sık yediklerin":"الأكثر تكراراً في هذا الوقت","Evde Ne Var?":"ماذا يوجد في المنزل؟","Kalite & Banka":"الجودة والرصيد","Gerçek TDEE":"الحرق الحقيقي","El Porsiyonu":"حصص باليد",
+  "Kalan bütçe":"الرصيد المتبقي","Tokluk":"الشبع","Bu öğünü bugüne ekle":"أضف هذه الوجبة لليوم","Beslenme Kalitesi":"جودة التغذية","Haftalık Kalori Bankası":"بنك السعرات الأسبوعي",
+  "Gerçek Harcama (Adaptif TDEE)":"الإنفاق الحقيقي (تكيفي)","Hafta sonu farkı tespit edildi":"تم رصد فرق في عطلة نهاية الأسبوع","Geçici su tutulumu olasılığı":"احتمال احتباس سوائل مؤقت",
+  "30 Günlük Sağlık Özeti":"ملخص الصحة (30 يوماً)","Doktor ve diyetisyen için tek sayfalık özet":"ملخص من صفحة واحدة للطبيب وأخصائي التغذية","Kilo trendi":"اتجاه الوزن",
+  "Beslenme ortalaması":"متوسط التغذية","Tansiyon ortalaması":"متوسط ضغط الدم","Kan şekeri (TIR)":"سكر الدم (النطاق المستهدف)","Aktivite ve antrenman":"النشاط والتمارين","İlaç uyumu":"الالتزام بالأدوية",
+  "Kişisel kayıt özeti — tıbbi teşhis değildir":"ملخص شخصي — ليس تشخيصاً طبياً","Özeti paylaş (PNG)":"مشاركة الملخص (PNG)",
+  "Besin ara":"ابحث عن طعام","Mikrofon":"ميكروفون","Kendin yaz":"اكتب بنفسك","Etiket oku":"قراءة الملصق","Öğün":"وجبة","Kahvaltı":"إفطار","Öğle":"غداء","Akşam":"عشاء","Ara öğün":"وجبة خفيفة",
+  "Karbonhidrat":"كربوهيدرات","Yağ":"دهون","Lif":"ألياف","Antrenmana ekle":"أضف للتمرين","Filtre":"تصفية","Yedek al":"نسخ احتياطي","Raporlar ve dışa aktarma":"التقارير والتصدير","Veri yok":"لا توجد بيانات"
+});

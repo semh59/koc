@@ -1,6 +1,6 @@
 /* ---------- events ---------- */
 document.addEventListener("click",ev=>{
-  const el=ev.target.closest("[data-tab],[data-act],[data-del],[data-go],[data-range],[data-rc],[data-fv],[data-fva],[data-fvd],[data-tp],[data-tpd],[data-sp],[data-lo],[data-kd],[data-g],[data-sex],[data-actl],[data-thm],[data-lang],[data-bigr],[data-stsrc],[data-hday],[data-food],[data-fadd],[data-fp],[data-ml],[data-edit],[data-waterall],[data-shx],[data-fvoice]");
+  const el=ev.target.closest("[data-tab],[data-act],[data-del],[data-go],[data-range],[data-rc],[data-fv],[data-fva],[data-fvd],[data-tp],[data-tpd],[data-sp],[data-lo],[data-kd],[data-g],[data-sex],[data-actl],[data-thm],[data-lang],[data-bigr],[data-stsrc],[data-hday],[data-food],[data-fadd],[data-fp],[data-ml],[data-edit],[data-waterall],[data-shx],[data-fvoice],[data-hr]");
   if(ev.target.id==="scrim"){
     const typed=[...document.querySelectorAll("#sheet input,#sheet textarea")].some(e=>!e.readOnly&&!["search","checkbox","file"].includes(e.type)&&e.value!==e.defaultValue);
     if(!typed)return closeSheet();
@@ -11,6 +11,7 @@ document.addEventListener("click",ev=>{
   if(d.fvoice){if(d.fvoice==="start")return foodVoiceStart();if(d.fvoice==="consent")return foodVoiceAccept();if(d.fvoice==="stop"){foodVoiceStop();foodVoiceSetStatus(T("Durduruldu. Yazıyla aramaya devam edebilirsin."));return}if(d.fvoice==="cancel")return closeSheet();}
   if(d.tab){via=!PARENT[tab]&&!PARENT[d.tab]?null:!PARENT[tab]&&PARENT[d.tab]?{t:d.tab,p:tab}:null;tab=d.tab;render();window.scrollTo(0,0);return}
 
+  if(d.hr==="open"&&typeof HealthReport!=="undefined"){HealthReport.open();return}
   if(d.g){gClick(d.g,el);return}
   if(d.sex!==undefined){S.settings.sex=d.sex;save();render();return}
   if(d.actl!==undefined){S.settings.act=+d.actl;save();render();return}
