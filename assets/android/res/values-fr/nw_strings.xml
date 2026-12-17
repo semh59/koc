@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nw_sc_water">Eau</string>
-    <string name="nw_sc_water_long">Ajouter de l'eau</string>
+    <string name="nw_sc_water_long">Ajouter de l\'eau</string>
     <string name="nw_sc_food">Repas</string>
     <string name="nw_sc_food_long">Ajouter un repas</string>
     <string name="nw_sc_weight">Poids</string>
