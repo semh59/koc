@@ -1,208 +1,148 @@
 "use strict";
-/* Real WebGL 3D Sculpted Anatomical Muscle Viewer (zero external libraries, 100% offline).
-   Builds a true 3D triangulated anatomical human mesh with vertex normals, hardware depth buffer,
-   Phong directional + rim lighting, 360-degree touch orbit, and real-time emissive highlighting
-   of each exercise's exact primary (coral-red) and secondary/synergist (amber) muscles. */
+/* Studio 3D Anatomical Muscle & Exercise Execution Viewer powered by Nano Banana 3D CGI renders.
+   - Displays photorealistic 3D sculpted anatomical athlete (front/back) with calibrated SVG muscle glow overlays across all 15 NeoWell muscle regions.
+   - Displays animated 2-phase 3D exercise execution demos (Start <-> Peak contraction) for core movement archetypes, replacing 2D stick figures. */
 const Ex3D=(()=>{
-  /* Anatomical joint limits (degrees) verified by scripts/biomech.test.js. */
-  const LIMITS={
-    elbowFlex:[0,155],kneeFlex:[0,150],hipFlex:[-30,135],shoulderFlex:[-65,180],spineFlex:[-15,45]
+  const _t=s=>typeof T==="function"?T(s):s;
+
+  /* 3D movement sprites under www/ex3d/mv/<key>-{0,1}.webp */
+  const MOVES={
+    squat:"squat",chairstand:"squat",
+    bench:"bench",incline:"bench",
+    hinge:"hinge",
+    row:"row",seatedrow:"row"
   };
 
-  /* Sculpted 3D anatomical muscle groups: [region, x, y, z, rx, ry, rz, tiltZ, tiltX] in meters (centered y=0). */
-  const ANATOMY=[
-    /* Head & Neck */
-    ["Baş",0,0.78,0,0.095,0.125,0.105,0,0],
-    ["Boyun",0,0.63,-0.01,0.055,0.075,0.058,0,0],
-    /* Traps (front/back upper yoke) */
-    ["Trapez",-0.09,0.56,-0.03,0.085,0.055,0.065,0.35,0],
-    ["Trapez",0.09,0.56,-0.03,0.085,0.055,0.065,-0.35,0],
-    /* Shoulders (Deltoids) */
-    ["Omuz",-0.22,0.50,0,0.072,0.078,0.072,0.18,0],
-    ["Omuz",0.22,0.50,0,0.072,0.078,0.072,-0.18,0],
-    /* Chest (Pectoralis Major) */
-    ["Göğüs",-0.088,0.44,0.078,0.092,0.075,0.055,0.08,0],
-    ["Göğüs",0.088,0.44,0.078,0.092,0.075,0.055,-0.08,0],
-    /* Upper/Mid Back (Lats & Rhomboids) */
-    ["Sırt",-0.105,0.39,-0.072,0.098,0.145,0.062,-0.14,0],
-    ["Sırt",0.105,0.39,-0.072,0.098,0.145,0.062,0.14,0],
-    /* Core / Abs (6-pack + obliques) */
-    ["Karın",-0.045,0.29,0.082,0.048,0.052,0.042,0,0],
-    ["Karın",0.045,0.29,0.082,0.048,0.052,0.042,0,0],
-    ["Karın",-0.042,0.19,0.084,0.046,0.052,0.042,0,0],
-    ["Karın",0.042,0.19,0.084,0.046,0.052,0.042,0,0],
-    ["Karın",-0.038,0.09,0.080,0.044,0.055,0.040,0,0],
-    ["Karın",0.038,0.09,0.080,0.044,0.055,0.040,0,0],
-    /* Lower Back (Erector Spinae) */
-    ["Bel",-0.058,0.16,-0.074,0.064,0.105,0.052,0,0],
-    ["Bel",0.058,0.16,-0.074,0.064,0.105,0.052,0,0],
-    /* Biceps (front upper arm) */
-    ["Biseps",-0.26,0.34,0.025,0.048,0.118,0.048,0.06,0],
-    ["Biseps",0.26,0.34,0.025,0.048,0.118,0.048,-0.06,0],
-    /* Triceps (back upper arm) */
-    ["Triseps",-0.265,0.34,-0.028,0.050,0.122,0.048,0.06,0],
-    ["Triseps",0.265,0.34,-0.028,0.050,0.122,0.048,-0.06,0],
-    /* Forearms */
-    ["Ön kol",-0.285,0.12,0.01,0.042,0.132,0.042,0.04,0],
-    ["Ön kol",0.285,0.12,0.01,0.042,0.132,0.042,-0.04,0],
-    /* Glutes (Gluteus Maximus) */
-    ["Kalça",-0.082,-0.03,-0.072,0.095,0.105,0.082,0,0],
-    ["Kalça",0.082,-0.03,-0.072,0.095,0.105,0.082,0,0],
-    /* Quads (front thigh) */
-    ["Ön bacak",-0.105,-0.25,0.032,0.076,0.195,0.074,-0.03,0],
-    ["Ön bacak",0.105,-0.25,0.032,0.076,0.195,0.074,0.03,0],
-    /* Hamstrings (back thigh) */
-    ["Arka bacak",-0.105,-0.26,-0.038,0.072,0.190,0.068,-0.03,0],
-    ["Arka bacak",0.105,-0.26,-0.038,0.072,0.190,0.068,0.03,0],
-    /* Inner/Outer Thigh (Adductors/Abductors) */
-    ["İç-dış bacak",-0.048,-0.21,0,0.048,0.145,0.055,0.08,0],
-    ["İç-dış bacak",0.048,-0.21,0,0.048,0.145,0.055,-0.08,0],
-    /* Calves (Gastrocnemius) */
-    ["Baldır",-0.102,-0.62,-0.022,0.052,0.165,0.056,0,0],
-    ["Baldır",0.102,-0.62,-0.022,0.052,0.165,0.056,0,0]
-  ];
+  /* Posterior-dominant muscles auto-open the Back 3D anatomical view */
+  const BACK_REGIONS=new Set(["Sırt","Kalça","Arka bacak","Triseps","Baldır","Trapez","Bel","Boyun"]);
 
-  function musclesOf(e){
-    const prim=(e&&(e.r||e.g))||"Göğüs";
-    const sec=Array.isArray(e&&e.sec)&&e.sec.length?e.sec:((typeof MuscleMap!=="undefined"&&MuscleMap.SYNERGISTS&&MuscleMap.SYNERGISTS[prim])||[]);
-    return {primary:prim,secondary:sec};
-  }
-
-  /* Generates an indexed 3D UV-sphere mesh (positions + normals + triangle indices) for WebGL. */
-  function makeSphere(latN=14,lonN=20){
-    const pos=[],norm=[],idx=[];
-    for(let i=0;i<=latN;i++){
-      const th=i*Math.PI/latN,st=Math.sin(th),ct=Math.cos(th);
-      for(let j=0;j<=lonN;j++){
-        const ph=j*2*Math.PI/lonN,x=Math.cos(ph)*st,y=ct,z=Math.sin(ph)*st;
-        pos.push(x,y,z);norm.push(x,y,z);
-      }
+  /* Calibrated anatomical muscle overlay ellipses on 300x400 viewBox matching ex3d/body-front.webp & body-back.webp.
+     Each entry: {f: [[cx,cy,rx,ry,rot], ...], b: [[cx,cy,rx,ry,rot], ...]}. */
+  const MUSCLES={
+    "Göğüs":{f:[[130,114,20,14,-6],[170,114,20,14,6]],b:[]},
+    "Omuz":{f:[[103,103,13,15,20],[197,103,13,15,-20]],b:[[104,102,13,14,18],[196,102,13,14,-18]]},
+    "Sırt":{f:[],b:[[127,138,16,24,14],[173,138,16,24,-14],[150,126,18,16,0]]},
+    "Trapez":{f:[[126,88,12,7,-18],[174,88,12,7,18]],b:[[150,104,22,22,0]]},
+    "Boyun":{f:[[150,78,10,10,0]],b:[[150,76,10,10,0]]},
+    "Bel":{f:[],b:[[150,168,17,15,0]]},
+    "Biseps":{f:[[95,137,9,18,12],[205,137,9,18,-12]],b:[]},
+    "Triseps":{f:[],b:[[95,135,9,18,10],[205,135,9,18,-10]]},
+    "Ön kol":{f:[[81,176,8,20,16],[219,176,8,20,-16]],b:[[83,176,8,20,14],[217,176,8,20,-14]]},
+    "Karın":{f:[[150,158,15,32,0],[130,162,8,20,6],[170,162,8,20,-6]],b:[]},
+    "Kalça":{f:[],b:[[134,199,18,18,0],[166,199,18,18,0]]},
+    "Ön bacak":{f:[[130,248,16,38,4],[170,248,16,38,-4]],b:[]},
+    "İç-dış bacak":{f:[[140,242,8,28,-6],[160,242,8,28,6],[119,240,7,26,6],[181,240,7,26,-6]],b:[]},
+    "Arka bacak":{f:[],b:[[132,250,14,34,2],[168,250,14,34,-2]]},
+    "Baldır":{f:[[124,316,9,24,2],[176,316,9,24,-2]],b:[[128,316,12,26,0],[172,316,12,26,0]]},
+    "Tüm vücut":{
+      f:[[130,114,18,13,-6],[170,114,18,13,6],[103,103,12,13,20],[197,103,12,13,-20],[150,158,14,28,0],[130,248,15,34,4],[170,248,15,34,-4]],
+      b:[[127,138,15,22,14],[173,138,15,22,-14],[134,199,17,17,0],[166,199,17,17,0],[132,250,13,30,2],[168,250,13,30,-2]]
     }
-    for(let i=0;i<latN;i++){
-      for(let j=0;j<lonN;j++){
-        const a=i*(lonN+1)+j,b=a+lonN+1;
-        idx.push(a,b,a+1,b,b+1,a+1);
-      }
-    }
-    return {pos:new Float32Array(pos),norm:new Float32Array(norm),idx:new Uint16Array(idx)};
-  }
-
-  /* Pure 4x4 perspective & orbit matrix helpers. */
-  const matPersp=(fov,asp,n,f)=>{
-    const s=1/Math.tan(fov/2),nf=1/(n-f);
-    return new Float32Array([s/asp,0,0,0,0,s,0,0,0,0,(f+n)*nf,-1,0,0,2*f*n*nf,0]);
   };
 
-  function initWebGL(canvas){
-    const gl=canvas.getContext&&(canvas.getContext("webgl")||canvas.getContext("experimental-webgl"));
-    if(!gl)return null;
-    const vs=`attribute vec3 aPos;attribute vec3 aNorm;
-      uniform mat4 uProj;uniform vec3 uOff,uScale;uniform float uYaw,uPitch,uTiltZ;
-      varying vec3 vNorm,vPos;
-      void main(){
-        float cz=cos(uTiltZ),sz=sin(uTiltZ);
-        vec3 p=aPos*uScale;
-        vec3 n=normalize(aNorm/uScale);
-        p=vec3(p.x*cz-p.y*sz,p.x*sz+p.y*cz,p.z)+uOff;
-        n=normalize(vec3(n.x*cz-n.y*sz,n.x*sz+n.y*cz,n.z));
-        float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);
-        vec3 r1=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy);
-        vec3 n1=vec3(n.x*cy-n.z*sy,n.y,n.x*sy+n.z*cy);
-        vec3 r2=vec3(r1.x,r1.y*cp-r1.z*sp,r1.y*sp+r1.z*cp-2.45);
-        vNorm=normalize(vec3(n1.x,n1.y*cp-n1.z*sp,n1.y*sp+n1.z*cp));
-        vPos=r2;
-        gl_Position=uProj*vec4(r2,1.0);
-      }`;
-    const fs=`precision mediump float;
-      varying vec3 vNorm,vPos;
-      uniform vec3 uColor,uEmissive;
-      void main(){
-        vec3 N=normalize(vNorm);
-        vec3 L1=normalize(vec3(0.6,0.8,0.9));
-        vec3 L2=normalize(vec3(-0.7,0.3,-0.6));
-        vec3 V=normalize(-vPos);
-        float d1=max(dot(N,L1),0.0);
-        float d2=max(dot(N,L2),0.0)*0.45;
-        vec3 H=normalize(L1+V);
-        float spec=pow(max(dot(N,H),0.0),28.0)*0.32;
-        float rim=pow(1.0-max(dot(N,V),0.0),2.6)*0.25;
-        vec3 col=uColor*(0.28+0.72*d1+d2)+vec3(spec)+uEmissive*(0.45+0.55*d1+rim);
-        gl_FragColor=vec4(col,1.0);
-      }`;
-    const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s};
-    const prog=gl.createProgram();
-    gl.attachShader(prog,compile(gl.VERTEX_SHADER,vs));
-    gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,fs));
-    gl.linkProgram(prog);
-    gl.useProgram(prog);
-    const sph=makeSphere();
-    const bind=(bufData,attr)=>{
-      const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,bufData,gl.STATIC_DRAW);
-      const loc=gl.getAttribLocation(prog,attr);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
-    };
-    bind(sph.pos,"aPos");bind(sph.norm,"aNorm");
-    const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,sph.idx,gl.STATIC_DRAW);
-    gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
-    const U=n=>gl.getUniformLocation(prog,n);
-    const locs={proj:U("uProj"),off:U("uOff"),scale:U("uScale"),yaw:U("uYaw"),pitch:U("uPitch"),tiltZ:U("uTiltZ"),color:U("uColor"),emissive:U("uEmissive")};
-    gl.uniformMatrix4fv(locs.proj,false,matPersp(0.82,canvas.width/canvas.height,0.1,20));
-    return {gl,locs,count:sph.idx.length};
+  function resolveMuscles(ex){
+    const pri=(ex&&(ex.r||ex.g))||"Tüm vücut";
+    const sec=(ex&&Array.isArray(ex.sec)&&ex.sec.length)?ex.sec:(typeof MuscleMap!=="undefined"&&MuscleMap.SYNERGISTS&&MuscleMap.SYNERGISTS[pri])||[];
+    return {pri,sec};
   }
 
-  let activeStop=null;
-  function stop(){if(activeStop){activeStop();activeStop=null}}
+  function moveKey(ex){
+    const tp=ex&&ex.tp;
+    return tp&&MOVES[tp]?MOVES[tp]:null;
+  }
 
-  /* Interactive 360-degree WebGL 3D Anatomical Muscle Viewer for any exercise. */
-  function mount(host,e){
-    stop();
-    if(!host)return;
-    const m=musclesOf(e);
-    const backPrimary=["Sırt","Bel","Kalça","Arka bacak","Triseps","Baldır","Trapez"].includes(m.primary);
-    host.innerHTML=`<div class="ex3d-box"><canvas class="ex3d-cv" width="340" height="280" aria-label="${e.n} 3D"></canvas>
-      <div class="chips mt-2"><button class="chip" data-x3="front" aria-pressed="${!backPrimary}">${typeof T!=="undefined"?T("Ön"):"Front"}</button><button class="chip" data-x3="back" aria-pressed="${backPrimary}">${typeof T!=="undefined"?T("Arka"):"Back"}</button><button class="chip" data-x3="spin" aria-pressed="true">${typeof T!=="undefined"?T("360° Çevir"):"360° Orbit"}</button></div>
-      <div class="mut sm mt-1"><span class="ex3d-p">●</span> ${typeof T!=="undefined"?T(m.primary):m.primary}${m.secondary.length?` · <span class="ex3d-s">●</span> ${m.secondary.map(s=>typeof T!=="undefined"?T(s):s).join(", ")}`:""}</div></div>`;
-    const cv=host.querySelector("canvas");
-    const ctx=initWebGL(cv);
-    if(!ctx)return;
-    const {gl,locs,count}=ctx;
-    const cam={yaw:backPrimary?Math.PI-0.35:0.35,pitch:0.08,spin:true,drag:false,lx:0,ly:0,raf:0,last:0};
-    const render=ts=>{
-      if(!host.isConnected){stop();return}
-      const dt=cam.last?Math.min(0.05,(ts-cam.last)/1000):0;cam.last=ts;
-      if(cam.spin&&!cam.drag)cam.yaw+=dt*0.55;
-      const pulse=0.5+0.5*Math.sin(ts*0.004);
-      gl.viewport(0,0,cv.width,cv.height);
-      gl.clearColor(0.07,0.10,0.14,1);
-      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      gl.uniform1f(locs.yaw,cam.yaw);gl.uniform1f(locs.pitch,cam.pitch);
-      for(const [reg,x,y,z,rx,ry,rz,tz] of ANATOMY){
-        const isPrim=reg===m.primary||(m.primary==="Tüm vücut"&&reg!=="Baş");
-        const isSec=!isPrim&&m.secondary.includes(reg);
-        gl.uniform3f(locs.off,x,y,z);
-        gl.uniform3f(locs.scale,rx,ry,rz);
-        gl.uniform1f(locs.tiltZ,tz);
-        if(isPrim){gl.uniform3f(locs.color,0.92,0.28,0.22);gl.uniform3f(locs.emissive,0.55+0.25*pulse,0.12,0.08)}
-        else if(isSec){gl.uniform3f(locs.color,0.94,0.62,0.18);gl.uniform3f(locs.emissive,0.35+0.15*pulse,0.20,0.04)}
-        else{gl.uniform3f(locs.color,0.44,0.52,0.62);gl.uniform3f(locs.emissive,0,0,0)}
-        gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
+  function defaultSide(pri){
+    return BACK_REGIONS.has(pri)?"b":"f";
+  }
+
+  function muscleSvg(pri,sec,side){
+    const shapes=[];
+    const add=(reg,cls)=>{
+      const m=MUSCLES[reg];if(!m)return;
+      const list=m[side]||[];
+      for(const [cx,cy,rx,ry,rot] of list){
+        shapes.push(`<ellipse class="${cls}" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"${rot?` transform="rotate(${rot} ${cx} ${cy})"`:""}/>`);
       }
-      cam.raf=requestAnimationFrame(render);
     };
-    const onDown=ev=>{cam.drag=true;cam.spin=false;const p=ev.touches?ev.touches[0]:ev;cam.lx=p.clientX;cam.ly=p.clientY};
-    const onMove=ev=>{if(!cam.drag)return;const p=ev.touches?ev.touches[0]:ev;cam.yaw+=(p.clientX-cam.lx)*0.014;cam.pitch=Math.max(-0.55,Math.min(0.65,cam.pitch+(p.clientY-cam.ly)*0.008));cam.lx=p.clientX;cam.ly=p.clientY};
-    const onUp=()=>{cam.drag=false};
-    cv.addEventListener("pointerdown",onDown);window.addEventListener("pointermove",onMove);window.addEventListener("pointerup",onUp);
-    host.addEventListener("click",ev=>{
-      const b=ev.target.closest("[data-x3]");if(!b)return;
-      const act=b.dataset.x3;
-      if(act==="front"){cam.spin=false;cam.yaw=0.25;cam.pitch=0.08}
-      else if(act==="back"){cam.spin=false;cam.yaw=Math.PI-0.25;cam.pitch=0.08}
-      else if(act==="spin"){cam.spin=!cam.spin;b.setAttribute("aria-pressed",String(cam.spin))}
+    for(const s of sec)if(s!==pri)add(s,"m3d-sec");
+    add(pri,"m3d-pri");
+    return `<svg class="ex3d-svg" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><filter id="m3d-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5.5"/></filter></defs>${shapes.join("")}</svg>`;
+  }
+
+  function mount(host,ex){
+    if(!host)return null;
+    const {pri,sec}=resolveMuscles(ex);
+    const mv=moveKey(ex);
+    let mode=mv?"mv":"body";
+    let side=defaultSide(pri);
+    let playing=true,peak=false,timer=null;
+
+    host.innerHTML=`<div class="ex3d-box">
+      <div class="ex3d-stage" id="ex3dstg"></div>
+      <div class="chips my-2" id="ex3dctl"></div>
+      <div class="mut sm"><span class="ex3d-p">●</span> ${_t("Birincil")}: <b>${_t(pri)}</b>${sec.length?` · <span class="ex3d-s">●</span> ${_t("İkincil")}: ${sec.map(s=>_t(s)).join(", ")}`:""}</div>
+    </div>`;
+
+    const stg=host.querySelector("#ex3dstg");
+    const ctl=host.querySelector("#ex3dctl");
+
+    function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+
+    function startTimer(){
+      stopTimer();
+      if(!playing||mode!=="mv")return;
+      timer=setInterval(()=>{
+        if(!document.body.contains(host)){stopTimer();return}
+        peak=!peak;
+        const box=stg.querySelector(".ex3d-mv");
+        const tag=stg.querySelector(".ex3d-tag");
+        if(box)box.classList.toggle("peak",peak);
+        if(tag)tag.textContent=peak?_t("Tepe"):_t("Başlangıç");
+      },1400);
+    }
+
+    function render(){
+      stopTimer();
+      if(mode==="mv"&&mv){
+        peak=false;
+        stg.innerHTML=`<div class="ex3d-mv"><img src="ex3d/mv/${mv}-0.webp" alt=""><img class="ex3d-mv-b" src="ex3d/mv/${mv}-1.webp" alt=""><span class="ex3d-tag">${_t("Başlangıç")}</span></div>`;
+        ctl.innerHTML=`<button type="button" class="chip" data-e3="mv" aria-pressed="true">${_t("3D Hareket")}</button><button type="button" class="chip" data-e3="body" aria-pressed="false">${_t("3D Kaslar")}</button><button type="button" class="chip" data-e3="play" aria-pressed="${playing}">${playing?_t("Duraklat"):_t("Oynat")}</button>`;
+        startTimer();
+      }else{
+        const imgSrc=side==="b"?"ex3d/body-back.webp":"ex3d/body-front.webp";
+        stg.innerHTML=`<div class="ex3d-body"><img src="${imgSrc}" alt="">${muscleSvg(pri,sec,side)}</div>`;
+        const bodyEl=stg.querySelector(".ex3d-body");
+        if(bodyEl){
+          const reset=()=>{bodyEl.style.transform=""};
+          stg.onpointermove=ev=>{
+            if(ev.pointerType==="mouse"&&!(ev.buttons&1))return;
+            const r=stg.getBoundingClientRect();
+            const nx=((ev.clientX-r.left)/Math.max(1,r.width)-0.5)*2;
+            const ny=((ev.clientY-r.top)/Math.max(1,r.height)-0.5)*2;
+            bodyEl.style.transform=`rotateY(${(nx*14).toFixed(1)}deg) rotateX(${(-ny*8).toFixed(1)}deg)`;
+          };
+          stg.onpointerup=reset;stg.onpointercancel=reset;stg.onpointerleave=reset;
+        }
+        ctl.innerHTML=(mv?`<button type="button" class="chip" data-e3="mv" aria-pressed="false">${_t("3D Hareket")}</button>`:"")+
+          `<button type="button" class="chip" data-e3="front" aria-pressed="${side==="f"}">${_t("Ön")}</button>`+
+          `<button type="button" class="chip" data-e3="back" aria-pressed="${side==="b"}">${_t("Arka")}</button>`;
+      }
+    }
+
+    ctl.addEventListener("click",ev=>{
+      const b=ev.target.closest("[data-e3]");if(!b)return;
+      const a=b.dataset.e3;
+      if(a==="mv"){mode="mv";render()}
+      else if(a==="body"){mode="body";render()}
+      else if(a==="front"){mode="body";side="f";render()}
+      else if(a==="back"){mode="body";side="b";render()}
+      else if(a==="play"){playing=!playing;b.textContent=playing?_t("Duraklat"):_t("Oynat");b.setAttribute("aria-pressed",String(playing));startTimer()}
     });
-    if(typeof requestAnimationFrame==="function")cam.raf=requestAnimationFrame(render);
-    activeStop=()=>{if(cam.raf&&typeof cancelAnimationFrame==="function")cancelAnimationFrame(cam.raf);window.removeEventListener("pointermove",onMove);window.removeEventListener("pointerup",onUp)};
+
+    render();
+    return {stop:stopTimer};
   }
 
-  return {LIMITS,ANATOMY,musclesOf,makeSphere,mount,stop};
+  return {MOVES,MUSCLES,BACK_REGIONS,resolveMuscles,moveKey,defaultSide,muscleSvg,mount};
 })();
 if(typeof module!=="undefined")module.exports=Ex3D;

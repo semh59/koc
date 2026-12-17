@@ -1,9 +1,9 @@
 "use strict";
-/* Real 873+ Public-Domain Exercise Library & WebGL 3D Anatomical Muscle Verification Gate:
+/* Real 873+ Public-Domain Exercise Library & Studio 3D Anatomical Viewer Verification Gate:
    1. 870+ REAL distinct public-domain exercises (free-exercise-db Unlicense) with ZERO artificial variation padding.
-   2. Every exercise has unique ID, valid primary muscle region, and real secondary muscles.
-   3. WebGL 3D anatomical geometry covers all 15 NeoWell muscle regions with valid triangulated sphere meshes.
-   4. Anatomical joint ROM limits & muscle-activation mapping verified. */
+   2. Every imported exercise carries real secondary muscles and real step-by-step form instructions.
+   3. Studio 3D anatomical assets (Nano Banana WebP renders) exist on disk and Ex3D covers all 15 NeoWell muscle regions.
+   4. Every exercise resolves to active 3D primary & secondary muscles and valid front/back view. */
 const { ok, finish } = require("./ok");
 const fs = require("fs"), path = require("path"), vm = require("vm");
 
@@ -25,16 +25,28 @@ const withSteps = EXDB.filter(e => Array.isArray(e.st) && e.st.length > 0).lengt
 ok("Layer 2: imported free-exercise-db exercises carry real secondary muscles and real step-by-step form instructions",
   withSec >= 350 && withSteps >= 500, { withSec, withSteps });
 
-const meshRegions = new Set(Ex3D.ANATOMY.map(a => a[0]));
 const requiredRegions = ["Göğüs","Sırt","Omuz","Trapez","Boyun","Biseps","Triseps","Ön kol","Karın","Bel","Kalça","Ön bacak","Arka bacak","İç-dış bacak","Baldır"];
-const missingRegions = requiredRegions.filter(r => !meshRegions.has(r));
-const sph = Ex3D.makeSphere();
-ok("Layer 3: WebGL 3D anatomical rig covers all 15 muscle regions with valid indexed triangle meshes",
-  missingRegions.length === 0 && sph.pos.length === sph.norm.length && sph.idx.length > 1000,
-  { missingRegions, verts: sph.pos.length / 3, tris: sph.idx.length / 3 });
+const missingRegions = requiredRegions.filter(r => !Ex3D.MUSCLES[r]);
+const requiredAssets = [
+  "www/ex3d/body-front.webp", "www/ex3d/body-back.webp",
+  "www/ex3d/mv/squat-0.webp", "www/ex3d/mv/squat-1.webp",
+  "www/ex3d/mv/bench-0.webp", "www/ex3d/mv/bench-1.webp",
+  "www/ex3d/mv/hinge-0.webp", "www/ex3d/mv/hinge-1.webp",
+  "www/ex3d/mv/row-0.webp", "www/ex3d/mv/row-1.webp"
+];
+const missingAssets = requiredAssets.filter(f => !fs.existsSync(path.join(__dirname, "..", f)));
+ok("Layer 3: Studio 3D anatomical WebP renders exist on disk and Ex3D covers all 15 muscle regions",
+  missingRegions.length === 0 && missingAssets.length === 0,
+  { missingRegions, missingAssets });
 
-const badEx = EXDB.filter(e => !Ex3D.musclesOf(e).primary);
-ok("Layer 4: every exercise resolves to active 3D primary & secondary muscles",
-  badEx.length === 0 && MuscleMap.SYNERGISTS["Göğüs"].includes("Triseps"), badEx.length);
+const badEx = EXDB.filter(e => {
+  const m = Ex3D.resolveMuscles(e);
+  const side = Ex3D.defaultSide(m.pri);
+  const svg = Ex3D.muscleSvg(m.pri, m.sec, side);
+  return !m.pri || !svg.includes("<svg");
+});
+ok("Layer 4: every exercise resolves to active 3D primary & secondary muscles with valid studio overlay",
+  badEx.length === 0 && MuscleMap.SYNERGISTS["Göğüs"].includes("Triseps") && Ex3D.moveKey({tp:"squat"}) === "squat",
+  badEx.length);
 
 finish();

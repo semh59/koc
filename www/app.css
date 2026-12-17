@@ -400,9 +400,18 @@ button:is(.row,.prow,.rrow){width:100%}
 [dir="rtl"] .ring.mini .rc small{margin-left:0;margin-right:var(--sp-1)}
 [dir="rtl"] .todo .row>span+:is(.chip,button,.acts),[dir="rtl"] .log .row>.vl{margin-left:0;margin-right:auto}
 
-/* Interactive 3D Anatomical Muscle & Exercise Viewer */
+/* Interactive 3D Anatomical Muscle & Exercise Viewer (Nano Banana Studio Renders) */
 .ex3d-box{text-align:center}
-.ex3d-cv{width:100%;max-width:340px;height:auto;border-radius:var(--r);touch-action:none;cursor:grab;display:block;margin:0 auto;border:1px solid var(--line)}
-.ex3d-cv:active{cursor:grabbing}
+.ex3d-stage{position:relative;width:100%;max-width:340px;margin:0 auto;border-radius:var(--r);overflow:hidden;background:#0f172a;border:1px solid var(--line);perspective:800px;touch-action:pan-y}
+.ex3d-body{position:relative;aspect-ratio:3/4;width:100%;max-height:360px;margin:0 auto;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;transition:transform 200ms ease}
+.ex3d-body img{height:100%;width:auto;max-width:100%;display:block;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.ex3d-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.m3d-pri{fill:#ef4444;fill-opacity:.78;filter:url(#m3d-glow)}
+.m3d-sec{fill:#f59e0b;fill-opacity:.55;filter:url(#m3d-glow)}
+.ex3d-mv{position:relative;aspect-ratio:8/9;width:100%;max-height:360px;margin:0 auto;overflow:hidden;background:#0f172a}
+.ex3d-mv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;user-select:none}
+.ex3d-mv img.ex3d-mv-b{opacity:0;transition:opacity 320ms ease}
+.ex3d-mv.peak img.ex3d-mv-b{opacity:1}
+.ex3d-tag{position:absolute;bottom:8px;left:8px;padding:4px 8px;border-radius:var(--r-s);background:rgba(15,23,42,.82);color:#e2e8f0;font-size:var(--fs-cap);font-weight:600;border:1px solid rgba(148,163,184,.25)}
 .ex3d-p{color:#e8523f}
 .ex3d-s{color:#f09b2e}

@@ -88,14 +88,14 @@ function exCharts(id){
   return `<div id="xch">${exChartBody(id)}</div><p class="hint">${T("Tüm geçmiş. 1TM setten hesaplanan bir tahmindir (Epley). Grafiğe dokununca o seansın değeri görünür.")}</p>`;
 }
 function exSheet(id){
-  const e=gEx(id),d=e.tp?exDef(e):null;
+  const e=gEx(id);
   const photos=e.im>0?`<span class="exph" aria-hidden="true"><img src="ex/${e.id}/0.webp" alt="" loading="lazy">${e.im>1?`<img class="b" src="ex/${e.id}/1.webp" alt="" loading="lazy">`:""}</span>`:"";
   const rawSteps=Array.isArray(e.st)&&e.st.length?e.st:((T.lang()!=="tr"?EXCUE_EN:EXCUE)[e.tp]||[]);
   const cues=rawSteps.map(c=>`<li>${esc(c)}</li>`).join("");
   const w=gActive(),inW=w&&w.ex.some(x=>x.id===id);
   openSheet(`<h3>${esc(EX_GLOBAL.name(e))}</h3><div class="mut sm">${T(e.r||e.g)}${e.q?" · "+T(e.q):""}${e.l?" · "+exLv(e.l):""}${e.c?" · "+T(EXCAT[e.c]):""}</div>
   <div id="ex3d" class="my-2"></div>
-  ${d||photos?`<div class="exvis">${d?`<div class="exfig">${FigLib.svg(d,{anim:true,label:e.n})}</div>`:""}${photos}</div>`:""}
+  ${photos?`<div class="exvis">${photos}</div>`:""}
   ${cues?`<ul class="cues">${cues}</ul>`:""}
   <div class="mut sm">${T("Kayıt türü:")} ${T(EXKIND[e.k||"w"])}</div>${exHistLine(e)}${exCharts(id)}
   <div class="mt-3 btns"><button class="btn" data-g="exadd:${id}">${inW?T("Antrenmanda ekli"):T("Antrenmana ekle")}</button><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button></div>`);
