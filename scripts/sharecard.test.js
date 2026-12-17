@@ -23,7 +23,7 @@ const { boot } = require("./html");
     ev("document.documentElement.dir") === "rtl" &&
     ev("document.documentElement.lang") === "ar" &&
     ev("T('Bugün')") === "اليوم" &&
-    ev("T('Haftalık dağılım')") === "Weekly distribution");
+    ev("(() => { const k = Object.keys(T.catalog('en')).find(x => !T.catalog('ar')[x] && !x.includes('{') && !T.catalog('en')[x].includes('|')); return !!k && T(k) === T.catalog('en')[k]; })()"));
 
   ev("T.use('es')");
   ok("Spanish sets dir=ltr, translates core labels and formats dates cleanly",
