@@ -25,11 +25,19 @@ const foodKeys=new Map(),foodKey=s=>{let v=foodKeys.get(s);if(v==null)foodKeys.s
    Own foods rank first, meal records after raw foods with the same rank. Returns at most `max` indexes into `list`. */
 function foodSearch(q,max=8,list=FOODS){
   const t=foodLow(q).trim();if(!t)return [];
-  const ws=t.split(" "),whole=new RegExp(" "+t+"(s?[iu])? "),hit=[];
+  const ws=t.split(" "),whole=new RegExp(" "+t+"(s?[iu]|es|s)? "),hit=[];
   list.forEach((f,i)=>{
     const n=foodKey(f.n),al=f.a?foodKey(f.a):"";
-    const r=whole.test(n)?0:n.includes(" "+t)?1:n.includes(t)?2:ws.every(w=>n.includes(w))?3:ws.every(w=>n.includes(w)||al.includes(w))?4:-1;
-    if(r>=0)hit.push({i,rank:r-(n===" "+t+" "?1:0)-(f.my?1:0)+(f.o?1:0)});
+    const exactN=n===" "+t+" ";
+    const wholeN=whole.test(n);
+    const wholeA=al&&whole.test(al);
+    const prefN=n.includes(" "+t);
+    const prefA=al&&al.includes(" "+t);
+    const allWordStart=ws.every(w=>n.includes(" "+w)||(al&&al.includes(" "+w)));
+    const subN=t.length>=4&&n.includes(t);
+    const allSub=t.length>=4&&ws.every(w=>n.includes(w)||(al&&al.includes(w)));
+    const r=exactN?0:wholeN?0.5:wholeA?0.75:prefN?1.5:prefA?1.75:allWordStart?2.5:subN?3:allSub?4:-1;
+    if(r>=0)hit.push({i,rank:r-(exactN?1:0)-(f.my?2:0)+(f.o?1:0)+(i>=FOOD_CORE&&!exactN&&!f.my?0.1:0)});
   });
   return hit.sort((a,b)=>a.rank-b.rank||a.i-b.i).slice(0,max).map(h=>h.i);
 }

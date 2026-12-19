@@ -23,7 +23,7 @@ async function bkRemember(pw){
 /* A new password from two fields: the password and, when it is unusable, the warning to show. */
 function bkNewPw(first,again){
   const pw=$("#"+first).value,bad=BackupLib.pwCheck(pw);
-  return {pw,bad:bad?T`Parola en az ${BackupLib.MINPW} karakter olmalı`:(pw!==$("#"+again).value?T("Parolalar aynı değil"):"")};
+  return {pw,bad:bad?(pw.length<BackupLib.MINPW?T`Parola en az ${BackupLib.MINPW} karakter olmalı`:T(bad)):(pw!==$("#"+again).value?T("Parolalar aynı değil"):"")};
 }
 async function sheetDrive(){
   const rem=await bkRemembered(),native=!!KV();

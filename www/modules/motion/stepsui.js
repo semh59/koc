@@ -6,12 +6,12 @@ let stepToday=null,stepSnapAt=0,stepsRead=false,stepsErr="",stepsAt=0;
 /* Optional source priority: with a watch that reports steps, the phone counter is intentionally ignored. A watch value of 0 is "not worn yet", not a measurement, so it falls back to the phone. */
 const watchWins=()=>S.settings.stepSource==="watch"&&(hcNow()||0)>0;
 /* Neutral, non-alarming status: a failed read is a missing measurement, not a failure of the user. */
-const stepsStatus=()=>stepsErr&&!watchWins()?"sensörden veri yok":"";
+const stepsStatus=()=>stepsErr&&!watchWins()?T("sensörden veri yok"):"";
 const stepsFreshText=()=>{
-  if(watchWins()&&hcAt)return `Saat verisi ${pad(new Date(hcAt).getHours())}:${pad(new Date(hcAt).getMinutes())}`;
-  if(stepsErr||!stepsAt)return "Son veri yok";
+  if(watchWins()&&hcAt)return T`Saat verisi ${pad(new Date(hcAt).getHours())}:${pad(new Date(hcAt).getMinutes())}`;
+  if(stepsErr||!stepsAt)return T("Son veri yok");
   const d=new Date(stepsAt),m=S.settings.stepMoveAt,t=m>0?new Date(m):null;
-  return `Son veri ${pad(d.getHours())}:${pad(d.getMinutes())}${t?` · Son artış ${pad(t.getHours())}:${pad(t.getMinutes())}`:""}`;
+  return T`Son veri ${pad(d.getHours())}:${pad(d.getMinutes())}`+(t?` · `+T`Son artış ${pad(t.getHours())}:${pad(t.getMinutes())}`:"");
 };
 /* When a day's steps drop to 0 the entry is deleted: a zero-step entry is invalid and would raise the "invalid entry dropped" warning on the next start. */
 function stepZero(e){if(!(e.v>0))Log.remove(x=>x===e)}
@@ -62,7 +62,7 @@ async function stepsSync(){
     };
     if(putH(calKey(),r.hours))ch=true;
     for(const day in (r.historyHours||{}))if(putH(day,r.historyHours[day]))ch=true;
-    const hk=Object.keys(hh).sort().slice(0,8);
+    const hk=Object.keys(hh).sort().slice(-8);
     if(hk.length!==Object.keys(hh).length){S.settings.stepHours=Object.fromEntries(hk.map(k=>[k,hh[k]]));ch=true}
     for(const d in (r.history||{}))if(dayOk(d)&&setSteps(d,r.history[d],idx))ch=true;
     if(typeof r.steps==="number"){
@@ -95,8 +95,8 @@ function goSteps(){
 }
 function stepCard(cls="mini"){
   const g=S.settings.stepGoal,sh=stepsShown(),n=sh==null?null:Math.round(sh),ok=n!=null&&n>=g;
-  if(S.settings.hideNums)return `<button class="rbtn" data-tab="steps" aria-label="Adım raporunu aç">${ring(0,"var(--prim)","•••","Adım","sayılar gizli","",cls)}</button>`;
-  return `<button class="rbtn" data-tab="steps" aria-label="Adım${n==null?"":`: ${ok?"hedef tamam":`${fint(g-n)} adım kaldı`}, ${fint(n)} / ${fint(g)}`}, raporu aç">${ring((n??0)/g,"var(--prim)",n==null?"–":ok?"✓":fint(g-n),"Adım",`${n==null?"–":fint(n)} / ${fint(g)}`,ok?"Hedef tamam":n==null?"veri yok":"adım kaldı",cls+(ok?" done":""))}</button>`;
+  if(S.settings.hideNums)return `<button class="rbtn" data-tab="steps" aria-label="${T("Adım raporunu aç")}">${ring(0,"var(--prim)","•••",T("Adım"),T("sayılar gizli"),"",cls)}</button>`;
+  return `<button class="rbtn" data-tab="steps" aria-label="${T("Adım")}${n==null?"":`: ${ok?T("hedef tamam"):T`${fint(g-n)} adım kaldı`}, ${fint(n)} / ${fint(g)}`}, ${T("raporu aç")}">${ring((n??0)/g,"var(--prim)",n==null?"–":ok?"✓":fint(g-n),T("Adım"),`${n==null?"–":fint(n)} / ${fint(g)}`,ok?T("Hedef tamam"):n==null?T("veri yok"):T("adım kaldı"),cls+(ok?" done":""))}</button>`;
 }
 let stepRange=14;
 /* Step length: a measurement the user made beats the height-based estimate. Distance and energy stay labelled as estimates. */
@@ -147,7 +147,7 @@ function viewSteps(){
   const chartBody=sr.n?`<svg class="w100 bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T`Son ${N} günün adımları, günlük ortalama ${fint(sr.avg)}, hedef ${fint(g)}. Tüm değerler grafiğin altındaki tabloda`}" data-tip="${tip}">${bars}<line x1="0" x2="${W}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="var(--kcal)" stroke-width="1.4" stroke-dasharray="4 3"/></svg><div class="mut sm">${T`Kesik çizgi hedef. ${N<=14?T("✓ ve koyu"):T("Koyu")} çubuk: hedefe ulaşılan gün.`}</div>${ptsTable(tx)}`:`<p class="hint">${T("Bu aralıkta adım kaydı yok.")}</p>`;
   const wAll=weights(),wd=Object.keys(wAll).sort(),kg=wd.length?Algo.trend(wAll)[wd[wd.length-1]]:null;
   const l=stepLen(),km=l>0?today*l/1e5:null;
-  const extra=km!=null?`<div class="stat"><div class="k">${T("Yaklaşık mesafe")}</div><div class="v num">${fmt(km,1)} km</div></div>${kg!=null?`<div class="stat"><div class="k">${T("Yaklaşık enerji")}</div><div class="v num">${Math.round(0.5*kg*km)} kcal</div></div>`:""}`:"";
+  const extra=km!=null?`<div class="stat"><div class="k">${T("Yaklaşık mesafe")}</div><div class="v num">${fmt(km,1)} km</div></div>${kg!=null&&!st.hideNums?`<div class="stat"><div class="k">${T("Yaklaşık enerji")}</div><div class="v num">${Math.round(0.5*kg*km)} kcal</div></div>`:""}`:"";
   const rows=all.slice(-7).reverse().map(d=>`<div class="row"><span>${d.k===calKey()?T("Bugün"):T.weekdayShort(d.d.getDay())+" "+fd(d.k)}</span><b class="num">${d.v?fint(d.v):"–"}</b></div>`).join("");
   const man=Log.where(e=>e.type==="steps"&&e.text==="manual").sort((a,b)=>b.day.localeCompare(a.day)||b.id-a.id).map(e=>`<div class="prow"><button class="grow pbtn" data-edit="${e.id}" aria-label="${T`${fd(e.day)}, ${fint(e.v)} adım, düzenle`}"><span class="grow">${fd(e.day)}</span><b class="num">+${fint(e.v)}</b></button><button class="del" data-del="${e.id}" aria-label="${T("Kaydı sil")}">✕</button></div>`).join("");
   const manualCard=`<div class="card"><div class="lbl">${T("Elle eklenenler")}</div>${man||`<p class="hint">${T("Elle eklediğin adım yok.")}</p>`}<button class="lnk" data-act="stepsadd">${T("Adım ekle (elle)")}</button></div>`;
@@ -173,9 +173,9 @@ async function stepsOpen(){
   const p=SC();if(!p)return;
   try{
     const a=await p.isAvailable();
-    if(!a.available)return toast("Bu telefonda adım sensörü yok");
+    if(!a.available)return toast(T("Bu telefonda adım sensörü yok"));
     const g=await p.requestAccess();
-    if(!g.granted){S.settings.stepsAsked=true;save();render();return toast("Fiziksel aktivite izni verilmedi. Telefon ayarlarından açabilirsin")}
-    S.settings.stepsOn=true;S.settings.stepsAsked=true;save();await p.start();await stepsSync();render();toast("Adım sayar açık");
-  }catch{toast("Adım sayar açılamadı")}
+    if(!g.granted){S.settings.stepsAsked=true;save();render();return toast(T("Fiziksel aktivite izni verilmedi. Telefon ayarlarından açabilirsin"))}
+    S.settings.stepsOn=true;S.settings.stepsAsked=true;save();await p.start();await stepsSync();render();toast(T("Adım sayar açık"));
+  }catch{toast(T("Adım sayar açılamadı"))}
 }

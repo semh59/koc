@@ -2,7 +2,9 @@
 /* Extracts per-100 g calories and macros from the lines read off a nutrition label photo (no DOM).
    The numbers go through the same consistency check as OffLib. */
 const LabelLib=(()=>{
-  const {fold}=typeof LabLib!=="undefined"?LabLib:require("../labs/lablib.js"),OL=typeof OffLib!=="undefined"?OffLib:require("./offlib.js");
+  const OL=typeof OffLib!=="undefined"?OffLib:require("./offlib.js");
+  const fold=s=>String(s||"").toLowerCase().replace(/ß/g,"ss").normalize("NFD").replace(/\p{M}/gu,"").replace(/ı/g,"i");
+  const fixOcrNums=s=>String(s||"").replace(/(?<=\d)[Oo]|[Oo](?=[\d.,])/g,"0");
   const NUM="(?:[<>]\\s*)?(\\d+(?:[.,]\\d+)?)";
   const toN=s=>Number(s.replace(",","."));
   // All "<number> <unit>" pairs in a line.
@@ -51,13 +53,14 @@ const LabelLib=(()=>{
         }
       }
     }
-    const basis=!has100&&hasServing&&servingG>0?"serving":"100g";
+    const basis=!has100&&hasServing?"serving":"100g";
     return {basis,servingG,servingUnit};
   }
   // lines: grouped line texts. Returns {food:{k,p,c,f,fb,sg,na},basis,servingG,servingUnit}; fields not found are undefined.
   function parse(lines){
     const ci=col100(lines),si=servingInfo(lines),res={};
-    for(const raw of lines.flatMap(split)){
+    for(const raw0 of lines.flatMap(split)){
+      const raw=fixOcrNums(raw0);
       const f=fold(raw).replace(/^[\s\-–•*:]+/,"");
       for(const [key,re,units,bare] of ROWS){
         if(res[key]!=null||!re.test(f)||(SKIP[key]&&SKIP[key].test(f)))continue;
@@ -65,9 +68,15 @@ const LabelLib=(()=>{
         if(key==="k"){
           const kc=pairs(raw,"kcal"),kj=pairs(raw,"kj");
           v=kc.length?pick(kc,ci):kj.length?pick(kj,ci)/4.184:null;
-          if(v==null){// unit in the heading: "Enerji (kcal) 440" or US FDA "Calories 230"
-            const n=pick(numbers(raw.replace(/^\D*/,"")),ci);
-            if(n!=null)v=/kj/i.test(raw)&&!/kcal/i.test(raw)?n/4.184:n;
+          if(v==null){// unit in the heading: "Enerji (kcal) 440", "Enerji (kJ/kcal) 1420 / 340", or US FDA "Calories 230"
+            const nums=numbers(raw.replace(/^\D*/,""));
+            if(/kj/i.test(raw)&&/kcal/i.test(raw)&&nums.length>=2){
+              const kjFirst=raw.search(/kj/i)<raw.search(/kcal/i);
+              v=kjFirst&&nums[0]>nums[1]*2.5?nums[1]:nums[0];
+            }else{
+              const n=pick(nums,ci);
+              if(n!=null)v=/kj/i.test(raw)&&!/kcal/i.test(raw)?n/4.184:n;
+            }
           }
         }else{
           for(const [u,mul] of units){const g=pick(pairs(raw,u),ci);if(g!=null){v=g*mul;break}}

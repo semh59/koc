@@ -18,7 +18,17 @@ const MenuLib=(()=>{
     if(ranked.some(r=>!r.length))return null;
     const out=[];
     for(let d=0;d<days;d++){
-      out.push(SHARE.map((_,m)=>ranked[m][(d+m)%ranked[m].length].id));
+      const row=[];
+      for(let m=0;m<SHARE.length;m++){
+        const cands=ranked[m];
+        let pick=cands[(d+m)%cands.length].id;
+        if(row.includes(pick)){
+          const alt=cands.find(r=>!row.includes(r.id))||poolFor(recipes,m,diet).find(r=>!row.includes(r.id));
+          if(alt)pick=alt.id;
+        }
+        row.push(pick);
+      }
+      out.push(row);
     }
     return {kcal:Math.round(kcal),days:out,...(diet?{diet}:{})};
   }
@@ -34,12 +44,21 @@ const MenuLib=(()=>{
     if(next.every((id,i)=>id===row[i]))return null;
     return {...state,days:state.days.map((r,i)=>i===day?next:r)};
   }
-  const kcalOf=(id,recipes)=>{const r=recipes.find(x=>x.id===id);return r?Math.round(r.k):null};
+  const kcalOf=(id,recipes)=>{
+    const r=recipes.find(x=>x.id===id);
+    if(!r)return null;
+    if(Number.isFinite(r.k))return Math.round(r.k);
+    if(r.items&&typeof LogLib!=="undefined"&&LogLib.recipeFood){
+      const f=LogLib.recipeFood(r);
+      return Math.round(f.k*f.u[0][1]/100);
+    }
+    return null;
+  };
   const nameOf=(id,recipes)=>{const r=recipes.find(x=>x.id===id);return r?r.n:""};
   /* Shopping list: raw ingredient grams of every selected portion across the week, scaled by people (1-6) and merged by ingredient name. */
   function shopping(state,recipes,people=1){
     if(!state||!Array.isArray(state.days)||!Array.isArray(recipes))return null;
-    const mult=Number.isFinite(people)&&people>=1&&people<=6?people:1;
+    const mult=Number.isInteger(people)&&people>=1&&people<=6?people:1;
     const by=new Map(recipes.filter(r=>r&&r.items&&r.s>0).map(r=>[r.id,r])),sums=new Map();
     for(const row of state.days)for(const id of row){
       const r=by.get(id);if(!r)continue;
@@ -53,14 +72,14 @@ const MenuLib=(()=>{
   }
   /* Coarse local categories from ingredient names; no external taxonomy or server. */
   const CATS=[
-    ["Süt ve yumurta",["süt","yoğurt","yumurta","peynir","tereyağı","kaymak","ayran"]],
-    ["Et ve balık",["tavuk","kıyma","dana","kuzu","balık","hindi","sucuk"]],
-    ["Bakliyat ve tahıl",["mercimek","nohut","fasulye","bulgur","pirinç","makarna","yulaf","un","mısır","bezelye"]],
-    ["Sebze ve meyve",["soğan","domates","havuç","salatalık","maydanoz","limon","patates","elma","muz","marul","biber","kabak","ıspanak"]],
-    ["Yağ ve baharat",["zeytinyağı","tuz","baharat","karabiber","sirke","bal"]],
-    ["Ekmek",["ekmek","simit","lavaş"]]
+    ["Süt ve yumurta",["süt","yoğurt","yumurta","peynir","tereyağı","kaymak","ayran","badem sütü","soya sütü"]],
+    ["Et ve balık",["tavuk","kıyma","dana","kuzu","balık","balığ","somon","ton","hindi","sucuk","tofu"]],
+    ["Bakliyat ve tahıl",["mercimek","nohut","fasulye","bulgur","pirinç","makarna","yulaf","kinoa","chia","humus","un","mısır","bezelye"]],
+    ["Sebze ve meyve",["soğan","domates","havuç","salatalık","maydanoz","limon","patates","elma","muz","marul","biber","kabak","ıspanak","brokoli","avokado","yaban mersini",/(?:^|[\s,(])zeytin(?:$|[\s,)])/,"çilek"]],
+    ["Yağ ve baharat",["zeytinyağı","tuz","baharat","karabiber","sirke","fıstık ezmesi","tahin",/(?:^|[\s,(])bal(?:$|[\s,)])/]],
+    ["Ekmek",["ekmek","ekmeğ","simit","lavaş","tost"]]
   ];
-  const category=n=>{const s=String(n).toLocaleLowerCase("tr");for(const [c,ws] of CATS)if(ws.some(w=>s.includes(w)))return c;return "Diğer"};
+  const category=n=>{const s=String(n).toLocaleLowerCase("tr");for(const [c,ws] of CATS)if(ws.some(w=>typeof w==="string"?s.includes(w):w.test(s)))return c;return "Diğer"};
   const groupShopping=items=>{
     const m=new Map();
     for(const it of items){const c=category(it.n);if(!m.has(c))m.set(c,[]);m.get(c).push(it)}
@@ -84,8 +103,9 @@ const MenuLib=(()=>{
       ctx.fillText(`~${row.reduce((s,id)=>s+(kcalOf(id,recipes)||0),0)} kcal`,W-M-180,y+66);
       y+=112;
     });
-    const shop=shopping(state,recipes)||[];
-    y+=20;ctx.fillStyle=C.ink;ctx.font="bold 32px sans-serif";ctx.fillText("Alışveriş listesi (ham malzeme, porsiyon başı toplamı)",M,y+30);y+=60;
+    const ppl=Number.isInteger(info&&info.people)&&info.people>=1&&info.people<=6?info.people:1;
+    const shop=shopping(state,recipes,ppl)||[];
+    y+=20;ctx.fillStyle=C.ink;ctx.font="bold 32px sans-serif";ctx.fillText(`Alışveriş listesi (ham malzeme${ppl>1?`, ${ppl} kişi`:", porsiyon başı toplamı"})`,M,y+30);y+=60;
     for(const [cat,items] of groupShopping(shop)){
       if(y>H-M-80)break;
       ctx.fillStyle=C.prim;ctx.font="bold 26px sans-serif";ctx.fillText(cat,M,y);y+=34;

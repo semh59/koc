@@ -52,64 +52,77 @@ const HealthReport=(()=>{
     // Workouts
     const wos=(Array.isArray(o.workouts)?o.workouts:[]).filter(w=>w&&w.t1&&inWin(w.day));
 
-    // Blood pressure
-    const bps=(Array.isArray(o.bp)?o.bp:[]).filter(x=>x&&x.s>40&&x.d>20&&inWin(x.day||x.d0));
+    // Blood pressure (real Vitals schema {k:"t",sys,dia} + legacy {s,d})
+    const bps=(Array.isArray(o.bp)?o.bp:[]).map(x=>x&&({day:x.day||x.d0,s:x.sys!=null?x.sys:x.s,d:x.dia!=null?x.dia:x.d})).filter(x=>x&&x.s>40&&x.d>20&&inWin(x.day));
     const bp=bps.length?{
       count:bps.length,
       sys:Math.round(bps.reduce((a,x)=>a+x.s,0)/bps.length),
       dia:Math.round(bps.reduce((a,x)=>a+x.d,0)/bps.length)
     }:null;
 
-    // Blood glucose + TIR (70-180 mg/dL)
-    const gls=(Array.isArray(o.glucose)?o.glucose:[]).filter(x=>x&&x.v>20&&inWin(x.day||x.d0));
+    // Blood glucose + TIR (70-180 mg/dL) (real Vitals schema {k:"s",g} + legacy {v})
+    const gls=(Array.isArray(o.glucose)?o.glucose:[]).map(x=>x&&({day:x.day||x.d0,v:x.g!=null?x.g:x.v})).filter(x=>x&&x.v>20&&inWin(x.day));
     const glucose=gls.length?{
       count:gls.length,
       avg:Math.round(gls.reduce((a,x)=>a+x.v,0)/gls.length),
       tir:Math.round((gls.filter(x=>x.v>=70&&x.v<=180).length/gls.length)*100)
     }:null;
 
-    // Medication adherence
+    // Medication adherence (real Meds.log() schema st==="t" + legacy st==="taken"||ok)
     const medDoses=(Array.isArray(o.medLog)?o.medLog:[]).filter(x=>x&&inWin(x.day));
-    const taken=medDoses.filter(x=>x.st==="taken"||x.ok).length;
+    const taken=medDoses.filter(x=>x.st==="t"||x.st==="taken"||x.ok).length;
     const medAdherence=medDoses.length?{taken,total:medDoses.length,pct:Math.round((taken/medDoses.length)*100)}:null;
 
-    return {periodDays:30,day:today,weight,nutrition,avgSteps,workouts:wos.length,bp,glucose,medAdherence};
+    return {periodDays:30,day:today,weight,nutrition,avgSteps,workouts:wos.length,bp,glucose,medAdherence,hideNums:!!o.hideNums};
   }
 
   function collect(){
     const day=typeof dayKey==="function"?dayKey():new Date().toISOString().slice(0,10);
     const log=typeof Log!=="undefined"?Log.all():[];
     const workouts=typeof Gym!=="undefined"&&Gym.workouts?Gym.workouts():[];
-    const bp=typeof Vitals!=="undefined"&&Vitals.bp?Vitals.bp():[];
-    const glucose=typeof Vitals!=="undefined"&&Vitals.bg?Vitals.bg():[];
-    return summarize({log,workouts,bp,glucose,day});
+    const vAll=typeof Vitals!=="undefined"&&Vitals.all?Vitals.all():[];
+    const bp=vAll.filter(x=>x&&x.k==="t");
+    const glucose=vAll.filter(x=>x&&x.k==="s");
+    const medLog=typeof Meds!=="undefined"&&Meds.log?Meds.log():[];
+    const hideNums=(typeof S!=="undefined"&&S.settings&&!!S.settings.hideNums)||(typeof kcalCount==="function"&&!kcalCount());
+    return summarize({log,workouts,bp,glucose,medLog,day,hideNums});
+  }
+
+  function fmtW(kg){
+    if(typeof Units!=="undefined"&&Units.w&&Units.wl){const u=Units.wu?Units.wu():"kg";return `${r1(Units.w(kg,u))} ${Units.wl(u)}`}
+    return `${kg} kg`;
+  }
+  function fmtG(mg){
+    if(typeof Units!=="undefined"&&Units.fg&&Units.gl&&Units.gu){const u=Units.gu();return `${u==="mmol"?Units.fg(mg,u):Math.round(mg)} ${Units.gl(u)}`}
+    return `${mg} mg/dL`;
   }
 
   function renderCanvas(sum){
     const cv=document.createElement("canvas");
     cv.width=1080;cv.height=1360;
     const g=cv.getContext("2d");
-    const pal=(typeof Algo!=="undefined"&&Algo.PAGE&&Algo.PAGE.c)||{bg:"white",ink:"black",mut:"gray",line:"lightgray",pri:"teal",card:"whitesmoke"};
+    const pal=(typeof Algo!=="undefined"&&Algo.PAGE&&Algo.PAGE.c)||{bg:"white",ink:"black",mut:"gray",frame:"lightgray",rule:"lightgray",band:"whitesmoke",prim:"teal"};
     g.fillStyle=pal.bg;g.fillRect(0,0,cv.width,cv.height);
     g.fillStyle=pal.ink;g.font="700 44px system-ui,sans-serif";
     g.fillText("NeoWell · "+_t("30 Günlük Sağlık Özeti"),64,104);
     g.fillStyle=pal.mut;g.font="400 26px system-ui,sans-serif";
     g.fillText(sum.day,64,148);
 
+    const hide=!!sum.hideNums;
     const rows=[
-      [_t("Kilo trendi"),sum.weight?`${sum.weight.start} → ${sum.weight.latest} kg (${sum.weight.delta>0?"+":""}${sum.weight.delta} kg · ${sum.weight.count})`:_t("Veri yok")],
-      [_t("Beslenme ortalaması"),sum.nutrition?`${sum.nutrition.avgKcal} kcal · ${sum.nutrition.avgPro} g P (${sum.nutrition.days} ${_t("gün")})`:_t("Veri yok")],
+      [_t("Kilo trendi"),hide?_t("Sayılar gizli"):sum.weight?`${fmtW(sum.weight.start)} → ${fmtW(sum.weight.latest)} (${sum.weight.delta>0?"+":""}${fmtW(sum.weight.delta)} · ${sum.weight.count})`:_t("Veri yok")],
+      [_t("Beslenme ortalaması"),hide?_t("Sayılar gizli"):sum.nutrition?`${sum.nutrition.avgKcal} kcal · ${sum.nutrition.avgPro} g P (${sum.nutrition.days} ${_t("gün")})`:_t("Veri yok")],
       [_t("Tansiyon ortalaması"),sum.bp?`${sum.bp.sys}/${sum.bp.dia} mmHg (${sum.bp.count})`:_t("Veri yok")],
-      [_t("Kan şekeri (TIR)"),sum.glucose?`${sum.glucose.avg} mg/dL · TIR %${sum.glucose.tir} (${sum.glucose.count})`:_t("Veri yok")],
+      [_t("Kan şekeri (TIR)"),sum.glucose?`${fmtG(sum.glucose.avg)} · TIR %${sum.glucose.tir} (${sum.glucose.count})`:_t("Veri yok")],
       [_t("Aktivite ve antrenman"),`${sum.avgSteps} ${_t("Adım")} · ${sum.workouts} ${_t("Salon")}`],
       [_t("İlaç uyumu"),sum.medAdherence?`%${sum.medAdherence.pct} (${sum.medAdherence.taken}/${sum.medAdherence.total})`:_t("Veri yok")]
     ];
 
     let y=210;
     for(const [k,v] of rows){
-      g.fillStyle=pal.card||pal.bg;
+      g.fillStyle=pal.band||pal.bg;
       g.fillRect(64,y,952,140);
-      g.strokeStyle=pal.line;g.lineWidth=2;g.strokeRect(64,y,952,140);
+      g.strokeStyle=pal.frame||pal.rule||pal.mut;g.lineWidth=2;g.strokeRect(64,y,952,140);
       g.fillStyle=pal.mut;g.font="600 26px system-ui,sans-serif";
       g.fillText(k,96,y+52);
       g.fillStyle=pal.ink;g.font="700 34px system-ui,sans-serif";
@@ -123,14 +136,15 @@ const HealthReport=(()=>{
   }
 
   function open(){
-    const s=collect();
+    const s=collect(),hide=!!s.hideNums;
     openSheet(`<h3>${_t("30 Günlük Sağlık Özeti")}</h3>
       <p class="hint flush">${_t("Doktor ve diyetisyen için tek sayfalık özet")}</p>
-      <div class="card ni-card"><div class="lrow"><span>${_t("Kilo trendi")}</span><b class="num">${s.weight?`${s.weight.start} → ${s.weight.latest} kg (${s.weight.delta>0?"+":""}${s.weight.delta})`:_t("Veri yok")}</b></div>
-      <div class="lrow"><span>${_t("Beslenme ortalaması")}</span><b class="num">${s.nutrition?`${s.nutrition.avgKcal} kcal · ${s.nutrition.avgPro} g P`:_t("Veri yok")}</b></div>
+      <div class="card ni-card"><div class="lrow"><span>${_t("Kilo trendi")}</span><b class="num">${hide?_t("Sayılar gizli"):s.weight?`${fmtW(s.weight.start)} → ${fmtW(s.weight.latest)}`:_t("Veri yok")}</b></div>
+      <div class="lrow"><span>${_t("Beslenme ortalaması")}</span><b class="num">${hide?_t("Sayılar gizli"):s.nutrition?`${s.nutrition.avgKcal} kcal · ${s.nutrition.avgPro} g P`:_t("Veri yok")}</b></div>
       <div class="lrow"><span>${_t("Tansiyon ortalaması")}</span><b class="num">${s.bp?`${s.bp.sys}/${s.bp.dia} mmHg`:_t("Veri yok")}</b></div>
-      <div class="lrow"><span>${_t("Kan şekeri (TIR)")}</span><b class="num">${s.glucose?`${s.glucose.avg} mg/dL · %${s.glucose.tir}`:_t("Veri yok")}</b></div>
-      <div class="lrow"><span>${_t("Aktivite ve antrenman")}</span><b class="num">${s.avgSteps} ${_t("Adım")} · ${s.workouts} ${_t("Salon")}</b></div></div>
+      <div class="lrow"><span>${_t("Kan şekeri (TIR)")}</span><b class="num">${s.glucose?`${fmtG(s.glucose.avg)} · %${s.glucose.tir}`:_t("Veri yok")}</b></div>
+      <div class="lrow"><span>${_t("Aktivite ve antrenman")}</span><b class="num">${s.avgSteps} ${_t("Adım")} · ${s.workouts} ${_t("Salon")}</b></div>
+      <div class="lrow"><span>${_t("İlaç uyumu")}</span><b class="num">${s.medAdherence?`%${s.medAdherence.pct} (${s.medAdherence.taken}/${s.medAdherence.total})`:_t("Veri yok")}</b></div></div>
       <p class="hint">${_t("Kişisel kayıt özeti — tıbbi teşhis değildir")}</p>
       <div class="btns"><button type="button" class="btn" id="hrshare">${_t("Özeti paylaş (PNG)")}</button><button type="button" class="btn ghost" data-g="closesheet" id="hrclose">${_t("Kapat")}</button></div>`);
     const cl=$("#hrclose");if(cl)cl.onclick=()=>closeSheet();
@@ -138,11 +152,11 @@ const HealthReport=(()=>{
     if(sh)sh.onclick=async()=>{
       try{
         const cv=renderCanvas(s);
-        const url=cv.toDataURL("image/png");
-        if(typeof ShareLib!=="undefined"&&ShareLib.sharePng){
-          await ShareLib.sharePng(url,`neowell-30d-${s.day}.png`,_t("30 Günlük Sağlık Özeti"));
+        const b64=cv.toDataURL("image/png").split(",")[1];
+        if(typeof shareFile==="function"){
+          await shareFile(`neowell-30d-${s.day}.png`,_t("30 Günlük Sağlık Özeti"),"image/png",b64,false);
         }else{
-          const a=document.createElement("a");a.href=url;a.download=`neowell-30d-${s.day}.png`;a.click();
+          const a=document.createElement("a");a.href="data:image/png;base64,"+b64;a.download=`neowell-30d-${s.day}.png`;a.click();
         }
       }catch(_){
         if(typeof toast==="function")toast(_t("Özet oluşturulamadı"));

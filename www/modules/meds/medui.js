@@ -46,7 +46,7 @@ function medNearSend(){
 function medToggle(){
   const st=S.settings;st.medOn=!st.medOn;
   if(!commit(()=>{st.medOn=!st.medOn}))return;
-  render();medResched();
+  render();medResched();if(!st.medOn&&typeof alarmSnoozeCancel==="function")alarmSnoozeCancel();
   if(!st.medOn)return toast("Kapatıldı. İlaç kayıtların durur, bildirimler kesildi",()=>{st.medOn=true;if(commit(()=>{st.medOn=false})){render();medResched()}});
   toast(S.meds.length?"İlaç hatırlatıcı açık":"İlaç hatırlatıcı açık. İlacını ekle");
   if(!S.meds.length)medOpen(0);
@@ -91,7 +91,7 @@ function medRows(day=calKey()){
     const r=rec(m.id,day,slot),st=r?.st,tag=`${m.id}:${slot}`,wh=`, ${slot}${dn}`;
     const late=!st&&(isToday?slot<=now&&medDue(slot,now):T("İşaretlenmedi"));
     const undo=`<button class="chip" data-md="clear:${tag}${sfx}" aria-label="${esc(m.n)}${wh}: ${T("kaydı geri al")}">${Icons.svg("undo")} ${T("Geri al")}</button>`;
-    const tail=st==="t"?`<button class="chip num" data-md="at:${tag}:${day}" aria-label="${r?.at?T`${m.n}: alındı ${r.at}, saati değiştir`:T`${m.n}${wh}: alındı, saat ekle`}">✓ ${r.at||T("saat ekle")}</button>${undo}`
+    const tail=st==="t"?`<button class="chip num" data-md="at:${tag}:${day}" aria-label="${esc(r?.at?T`${m.n}: alındı ${r.at}, saati değiştir`:T`${m.n}${wh}: alındı, saat ekle`)}">✓ ${r.at||T("saat ekle")}</button>${undo}`
       :st==="s"?`<span class="mut">${T("Atlandı")}</span><button class="b7 chip" data-md="take:${tag}${sfx}" aria-label="${T(isToday?"Şimdi aldım":"Aldım")}: ${esc(m.n)}${wh}">${T(isToday?"Şimdi aldım":"Aldım")}</button>${undo}`
       :`<button class="chip go" data-md="take:${tag}${sfx}" aria-label="${T("Aldım")}: ${esc(m.n)}${wh}">${Icons.svg("check")} ${T("Aldım")}</button><button class="chip skip" data-md="skip:${tag}${sfx}" aria-label="${T("Atla")}: ${esc(m.n)}${wh}">${T("Atla")}</button>${all(slot)}`;
     const sub=[esc(MedLib.doseText(m,slot,day)),m.fed?T(MED_FED[m.fed]):""].filter(Boolean).join(" · ");
@@ -397,7 +397,7 @@ function medMark(mid,slot,st,force,day=calKey()){
   const at=st==="t"&&live?medNowHM():undefined,res=MedLib.mark(S,mid,day,slot,st,at,calKey());
   if(!res)return;
   if(!commit(res.undo))return;
-  render();medResched();
+  render();medResched();if(isToday&&(st==="t"||st==="s")&&typeof alarmSnoozeCancel==="function")alarmSnoozeCancel();
   const m=S.meds.find(x=>x.id===mid);
   if(st==="t"&&!live)medAtSheet(mid,slot,day);
   medUndoToast(st==="t"?`${m.n} alındı olarak kaydedildi${isToday||!at?"":`, saat ${at}. Başka saatse İlaçlar ekranında düzelt`}`:st==="s"?`${m.n} atlandı`:"Kayıt geri alındı",res);
@@ -413,13 +413,13 @@ function medTakeAll(slot,force){
   if(!rs.length)return;
   const undo=()=>rs.slice().reverse().forEach(x=>x.undo());
   if(!commit(undo))return;
-  render();medResched();
+  render();medResched();if(typeof alarmSnoozeCancel==="function")alarmSnoozeCancel();
   medUndoToast(`${rs.length} ilaç alındı olarak kaydedildi`,{undo});
 }
 function medAtSheet(mid,slot,day){
   const r=S.medLog.find(x=>x.m===mid&&x.day===day&&x.slot===slot&&x.st==="t"),m=S.meds.find(x=>x.id===mid);
   if(!r||!m)return;
-  openSheet(`<h3>${T("Alınan saati düzenle")}</h3><p class="mut sm">${T`${m.n}, ${slot} dozu, ${fd(day)}`}</p>
+  openSheet(`<h3>${T("Alınan saati düzenle")}</h3><p class="mut sm">${esc(T`${m.n}, ${slot} dozu, ${fd(day)}`)}</p>
   <label class="lbl" for="mat">${T("Alınan saat")}</label><input class="in" type="time" id="mat" value="${r.at||slot}"><div class="ferr" id="matw" role="alert"></div>
   <div class="btns"><button class="btn" data-md="atsave:${mid}:${slot}:${day}">${T("Kaydet")}</button><button class="btn ghost" data-md="close">${T("Vazgeç")}</button></div>`);
 }

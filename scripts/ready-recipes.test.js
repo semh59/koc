@@ -4,10 +4,10 @@ global.FOODS=require("../www/modules/nutrition/foods.js").FOODS;
 global.LogLib=require("../www/modules/log/loglib.js");
 const R=require("../www/modules/nutrition/recipelib.js");
 (async()=>{
-  ok("the library is curated and has unique negative ids",R.READY.length===20&&new Set(R.READY.map(r=>r.id)).size===20&&R.READY.every(r=>r.id<0&&r.s>=1&&r.s<=8));
+  ok("the library is curated and has unique negative ids",R.READY.length===23&&new Set(R.READY.map(r=>r.id)).size===23&&R.READY.every(r=>r.id<0&&r.s>=1&&r.s<=8));
   const list=R.readyRecipes();
-  ok("every ingredient resolves in the local food list",list.length===20&&list.every(r=>r.items.length>=3&&r.items.every(i=>i.n&&i.g>0&&i.k>=0)));
-  ok("recipe names are unique and Turkish",new Set(list.map(r=>r.n)).size===20&&/Mercimek çorbası/.test(list.map(r=>r.n).join(",")));
+  ok("every ingredient resolves in the local food list",list.length===23&&list.every(r=>r.items.length>=3&&r.items.every(i=>i.n&&i.g>0&&i.k>=0)));
+  ok("recipe names are unique and Turkish",new Set(list.map(r=>r.n)).size===23&&/Mercimek çorbası/.test(list.map(r=>r.n).join(",")));
   const bad=[];
   for(const r of list){
     const f=R.readyFoods().find(x=>x.n===r.n),c=LogLib.recipeCalc(r),per=c.tot.k/r.s;

@@ -5,7 +5,7 @@
            bad = values inconsistent or impossible (not used)
            none = no product or no calorie information */
 const OffLib=(()=>{
-  const FIELDS="code,product_name,product_name_tr,product_name_en,brands,nutriments,serving_quantity,product_quantity";
+  const FIELDS="code,product_name,product_name_tr,product_name_en,brands,nutriments,serving_quantity,serving_size,product_quantity";
   const nm=x=>{const v=typeof x==="string"?parseFloat(x.replace(",",".")):x;return Number.isFinite(v)?v:null};
   const r1=x=>x==null?null:Math.round(x*10)/10;
   const within=(x,max)=>x!=null&&x>=0&&x<=max?x:null;
@@ -24,15 +24,20 @@ const OffLib=(()=>{
     if(macros.some(x=>x!=null&&!(x>=0&&x<=100))||macros.reduce((s,x)=>s+(x||0),0)>100.5)return {status:"bad",why:"Besin değerleri makul değil"};
     const sod=nm(n.sodium_100g),salt=nm(n.salt_100g),sugar=nm(n.sugars_100g);
     const sub={fb:within(nm(n.fiber_100g),100),sg:within(sugar,c==null?100:Math.min(100,c+0.5)),na:within(sod!=null?sod*1000:salt!=null?salt*400:null,40000)};
-    const sq=nm(p.serving_quantity),pq=nm(p.product_quantity),u=[];
+    const ssM=typeof p.serving_size==="string"?p.serving_size.match(/(\d+(?:[.,]\d+)?)\s*(g|ml)\b/i):null;
+    const sq=nm(p.serving_quantity)||(ssM?nm(ssM[1]):null),pq=nm(p.product_quantity),u=[];
     if(sq>=1&&sq<=2000)u.push([`1 porsiyon (${r1(sq)} g)`,sq]);
     if(pq>=1&&pq<=5000&&pq!==sq)u.push([`1 paket (${r1(pq)} g)`,pq]);
     u.push(["100 g",100]);
     const food={n:name,k:r1(k),p:r1(pr),c:r1(c),f:r1(f),u,b:String(p.code||"")};
     for(const m in sub)if(sub[m]!=null)food[m]=r1(sub[m]);
     if(macros.some(x=>x==null))return {status:"partial",why:"Bazı besin değerleri eksik",food};
-    const a=4*pr+4*c+9*f;
-    if(Math.abs(k-a)>Math.max(20,0.25*Math.max(k,a)))return {status:"bad",why:"Kalori, besin değerleriyle tutarlı değil",food};
+    const fb=sub.fb||0,alc=Math.max(0,nm(n.alcohol_100g)||0);
+    const a=4*pr+4*c+9*f+7*alc;
+    const aNet=4*pr+4*Math.max(0,c-fb)+9*f+7*alc;
+    const okA=Math.abs(k-a)<=Math.max(20,0.25*Math.max(k,a));
+    const okFib=fb>0&&Math.abs(k-aNet)<=Math.max(25,(fb>=10?0.30:0.25)*Math.max(k,aNet));
+    if(!okA&&!okFib)return {status:"bad",why:"Kalori, besin değerleriyle tutarlı değil",food};
     return {status:"ok",food};
   }
   return {FIELDS,parse};

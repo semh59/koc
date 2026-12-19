@@ -92,17 +92,19 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             out.put("available", true);
             out.put("active", false);
             out.put("sku", "");
-            queryType(BillingClient.ProductType.INAPP, sku1 -> {
+            queryType(BillingClient.ProductType.INAPP, (ok1, sku1) -> {
                 if (sku1 != null) {
                     out.put("active", true);
                     out.put("sku", sku1);
                     call.resolve(out);
                     return;
                 }
-                queryType(BillingClient.ProductType.SUBS, sku2 -> {
+                queryType(BillingClient.ProductType.SUBS, (ok2, sku2) -> {
                     if (sku2 != null) {
                         out.put("active", true);
                         out.put("sku", sku2);
+                    } else if (!ok1 || !ok2) {
+                        out.put("available", false);
                     }
                     call.resolve(out);
                 });
@@ -116,13 +118,13 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
         });
     }
 
-    private interface SkuCallback { void done(String sku); }
+    private interface SkuCallback { void done(boolean ok, String sku); }
 
     private void queryType(String type, SkuCallback cb) {
         QueryPurchasesParams params = QueryPurchasesParams.newBuilder().setProductType(type).build();
         client.queryPurchasesAsync(params, (res, list) -> {
             if (res.getResponseCode() != BillingClient.BillingResponseCode.OK || list == null) {
-                cb.done(null);
+                cb.done(false, null);
                 return;
             }
             String found = null;
@@ -132,7 +134,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     if (found == null && !p.getProducts().isEmpty()) found = p.getProducts().get(0);
                 }
             }
-            cb.done(found);
+            cb.done(true, found);
         });
     }
 
@@ -286,7 +288,14 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             .setProductDetails(d);
         if (BillingClient.ProductType.SUBS.equals(type)) {
             ProductDetails.SubscriptionOfferDetails offer = pickOffer(d);
-            if (offer != null) pb.setOfferToken(offer.getOfferToken());
+            if (offer == null) {
+                JSObject out = new JSObject();
+                out.put("ok", false);
+                out.put("reason", "no_offer");
+                call.resolve(out);
+                return;
+            }
+            pb.setOfferToken(offer.getOfferToken());
         }
         BillingFlowParams flow = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(Arrays.asList(pb.build())).build();

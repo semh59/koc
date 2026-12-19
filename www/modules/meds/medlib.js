@@ -310,7 +310,7 @@ const MedLib=(()=>{
   /* The day of a "taken" button tap on a notification: the notification fires at the dose time, so the dose is the latest dose time before the tap
      (a tap at 08:00 on the 15:00 dose belongs to yesterday: the notification stayed until morning; a tap at 16:00 on the 15:00 dose belongs to today). */
   function dayForTap(slot,tapMs){
-    const d=new Date(tapMs),sm=+slot.slice(0,2)*60+ +slot.slice(3,5);
+    const d=new Date(tapMs+15000),sm=+slot.slice(0,2)*60+ +slot.slice(3,5);
     return sm>d.getHours()*60+d.getMinutes()?addDay(key(d),-1):key(d);
   }
   /* The screen-waking alarm covers main doses only: main dose ids are in [1e6, 2e6), repeats start at 2e6. */

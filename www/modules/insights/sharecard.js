@@ -13,7 +13,7 @@ const ShareCard=(()=>{
       allDays.add(e.day);
       if(!set.has(e.day))continue;
       logDays.add(e.day);
-      if(e.type==="water"&&!e.dr)waterByDay.set(e.day,(waterByDay.get(e.day)||0)+(+e.v||0));
+      if(e.type==="water"&&(!e.dr||e.dr==="water"||e.dr==="mineral"))waterByDay.set(e.day,(waterByDay.get(e.day)||0)+(+e.v||0));
     }
     const goalMl=(settings&&settings.waterMl)||2500;
     let waterDays=0;
@@ -73,8 +73,8 @@ const ShareCard=(()=>{
     const topY=isStory?440:280,rowH=isStory?380:300,cardH=isStory?330:260;
     cards.forEach(([lbl,val,sub],i)=>{
       const col=i%2,row=Math.floor(i/2),x=72+col*484,y=topY+row*rowH,w=452,h=cardH;
-      g.fillStyle=P.soft;g.fillRect(x,y,w,h);
-      g.strokeStyle=P.line;g.lineWidth=3;g.strokeRect(x,y,w,h);
+      g.fillStyle=P.band||P.bg;g.fillRect(x,y,w,h);
+      g.strokeStyle=P.frame||P.rule||P.mut;g.lineWidth=3;g.strokeRect(x,y,w,h);
       g.fillStyle=P.mut;g.font="600 28px system-ui,sans-serif";g.fillText(lbl,x+36,y+64);
       g.fillStyle=P.ink;g.font="700 88px system-ui,sans-serif";g.fillText(val,x+36,y+(isStory?194:164));
       g.fillStyle=P.mut;g.font="500 26px system-ui,sans-serif";g.fillText(sub,x+36,y+(isStory?264:218));
@@ -110,7 +110,7 @@ const ShareCard=(()=>{
     for(const e of entries||[]){
       if(!e||!e.day||!e.day.startsWith(ym))continue;
       active.add(e.day);
-      if(e.type==="water"&&!e.dr)waterByDay.set(e.day,(waterByDay.get(e.day)||0)+(+e.v||0));
+      if(e.type==="water"&&(!e.dr||e.dr==="water"||e.dr==="mineral"))waterByDay.set(e.day,(waterByDay.get(e.day)||0)+(+e.v||0));
     }
     const goalMl=(settings&&settings.waterMl)||2500;
     let waterDays=0;for(const v of waterByDay.values())if(v>=goalMl)waterDays++;

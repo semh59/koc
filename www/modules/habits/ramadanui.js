@@ -138,7 +138,7 @@ document.addEventListener("click",ev=>{
   else if(a==="water"){st.ramWater=!st.ramWater;save();render();scheduleReminders().then(setNotif)}
   else if(a==="rem"){st.ramSahur=true;st.ramIftar=true;save();render();scheduleReminders().then(setNotif);toast("Sahur ve iftar hatırlatması açık")}
   else if(a==="remno"){st.ramRemNo=true;save();render()}
-  else if(a==="skip"||a==="unskip"){st.ramSkip=a==="skip"?dayKey():"";save();render();scheduleReminders().then(setNotif)}
+  else if(a==="skip"||a==="unskip"){st.ramSkip=a==="skip"?calKey():"";save();render();scheduleReminders().then(setNotif)}
   else if(a==="sahur"||a==="iftar"){st[a==="sahur"?"ramSahur":"ramIftar"]=!st[a==="sahur"?"ramSahur":"ramIftar"];save();render();scheduleReminders().then(setNotif)}
   else if(a==="close")closeSheet();
 });

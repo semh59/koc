@@ -5,40 +5,56 @@ const NutriUI=(()=>{
   let tab="pantry";
   const picked=new Set(["Haşlanmış yumurta","Süzme yoğurt (az yağlı)","Yulaf (çiğ)"]);
 
+  const _fname=n=>{
+    if(typeof FOOD_GLOBAL==="undefined"||typeof FOODS==="undefined")return n;
+    const f=FOODS.find(x=>x.n===n);
+    return f?FOOD_GLOBAL.name(f):n;
+  };
+  const _activeDay=()=>typeof fday==="function"?fday():typeof dayKey==="function"?dayKey():new Date().toISOString().slice(0,10);
+  const _hideNums=()=>typeof kcalCount==="function"?!kcalCount():(typeof S!=="undefined"&&S.settings&&!!S.settings.hideNums);
+
   function ctxData(){
-    const day=typeof dayKey==="function"?dayKey():new Date().toISOString().slice(0,10);
+    const day=_activeDay();
     const allLog=typeof Log!=="undefined"?Log.all():[];
     const foodLog=allLog.filter(e=>e.type==="food");
     const weightLog=allLog.filter(e=>e.type==="weight");
-    const goalK=(typeof S!=="undefined"&&S.goals&&S.goals.kcal)||2000;
-    const goalP=(typeof S!=="undefined"&&S.goals&&S.goals.pro)||100;
+    const goalK=(typeof kcalGoal==="function"?kcalGoal(day):0)||(typeof S!=="undefined"&&S.settings&&+S.settings.kcal)||2000;
+    const goalP=(typeof S!=="undefined"&&S.settings&&+S.settings.macroP)||100;
     const todayFoods=foodLog.filter(e=>e.day===day);
     const eatenK=Math.round(todayFoods.reduce((a,e)=>a+(+e.v||0),0));
     const eatenP=Math.round(todayFoods.reduce((a,e)=>a+(+e.p||0),0));
-    const gymToday=(typeof S!=="undefined"&&S.gym&&Array.isArray(S.gym.log))?S.gym.log.filter(w=>w.day===day):[];
-    const gymSets=gymToday.reduce((a,w)=>a+(w.ex||[]).reduce((b,x)=>b+(x.sets||[]).filter(s=>s.ok).length,0),0);
-    const sleepRec=allLog.find(e=>e.type==="sleep"&&e.day===day);
-    const sleepHours=sleepRec?(+sleepRec.v||0):0;
+    const gymList=typeof Gym!=="undefined"&&Gym.workouts?Gym.workouts():[];
+    const gymToday=gymList.filter(w=>w.day===day);
+    const gymSets=gymToday.reduce((a,w)=>a+(w.ex||[]).reduce((b,x)=>b+(x.sets||[]).filter(s=>s.done||s.ok).length,0),0);
+    const sleepList=typeof Habits!=="undefined"&&Habits.sleep?Habits.sleep():[];
+    const sleepRec=sleepList.find(e=>e.day===day);
+    const sleepHours=sleepRec?(sleepRec.min?sleepRec.min/60:(+sleepRec.v||0)):0;
     const fasting=typeof Habits!=="undefined"&&!!((Habits.fasting&&Habits.fasting())||(Habits.fast&&Habits.fast().t0));
-    const sex=(typeof S!=="undefined"&&S.profile&&S.profile.sex)||"";
-    const goalMode=(typeof S!=="undefined"&&S.profile&&S.profile.wGoal&&S.profile.w&&S.profile.wGoal<S.profile.w)?"lose":"maintain";
-    return {day,foodLog,weightLog,goalK,goalP,eatenK,eatenP,remK:Math.max(150,goalK-eatenK),remP:Math.max(15,goalP-eatenP),gymSets,sleepHours,fasting,sex,goalMode};
+    const sex=(typeof S!=="undefined"&&S.settings&&S.settings.sex)||"";
+    const wGoal=typeof S!=="undefined"&&S.settings&&+S.settings.goalKg;
+    const wArr=typeof weights==="function"?weights():weightLog;
+    const curW=wArr.length?+wArr[wArr.length-1].v:(typeof S!=="undefined"&&S.settings&&+S.settings.kg)||0;
+    const goalMode=wGoal&&curW?(wGoal<curW?"lose":wGoal>curW?"gain":"maintain"):"maintain";
+    const hideNums=_hideNums();
+    return {day,foodLog,weightLog,goalK,goalP,eatenK,eatenP,remK:Math.max(150,goalK-eatenK),remP:Math.max(15,goalP-eatenP),gymSets,sleepHours,fasting,sex,goalMode,hideNums};
   }
 
   /* Compact time-of-day 1-tap strip injected into sheetFood() */
   function quickStripHtml(){
     if(typeof NutriIntel==="undefined"||typeof Log==="undefined")return "";
-    const recs=NutriIntel.smartRecents(Log.all(),new Date().getHours(),dayKey(),4);
+    const recs=NutriIntel.smartRecents(Log.all(),new Date().getHours(),_activeDay(),4);
     if(!recs.length)return "";
-    return `<div class="lbl">${_t("Bu saatte sık yediklerin")}</div><div class="chips">${recs.map((r,i)=>`<button type="button" class="chip" data-ni-rec="${i}">${esc(r.text)}${r.v?` · ${Math.round(r.v)}`:""}</button>`).join("")}</div>`;
+    const hide=_hideNums();
+    return `<div class="lbl">${_t("Bu saatte sık yediklerin")}</div><div class="chips">${recs.map((r,i)=>`<button type="button" class="chip" data-ni-rec="${i}">${esc(r.text)}${!hide&&r.v?` · ${Math.round(r.v)}`:""}</button>`).join("")}</div>`;
   }
 
   function wireFoodSheet(){
-    const recs=NutriIntel.smartRecents(Log.all(),new Date().getHours(),dayKey(),4);
+    const day=_activeDay();
+    const recs=NutriIntel.smartRecents(Log.all(),new Date().getHours(),day,4);
     document.querySelectorAll("[data-ni-rec]").forEach(b=>{
       b.onclick=()=>{
         const r=recs[+b.dataset.niRec];if(!r)return;
-        addFoods([r],dayKey(),r.text);
+        addFoods([r],day,r.text);
       };
     });
     const hubBtn=$("#nihub");
@@ -51,12 +67,12 @@ const NutriUI=(()=>{
     if(tab==="pantry"){
       const meal=NutriIntel.synthesizeMeal({pantryNames:[...picked],remKcal:d.remK,remPro:d.remP,foods:list});
       return `<p class="hint flush">${_t("Evdeki malzemelere dokun — kalan bütçene göre tam gramajlı öğün hesaplayalım.")}</p>
-        <div class="mut sm my-2">${_t("Kalan bütçe")}: <b>${d.remK} kcal</b> · <b>${d.remP} g P</b></div>
-        <div class="chips my-2">${NutriIntel.PANTRY_PRESETS.map(n=>`<button type="button" class="chip" data-ni-p="${esc(n)}" aria-pressed="${picked.has(n)}">${esc(n)}</button>`).join("")}</div>
+        ${d.hideNums?"":`<div class="mut sm my-2">${_t("Kalan bütçe")}: <b>${d.remK} kcal</b> · <b>${d.remP} g P</b></div>`}
+        <div class="chips my-2">${NutriIntel.PANTRY_PRESETS.map(n=>`<button type="button" class="chip" data-ni-p="${esc(n)}" aria-pressed="${picked.has(n)}">${esc(_fname(n))}</button>`).join("")}</div>
         ${meal?`<div class="card ni-card">
-          <div class="ni-top"><b>${meal.totK} kcal · ${meal.totP} g P</b><span class="badge num">%${meal.matchPct}</span></div>
+          <div class="ni-top"><b>${d.hideNums?`${meal.totP} g P`:`${meal.totK} kcal · ${meal.totP} g P`}</b><span class="badge num">%${meal.matchPct}</span></div>
           <div class="mut sm">${_t("Tokluk")}: <b>${meal.satiety.score}/100</b> (~${meal.satiety.hours} ${_t("saat")}) · ${_t(meal.satiety.tip)}</div>
-          <ul class="cues">${meal.items.map(x=>`<li><b>${esc(x.n)}</b> — ${x.g} g (${x.k} kcal · ${x.p} g P)</li>`).join("")}</ul>
+          <ul class="cues">${meal.items.map(x=>`<li><b>${esc(_fname(x.n))}</b> — ${x.g} g${d.hideNums?"":` (${x.k} kcal · ${x.p} g P)`}</li>`).join("")}</ul>
           <button type="button" class="btn mt-2" id="niadd">${_t("Bu öğünü bugüne ekle")}</button>
         </div>`:`<p class="hint">${_t("En az bir malzeme seç.")}</p>`}`;
     }
@@ -68,14 +84,17 @@ const NutriUI=(()=>{
         <div class="ni-top"><b>${_t("Beslenme Kalitesi")}</b><span class="badge num">${qb.qualityScore}/100</span></div>
         <div class="mut sm">${qb.totK>0?`${_t("Tokluk")}: ${qb.satiety.score}/100 (~${qb.satiety.hours} ${_t("saat")}) · ${_t("Proteinli öğün")}: ${qb.mealsWithPro}`:_t("Bugün yemek eklediğinde kalite skoru hesaplanır.")}</div>
       </div>
-      <div class="card ni-card">
+      ${d.hideNums?"":`<div class="card ni-card">
         <div class="ni-top"><b>${_t("Haftalık Kalori Bankası")}</b><span class="num">${qb.weeklyBank.weekRem} kcal</span></div>
         <div class="mut sm">${_t("Kalan günler için dengeli günlük hedef")}: <b>${qb.weeklyBank.balancedDaily} kcal</b> (${qb.weeklyBank.daysLeft} ${_t("gün")})</div>
-      </div>
+      </div>`}
       ${tips.map(t=>`<div class="card ni-card"><b>${_t(t.title)}</b><div class="mut sm">${_t(t.body)}</div></div>`).join("")}`;
     }
 
     if(tab==="tdee"){
+      if(d.hideNums){
+        return `<div class="card ni-card"><b>${_t("Sayılar gizli")}</b><div class="mut sm">${_t("Kalori göstergesi kapalıyken haftalık enerji tahmini gizlenir.")}</div></div>`;
+      }
       const td=NutriIntel.adaptiveTdee({foodLog:d.foodLog,weightLog:d.weightLog,day:d.day,sex:d.sex,goalMode:d.goalMode});
       const wr=NutriIntel.waterRetentionCheck({foodLog:d.foodLog,weightLog:d.weightLog,recentHeavyGym:d.gymSets>=8});
       return `<div class="card ni-card">
@@ -89,7 +108,7 @@ const NutriUI=(()=>{
 
     // Hand portions tab
     return `<p class="hint flush">${_t("Mutfak terazisi olmadan hızlı porsiyon ekle:")}</p>
-      ${NutriIntel.HAND_PORTIONS.map((h,i)=>`<button type="button" class="prow" data-ni-h="${i}"><span class="grow"><b>${_t(h.label)} (~${h.g} g)</b><span class="mut sm">${_t(h.sub)} · ${esc(h.hint)}</span></span><span class="plus">+</span></button>`).join("")}`;
+      ${NutriIntel.HAND_PORTIONS.map((h,i)=>`<button type="button" class="prow" data-ni-h="${i}"><span class="grow"><b>${_t(h.label)} (~${h.g} g)</b><span class="mut sm">${_t(h.sub)} · ${esc(_fname(h.hint))}</span></span><span class="plus">+</span></button>`).join("")}`;
   }
 
   function openHub(initialTab){
@@ -132,7 +151,7 @@ const NutriUI=(()=>{
       const d=ctxData();
       const meal=NutriIntel.synthesizeMeal({pantryNames:[...picked],remKcal:d.remK,remPro:d.remP,foods:typeof FOODS!=="undefined"?FOODS:[]});
       if(!meal)return;
-      const items=meal.items.map(x=>({text:`${x.n} (${x.g} g)`,v:x.k,p:x.p,c:x.c,f:x.f}));
+      const items=meal.items.map(x=>({text:`${_fname(x.n)} (${x.g} g)`,v:x.k,p:x.p,c:x.c,f:x.f,fb:x.fb,sg:x.sg,na:x.na}));
       addFoods(items,d.day,_t("Akıllı öğün eklendi"));
     };
     body.querySelectorAll("[data-ni-h]").forEach(b=>{
@@ -141,7 +160,8 @@ const NutriUI=(()=>{
         const f=(typeof FOODS!=="undefined"?FOODS:[]).find(x=>x.n===h.hint);
         if(!f)return;
         const m=h.g/100;
-        addFoods([{text:`${f.n} (${_t(h.label)}, ${h.g} g)`,v:Math.round(f.k*m),p:Math.round(f.p*m*10)/10,c:Math.round(f.c*m*10)/10,f:Math.round(f.f*m*10)/10}],dayKey(),f.n);
+        const dn=_fname(f.n);
+        addFoods([{text:`${dn} (${_t(h.label)}, ${h.g} g)`,v:Math.round(f.k*m),p:Math.round(f.p*m*10)/10,c:Math.round(f.c*m*10)/10,f:Math.round(f.f*m*10)/10,fb:Math.round((+f.fb||0)*m*10)/10,sg:Math.round((+f.sg||0)*m*10)/10,na:Math.round((+f.na||0)*m)}],_activeDay(),dn);
       };
     });
   }

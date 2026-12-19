@@ -218,7 +218,7 @@ function viewBp(){
   const end=dayKey(),from=keyOff(1-vRange),h=VitalsLib.homeAvg(S.vitals,end,7);
   const session=VitalsLib.sessions(S.vitals).filter(s=>s.day>=from&&s.day<=end);
   const pt=(rows,f)=>rows.map(r=>({day:r.day,time:r.time,v:r[f]}));
-  const raw=S.vitals.filter(r=>r.k==="t"&&r.day>=from&&r.day<=end);
+  const raw=S.vitals.filter(r=>r.k==="t"&&r.day>=from&&r.day<=end).sort(VitalsLib.cmpAt);
   const bpSeries=[{pts:pt(raw,"sys"),color:"var(--ink)",shape:"c",label:T("Sistolik (büyük)"),short:T("Sistolik")},{pts:pt(raw,"dia"),color:"var(--water)",shape:"s",dash:true,below:true,label:T("Diyastolik (küçük)"),short:T("Diyastolik")}];
   const avgTxt=a=>a?`${Math.round(a.sys)}/${Math.round(a.dia)}`:"–";
   const rows=session.slice().reverse().map(s=>`<div class="prow"><button class="grow pbtn" data-vt="edit:${s.raw.map(x=>x.id)}"><span class="grow"><b class="num">${Math.round(s.sys)}/${Math.round(s.dia)}</b>${s.pulse?`<span class="mut num"> · ${T`nabız ${s.pulse}`}</span>`:""}<small class="db mut num">${fd(s.day)} ${s.time} · ${T(VitalsLib.sessionName(s.session))}${s.n>1?T`, ${s.n} ölçüm`:""}</small>${(d=>d?`<small class="db mut">${d}</small>`:"")(Meds.bpSince(s.day,s.time))}</span></button>${vDel(s.raw.map(x=>x.id))}</div>`);
@@ -267,17 +267,17 @@ function vReportInfo(kind,days){
   let series,title;
   if(kind==="t"){
     title="NeoWell · Tansiyon raporu";
-    const raw=all.filter(r=>r.k==="t"&&r.day>=from&&r.day<=end),h=VitalsLib.homeAvg(all,end,days);
+    const raw=all.filter(r=>r.k==="t"&&r.day>=from&&r.day<=end).sort(VitalsLib.cmpAt),h=VitalsLib.homeAvg(all,end,days);
     const t=x=>x?`${Math.round(x.sys)}/${Math.round(x.dia)} mmHg (${x.n} ölçüm)`:"–";
     summary.push(["Dönem ortalaması",t(h.all)],["Sabah ortalaması",t(h.morning)],["Akşam ortalaması",t(h.evening)]);
     const pt=f=>raw.map(r=>({day:r.day,v:r[f]}));
-    series=[{pts:pt("sys"),color:Algo.PAGE.c.prim},{pts:pt("dia"),color:Algo.PAGE.c.water}];
+    series=[{pts:pt("sys"),color:Algo.PAGE.c.prim,shape:"c",short:"Sistolik"},{pts:pt("dia"),color:Algo.PAGE.c.water,shape:"s",dash:true,short:"Diyastolik",below:true}];
   }else{
     title="NeoWell · Şeker raporu";
     const g=VitalsLib.gStats(all,from,end);
     if(g){summary.push(["Ortalama",`${vAvg(g.avg)} ${glab()}`],["En düşük / en yüksek",`${vMmol()?`${dg(g.min)} / ${dg(g.max)}`:`${g.min} / ${g.max}`} ${glab()}`]);
       for(const [c,x] of Object.entries(g.byCtx))summary.push([`Ortalama: ${VitalsLib.ctxName(c)}`,`${vAvg(x.avg)} ${glab()} (${x.n})`])}
-    const raw=all.filter(r=>r.k==="s"&&r.day>=from&&r.day<=end);
+    const raw=all.filter(r=>r.k==="s"&&r.day>=from&&r.day<=end).sort(VitalsLib.cmpAt);
     series=[{pts:raw.map(r=>({day:r.day,v:Units.g(r.g)})),color:Algo.PAGE.c.prim}];
   }
   const pages=VitalsLib.paginate(rows.length,summary.length);

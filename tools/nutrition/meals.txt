@@ -294,7 +294,7 @@ Pastel de nata | bake | 1 adet | Buğday unu 28;Süt 40;Haşlanmış yumurta 25;
 Falafel dürüm | raw | 1 dürüm | Pide ekmeği 80;Nohut (haşlanmış) 110;Tahin 15;Domates 50;Salatalık 40;Zeytinyağı 12 | falafel wrap sandwich فلافل | ~20
 Tavuk şavurma dürüm (Shawarma) | raw | 1 dürüm | Tortilla (buğday) 70;Tavuk but (derisiz, fırında) 130;Yoğurt 30;Salatalık turşusu 25;Domates 40 | chicken shawarma wrap شاورما دجاج | ~20
 Tavuklu kabsa (baharatlı Arap pilavı) | raw | 1 tabak | Beyaz pirinç (haşlanmış) 200;Tavuk but (derisiz, fırında) 150;Domates 60;Soğan 40;Zeytinyağı 12;Badem 10 | chicken kabsa كبسة دجاج saudi | ~20
-Foul medames (bakla ezmesi) | raw | 1 kase | Bakla (haşlanmış) 200;Zeytinyağı 14;Limon suyu 15;Domates 50;Maydanoz 10 | foul medames ful فلافل فول مدمس | ~20
+Foul medames (bakla ezmesi) | raw | 1 kase | Bakla (haşlanmış) 200;Zeytinyağı 14;Limon suyu 15;Domates 50;Maydanoz 10 | foul medames ful فول مدمس | ~20
 Fettuş salatası (Fattoush) | raw | 1 kase | Marul 80;Domates 80;Salatalık 80;Pide ekmeği 35;Zeytinyağı 12;Limon suyu 15 | fattoush salad فتوش | ~20
 Tabbule salatası (Tabbouleh) | raw | 1 kase | Maydanoz 80;Bulgur (haşlanmış) 70;Domates 90;Yeşil soğan 20;Zeytinyağı 12;Limon suyu 20 | tabbouleh taboule تبولة | ~20
 Babagannuş (Baba Ghanoush) | raw | 1 kase | Patlıcan (haşlanmış) 180;Tahin 25;Zeytinyağı 10;Limon suyu 15 | baba ghanoush mutabal بابا غنوج | ~20

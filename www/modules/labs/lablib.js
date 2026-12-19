@@ -2,7 +2,7 @@
 /* Lab result import (PDF text and OCR lines), parsing, validation and PDF report (no DOM).
    It makes no medical comment: it only carries the written values and the lab's own reference range. */
 const LabLib=(()=>{
-  const MAP={"İ":"i","I":"i","ı":"i","Ç":"c","ç":"c","Ğ":"g","ğ":"g","Ö":"o","ö":"o","Ş":"s","ş":"s","Ü":"u","ü":"u","µ":"u","μ":"u"};
+  const MAP={"İ":"i","I":"i","ı":"i","Ç":"c","ç":"c","Ğ":"g","ğ":"g","Ö":"o","ö":"o","Ş":"s","ş":"s","Ü":"u","ü":"u","µ":"u","μ":"u","É":"e","é":"e","È":"e","è":"e","Ê":"e","ê":"e","Á":"a","á":"a","À":"a","à":"a","Â":"a","â":"a","Ã":"a","ã":"a","Ä":"a","ä":"a","Í":"i","í":"i","Ó":"o","ó":"o","Õ":"o","õ":"o","Ú":"u","ú":"u","Ñ":"n","ñ":"n"};
   /* Maps character by character: the length never changes, so a position in the folded text is valid in the original text too. */
   const fold=s=>Array.from(String(s)).map(c=>MAP[c]||c.toLowerCase()).join("");
 
@@ -116,7 +116,7 @@ const LabLib=(()=>{
   }
   /* The sample date comes first, then the admission / report / approval date. A future date is not accepted. */
   function parseDate(lines,todayKey){
-    const tiers=[/numune|ornek|alim|toplama|kan\s*alma/,/kabul/,/rapor|onay|sonuc|tarih/];
+    const tiers=[/numune|ornek|alim|toplama|kan\s*alma|collection|collected|specimen/,/kabul|received/,/rapor|onay|sonuc|tarih|reported|result|date/];
     for(const re of tiers)for(const l of lines){
       if(!re.test(fold(l)))continue;
       const k=dateIn(l);if(k&&(!todayKey||k<=todayKey))return k;
@@ -128,8 +128,8 @@ const LabLib=(()=>{
   function parseRange(rest){
     let m=rest.match(/(\d[\d.,]*)\s*[-–—]\s*(\d[\d.,]*)/);
     if(m){const lo=toNum(m[1]),hi=toNum(m[2]);if(lo!=null&&hi!=null&&lo<=hi)return {lo,hi}}
-    m=rest.match(/<\s*=?\s*(\d[\d.,]*)/);if(m){const hi=toNum(m[1]);if(hi!=null)return {hi}}
-    m=rest.match(/>\s*=?\s*(\d[\d.,]*)/);if(m){const lo=toNum(m[1]);if(lo!=null)return {lo}}
+    m=rest.match(/(?:<\s*=?|≤)\s*(\d[\d.,]*)/);if(m){const hi=toNum(m[1]);if(hi!=null)return {hi}}
+    m=rest.match(/(?:>\s*=?|≥)\s*(\d[\d.,]*)/);if(m){const lo=toNum(m[1]);if(lo!=null)return {lo}}
     return {};
   }
 

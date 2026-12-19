@@ -232,7 +232,7 @@ async function goEntry(){
   Log.swap(e,next);
   if(!commit(()=>Log.swap(next,e)))return;
   closeSheet();render();
-  toast("Kayıt güncellendi",()=>{if(Log.swap(next,e)&&commit(()=>Log.swap(e,next)))render()});
+  toast(T("Kayıt güncellendi"),()=>{if(Log.swap(next,e)&&commit(()=>Log.swap(e,next)))render()});
 }
 let tplSrc=[];
 function sheetTpl(){
@@ -242,7 +242,7 @@ function sheetTpl(){
 function goTpl(){
   const items=tplSrc.filter((_,i)=>$("#tc"+i).checked).map(e=>copyNutr(e,{text:e.text||"Öğün",v:e.v})),n=$("#tpn").value.trim();
   if(!items.length)return toast(T("En az bir yemek seç"));
-  if(!n)return toast("Şablona bir ad yaz");
+  if(!n)return toast(T("Şablona bir ad yaz"));
   if(items.length>15)return toast(T("Bir şablonda en fazla 15 yemek olur"));
   if(Nutrition.tpl().length>=20)return toast(T("En fazla 20 şablon"));
   Nutrition.addTpl({id:Math.max(0,...Nutrition.tpl().map(t=>t.id))+1,n,items});save();closeSheet();toast(T`"${n}" şablonu kaydedildi`);
@@ -251,11 +251,11 @@ let curFood=null,curPor=0,foodAskQ="";
 const allFoods=()=>Nutrition.my().map(m=>Object.assign({n:m.n,k:m.k,u:m.u||[["1 porsiyon",100]],portion:m.portion===true,my:true,b:m.b,src:m.src},...NUTR.map(k=>({[k]:m[k]==null?null:m[k]})))).concat(Nutrition.recipes().map(LogLib.recipeFood),FOODS);
 const foodListHtml=q=>{
   const L=allFoods();
-  return foodSearch(q,8,L).map(i=>{const f=L[i],dn=FOOD_GLOBAL.name(f);return `<div class="prow"><button class="grow pbtn" data-food="${i}"><span class="grow"><b>${esc(dn)}</b><span class="mut sm">${f.rec?T`Tarifim, 1 porsiyon: ${Math.round(f.k*f.u[0][1]/100)} kcal`:f.o?T`Öğün, ${esc(f.u[0][0])}: ${Math.round(f.k*f.u[0][1]/100)} kcal`:f.my?(f.u.length>1||f.u[0][1]!==100?T`Benim ürünüm, 100 g: ${f.k} kcal`:T`Benim besinim, 1 porsiyon: ${f.k} kcal`):T`100 g: ${f.k} kcal, protein ${fmt(f.p,0)} g`}</span></span></button><button class="plus aic" data-fadd="${i}" aria-label="${T`${dn}, ilk porsiyonla ekle`}" title="${T("İlk porsiyonla ekle")}">${Icons.svg("plus")}</button></div>`}).join("");
+  return foodSearch(q,8,L).map(i=>{const f=L[i],dn=FOOD_GLOBAL.name(f);return `<div class="prow"><button class="grow pbtn" data-food="${i}"><span class="grow"><b>${esc(dn)}</b><span class="mut sm">${f.rec?T`Tarifim, 1 porsiyon: ${Math.round(f.k*f.u[0][1]/100)} kcal`:f.o?T`Öğün, ${esc(f.u[0][0])}: ${Math.round(f.k*f.u[0][1]/100)} kcal`:f.my?(f.u.length>1||f.u[0][1]!==100?T`Benim ürünüm, 100 g: ${f.k} kcal`:T`Benim besinim, 1 porsiyon: ${f.k} kcal`):T`100 g: ${f.k} kcal, protein ${fmt(f.p,0)} g`}</span></span></button><button class="plus aic" data-fadd="${i}" aria-label="${esc(T`${dn}, ilk porsiyonla ekle`)}" title="${T("İlk porsiyonla ekle")}">${Icons.svg("plus")}</button></div>`}).join("");
 };
 function sheetPortion(i,food){
   curFood=food||allFoods()[i];curPor=0;
-  openSheet(`<h3>${esc(curFood.n)}</h3><div class="lbl">${T("Porsiyon")}</div><div class="chips" id="fpc">${curFood.u.map((u,j)=>`<button class="chip" data-fp="${j}" aria-pressed="${j===0}">${esc(u[0])}</button>`).join("")}</div>
+  openSheet(`<h3>${esc(FOOD_GLOBAL.name(curFood))}</h3><div class="lbl">${T("Porsiyon")}</div><div class="chips" id="fpc">${curFood.u.map((u,j)=>`<button class="chip" data-fp="${j}" aria-pressed="${j===0}">${esc(u[0])}</button>`).join("")}</div>
   <label class="lbl" for="fqty">${T("Kaç porsiyon")}</label><input class="in num" id="fqty" inputmode="decimal" value="1" autocomplete="off"><div class="ferr" id="berr" role="alert"></div>
   <div class="my-2"><div class="lbl">${T("Tahmini değer")}</div><div id="fprev" aria-live="polite"></div></div>
   <details class="acc mb-2"><summary>${T("Kaynak ve hesap")}</summary><p class="m0 mut sm">${curFood.hint||(curFood.src==="off"?T("Kaynak: Open Food Facts (topluluk verisi, ODbL)."):curFood.my?T("Senin girdiğin tahmin."):curFood.o?T("Öğün: bileşenlerin USDA ve tarif değerlerinden hesaplandı; porsiyon boyutu ve yağ miktarı yere göre değişir."):curFood.s?T("Kaynak: USDA FoodData Central. Pişirme ve markaya göre değişebilir."):T("Tahmini değer. Tarife ve markaya göre belirgin değişir."))}${curFood.v?" "+curFood.v:""}${curFood.lo!=null?T(RNOTE):""}</p></details>${mealChips()}${dayOptions()}<button class="btn" data-go="nutrition">${T("Ekle")}</button>${curFood.rec?`<button class="lnk" data-rp="edit:${curFood.rec}">${T("Tarifi düzenle")}</button>`:""}${curFood.my&&!curFood.hint?`<button class="lnk dng" data-go="mydel">${T("Bu besini listemden sil")}</button>`:""}`);
@@ -271,10 +271,10 @@ function foodCalc(f=curFood,por=curPor,q=num($("#fqty").value)){
 /* The + on a result row: one portion of the first unit, no detail sheet; the day and meal come from the open sheet. */
 function quickFood(i){
   const f=allFoods()[i];if(!f)return;
-  const x=foodCalc(f,0,1),s={v:Math.round(x.k),text:`${f.n}, ${f.u[0][0]}`};
+  const dn=FOOD_GLOBAL.name(f),x=foodCalc(f,0,1),s={v:Math.round(x.k),text:`${dn}, ${f.u[0][0]}`};
   for(const k of NUTR)if(x[k]!=null)s[k]=Math.round(x[k]*10)/10;
   if(x.lo!=null){s.lo=Math.round(x.lo);s.hi=Math.round(x.hi)}
-  addFoods([s],fday(),T`${f.n} eklendi`);
+  addFoods([s],fday(),T`${dn} eklendi`);
 }
 function foodPreview(){
   const x=foodCalc();
@@ -322,15 +322,15 @@ async function barcodeFind(raw){
   }
   const food=Object.assign({},x.food,{src:"off"});
   if(x.status==="ok"&&Nutrition.putMy(food)){save();return sheetPortion(Nutrition.my().findIndex(m=>m.b===code))}
-  const why=x.status==="ok"?T("Besin listen dolu (en çok 200) olduğu için listene kaydedilmedi."):T("Bazı besin değerleri eksik olduğu için listene kaydedilmedi.");
+  const why=x.status==="ok"?T("Besin listen dolu (en çok 2000) olduğu için listene kaydedilmedi."):T("Bazı besin değerleri eksik olduğu için listene kaydedilmedi.");
   sheetPortion(0,Object.assign(food,{my:true,hint:T("Kaynak: Open Food Facts.")+" "+why}));
 }
 function goMyDelete(){
-  Nutrition.setMy(Nutrition.my().filter(m=>tr(m.n)!==tr(curFood.n)));save();closeSheet();render();toast("Besin listenden silindi");
+  Nutrition.setMy(Nutrition.my().filter(m=>tr(m.n)!==tr(curFood.n)));save();closeSheet();render();toast(T("Besin listenden silindi"));
 }
 function goNutrition(){
-  const x=foodCalc();if(!x.g)return ferr("berr","Miktarı 0,1 ile 20 arasında yaz");
-  const label=curFood.u[curPor][0],text=`${curFood.n}, ${x.q===1?"":fmt(x.q,x.q%1?1:0)+" × "}${label}`;
+  const x=foodCalc();if(!x.g)return ferr("berr",T("Miktarı 0,1 ile 20 arasında yaz"));
+  const label=curFood.u[curPor][0],text=`${FOOD_GLOBAL.name(curFood)}, ${x.q===1?"":fmt(x.q,x.q%1?1:0)+" × "}${label}`;
   const e=add("food",Math.round(x.k),text,fday());e.meal=fmeal();
   for(const k of NUTR)if(x[k]!=null)e[k]=Math.round(x[k]*10)/10;
   if(x.lo!=null){e.lo=Math.round(x.lo);e.hi=Math.round(x.hi)}
@@ -341,13 +341,13 @@ function goNutrition(){
 /* The saved-meal toast gives the day's total against the target only when the target is shown at all: not under a hard risk flag or with numbers hidden, and with the entry's own day. */
 function foodToast(e){
   const top=sum("food",e.day,e.day),g=kcalGoal(e.day);
-  toast(g>0&&top&&kcalCount()&&!S.settings.hideNums?`Kaydedildi. ${e.day===dayKey()?"Bugün":fd(e.day)} ${Math.round(top)} / ${g} kcal`:"Yemek kaydedildi",e.id);
+  toast(g>0&&top&&kcalCount()&&!S.settings.hideNums?T`Kaydedildi. ${e.day===dayKey()?T("Bugün"):fd(e.day)} ${Math.round(top)} / ${g} kcal`:T("Yemek kaydedildi"),e.id);
 }
 function goFood(){
   const text=$("#ft").value.trim(),kc=num($("#fv").value,true);
-  if($("#fv").value.trim()&&isNaN(kc))return ferr("yerr","Kaloriyi tam sayı olarak yaz, örneğin 250");
-  if(!text&&isNaN(kc))return ferr("yerr","Yemeğin adını ya da kalorisini yaz");
-  if(!isNaN(kc)&&kc>20000)return ferr("yerr","Kalori çok yüksek görünüyor, kontrol et");
+  if($("#fv").value.trim()&&isNaN(kc))return ferr("yerr",T("Kaloriyi tam sayı olarak yaz, örneğin 250"));
+  if(!text&&isNaN(kc))return ferr("yerr",T("Yemeğin adını ya da kalorisini yaz"));
+  if(!isNaN(kc)&&kc>20000)return ferr("yerr",T("Kalori çok yüksek görünüyor, kontrol et"));
   const e=add("food",isNaN(kc)?null:kc,text,fday());e.meal=fmeal();
   if(pendingBarcode&&text&&!isNaN(kc))Nutrition.addMy(text,kc,null,pendingBarcode);
   save();closeSheet();render();
@@ -441,6 +441,7 @@ async function goRestore(text=$("#bk").value,pw=$("#bkpw").value){
   if(fresh)S.settings.obDone=S.settings.noticeOk=true;
   save(true);
   otherBytes=lsOther();storeBytes=otherBytes+lastJ.length*2;
+  if(typeof T!=="undefined"&&T.use)T.use(S.settings.lang);
   logOff=0;closeSheet();render();scheduleReminders().then(setNotif);
   const ps=prevS.settings;
   toast((drop?`Yedek yüklendi, ${drop} geçersiz kayıt atlandı`:"Yedek yüklendi")+(b.lost.length?`; okunamayan alanlar varsayılana döndü (${b.lost.join(", ")})`:"")+(copy||!hasData?"":". Eski verin için güvenlik kopyası alınamadı (depolama dolu); yedek al")+(lostRecents?". Son uygulamalarda gizleme bu telefonda kapalı kaldı; Ayarlar > Veri ve yedek'ten aç":"")+(S.settings.ramOn&&S.settings.ramLat&&!ramGet()?". Ramazan vakit doğrulaması yedekte yoktur; Ramazan ayarından Doğrula'ya dokun":""));

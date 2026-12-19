@@ -92,8 +92,8 @@ const NutriIntel=(()=>{
     let realTdee=null,weeklyKgDelta=null,confidence="low";
     if(validDays.length>=7&&ws.length>=3){
       const span=Math.max(7,dayNum(ws[ws.length-1].day)-dayNum(ws[0].day));
-      const firstAvg=(ws[0].v+(ws[1]?ws[1].v:ws[0].v))/2;
-      const lastAvg=(ws[ws.length-1].v+(ws[ws.length-2]?ws[ws.length-2].v:ws[ws.length-1].v))/2;
+      const firstAvg=ws.length>=4?(ws[0].v+ws[1].v)/2:ws[0].v;
+      const lastAvg=ws.length>=4?(ws[ws.length-1].v+ws[ws.length-2].v)/2:ws[ws.length-1].v;
       const kgDiff=lastAvg-firstAvg;
       weeklyKgDelta=round1((kgDiff/span)*7);
       const dailyBalance=Math.round((kgDiff*7700)/span);
@@ -115,7 +115,8 @@ const NutriIntel=(()=>{
     const prevAvg=prev.reduce((a,x)=>a+x.v,0)/prev.length;
     const spikeKg=round1(latest.v-prevAvg);
     if(spikeKg<0.45)return {likely:false,spikeKg};
-    const recentCarbs=(o.foodLog||[]).filter(e=>e&&e.type==="food"&&dayNum(e.day)>=dayNum(latest.day)-2).reduce((a,e)=>a+(+e.c||0),0);
+    const latestN=dayNum(latest.day);
+    const recentCarbs=(o.foodLog||[]).filter(e=>e&&e.type==="food"&&dayNum(e.day)>=latestN-2&&dayNum(e.day)<=latestN).reduce((a,e)=>a+(+e.c||0),0);
     const highCarb=recentCarbs>=450;
     const heavyGym=!!o.recentHeavyGym;
     if(highCarb||heavyGym){
@@ -155,6 +156,7 @@ const NutriIntel=(()=>{
     const items=[];
     let leftK=remKcal,leftP=remPro;
     for(let i=0;i<sorted.length;i++){
+      if(i>0&&leftK<35)break;
       const f=sorted[i];
       const shareK=i===sorted.length-1?leftK:leftK/(sorted.length-i);
       let g=f.k>0?(shareK/f.k)*100:100;
@@ -162,24 +164,26 @@ const NutriIntel=(()=>{
         const gForPro=(leftP*0.65/f.p)*100;
         g=(g+gForPro)/2;
       }
-      // Keep realistic per-ingredient serving bounds (e.g. nuts/oil capped, staples 30-260g)
+      // Keep realistic per-ingredient serving bounds (e.g. nuts/oil capped, staples 20-260g)
       const capG=f.k>=500?40:f.k>=320?90:260;
       g=Math.max(20,Math.min(capG,Math.round(g/10)*10));
       const mult=g/100;
       const k=Math.round(f.k*mult),p=round1(f.p*mult),c=round1(f.c*mult),fat=round1(f.f*mult);
-      items.push({n:f.n,g,k,p,c,f:fat});
-      leftK=Math.max(60,leftK-k);
+      const fb=round1((+f.fb||0)*mult),sg=round1((+f.sg||0)*mult),na=Math.round((+f.na||0)*mult);
+      items.push({n:f.n,g,k,p,c,f:fat,fb,sg,na});
+      leftK=Math.max(0,leftK-k);
       leftP=Math.max(0,leftP-p);
     }
     const totK=items.reduce((a,x)=>a+x.k,0);
     const totP=round1(items.reduce((a,x)=>a+x.p,0));
     const totC=round1(items.reduce((a,x)=>a+x.c,0));
     const totF=round1(items.reduce((a,x)=>a+x.f,0));
+    const totFb=round1(items.reduce((a,x)=>a+(+x.fb||0),0));
     const kcalErr=Math.abs(totK-remKcal)/Math.max(1,remKcal);
     const proErr=Math.abs(totP-remPro)/Math.max(1,remPro);
-    const matchPct=Math.round(clamp(100-(kcalErr*55+proErr*45)*100,40,99));
-    const sat=satiety({k:totK,p:totP,c:totC,f:totF});
-    return {items,totK,totP,totC,totF,matchPct,satiety:sat};
+    const matchPct=Math.round(clamp(100-(kcalErr*55+proErr*45),40,99));
+    const sat=satiety({k:totK,p:totP,c:totC,f:totF,fb:totFb});
+    return {items,totK,totP,totC,totF,totFb,matchPct,satiety:sat};
   }
 
   /* ---- 5. Time-of-Day Smart Meal Memory + Hand Portions ---- */
@@ -192,11 +196,12 @@ const NutriIntel=(()=>{
     {id:"slice",label:"1 Dilim",sub:"Ekmek / peynir",g:30,hint:"Beyaz peynir"}
   ];
 
+  const MEAL_MAP={b:"breakfast",l:"lunch",d:"dinner",s:"snack",breakfast:"breakfast",lunch:"lunch",dinner:"dinner",snack:"snack"};
   function slotOf(hour){
-    if(hour>=5&&hour<11)return "b";
-    if(hour>=11&&hour<16)return "l";
-    if(hour>=16&&hour<22)return "d";
-    return "s";
+    if(hour>=5&&hour<11)return "breakfast";
+    if(hour>=11&&hour<16)return "lunch";
+    if(hour>=16&&hour<22)return "dinner";
+    return "snack";
   }
 
   function smartRecents(foodLog,hour,todayDay,max=5){
@@ -208,12 +213,12 @@ const NutriIntel=(()=>{
       const dn=dayNum(e.day);
       if(dn<todayN-14||dn>todayN)continue;
       const eh=e.time?parseInt(e.time.slice(0,2),10):12;
-      const eslot=e.meal||slotOf(Number.isFinite(eh)?eh:12);
+      const eslot=MEAL_MAP[e.meal]||slotOf(Number.isFinite(eh)?eh:12);
       if(eslot!==slot)continue;
       const key=e.text.trim().toLowerCase();
-      const prev=map.get(key)||{text:e.text,v:e.v,p:e.p,c:e.c,f:e.f,meal:slot,cnt:0,last:0};
+      const prev=map.get(key)||{text:e.text,v:e.v,p:e.p,c:e.c,f:e.f,fb:e.fb,sg:e.sg,na:e.na,meal:slot,cnt:0,last:0};
       prev.cnt++;
-      if(dn>=prev.last){prev.last=dn;prev.v=e.v;prev.p=e.p;prev.c=e.c;prev.f=e.f}
+      if(dn>=prev.last){prev.last=dn;prev.v=e.v;prev.p=e.p;prev.c=e.c;prev.f=e.f;prev.fb=e.fb;prev.sg=e.sg;prev.na=e.na}
       map.set(key,prev);
     }
     return [...map.values()].sort((a,b)=>b.cnt-a.cnt||b.last-a.last).slice(0,max);
@@ -243,21 +248,31 @@ const NutriIntel=(()=>{
     const satScore=Math.round((sat.score/100)*15);
     const qualityScore=totK>0?Math.round(clamp(proScore+distScore+calScore+satScore,10,100)):0;
 
-    // Weekly Calorie Bank (Mon..Sun of current week)
+    // Weekly Calorie Bank (Mon..Sun of current week; unlogged past days count as neutral goalK so Sunday doesn't explode)
     const dObj=new Date((day||new Date().toISOString().slice(0,10))+"T12:00:00Z");
     const dow=(dObj.getUTCDay()+6)%7; // 0=Mon..6=Sun
     const todayN=dayNum(day);
     const weekStartN=todayN-dow;
+    const byWeekDay={};
     let weekEaten=0;
     for(const e of foodLog){
       if(!e||e.type!=="food"||!e.day)continue;
       const dn=dayNum(e.day);
-      if(dn>=weekStartN&&dn<=todayN)weekEaten+=(+e.v||0);
+      if(dn>=weekStartN&&dn<=todayN){
+        const k=+e.v||0;
+        weekEaten+=k;
+        byWeekDay[dn]=(byWeekDay[dn]||0)+k;
+      }
+    }
+    let effectiveEaten=byWeekDay[todayN]||0;
+    for(let dN=weekStartN;dN<todayN;dN++){
+      effectiveEaten+=byWeekDay[dN]>0?byWeekDay[dN]:goalK;
     }
     const weekBudget=goalK*7;
-    const weekRem=Math.round(weekBudget-weekEaten);
+    const weekRem=Math.max(0,Math.round(weekBudget-effectiveEaten));
     const daysLeft=Math.max(1,7-dow);
-    const balancedDaily=Math.max(1200,Math.round(weekRem/daysLeft));
+    const rawDaily=Math.round(weekRem/daysLeft);
+    const balancedDaily=Math.round(clamp(rawDaily,Math.max(1200,Math.round(goalK*0.75)),Math.round(goalK*1.25)));
     return {
       qualityScore,
       satiety:sat,

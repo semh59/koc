@@ -16,19 +16,25 @@ const RecipeUrlLib=(()=>{
     const n=m?+m[1]:1;
     return n>=1&&n<=50?n:1;
   };
+  const ENT={"&amp;":"&","&lt;":"<","&gt;":">","&quot;":"\"","&#39;":"'","&#x27;":"'","&apos;":"'","&nbsp;":" "};
+  const cleanText=x=>String(x||"")
+    .replace(/<[^>]*>/g," ")
+    .replace(/&(?:amp|lt|gt|quot|apos|nbsp|#39|#x27);/gi,m=>ENT[m.toLowerCase()]||m)
+    .replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n))
+    .replace(/\s+/g," ").trim();
   function parseHtml(html){
     const s=String(html||"");
-    const re=/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+    const re=/<script[^>]*type=["']application\/ld\+json(?:\s*;[^"']*)?["'][^>]*>([\s\S]*?)<\/script>/gi;
     let m;
     while((m=re.exec(s))!==null){
       try{
         const obj=JSON.parse(m[1].trim());
         const r=findRecipe(obj);
         if(r){
-          const ingredients=toArr(r.recipeIngredient).map(x=>String(x||"").replace(/\s+/g," ").trim()).filter(Boolean).slice(0,50);
+          const ingredients=toArr(r.recipeIngredient).map(cleanText).filter(Boolean).slice(0,50);
           if(!ingredients.length)continue;
           return {
-            name:String(r.name||"Imported recipe").replace(/\s+/g," ").trim().slice(0,80),
+            name:cleanText(r.name||"Imported recipe").slice(0,80),
             servings:parseServings(r.recipeYield),
             ingredients
           };

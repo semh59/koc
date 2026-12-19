@@ -78,6 +78,7 @@ const CycleLib=(()=>{
   function fertile(p,today){
     if(!p||!p.ok)return null;
     if(p.irregular)return {irregular:true};
+    if(today&&diff(today,p.to)>=7)return null;
     let ov=addDays(p.from,diff(p.to,p.from)/2-LUTEAL);
     while(addDays(ov,1)<today)ov=addDays(ov,Math.round(p.mean));
     return {ov,from:addDays(ov,-5),to:addDays(ov,1)};

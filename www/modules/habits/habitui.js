@@ -24,9 +24,9 @@ function habitRow(){
 function fastTodo(){
   const f=S.fast,st=S.settings;if(!st.fastOn)return [];
   const s=HabitLib.fastState(f,Date.now()),r=risk(),hard=r.hard.length;
-  const warn=r.block?`<small class="mut sm">${esc((hard?r.hard:r.soft).join(". "))}. ${hard?"Oruç önerilmez, hekimine danış.":"Oruç öncesi hekimine danış."}</small>`:"";
-  return [s?`<div class="row"><span>${Icons.svg("fast")} Oruç ${f.plan}:${24-f.plan} · <b class="num">${hbDur(s.elapsed)}</b> geçti<small class="mut sm num">${s.done?"Hedef doldu":hbDur(s.left)+" kaldı"} · ${T(s.phase.label)}</small>${warn}</span><button class="chip" data-hb="fastend">Orucu bitir</button></div>`
-    :`<div class="row"><span>${Icons.svg("fast")} Oruç ${f.plan}:${24-f.plan}${warn||`<small class="mut sm">Plan Ayarlar > Modüller'de değişir</small>`}</span>${hard?"":r.block?`<button class="chip" data-act="riskok">Hekimime danıştım</button>`:`<button class="chip" data-hb="fastgo">Orucu başlat</button>`}</div>`];
+  const warn=r.block?`<small class="mut sm">${esc((hard?r.hard:r.soft).join(". "))}. ${hard?T("Oruç önerilmez, hekimine danış."):T("Oruç öncesi hekimine danış.")}</small>`:"";
+  return [s?`<div class="row"><span>${Icons.svg("fast")} ${T("Oruç")} ${f.plan}:${24-f.plan} · <b class="num">${hbDur(s.elapsed)}</b> ${T("geçti")}<small class="mut sm num">${s.done?T("Hedef doldu"):T`${hbDur(s.left)} kaldı`} · ${T(s.phase.label)}</small>${warn}</span><button class="chip" data-hb="fastend">${T("Orucu bitir")}</button></div>`
+    :`<div class="row"><span>${Icons.svg("fast")} ${T("Oruç")} ${f.plan}:${24-f.plan}${warn||`<small class="mut sm">${T("Plan Ayarlar > Modüller'de değişir")}</small>`}</span>${hard?"":r.block?`<button class="chip" data-act="riskok">${T("Hekimime danıştım")}</button>`:`<button class="chip" data-hb="fastgo">${T("Orucu başlat")}</button>`}</div>`];
 }
 function fastInfo(){
   openSheet(`<h3>${T("Oruç zamanlayıcısı")}</h3><div class="banner"><b>${T("Aralıklı oruç herkes için uygun değildir.")}</b><p>${T("Şu durumlarda yapma ya da önce hekimine danış: Hamilelik ya da emzirme, 18 yaş altı, yeme bozukluğu geçmişi, diyabet, insülin ya da şeker düşüren ilaç kullanımı, düşük kilo. Baş dönmesi, halsizlik ya da çarpıntı olursa orucu bitir ve hekimine danış.")}</p></div>
@@ -56,7 +56,7 @@ function fastToggle(){
   if(S.fast.t0)return toast("Önce orucu bitir");
   if(!st.fastOn&&!(st.fastInfoOk&&st.fastEdOk))return fastInfo();
   st.fastOn=!st.fastOn;
-  if(!st.fastOn)st.reminders.find(r=>r.id===FAST_REMINDER).on=false;
+  if(!st.fastOn){const rem=(st.reminders||[]).find(r=>r.id===FAST_REMINDER);if(rem)rem.on=false}
   save();render();scheduleReminders().then(setNotif);
 }
 function fastSet(t0,msg){

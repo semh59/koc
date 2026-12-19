@@ -53,7 +53,8 @@ const HabitLib=(()=>{
     const out=[],ids=new Set();
     for(const x of arr(list).slice(0,MAX_HABITS)){
       if(!x||typeof x.n!=="string"||!x.n.trim())continue;
-      const id=typeof x.id==="string"&&x.id.trim()&&!ids.has(x.id.trim())?x.id.trim().slice(0,24):`h${out.length+1}`;
+      let id=typeof x.id==="string"&&x.id.trim()&&!ids.has(x.id.trim())?x.id.trim().slice(0,24):`h${out.length+1}`;
+      for(let k=out.length+1;ids.has(id);k++)id=`h${k}`;
       ids.add(id);
       const done=[...new Set(arr(x.done).filter(dayOk))].sort().slice(-3650);
       const freq=int(x.freq,1,7)?x.freq:7;

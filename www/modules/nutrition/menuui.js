@@ -3,8 +3,8 @@
 let shopItems=[],shopPeople=1;
 const shopText=()=>{const done=new Set(S.settings.shopChecked||[]);return T("NeoWell haftalık alışveriş listesi")+"\n"+shopItems.map(x=>`${done.has(LogLib.key(x.n)||x.n)?"✓ ":""}${x.n}: ${fmt(x.g,1)} g`).join("\n")};
 const menuRecipes=()=>[
-  ...readyRecipes().map(r=>{const f=LogLib.recipeFood(r);return {id:r.id,n:r.n,k:Math.round(f.k*f.u[0][1]/100),m:r.m,d:r.d,food:f}}),
-  ...Nutrition.recipes().map(r=>{const f=LogLib.recipeFood(r);return {id:r.id,n:r.n,k:Math.round(f.k*f.u[0][1]/100),food:f}})
+  ...readyRecipes().map(r=>{const f=LogLib.recipeFood(r);return {id:r.id,n:r.n,k:Math.round(f.k*f.u[0][1]/100),s:r.s,items:r.items,m:r.m,d:r.d,food:f}}),
+  ...Nutrition.recipes().map(r=>{const f=LogLib.recipeFood(r);return {id:r.id,n:r.n,k:Math.round(f.k*f.u[0][1]/100),s:r.s,items:r.items,food:f}})
 ];
 function menuPlan(diet){
   const kcal=S.settings.kcal;
@@ -32,7 +32,7 @@ function sheetShopping(state){
   if(!items||!items.length)return toast(T("Liste için menüde tarif yok"));
   shopItems=items;
   const done=new Set(S.settings.shopChecked||[]);
-  const pplChips=`<div class="chips mb-2">${[1,2,3,4].map(n=>`<button class="chip" data-mn="ppl:${n}" aria-pressed="${shopPeople===n}">${T`${n} kişi`}</button>`).join("")}</div>`;
+  const pplChips=`<div class="chips mb-2">${[1,2,3,4,5,6].map(n=>`<button class="chip" data-mn="ppl:${n}" aria-pressed="${shopPeople===n}">${T`${n} kişi`}</button>`).join("")}</div>`;
   const groups=MenuLib.groupShopping(items).map(([cat,list])=>`<div class="lbl">${esc(T(cat))}</div>${list.map(x=>{
     const i=items.indexOf(x),k=LogLib.key(x.n)||x.n;
     return `<label class="chkrow"><span class="nm">${esc(x.n)}<small class="num">${fmt(x.g,1)} g</small></span><span class="sw"><input type="checkbox" data-sh="${i}"${done.has(k)?" checked":""}><span></span></span></label>`;
@@ -57,7 +57,7 @@ document.addEventListener("click",async ev=>{
   if(a==="close")return closeSheet();
   if(a==="pdf"&&state){
     let pdf;
-    try{pdf=canvasPdf(1,ctx=>MenuLib.drawPage(ctx,state,[...readyRecipes(),...Nutrition.recipes()],{today:dayKey()}))}
+    try{pdf=canvasPdf(1,ctx=>MenuLib.drawPage(ctx,state,menuRecipes(),{today:dayKey(),people:shopPeople}))}
     catch(e){return toast(T("PDF hazırlanamadı"))}
     return void sharePdf(pdf,`neowell-menu-${dayKey()}.pdf`,T("Haftalık menü"));
   }

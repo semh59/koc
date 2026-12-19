@@ -178,7 +178,7 @@ function viewTrend(){
   const empty=`${emptyCard("weight",T("İlk tartını ekle"),T("Grafik ikinci tartıdan sonra çizilir. Su, yemek, spor ve adımların da burada haftalık tabloda görünür."),`<button class="btn" data-act="weight">${Icons.svg("weight")} ${T("Kilo ekle")}</button>`)}`;
   /* Hierarchy: range picker and weight chart on top, summary below; detail in tabs (all in the DOM, only the selected one visible). */
   const N=days.length?(range===0?trendAll():range):30,bag=linksCard();
-  const tabs=[["weight",T("Kilo"),`${measureCard()}${photoCard()}${hasWeek?`<h2>${T("Son 7 gün")}</h2><div class="card"><table><thead><tr><th>${T("Gün")}</th><th>${T("Kilo")}</th><th>${T("Su (L)")}</th><th>kcal</th><th>${T("Spor (dk)")}</th>${hasSteps?`<th>${T("Adım")}</th>`:""}</tr></thead><tbody>${rows}</tbody></table></div>${weekCompareCard()}`:""}`],
+  const tabs=[["weight",T("Kilo"),`${measureCard()}${photoCard()}${hasWeek?`<h2>${T("Son 7 gün")}</h2><div class="card"><table><thead><tr><th>${T("Gün")}</th><th>${T("Kilo")}</th><th>${T("Su (L)")}</th><th>kcal</th><th>${T("Spor (dk)")}</th>${hasSteps?`<th>${T("Adım")}</th>`:""}</tr></thead><tbody>${rows}</tbody></table></div>${weekCompareCard(mask)}`:""}`],
     ["nutrition",T("Beslenme"),`<div class="card">${miniBars(N,foodOf,"var(--kcal)",kcalGoal(t),T("Kalori"),"kcal",Math.round,mask)}${miniBars(N,waterOf,"var(--water)",st.waterMl,T("Su"),"L",x=>fmt(x/1000,1),mask)}</div>${gEnergy()}`],
     ["motion",T("Hareket"),`<div class="card">${miniBars(N,sportOf,"var(--exercise)",0,T("Spor"),T("dk"),Math.round,mask)}${hasSteps?miniBars(N,stepsOf,"var(--prim)",st.stepGoal,T("Adım"),T("adım"),fint,mask):""}</div>${activityCard()}${cardioCard()}`],
     ...bag?[["bag",T("Bağlantılar"),bag]]:[]];

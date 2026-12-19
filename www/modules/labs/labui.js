@@ -59,7 +59,7 @@ function labRowHtml(r,i){
   const inp=(id,v,ph,cls,mode,extra)=>`<input class="in ${cls||""}" id="${id}${i}" value="${esc(v==null?"":v)}" placeholder="${ph}" ${mode?`inputmode="${mode}"`:""} ${extra||""} autocomplete="off">`;
   const f=(lab,h)=>`<label class="labf"><span>${lab}</span>${h}</label>`;
   return `<div class="card labr"><div class="dl mb-2"><label class="grow labf"><span>${T("Test adı")}</span>${inp("ln",r.n,T("örn. Glukoz"),"","",'list="labnames"')}</label><label class="sw"><input type="checkbox" id="lc${i}" aria-label="${T`Satırı kaydet: ${esc(r.n||i+1)}`}" ${r.off?"":"checked"}><span></span></label></div>
-  <div class="labg">${f(T("Değer"),inp("lv",(r.q||"")+(r.v==null?"":LabLib.fmtN(r.v)),"","num","decimal"))}${f(T("Birim"),inp("lu",r.u,"",""))}${f(T("Alt sınır"),inp("ll",r.lo==null?"":LabLib.fmtN(r.lo),"","num","decimal"))}${f(T("Üst sınır"),inp("lh",r.hi==null?"":LabLib.fmtN(r.hi),"","num","decimal"))}</div>${r.guess?`<div class="mt-1 b7 sm">${Icons.svg("info")} ${T("Emin değilim: satırı PDF'inle karşılaştır.")}</div>`:""}</div>`;
+  <div class="labg">${f(T("Değer"),inp("lv",r.vs!=null?r.vs:(r.q||"")+(r.v==null?"":LabLib.fmtN(r.v)),"","num","decimal"))}${f(T("Birim"),inp("lu",r.u,"",""))}${f(T("Alt sınır"),inp("ll",r.ls!=null?r.ls:r.lo==null?"":LabLib.fmtN(r.lo),"","num","decimal"))}${f(T("Üst sınır"),inp("lh",r.hs!=null?r.hs:r.hi==null?"":LabLib.fmtN(r.hi),"","num","decimal"))}</div>${r.guess?`<div class="mt-1 b7 sm">${Icons.svg("info")} ${T("Emin değilim: satırı PDF'inle karşılaştır.")}</div>`:""}</div>`;
 }
 function labRender(){
   const dl=`<datalist id="labnames">${LabLib.DICT.map(d=>`<option value="${esc(d.n)}">`).join("")}</datalist>`;
