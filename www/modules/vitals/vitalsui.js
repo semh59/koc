@@ -91,16 +91,28 @@ function vFinish(rows,msg){
 const vMy=()=>{const t=S.settings;return {sys:t.bpSysHi,dia:t.bpDiaHi,g:t.gFastHi,gPost:t.gPostHi,sysLo:t.bpSysLo,diaLo:t.bpDiaLo,gLo:t.gFastLo}};
 const vLevels=rows=>rows.map(r=>VitalsLib.level(r,dayKey(),vMy()));
 const vAsk=rows=>{const i=vLevels(rows).indexOf("ask");return i<0?"":`. Hekimine danış; bu bir tanı değildir${rows.length>1?` (${i+1}. ölçüm ${rows[i].sys}/${rows[i].dia})`:""}`};
-/* Emergency box: names the value, tells low from high, and 112 is one tap away. Returns true when it opened. */
+/* Emergency box: names the value, tells low from high, and links the local emergency number. Returns true when it opened. */
+const vEmergNum=()=>{
+  const loc=String((typeof navigator!=="undefined"&&navigator.language)||"").toLowerCase();
+  if(/^(en-us|en-ca|fr-ca|es-us|es-mx)\b/.test(loc))return "911";
+  if(/^en-gb\b/.test(loc))return "999";
+  if(/^en-au\b/.test(loc))return "000";
+  return "112";
+};
 let vAlertIds=null;
 function vAlert(rows,added=[]){
   vAlertIds=new Set(added.map(r=>r.id));
   const lv=vLevels(rows),i=lv.findIndex(l=>l==="high"||l==="low");
   if(i<0)return false;
   const r=rows[i],bp=r.k==="t",low=lv[i]==="low",val=bp?`${r.sys}/${r.dia} mmHg`:`${dg(r.g)} ${glab()}`;
-  const head=low?T`Düşük şeker ölçümü: ${val}`:bp?T`Yüksek tansiyon ölçümü: ${val}`:T`Yüksek şeker ölçümü: ${val}`;
-  const sym=low?T("Kendini kötü hissediyorsan, kafan karışıyorsa ya da bayılırsan"):bp?T("Göğüs ağrın, nefes darlığın, konuşma güçlüğün ya da şiddetli baş ağrın varsa"):T("Kendini çok kötü hissediyorsan, kusuyorsan ya da bilincin bulanıksa");
-  openSheet(`<h3>${head}</h3><p>${T`Ölçüm kaydedildi. Cihazı kontrol edip ölçümü tekrarla. Değer doğruysa hekimine danış. ${sym} hemen 112'yi ara.`}</p><a class="btn" href="tel:112">${T("112'yi ara")}</a><button class="mt-2 btn ghost" data-vt="close">${T("Tamam")}</button>${added.length?`<button class="mt-2 lnk" data-vt="alertundo">${T("Yanlış yazdım, bu kaydı sil")}</button>`:""}`);
+  const head=low?(bp?`Düşük tansiyon ölçümü: ${val}`:T`Düşük şeker ölçümü: ${val}`):bp?T`Yüksek tansiyon ölçümü: ${val}`:T`Yüksek şeker ölçümü: ${val}`;
+  const sym=low?(bp?T("Kendini kötü hissediyorsan, başın dönüyorsa ya da bayılıyorsan"):T("Kendini kötü hissediyorsan, kafan karışıyorsa ya da bayılırsan")):bp?T("Göğüs ağrın, nefes darlığın, konuşma güçlüğün ya da şiddetli baş ağrın varsa"):T("Kendini çok kötü hissediyorsan, kusuyorsan ya da bilincin bulanıksa");
+  const em=vEmergNum(),emAcc={"911":"911'i","999":"999'u","000":"000'ı"}[em]||em;
+  const bodyRaw=T`Ölçüm kaydedildi. Cihazı kontrol edip ölçümü tekrarla. Değer doğruysa hekimine danış. ${sym} hemen 112'yi ara.`;
+  const body=em==="112"?bodyRaw:bodyRaw.replace("112'yi",emAcc).replace(/\b112\b/g,em);
+  const emBtn=em==="112"?T("112'yi ara"):em;
+  const note=em==="112"?"Bulunduğun ülkede acil numara farklıysa (ör. 911, 999) yerel acil servisi ara. Bu uygulama tıbbi cihaz değildir.":"Yerel acil servis numarası bulunduğun ülkeye göre değişebilir (ör. Avrupa/Türkiye: 112). Bu uygulama tıbbi cihaz değildir.";
+  openSheet(`<h3>${head}</h3><p>${body}</p><p class="mut sm">${note}</p><a class="btn" href="tel:${em}">${emBtn}</a><button class="mt-2 btn ghost" data-vt="close">${T("Tamam")}</button>${added.length?`<button class="mt-2 lnk" data-vt="alertundo">${T("Yanlış yazdım, bu kaydı sil")}</button>`:""}`);
   return true;
 }
 function sheetLimits(){

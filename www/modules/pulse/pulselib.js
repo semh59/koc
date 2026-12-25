@@ -3,13 +3,13 @@
    Not a medical device and never interprets: no thresholds, labels or colours, it only measures and stores. An unclear measurement gives no number. */
 const PulseLib=(()=>{
   const {dayOk,timeOk}=typeof Algo!=="undefined"?Algo:require("../../kernel/algo.js");
-  const LIM=[40,200],HZ=30,SKIP_MS=3000,MIN_MS=15000,MAX_ROWS=20000,HR_LIM=[25,250],MAX_CAMERAS=6,TORCH_WAIT_MS=250;
+  const LIM=[40,200],HZ=30,MIN_FPS=12,SKIP_MS=3000,MIN_MS=15000,MAX_ROWS=20000,HR_LIM=[25,250],MAX_CAMERAS=6,TORCH_WAIT_MS=250;
   const med=a=>{const s=a.slice().sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
   const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
   const byDayTime=(a,b)=>a.day<b.day?-1:a.day>b.day?1:a.time<b.time?-1:a.time>b.time?1:0;
 
-  /* The finger covers the lens and torch: red is high and clearly above green. */
-  const finger=(r,g)=>r>=90&&r/(g+1)>=1.5;
+  /* The finger covers the lens and torch: red is high, not saturated, and clearly above green. */
+  const finger=(r,g)=>r>=90&&r<252&&r/(g+1)>=1.5;
 
   /* Resamples to an even HZ grid: camera frames arrive irregularly. */
   function resample(s){
@@ -55,8 +55,10 @@ const PulseLib=(()=>{
     if(samples.length<60)return {ok:false,reason:"short"};
     const t0=samples[0].t,use=samples.filter(s=>s.t-t0>=SKIP_MS);
     if(use.length<60||use[use.length-1].t-use[0].t<MIN_MS-SKIP_MS)return {ok:false,reason:"short"};
-    const mr=mean(use.map(s=>s.r)),mg=mean(use.map(s=>s.g)),dg={fps:Math.round(use.length/((use[use.length-1].t-use[0].t)/1000)),r:Math.round(mr),g:Math.round(mg)};
+    const fps=use.length/((use[use.length-1].t-use[0].t)/1000);
+    const mr=mean(use.map(s=>s.r)),mg=mean(use.map(s=>s.g)),dg={fps:Math.round(fps),r:Math.round(mr),g:Math.round(mg)};
     const fail=reason=>({ok:false,reason,dg});
+    if(fps<MIN_FPS)return fail("fps");
     if(!finger(mr,mg))return fail("finger");
     const x=band(resample(use)),n=x.length;
     const sd=Math.sqrt(mean(x.map(v=>v*v)));dg.sd=+sd.toFixed(2);

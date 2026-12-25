@@ -5,8 +5,9 @@ const LN=()=>plugin("LocalNotifications");
 /* Plugin 8.3+ opens the system "Alarms & reminders" screen on every schedule() with an exact alarm while the permission is missing; the exact flag follows the permission so it never does. */
 async function lnSchedule(ln,list){
   const isExactNotification=(await ln.checkExactNotificationSetting()).exact_alarm!=="denied",priv=!S.settings.lockDetail,medPriv=!medLockDetail();
-  /* With lock-screen detail off, measurement, medication and cycle notifications carry a generic title and the private channel twin (the channel id is
-     MedWakeReceiver's: "nw_med" public, "nw_medp" private). Medication ones also with the app lock on: no medication name reaches the lock screen then. */
+  /* Capacitor LocalNotifications schedules one title/body per notification without a separate publicVersion for locked vs unlocked shade.
+     So while lock-screen detail is off (or app lock is on for meds), medication names are masked consistently on BOTH the lock screen and
+     notification drawer and routed to MedWakeReceiver's private channel twin ("nw_medp" vs "nw_med"). */
   const med=n=>n.channelId==="nw_med"||n.id>=1e6&&!RamadanLib.isNid(n.id);
   const sens=n=>n.id!==MED_TEST_NID&&(med(n)?medPriv:priv&&(n.id===CycleLib.NID||n.id<1000&&MEAS_REM.includes(Math.floor(n.id/100))));
   return ln.schedule({notifications:list.map(n=>({...n,...sens(n)&&{title:T("NeoWell: hatırlatma"),body:T("Açmak için dokun")},...medPriv&&n.channelId==="nw_med"&&{channelId:"nw_medp"},isExactNotification}))});

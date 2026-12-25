@@ -82,7 +82,7 @@ function viewCycle(){
   <div class="card"><div class="lbl">${T("Bu dönem")}</div>${dn?`<div class="ink sumv cyv num">${T`${dn}. gün`}</div><button class="btn ghost" data-cy="end">${T("Dönem bugün bitti")}</button>`:openRow?`<p class="m0 mut">${T`${fd(openRow.s)} tarihinde başlayan dönemin bitişi girilmedi.`}</p><button class="btn ghost" data-cy="edit:${openRow.id}">${T("Bitiş tarihini gir")}</button>`:`<p class="m0 mut">${lastRow?T`Açık dönem yok. Son başlangıç: ${fd(lastRow.s)}.`:T("Henüz kayıt yok. İlk dönemini eklediğinde burada görünür.")}</p>`}</div>
   <div class="card"><div class="lbl">${T("Tahmini sonraki dönem (yaklaşık)")}</div>${pred}<div class="mt-2 mut sm">${cycNote}</div></div>
   ${cycDaily(today)}
-  ${p.ok?cycFertile(f):""}
+  ${p.ok&&f?cycFertile(f):""}
   ${preg?"":cycMood()}
   ${cycCal(p.ok?p:null,f,today)}
   ${rows?`<div class="card"><div class="lbl">Geçmiş</div>${rows}</div>`:""}
@@ -135,7 +135,7 @@ document.addEventListener("click",ev=>{
   else if(a==="save")cycSave();
   else if(a==="mon"){cycMonth=ymShift(cycMonth||dayKey().slice(0,7),+arg);render()}
   else if(a==="end"){const r=S.cycle[S.cycle.length-1],t=dayKey(),c=r&&CycleLib.check({...r,e:t},t);if(c?.row)cycPut(S.cycle.map(x=>x===r?{...c.row,id:r.id}:x),"Dönem bitirildi");else toast("Bitiş kaydedilemedi")}
-  else if(a==="dsym"){const prev=S.cycleSym;S.cycleSym=CycleLib.toggleDay(prev,cycDay||dayKey(),arg);if(commit(()=>{S.cycleSym=prev}))render()}
+  else if(a==="dsym"){const prev=S.cycleSym,today=dayKey(),day=cycDay&&cycDay<=today?cycDay:today;S.cycleSym=CycleLib.toggleDay(prev,day,arg);if(commit(()=>{S.cycleSym=prev}))render()}
   else if(a==="ddel"){const prev=S.cycleSym;S.cycleSym=prev.filter(x=>x.day!==arg);if(commit(()=>{S.cycleSym=prev})){render();toast("Günün belirtileri silindi",()=>{S.cycleSym=prev;save();render()})}}
   else if(a==="del")cycPut(S.cycle.filter(r=>r.id!==+arg),"Kayıt silindi",true);
 });

@@ -9,8 +9,8 @@ const VitalsLib=(()=>{
   const sessionName=c=>SESSION_NAME.get(c)??"Diğer";
   const LIM={sys:[50,300],dia:[30,200],pulse:[25,250],g:[20,800]};
   const MAX_ROWS=50000,NOTE_MAX=80;
-  /* Emergency box: a reading from today at or beyond these values (mg/dL for glucose). */
-  const CRISIS={sys:180,dia:120,gLow:54,gHigh:400};
+  /* Emergency box: only for readings dated today (mg/dL for glucose; severe low or high blood pressure). */
+  const CRISIS={sys:180,dia:120,sysLow:70,diaLow:40,gLow:54,gHigh:400};
   /* Neutral "ask your doctor" band below the emergency box; the user's own doctor limits (settings, 0 = off) replace these. */
   const ASK={sys:140,dia:90,g:250,sysLo:90,diaLo:60,gLo:70};
   /* "Are you sure" question: jump from the previous reading of the same kind. */
@@ -114,10 +114,10 @@ const VitalsLib=(()=>{
     return {n,belowPct:Math.round(below*100/n),inRangePct:Math.round(inR*100/n),abovePct:Math.round(above*100/n)};
   }
   /* Emergency box: only for readings dated today. */
-  const crisis=(r,today)=>r.day===today&&(r.k==="t"?(r.sys>=CRISIS.sys||r.dia>=CRISIS.dia):(r.g<CRISIS.gLow||r.g>CRISIS.gHigh));
+  const crisis=(r,today)=>r.day===today&&(r.k==="t"?(r.sys>=CRISIS.sys||r.dia>=CRISIS.dia||r.sys<CRISIS.sysLow||r.dia<CRISIS.diaLow):(r.g<CRISIS.gLow||r.g>CRISIS.gHigh));
   /* Today's reading -> "low" | "high" (emergency box), "ask" (neutral line) or null. my: {sys, dia, g, sysLo, diaLo, gLo} doctor limits in mg/dL, 0 = default. */
   const level=(r,today,my={})=>{
-    if(crisis(r,today))return r.k==="s"&&r.g<CRISIS.gLow?"low":"high";
+    if(crisis(r,today))return (r.k==="s"&&r.g<CRISIS.gLow)||(r.k==="t"&&(r.sys<CRISIS.sysLow||r.dia<CRISIS.diaLow))?"low":"high";
     if(r.day!==today)return null;
     const bp=r.k==="t";
     return (bp?r.sys>=(my.sys||ASK.sys)||r.dia>=(my.dia||ASK.dia)||r.sys<(my.sysLo||ASK.sysLo)||r.dia<(my.diaLo||ASK.diaLo):r.g>=((r.ctx==="after"&&my.gPost)||my.g||ASK.g)||r.g<(my.gLo||ASK.gLo))?"ask":null;

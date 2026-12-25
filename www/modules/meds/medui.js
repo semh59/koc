@@ -15,7 +15,12 @@ const medDue=(slot,now)=>medMins(slot)>medMins(now)?"Yaklaşıyor":medMins(now)-
 
 /* ---- Settings ---- */
 const MED_NAME_LABEL="Tüm ilaçlarda ad görünsün; kilit ekranında görünmesi için 'Kilit ekranında ayrıntı' da açık olmalı";
-const medLockLink=()=>S.settings.lockOn?`<p class="hint">${T("Uygulama kilidi açıkken ilaç adı kilit ekranında hiç görünmez.")}</p>`:S.settings.lockDetail?"":`<p class="hint"><button class="lnk" data-tab="settings-data">${T("Kilit ekranında ayrıntı ayarı")}</button></p>`;
+const medLockLink=()=>{
+  const s=S.settings;
+  if(s.lockOn)return `<p class="hint">${T("Uygulama kilidi açıkken ilaç adı kilit ekranında hiç görünmez.")}${s.medShowName?` ${T("Bildirim çekmecesinde de gizli tutulur.")}`:""}</p>`;
+  if(s.lockDetail)return "";
+  return `<p class="hint">${s.medShowName?`${T("Ayrıntı kapalıyken ilaç adı bildirim çekmecesinde ve kilit ekranında gizli kalır.")} `:""}<button class="lnk" data-tab="settings-data">${T("Kilit ekranında ayrıntı ayarı")}</button></p>`;
+};
 function medSettingsHtml(){
   const st=S.settings;
   return modRow('data-md="toggle"',st.medOn,T("İlaç hatırlatıcı"),T("Saati gelince bildirim, tek dokunuşla kayıt."),"hlpmd",T("İlaçlarını ve saatlerini gir, zamanı gelince bildirim al. Bildirimdeki 'Aldım' düğmesiyle uygulamayı açmadan kaydet. Uygulama doz önermez ve ilaç etkileşimlerini denetlemez: doktorunun ve eczacının söylediği gibi kullan."),
@@ -137,7 +142,7 @@ function medTodo(){
   let near=0;
   const night=S.settings.dayStart>0&&new Date().getHours()<S.settings.dayStart; // before the day start, last evening's unmarked dose is still "late", not "yesterday's"
   const allT=medAllBtn(t,rec);
-  const row=(day,{m,slot},tag,sfx)=>`<div class="row mrow"><span><b class="num tm">${slot}</b> ${esc(m.n)}<small class="sub">${[esc(MedLib.doseText(m,slot,day)),T(MED_FED[m.fed]),tag].filter(Boolean).join(" · ")}</small></span><div class="acts"><button class="chip go" data-md="take:${m.id}:${slot}${sfx}" aria-label="Aldım: ${esc(m.n)}, ${slot}${day===t?"":", dün"}">${Icons.svg("check")} Aldım</button><button class="chip skip" data-md="skip:${m.id}:${slot}${sfx}" aria-label="Atla: ${esc(m.n)}, ${slot}${day===t?"":", dün"}">Atla</button>${day===t&&S.settings.medNear&&tag==="Gecikti"&&!near++?`<button class="chip" data-md="nearsend">${T("Yakınıma haber ver")}</button>`:""}</div></div>`;
+  const row=(day,{m,slot},tag,sfx)=>`<div class="row"><span><b class="num tm">${slot}</b> <b>${esc(m.n)}</b><small class="sub">${[esc(MedLib.doseText(m,slot,day)),T(MED_FED[m.fed]),tag].filter(Boolean).join(" · ")}</small></span><div class="acts"><button class="chip go" data-md="take:${m.id}:${slot}${sfx}" aria-label="Aldım: ${esc(m.n)}, ${slot}${day===t?"":", dün"}">${Icons.svg("check")} Aldım</button><button class="chip skip" data-md="skip:${m.id}:${slot}${sfx}" aria-label="Atla: ${esc(m.n)}, ${slot}${day===t?"":", dün"}">Atla</button>${day===t&&S.settings.medNear&&tag==="Gecikti"&&!near++?`<button class="chip" data-md="nearsend">${T("Yakınıma haber ver")}</button>`:""}</div></div>`;
   const due=MedLib.dosesOn(S.meds,t).filter(({m,slot})=>medMins(slot)<=medMins(now)&&!rec(m.id,t,slot)),yd=MedLib.dosesOn(S.meds,y).filter(({m,slot})=>!rec(m.id,y,slot));
   /* "Hepsini aldım" is a row of its own under the doses of its minute, so it is not taken for one dose's button. */
   const allRow=slot=>{const b=allT(slot);return b&&`<div class="row mrow"><span class="mut">Saat ${slot}, ${due.filter(d=>d.slot===slot).length} ilaç</span>${b}</div>`};
@@ -472,7 +477,7 @@ document.addEventListener("click",ev=>{
   else if(a==="wset"){if(r[0]==="autostart")openDH("openAutostart");else MW()?.settings({to:r[0],id:r[1]}).catch(()=>toast("Ayar ekranı açılamadı"))}
   else if(a==="wcopy")(navigator.clipboard?navigator.clipboard.writeText(medWakeText):Promise.reject()).then(()=>toast("Kayıt panoya kopyalandı"),()=>{const s=getSelection(),g=document.createRange(),b=document.getElementById("wlog");if(b){g.selectNodeContents(b);s.removeAllRanges();s.addRange(g)}toast("Kopyalanamadı: metni seçtim, uzun basıp kopyala")});
   else if(a==="wclear")MW()?.clearLog().then(medWakeLog,()=>toast("Temizlenemedi"));
-  else if(a==="shown"){S.settings.medShowName=el.checked;save();medResched()}
+  else if(a==="shown"){S.settings.medShowName=el.checked;save();render();medResched()}
   else if(a==="ramgo")medRamGo(+r[0]);
   else if(a==="ramback")medRamUndo(+r[0]);
   else if(a==="ramredo")medRamRedo(+r[0]);

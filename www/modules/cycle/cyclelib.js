@@ -77,10 +77,10 @@ const CycleLib=(()=>{
      null without a prediction; {irregular:true} (no dates) for an irregular cycle. */
   function fertile(p,today){
     if(!p||!p.ok)return null;
-    if(p.irregular)return {irregular:true};
-    if(today&&diff(today,p.to)>=7)return null;
+    if(p.irregular||p.mean<21)return {irregular:true};
+    if(today&&today>p.to)return null;
     let ov=addDays(p.from,diff(p.to,p.from)/2-LUTEAL);
-    while(addDays(ov,1)<today)ov=addDays(ov,Math.round(p.mean));
+    while(today&&addDays(ov,1)<today)ov=addDays(ov,Math.round(p.mean));
     return {ov,from:addDays(ov,-5),to:addDays(ov,1)};
   }
   /* Which day of this period it is: only when the last record has no end and is at most MAXLEN days old; otherwise null. */

@@ -58,7 +58,9 @@ const LabLib=(()=>{
   const isL=c=>/[a-z0-9]/.test(c||"");
 
   /* Patient and document lines: never a result, never stored. */
-  const SKIP=/(^|[^a-z])(tc|t\.c|kimlik|protokol|dogum|hasta|adi|soyad|telefon|tel|gsm|adres|barkod|sayfa|page|doktor|dr|uzm|prof|dop|yas|cinsiyet|kurum|hastane|laboratuvar|laboratuar|numune|ornek|rapor|onay|tarih|sigorta|sgk|talep|istem|e-posta|mail|web|www|fax|faks|imza|patient|dob|birth|physician|ordering|specimen|collected|reported|accession|mrn|hospital|laboratory|clinic|phone|address)([^a-z]|$)/;
+  const SKIP_HARD=/(^|[^a-z])(tc|t\.c|kimlik|protokol|dogum|hasta|adi|soyad|telefon|tel|gsm|adres|barkod|sayfa|page|doktor|dr|uzm|prof|dop|cinsiyet|kurum|hastane|laboratuvar|laboratuar|sigorta|sgk|talep|istem|e-posta|mail|web|www|fax|faks|imza|patient|dob|birth|physician|ordering|accession|mrn|hospital|laboratory|clinic|phone|address)([^a-z]|$)/;
+  const SKIP_SOFT=/(^|[^a-z])(yas|numune|ornek|rapor|onay|tarih|specimen|collected|reported)([^a-z]|$)/;
+  const SKIP_LEAD=/^(yas|numune|ornek|rapor|onay|tarih|specimen|collected|reported)([^a-z]|$)/;
   const FLAGS=new Set(["h","l","*","h*","l*","yuksek","dusuk","high","low","(h)","(l)","↑","↓","h↑","l↓","h/","l/"]);
 
   const UNIT=/^(?:[a-zA-Zµμ%°\/^·×*][a-zA-Z0-9µμ%°\/^·×*³⁹¹²\-\.]*|10[\^*]?[0-9³⁶⁹]\/[a-zA-Zµμ]+)$/;
@@ -68,15 +70,25 @@ const LabLib=(()=>{
   const VALUE_MAX=1e7,LINE_MAX=200,PDF_PAGES_MAX=30,OCR_PAGES=6,LABS_MAX=5000;
   const ROW_TOL=2.5,COLUMN_GAP=6,WORD_GAP=0.4;
 
+  /* Detects lines using English decimal-dot notation (e.g. "0.400", "4.5") with no decimal comma, so "1.250" is read as 1.25 rather than 1250. */
+  const isDecDotLine=s=>{
+    const nums=String(s).match(/\d[\d.,]*/g)||[];
+    if(nums.some(x=>x.includes(",")))return false;
+    return nums.some(x=>/^0\.\d+$|^\d+\.\d{1,2}$|^\d+\.\d{4,}$|^\d+\.0(?!00$)\d\d$/.test(x));
+  };
+
   /* Reads one number written in Turkish or English style ("1.234,5", "1,234.5", "0,27"); null when the text is not exactly a number. */
-  function toNum(s){
+  function toNum(s,decDot=false){
     s=String(s).trim();
     if(!/^\d[\d.,]*$/.test(s))return null;
     const c=s.includes(","),d=s.includes(".");
     let v;
     if(c&&d)v=s.lastIndexOf(",")>s.lastIndexOf(".")?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"");
     else if(c)v=s.replace(",",".");
-    else if(d)v=/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)&&!/^\d+\.0(?!00$)\d\d$/.test(s)?s.replace(/\./g,""):s;
+    else if(d){
+      const multi=(s.match(/\./g)||[]).length>1;
+      v=!multi&&decDot?s:(/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)&&!/^\d+\.0(?!00$)\d\d$/.test(s)?s.replace(/\./g,""):s);
+    }
     else v=s;
     const n=Number(v);return Number.isFinite(n)?n:null;
   }
@@ -114,22 +126,23 @@ const LabLib=(()=>{
     if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d||y<1990)return null;
     return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
   }
-  /* The sample date comes first, then the admission / report / approval date. A future date is not accepted. */
+  /* The sample date comes first, then the admission / report / approval date. Birth dates and future dates are not accepted. */
   function parseDate(lines,todayKey){
-    const tiers=[/numune|ornek|alim|toplama|kan\s*alma|collection|collected|specimen/,/kabul|received/,/rapor|onay|sonuc|tarih|reported|result|date/];
+    const tiers=[/numune|ornek|alim|toplama|kan\s*alma|collection|collected|specimen/,/kabul|received/,/rapor|onay|sonuc|reported|result/,/tarih|date/];
     for(const re of tiers)for(const l of lines){
-      if(!re.test(fold(l)))continue;
+      const f=fold(l);
+      if(/(dogum|dob|birth)/.test(f)||!re.test(f))continue;
       const k=dateIn(l);if(k&&(!todayKey||k<=todayKey))return k;
     }
     return null;
   }
 
   /* Reference range: "70 - 100", "0,27-4,2", "< 200", "> 40". */
-  function parseRange(rest){
+  function parseRange(rest,decDot=false){
     let m=rest.match(/(\d[\d.,]*)\s*[-–—]\s*(\d[\d.,]*)/);
-    if(m){const lo=toNum(m[1]),hi=toNum(m[2]);if(lo!=null&&hi!=null&&lo<=hi)return {lo,hi}}
-    m=rest.match(/(?:<\s*=?|≤)\s*(\d[\d.,]*)/);if(m){const hi=toNum(m[1]);if(hi!=null)return {hi}}
-    m=rest.match(/(?:>\s*=?|≥)\s*(\d[\d.,]*)/);if(m){const lo=toNum(m[1]);if(lo!=null)return {lo}}
+    if(m){const lo=toNum(m[1],decDot),hi=toNum(m[2],decDot);if(lo!=null&&hi!=null&&lo<=hi)return {lo,hi}}
+    m=rest.match(/(?:<\s*=?|≤)\s*(\d[\d.,]*)/);if(m){const hi=toNum(m[1],decDot);if(hi!=null)return {hi}}
+    m=rest.match(/(?:>\s*=?|≥)\s*(\d[\d.,]*)/);if(m){const lo=toNum(m[1],decDot);if(lo!=null)return {lo}}
     return {};
   }
 
@@ -139,6 +152,8 @@ const LabLib=(()=>{
     const skip=f0.match(/^(serum|plazma|plasma|tam kan)\s+/)?.[0].length||0,f=f0.slice(skip);
     for(const {a,d} of ALIASES){
       if(!f.startsWith(a)||isL(f[a.length]))continue;
+      // single-letter aliases (e.g. "K" for potassium) must not match abbreviations like "K. Kolesterol"
+      if(a.length===1&&f[1]&&!/^[\s(:]/.test(f[1]))continue;
       return {d,end:lead+skip+a.length};
     }
     return null;
@@ -148,9 +163,11 @@ const LabLib=(()=>{
   function parseLine(line){
     const raw=String(line).replace(/\t/g," ").trim();
     if(raw.length<3||raw.length>LINE_MAX)return null;
-    if(SKIP.test(fold(raw)))return null;
+    const fraw=fold(raw);
+    if(SKIP_HARD.test(fraw)||SKIP_LEAD.test(fraw))return null;
     if(!HAS_LETTER.test(raw))return null;
     const hit=findAlias(raw);
+    if(!hit&&SKIP_SOFT.test(fraw))return null;
     let name,key=null,toks,nTail=0;
     if(hit){
       key=hit.d.k;name=hit.d.n;
@@ -172,16 +189,20 @@ const LabLib=(()=>{
     if(CMP.test(toks[0])){q=toks[0][0];toks=toks.slice(1)}
     let first=toks[0]||"";
     if(/^[<>]=?\d/.test(first)){q=first[0];first=first.replace(/^[<>]=?/,"")}
-    const v=toNum(first);
+    const decDot=isDecDotLine(raw);
+    const v=toNum(first,decDot);
     if(v==null||v>VALUE_MAX)return null;
     let r=toks.slice(1);
     while(r.length&&FLAGS.has(fold(r[0])))r=r.slice(1);
     let u="";
-    if(r.length&&!isNumTok(r[0])&&!/^[<>]/.test(r[0])&&UNIT.test(r[0])&&!FLAGS.has(fold(r[0]))){u=r[0];r=r.slice(1)}
-    // joins split units such as "10^3 / µL"
-    if(/^(?:x|×)?10(?:\^|\*)?\d?$/.test(u)&&r[0]&&/^\/?[a-zA-Zµμ]+/.test(r[0])){u+=r[0];r=r.slice(1)}
+    if(r.length&&!isNumTok(r[0])&&!/^[<>]/.test(r[0])&&!FLAGS.has(fold(r[0]))&&(UNIT.test(r[0])||(/^(?:x|×)?10(?:\^|\*)?[0-9³⁶⁹]?$/.test(r[0])&&r[1]&&((r[1]==="/"&&r[2]&&/^[a-zA-Zµμ]+/.test(r[2]))||/^\/?[a-zA-Zµμ]+/.test(r[1]))))){u=r[0];r=r.slice(1)}
+    // joins split units such as "10^3 / µL", "10^3 /µL" or "10^3 µL"
+    if(/^(?:x|×)?10(?:\^|\*)?[0-9³⁶⁹]?$/.test(u)){
+      if(r[0]==="/"&&r[1]&&/^[a-zA-Zµμ]+/.test(r[1])){u+="/"+r[1];r=r.slice(2)}
+      else if(r[0]&&/^\/?[a-zA-Zµμ]+/.test(r[0])){u+=r[0];r=r.slice(1)}
+    }
     const rest2=r.join(" ");
-    const rng=parseRange(rest2);
+    const rng=parseRange(rest2,decDot);
     const hasR=rng.lo!=null||rng.hi!=null;
     if(!key&&!u&&!hasR)return null; // an unknown name without a unit or range is not a result
     if(key&&nTail>0&&!u&&!hasR)return null;
@@ -189,6 +210,7 @@ const LabLib=(()=>{
     const o={k:key||slug(name),n:name.slice(0,60),v};
     if(q)o.q=q;if(u)o.u=u;if(rng.lo!=null)o.lo=rng.lo;if(rng.hi!=null)o.hi=rng.hi;
     if(!key&&!(u&&hasR))o.guess=true;
+    else if(!decDot&&!hasR&&/^[1-9]\.\d{3}$/.test(first)&&!/\.000$/.test(first))o.guess=true;
     return o;
   }
 

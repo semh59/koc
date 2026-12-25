@@ -1,7 +1,7 @@
 "use strict";
 /* Pulse screen: camera measurement (fingertip on the rear camera and torch) and the daily pulse that comes from the watch. Not a medical device; never interprets the number.
    The algorithm is in pulselib.js. */
-const PL_SEC=30,PL_PX=16;
+const PL_SEC=30,PL_PX=16,PL_DROP_MS=500;
 const PL_WAIT="Parmağını kameraya ve flaşa koy",PL_GO="Ölçülüyor, kıpırdama";
 let pl=null; // running measurement: {stream,video,raf,samples,t0,torch}
 let plBpm=0; // result waiting to be saved
@@ -63,7 +63,7 @@ async function plStart(){
   const video=document.createElement("video");video.muted=true;video.playsInline=true;video.srcObject=stream;
   try{await video.play()}catch(e){stream.getTracks().forEach(t=>t.stop());plSheet();return toast(T("Kamera açılamadı"))}
   const ctx=Object.assign(document.createElement("canvas"),{width:PL_PX,height:PL_PX}).getContext("2d",{willReadFrequently:true});
-  const me=pl={stream,video,raf:0,samples:[],t0:0,torch};
+  const me=pl={stream,video,raf:0,samples:[],t0:0,lostAt:0,torch};
   plScreen(T(PL_WAIT),0);
   const tick=()=>{
     if(pl!==me)return;
@@ -73,14 +73,18 @@ async function plStart(){
       for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1]}
       r/=PL_PX*PL_PX;g/=PL_PX*PL_PX;const t=performance.now();
       if(PulseLib.finger(r,g)){
+        me.lostAt=0;
         if(!me.t0)me.t0=t;
         me.samples.push({t,r,g});
         const el=t-me.t0;
         plProgress(T`${Math.max(0,PL_SEC-Math.floor(el/1000))} sn`,T(PL_GO),Math.min(100,Math.round(el/(PL_SEC*10))));
         if(el>=PL_SEC*1000)return plResult(PulseLib.analyze(me.samples));
-      }else if(me.t0){ // finger lifted: the recording must be unbroken, start over
-        me.t0=0;me.samples=[];
-        plProgress(T`${PL_SEC} sn`,T(PL_WAIT),0);
+      }else if(me.t0){ // tolerate brief auto-exposure/jitter dips before resetting the recording
+        if(!me.lostAt)me.lostAt=t;
+        if(t-me.lostAt>=PL_DROP_MS){
+          me.t0=0;me.lostAt=0;me.samples=[];
+          plProgress(T`${PL_SEC} sn`,T(PL_WAIT),0);
+        }
       }
     }catch(e){}
     me.raf=plNext(video,tick);

@@ -19,17 +19,21 @@ const BleLib=(()=>{
     let e=(raw>>12)&0x0F;if(e>=0x08)e-=0x10;
     return m*Math.pow(10,e);
   }
+  const LIM=(typeof VitalsLib!=="undefined"&&VitalsLib.LIM)||{sys:[50,300],dia:[30,200],pulse:[25,250],g:[20,800]};
+  const inRange=(v,[lo,hi])=>Number.isFinite(v)&&v>=lo&&v<=hi;
   function parseBloodPressure(bytes){
     if(!bytes||bytes.length<7)return null;
     const flags=bytes[0],kpa=(flags&1)===1;
     const mul=kpa?7.50062:1;
     const sys=sfloat(bytes,1),dia=sfloat(bytes,3);
     if(sys==null||dia==null)return null;
+    const sysVal=Math.round(sys*mul),diaVal=Math.round(dia*mul);
+    if(!inRange(sysVal,LIM.sys)||!inRange(diaVal,LIM.dia)||sysVal<=diaVal)return null;
     let off=7;
     if(flags&2)off+=7; // timestamp
     let pulse=null;
-    if((flags&4)&&bytes.length>=off+2){const p=sfloat(bytes,off);if(p!=null&&p>20&&p<250)pulse=Math.round(p)}
-    return {sys:Math.round(sys*mul),dia:Math.round(dia*mul),...(pulse!=null?{pulse}:{})};
+    if((flags&4)&&bytes.length>=off+2){const p=sfloat(bytes,off);if(p!=null){const pv=Math.round(p);if(inRange(pv,LIM.pulse))pulse=pv}}
+    return {sys:sysVal,dia:diaVal,...(pulse!=null?{pulse}:{})};
   }
   function parseGlucose(bytes){
     if(!bytes||bytes.length<12)return null;
@@ -40,8 +44,9 @@ const BleLib=(()=>{
     const val=sfloat(bytes,off);
     if(val==null||val<=0)return null;
     // kg/L -> mg/dL (*100000); mol/L -> mmol/L (*1000) -> mg/dL (*18.0182)
-    const mgdl=mol?val*1000*18.0182:val*100000;
-    return {mgdl:Math.round(mgdl)};
+    const mgdl=Math.round(mol?val*1000*18.0182:val*100000);
+    if(!inRange(mgdl,LIM.g))return null;
+    return {mgdl};
   }
   function parseWeight(bytes){
     if(!bytes||bytes.length<3)return null;
