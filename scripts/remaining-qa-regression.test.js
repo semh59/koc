@@ -31,9 +31,9 @@ const ArchiveLib = require("../www/modules/data/archivelib.js");
     medui.includes('aria-label="${esc(r?.at?T`${m.n}') &&
     medui.includes('${esc(T`${m.n}, ${slot} dozu, ${fd(day)}`)}'));
 
-  // P1-4: ramadanui.js uses calKey() for ramSkip
+  // P1-4 (updated in Wave 1B): ramadanui.js uses a single UTC+3 day key ramToday() for ramSkip and all Ramadan state
   const ramui = read("www/modules/habits/ramadanui.js");
-  ok("ramadanui.js writes ramSkip using calKey()", ramui.includes('st.ramSkip=a==="skip"?calKey():""'));
+  ok("ramadanui.js writes ramSkip using ramToday() (UTC+3)", ramui.includes('st.ramSkip=a==="skip"?ramToday():""'));
 }
 
 /* --- 2. HealthReport, Labs, Vitals & Cycle --- */
