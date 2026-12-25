@@ -3,6 +3,7 @@ package com.neowell.app;
 import android.Manifest;
 import android.content.Context;
 import android.os.Build;
+import android.util.Log;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -22,6 +23,7 @@ import com.getcapacitor.annotation.PermissionCallback;
     }
 )
 public class MotionPlugin extends Plugin {
+    private static final String TAG = "NW-MOTION";
     private boolean has(String alias) {
         if (Build.VERSION.SDK_INT < 29 && !alias.equals("fine")) return true; // activity recognition became a runtime permission in Android 10
         return getPermissionState(alias) == PermissionState.GRANTED;
@@ -102,6 +104,7 @@ public class MotionPlugin extends Plugin {
             MotionReceiver.unregister(c);
         } catch (Exception e) {
             // without Google Play services nothing was registered
+            Log.w(TAG, "motion unregister failed: " + e.getClass().getSimpleName());
         }
         call.resolve(status());
     }
@@ -131,6 +134,7 @@ public class MotionPlugin extends Plugin {
                 items.put(o);
             } catch (NumberFormatException e) {
                 // malformed record: skipped
+                Log.w(TAG, "motion record skipped: " + e.getClass().getSimpleName());
             }
         }
         JSObject r = new JSObject();

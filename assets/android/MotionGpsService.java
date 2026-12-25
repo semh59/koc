@@ -16,12 +16,14 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.util.Log;
 
 /**
  * Short GPS window: during a walk the user started by hand, the Doppler speed and the step cadence are measured together to update the stride-length model.
  * No location point is stored. With a good signal it takes about 45 s; for the first good point (leaving home) it waits at most 10 minutes.
  */
 public class MotionGpsService extends Service implements LocationListener {
+    private static final String TAG = "NW-GPS";
     private static final int NOTIF_ID = 7101, MAX_FIXES = 400, MIN_FIXES = 20;
     private static final long WINDOW_MS = 45000, HARD_MS = 600000, MIN_SPAN_MS = 30000, MAX_SIGNAL_GAP_MS = 5000;
     private static final double MIN_SPEED = 0.4, MAX_SPEED_SPREAD = 0.6;
@@ -44,6 +46,7 @@ public class MotionGpsService extends Service implements LocationListener {
             c.startService(new Intent(c, MotionGpsService.class));
         } catch (Exception e) {
             // could not start: the walk continues with the height-based stride
+            Log.w(TAG, "gps service start failed: " + e.getClass().getSimpleName());
         }
     }
 
@@ -58,6 +61,7 @@ public class MotionGpsService extends Service implements LocationListener {
                 foreground();
             } catch (Exception e) {
                 // already in the foreground
+                Log.w(TAG, "gps foreground refresh failed: " + e.getClass().getSimpleName());
             }
             return START_NOT_STICKY;
         }
@@ -110,6 +114,7 @@ public class MotionGpsService extends Service implements LocationListener {
             if (lm != null) lm.removeUpdates(this);
         } catch (Exception e) {
             // already stopped
+            Log.w(TAG, "gps update removal failed: " + e.getClass().getSimpleName());
         }
     }
 

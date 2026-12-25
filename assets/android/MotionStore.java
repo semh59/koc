@@ -2,12 +2,14 @@ package com.neowell.app;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TimeZone;
 
 /** Motion detection state (SharedPreferences): model, profile, open interval, pending intervals. The logic is in MotionMath. */
 final class MotionStore {
+    private static final String TAG = "NW-MOTION-STORE";
     private static final int MAX_PENDING = 100, MAX_CHECKPOINTS = 150;
     private static final long MAX_BOUT_MS = 4L * 3600 * 1000;
 
@@ -129,6 +131,7 @@ final class MotionStore {
                 }
             } catch (NumberFormatException e) {
                 // malformed checkpoint: skipped
+                Log.w(TAG, "motion checkpoint skipped: " + e.getClass().getSimpleName());
             }
         }
         ts[n] = t1;

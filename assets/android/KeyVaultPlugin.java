@@ -3,6 +3,7 @@ package com.neowell.app;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
+import android.util.Log;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -25,6 +26,7 @@ import javax.crypto.spec.GCMParameterSpec;
  */
 @CapacitorPlugin(name = "KeyVault")
 public class KeyVaultPlugin extends Plugin {
+    private static final String TAG = "NW-KEYVAULT";
     private static final String ALIAS = "neowell_keyvault", INVALIDATED = "KEY_INVALIDATED", TRANSFORM = "AES/GCM/NoPadding";
     private static final int IV_BYTES = 12, TAG_BITS = 128;
 
@@ -42,7 +44,7 @@ public class KeyVaultPlugin extends Plugin {
             try {
                 k = ks.getKey(ALIAS, null);
             } catch (UnrecoverableKeyException e) {
-                // invalidated key: reported as INVALIDATED below
+                Log.w(TAG, "keystore key unrecoverable: " + e.getClass().getSimpleName());
             }
             if (k instanceof SecretKey) return (SecretKey) k;
             throw new InvalidKeyException(INVALIDATED);

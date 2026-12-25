@@ -8,6 +8,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
@@ -28,6 +29,7 @@ import org.json.JSONObject;
  * (setting them later from MainActivity came too late for an existing instance). Doses are recorded without opening the app, into the queue the notification buttons use.
  */
 public class AlarmActivity extends Activity {
+    private static final String TAG = "NW-ALARM";
     private static final int TEAL = 0xFF0F5E55, INK = 0xFF16252B, SOFT = 0xFFE3EFEC;
     private static final long SNOOZE = 10 * 60000L;
     /** True while an alarm screen is on top: the receiver then skips the screen-lighting lock. */
@@ -67,7 +69,8 @@ public class AlarmActivity extends Activity {
         JSONObject e = MedWakeReceiver.state(this, "AE");
         try {
             e.put("ms", System.currentTimeMillis() - shownAt);
-        } catch (org.json.JSONException ignored) {
+        } catch (org.json.JSONException ex) {
+            Log.w(TAG, "alarm duration write failed: " + ex.getClass().getSimpleName());
         }
         MedWakeReceiver.record(this, e);
         finish();

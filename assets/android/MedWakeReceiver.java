@@ -16,6 +16,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.util.Log;
 import java.util.Arrays;
 import java.util.Locale;
 import org.json.JSONArray;
@@ -24,6 +25,7 @@ import org.json.JSONObject;
 
 /** Lights the locked screen at a medication dose: a separate alarm opens the screen at the same moment as the notification, which the notification plugin cannot do. */
 public class MedWakeReceiver extends BroadcastReceiver {
+    private static final String TAG = "NW-MEDWAKE";
     static final int NID = 7150;
     /** The app's snooze notification id: the lock-screen snooze reuses it, so one replaces the other instead of ringing twice. */
     static final int SNOOZE_NID = 7148;
@@ -92,8 +94,9 @@ public class MedWakeReceiver extends BroadcastReceiver {
                 .setContentText(on ? c.getString(R.string.nw_med_snooze_body) : LockText.text(c.getString(R.string.nw_lock_text)))
                 .setCategory(Notification.CATEGORY_ALARM).setVisibility(on ? Notification.VISIBILITY_PUBLIC : Notification.VISIBILITY_PRIVATE).setAutoCancel(true).setContentIntent(pi);
             c.getSystemService(NotificationManager.class).notify(SNOOZE_NID, b.build());
-        } catch (Exception ignored) {
+        } catch (Exception e) {
             // the screen alarm of the snooze has rung already; only its sound is missing
+            Log.w(TAG, "snooze notification failed: " + e.getClass().getSimpleName());
         }
     }
 
@@ -340,7 +343,8 @@ public class MedWakeReceiver extends BroadcastReceiver {
     private static void put(JSONObject o, String k, Object v) {
         try {
             o.put(k, v);
-        } catch (JSONException ignored) {
+        } catch (JSONException e) {
+            Log.w(TAG, "log field write failed: " + e.getClass().getSimpleName());
         }
     }
 
@@ -416,7 +420,7 @@ public class MedWakeReceiver extends BroadcastReceiver {
             }
             prefs(c).edit().putString(DOSES, out.toString()).commit();
         } catch (NumberFormatException e) {
-            // malformed key: ignored
+            Log.w(TAG, "dose drop skipped: " + e.getClass().getSimpleName());
         }
     }
 

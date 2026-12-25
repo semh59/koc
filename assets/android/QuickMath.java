@@ -151,7 +151,8 @@ final class QuickMath {
                 }
                 out.add(new String[] {f[0], f[1], f[2].substring(1)});
             } catch (NumberFormatException e) {
-                // malformed part: skipped
+                // Pure Java (no android.util.Log): skip malformed pending record without affecting valid items.
+                continue;
             }
         }
         return out;
