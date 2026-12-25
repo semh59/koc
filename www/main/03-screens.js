@@ -71,7 +71,7 @@ function viewToday(){
   const kgl=kcalGoal(t),kcP=kgl>0&&kcalCount()?kc/kgl:0;
   const sOn=(S.settings.stepsOn||S.settings.hcOn)&&isNative();
   /* The ring centre shows what is left; done / goal below with the unit. */
-  const left=(v,g,u)=>v<g?[null,T`${T(u)} kaldı`]:["✓",T("Hedef tamam")];
+  const left=(v,g,u)=>v<g?[null,T(u==="L"?"L kaldı":"dk kaldı")]:["✓",T("Hedef tamam")];
   const [waterC,waterU0]=left(water,sh,"L"),[spC,spU]=left(sw,sg,"dk"),fasting=!waterC&&Habits.fasting(),wr=sh-water,wSm=wr<100,wrT=wSm?String(Math.round(wr)):fmt(wr/1000,1),waterU=fasting?T("oruçta"):!waterC&&wSm?T("ml kaldı"):waterU0,spLeft=Math.ceil(sg-sw);
   /* A day with almost nothing logged shows the total, not a remainder that would read as "you may eat this much more". */
   const lowLog=kgl>0&&(kc<Algo.LOW_LOG_KCAL||!kcalCount()),kcAt=kgl>0&&!lowLog&&!st.hideNums&&Math.round(Math.abs(kgl-kc))===0,kcC=st.hideNums?"•••":kcAt?"✓":kgl>0&&!lowLog?Math.round(Math.abs(kgl-kc)):Math.round(kc),kcU=kcAt?T("Hedefte"):kgl>0&&!lowLog&&!st.hideNums?(kc>kgl?T("kcal hedefin üstünde"):T("kcal kaldı")):kgl>0&&!st.hideNums?T("kcal yedin"):"kcal";
@@ -92,19 +92,19 @@ function viewToday(){
   const mAdd=moveAdd(t),notesIn=[Habits.ramWaterNote(),lowLog&&kcalCount()&&!st.hideNums?`<p class="pt-2 hint">${T("Bugün az yemek kayıtlı; kayıtlar tamamlanınca kalanı gösteririm.")}</p>`:"",...st.hideNums?[]:[macro,caff,macroNote,fiber,micro,rangeNote,kgl>0&&kcalCount()?`<p class="pt-2 hint"><button class="lnk" data-act="goalhow">${T("Hedefin nasıl hesaplandı?")}</button></p>`:"",mAdd&&kcalCount()?`<p class="pt-2 hint">${T`Hedefe hareketten +${mAdd} kcal eklendi (kayıtlı antrenman ve yürüyüşün yarısı, tahmindir).`}</p>`:""]].join("");
   const notes=notesIn?`<details class="acc" ${keepOpen("tnotes")}><summary>${T("Ayrıntı")}</summary>${notesIn}</details>`:"";
   /* Summary card: the chosen metric is the big ring; the others stay small. Default "kcal" keeps the old layout. */
-  const kcalArgs=[st.hideNums?0:kcP,"var(--kcal)",kcC,T("Kalori"),st.hideNums?T("sayılar gizli"):kgl>0?kcalCount()?`${Math.round(kc)} / ${kgl} kcal`:`${Math.round(kc)} kcal`:T("hedef yok"),kcU];
+  const kcalArgs=[st.hideNums?0:kcP,"var(--kcal)",kcC,T("Kalori"),st.hideNums?T("sayılar gizli"):kgl>0?kcalCount()?`<bdi dir="ltr">${Math.round(kc)} / ${kgl} kcal</bdi>`:`<bdi dir="ltr">${Math.round(kc)} kcal</bdi>`:T("hedef yok"),kcU];
   const kcalVal=st.hideNums?"":kgl>0&&kcalCount()?`${kcC} ${kcU}, ${Math.round(kc)} / ${kgl} kcal`:`${kcC} ${kcU}`;
   const stepMode=st.todayBig==="steps"&&sOn;
   const rings=`<div class="card"><div class="rings">
     ${stepMode?stepCard("main"):rb("kcal",T("Kalori"),ring(...kcalArgs,"main"),kcalVal)}
-    <div class="rmini">${rb("water",T("Su"),ring(water/sh,"var(--water)",waterC||wrT,T("Su"),`${fmt(water/1000,1)} / ${fmt(sh/1000,1)} L${fasting?T(", oruç saatinde"):""}`,waterU,"mini"+(waterC?" done":"")),`${waterC?T("hedef tamam"):`${wrT} ${waterU}`}, ${fmt(water/1000,1)} / ${fmt(sh/1000,1)} L`)}
-    ${rb("exercise",T("Spor"),ring(sw/sg,"var(--exercise)",spC||spLeft,T("Spor"),`${Math.round(sw)} / ${sg} dk`,spU,"mini"+(spC?" done":"")),`${spC?T("hedef tamam"):`${spLeft} ${spU}`}, ${Math.round(sw)} / ${sg} dk`)}${stepMode?rb("kcal",T("Kalori"),ring(...kcalArgs,"mini"),kcalVal):sOn?stepCard():""}</div>
+    <div class="rmini">${rb("water",T("Su"),ring(water/sh,"var(--water)",waterC||wrT,T("Su"),`<bdi dir="ltr">${fmt(water/1000,1)} / ${fmt(sh/1000,1)} L</bdi>${fasting?T(", oruç saatinde"):""}`,waterU,"mini"+(waterC?" done":"")),`${waterC?T("hedef tamam"):`${wrT} ${waterU}`}, ${fmt(water/1000,1)} / ${fmt(sh/1000,1)} L`)}
+    ${rb("exercise",T("Spor"),ring(sw/sg,"var(--exercise)",spC||spLeft,T("Spor"),`<bdi dir="ltr">${Math.round(sw)} / ${sg}</bdi> ${T("dk")}`,spU,"mini"+(spC?" done":"")),`${spC?T("hedef tamam"):`${spLeft} ${spU}`}, ${Math.round(sw)} / ${sg} ${T("dk")}`)}${stepMode?rb("kcal",T("Kalori"),ring(...kcalArgs,"mini"),kcalVal):sOn?stepCard():""}</div>
   </div>${notes}${daySum()}</div>`;
   /* The chips sit in a fixed three-column grid, so a thumb never lands on another chip: a value on a chip, or a walk in progress, changes its text, not its place; the drink type sits right beside the water chip. */
   const chip=([k,a,ic,l,al])=>`<button class="chip${a.startsWith("data-act")?" act":""}" data-chip="${k}" ${a}${al?` aria-label="${al}"`:""}>${Icons.svg(ic)} ${l}</button>`;
   const Q=[["weight",'data-act="weight"',"weight",T("Kilo")],["exercise",'data-act="exercise"',"exercise",T("Spor")],
     ...st.bpOn?[["bp",'data-vt="addbp"',"heart",T("Tansiyon")+vChipTxt("t")]]:[],...st.bsOn?[["bs",'data-vt="addbs"',"glucose",T("Şeker")+vChipTxt("s")]]:[],["note",'data-act="note"',"note",T("Not")],["walk",Motion.walk()?'data-act="walkgo"':'data-w="start"',"steps",Motion.walk()?T("Yürüyüş sürüyor"):T("Yürüyüş")]];
-  const chips=`<span class="qpair">${chip(["water",'data-act="water"',"water",`+${st.glass} ml`,T`${st.glass} ml su ekle`])}${chip(["drink",'data-dk="open"',"water",T("İçecek türü")])}</span>`+Q.map(chip).join("");
+  const chips=`<span class="qpair">${chip(["water",'data-act="water"',"water",`<bdi dir="ltr">+${st.glass} ml</bdi>`,T`${st.glass} ml su ekle`])}${chip(["drink",'data-dk="open"',"water",T("İçecek türü")])}</span>`+Q.map(chip).join("");
   const actions=`<div class="actions"><button class="btn act" data-act="food">${Icons.svg("plus")} ${T("Yemek ekle")}</button><div class="qa">${chips}</div>${vAskToday()?`<p class="hint">${T("Bugünkü bir ölçümün için hekimine danış; bu bir tanı değildir.")}</p>`:""}</div>`;
   const lb=st.lastBackup,old=lb?Algo.dayNum(t)-Algo.dayNum(lb):null;
   const a7=(a,b)=>sum("steps",calOff(a),calOff(b)); // steps are stored by calendar day
@@ -211,7 +211,7 @@ const swRow=(attrs,on,label,sub="")=>`<label class="chkrow"><span class="nm">${l
 /* List row: shared by the More, Settings, Gym and Data screens. */
 const navRow=(attr,ic,t,sub,cls="")=>`<button class="prow${cls}" ${attr}><span class="aic">${Icons.svg(ic)}</span><span class="grow"><b>${t}</b>${sub?`<span class="mut sm">${sub}</span>`:""}</span><span class="plus" aria-hidden="true">›</span></button>`;
 /* Detail (ⓘ): the button sits inside the card, the explanation opens right below it. swHelp puts it beside a switch row. */
-const helpBtn=(id,name)=>`<button class="help" data-help="${id}" aria-expanded="false" aria-controls="${id}" aria-label="${name}: ayrıntı">${Icons.svg("info")}</button>`;
+const helpBtn=(id,name)=>`<button class="help" data-help="${id}" aria-expanded="false" aria-controls="${id}" aria-label="${name}: ${T("ayrıntı")}">${Icons.svg("info")}</button>`;
 const helpBox=(id,html)=>`<div class="helpx" id="${id}" hidden>${html}</div>`;
 const swHelp=(attrs,on,label,sub,id,help)=>`<div class="row">${swRow(attrs,on,label,sub)}${helpBtn(id,label)}</div>${helpBox(id,help)}`;
 /* Module row: switch, one sentence, ⓘ detail; extra settings below when on. The switch state comes only from the setting:
@@ -241,10 +241,11 @@ function viewSettings(){
   const st=S.settings,sub=tab.slice(9);
   if(!sub){
     const on=[st.medOn&&T("İlaç"),st.fastOn&&T("Oruç"),st.stepsOn&&T("Adım"),st.bpOn&&T("Tansiyon"),st.bsOn&&T("Şeker"),st.cycleOn&&T("Döngü")].filter(Boolean);
-    const d={profile:[st.heightCm&&st.heightCm+" cm",st.age&&T`${st.age} yaş`,st.goalKg&&T`hedef ${dw(st.goalKg)} ${wlab()}`].filter(Boolean).join(" · ")||T("Boy, yaş ve hedefler"),
+    const goalRaw=st.goalKg?`${dw(st.goalKg)} ${wlab()}`:"",goalTxt=st.goalKg?esc(T`hedef ${dw(st.goalKg)} ${wlab()}`).replace(esc(goalRaw),m=>`<bdi dir="ltr">${m}</bdi>`):"";
+    const d={profile:[st.heightCm&&`<bdi dir="ltr">${st.heightCm} cm</bdi>`,st.age&&esc(T`${st.age} yaş`),goalTxt].filter(Boolean).join(" · ")||esc(T("Boy, yaş ve hedefler")),
       modules:on.length?T`${on.join(", ")} açık`:T("Hepsi kapalı"),reminders:T`${st.reminders.filter(r=>r.on&&remShown(r)).length} hatırlatma açık`,
       data:storeMsg()?T(storeMsg()[0]):st.lastBackup?T`Son yedek ${fd(st.lastBackup)}`:T("Henüz yedek dosyası yok"),about:appVer?T`Sürüm ${appVer}`:T("Sürüm, kaynaklar ve tıbbi uyarı")};
-    const grp=(g,ks)=>`<h2 class="grp">${T(g)}</h2><div class="card">${SETTINGS_TABS.filter(([k])=>ks.includes(k)).map(([k,t,ic])=>navRow(`data-tab="settings-${k}"`,ic,T(t),esc(d[k]))).join("")}</div>`;
+    const grp=(g,ks)=>`<h2 class="grp">${T(g)}</h2><div class="card">${SETTINGS_TABS.filter(([k])=>ks.includes(k)).map(([k,t,ic])=>navRow(`data-tab="settings-${k}"`,ic,T(t),k==="profile"?d[k]:esc(d[k]))).join("")}</div>`;
     return `${grp("Kişisel",["profile","reminders"])}${grp("Modüller",["modules"])}
     <h2 class="grp">${T("Görünüm ve erişilebilirlik")}</h2><div class="card"><div class="lbl" id="thml">${T("Tema")}</div>${segb("thm",[["",T("Sistem")],["light",T("Açık")],["dark",T("Koyu")]],st.theme).replace('role="group"','role="group" aria-labelledby="thml"')}<div class="lbl" id="bigrl">${T("Büyük gösterge")}</div>${segb("bigr",[["kcal",T("Kalori")],["steps",T("Adım")]],st.todayBig).replace('role="group"','role="group" aria-labelledby="bigrl"')}<p class="hint">${T("Bugün ekranındaki büyük halkayı ve ana ekran widget'ındaki öne çıkan sayıyı seçer. Adım sayarı kapalıysa kalori gösterilir.")}</p>${swHelp("data-comfy",st.comfy,T("Büyük yazı ve düğmeler"),"","hlpcf",T("Yazıları ve düğmeleri büyütür. Telefonun yazı boyutu ayarı da ayrıca çalışır."))}${swRow("data-hs",st.hideStreak,T("Seriyi gizle"),T("Bugün'deki gün sayısını ve adım serisini kaldırır"))}${swRow("data-hn",st.hideNums,T("Sayıları gizle"),T("Bugün, Trend, Geçmiş ve Gün'de kilo, kalori, besin, adım, tansiyon ve şeker rakamları görünmez; Trend'de dokunarak gösterirsin"))}<div class="lbl" id="langl">${T("Dil")}</div><div class="chips" role="group" aria-labelledby="langl">${T.LANGS.map(([v,l])=>`<button class="chip" data-lang="${v}" aria-pressed="${st.lang===v}">${l}</button>`).join("")}</div></div>
     ${isNative()?`<h2 class="grp">${T("Telefon")}</h2><div class="card">${navRow('data-pm="open"',"bell",T("İzinler"),pmMissing().length?T`${pmMissing().length} eksik: ${esc(pmMissing().map(i=>i.t).join(", "))}`:T("Bildirim, alarm, adım ve pil ayarları"))}</div>`:""}
@@ -322,7 +323,7 @@ function render(){
   const ttl={today:"",gym:"Salon",trend:"Trend",more:"Daha fazla",settings:"Ayarlar",exlib:"Egzersiz kütüphanesi",steps:"Adım raporu",labs:"Tahlil takibi",bp:"Tansiyon",glucose:"Şeker",meds:"İlaçlar",cycle:"Döngü",history:"Geçmiş",day:"Gün",...Object.fromEntries(SETTINGS_TABS.map(([k,t])=>["settings-"+k,t]))}[tab];
   $("#ttl").textContent=tab==="today"?`${fd(dayKey())}, ${T.weekday(addDays(0).getDay())}`:T(ttl);
   const n=tab==="today"&&!S.settings.hideStreak?streak():0,sOn=n>0;$("#streak").innerHTML=sOn?T`${Icons.svg("flame")}<b class="num">${n}</b> gün`:"";$("#streak").setAttribute("aria-label",sOn?T`${n} günlük seri`:"");
-  v.innerHTML=(saveFail&&tab!=="today"&&tab!=="settings-data"?`<div class="card todo" role="alert"><div class="row"><span>${Icons.svg("save")} <b>${storeMsg()[0]}</b><small class="mut sm">${storeMsg()[1]}</small></span><button class="chip" data-act="databackup">Yedek al</button></div></div>`:"")+(tab==="today"?viewToday():tab==="gym"?viewGym():tab==="trend"?viewTrend():tab==="steps"?viewSteps():tab==="labs"?viewLabs():tab==="bp"?viewBp():tab==="glucose"?viewGlucose():tab==="exlib"?viewExlib():tab==="meds"?viewMeds():tab==="cycle"?viewCycle():tab==="history"?viewHistory():tab==="day"?viewDay():tab==="more"?viewMore():viewSettings());
+  v.innerHTML=(saveFail&&tab!=="today"&&tab!=="settings-data"?`<div class="card todo" role="alert"><div class="row"><span>${Icons.svg("save")} <b>${T(storeMsg()[0])}</b><small class="mut sm">${T(storeMsg()[1])}</small></span><button class="chip" data-act="databackup">${T("Yedek al")}</button></div></div>`:"")+(tab==="today"?viewToday():tab==="gym"?viewGym():tab==="trend"?viewTrend():tab==="steps"?viewSteps():tab==="labs"?viewLabs():tab==="bp"?viewBp():tab==="glucose"?viewGlucose():tab==="exlib"?viewExlib():tab==="meds"?viewMeds():tab==="cycle"?viewCycle():tab==="history"?viewHistory():tab==="day"?viewDay():tab==="more"?viewMore():viewSettings());
   document.body.classList.toggle("bg",tab==="today");
   
   phGuard();

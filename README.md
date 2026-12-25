@@ -7,8 +7,9 @@ Kişisel diyet, spor ve sağlık günlüğü.
 Hesapsız, reklamsız, kayıtları sadece senin telefonunda duran Android uygulaması (Android 7 / API 24 ve üstü). Çekirdek özellikler internetsiz çalışır; barkod araması internet ister. Alt menüde dört sabit sekme var: Bugün, Salon, Trend, Daha fazla.
 
 - **Bugün:** kalan kalori ve su halkaları (büyük göstergeyi Ayarlar > Görünüm'den kalori ya da adım olarak seçebilirsin; aynı tercih widget'ı da etkiler), hızlı kayıt (su, yemek, kilo, spor, not), uyku, ruh hali, oruç, vücut ölçüleri, bekleyen işler listesi.
-- **Yemek:** 700'den fazla Türk yemeği ve besin, barkod, etiket fotoğrafından okuma, 12 hazır Türk tarifi ve hedef kalorinden 7 günlük menü (günü değiştirme, üç öğünü tek seferde kaydetme, ham malzemelerden kategorik alışveriş listesi, kalıcı işaretler ve PDF paylaşımı), kendi besinin, tarifin, favorin ve öğün şablonların.
-- **Salon:** set, tekrar ve ağırlık takibi, rekorlar, bir sonraki antrenman için ağırlık önerisi, 324 hareketlik kütüphane, hazır programlar, şablonlar, sesli rehberli antrenman (aralıklı yürüyüşte telefon sayacından tahmini adım/dk gösterilir; tempo puanlanmaz).
+- **Yemek:** 949 besin, barkod, etiket fotoğrafından okuma, 23 hazır tarif ve hedef kalorinden 7 günlük menü (günü değiştirme, üç öğünü tek seferde kaydetme, ham malzemelerden kategorik alışveriş listesi, kalıcı işaretler ve PDF paylaşımı), kendi besinin, tarifin, favorin ve öğün şablonların.
+- **Salon:** set, tekrar ve ağırlık takibi, rekorlar, bir sonraki antrenman için ağırlık önerisi, 879 egzersizlik kütüphane, 19 3D hareket görseli, hazır programlar, şablonlar, sesli rehberli antrenman (aralıklı yürüyüşte telefon sayacından tahmini adım/dk gösterilir; tempo puanlanmaz).
+- **Dil desteği:** 7 dil (Türkçe, İngilizce, İspanyolca, Almanca, Fransızca, Portekizce ve sağdan sola Arapça).
 - **Trend:** kilo trendi, gerçek verinden harcama ve kalori hedefi önerisi, haftalık rapor, PDF ve CSV dışa aktarma.
 - **Daha fazla:** adım sayar ve yürüyüş/koşu algılama, ilaç hatırlatıcı, tansiyon ve şeker kaydı, tahlil takibi, ayarlar, gizlilik. Kapalı modüller listede gri durur, Ayarlar > Modüller'den açılır.
 - Hatırlatma bildirimleri ve ana ekran widget'ı (kalan kalori, su, adım, "+250 ml").
@@ -30,7 +31,7 @@ NeoWell tıbbi cihaz değildir, tanı koymaz ve tedavi önermez; hekim yerine ge
 
 ## Yemek eklemek
 
-Yemek ekle penceresinde besin adını yazarak ara (mercimek çorbası, simit, baklava…). Besini seçince porsiyonu ve kaç porsiyon olduğunu belirle, kalori, protein, karbonhidrat ve yağ otomatik hesaplanır. Bugün ekranında günün makroları ve protein aralığın görünür. Listede 700'den fazla yaygın Türk yemeği, öğün ve besin var. Değerler yaklaşıktır (100 g başına yuvarlak sayılar), kesin ölçüm yerine geçmez; bazı yemeklerde (mantı, pilav gibi) tek sayı yerine aralık gösterilir. Listede olmayanı kendin yazabilir, tarif oluşturabilir ya da paket etiketini fotoğraflayıp değerleri okutabilirsin (yazı tanıma telefonda yapılır, fotoğraf saklanmaz). İstemediğin besini porsiyon penceresinden silebilirsin.
+Yemek ekle penceresinde besin adını yazarak ara (mercimek çorbası, simit, baklava…). Besini seçince porsiyonu ve kaç porsiyon olduğunu belirle, kalori, protein, karbonhidrat ve yağ otomatik hesaplanır. Bugün ekranında günün makroları ve protein aralığın görünür. Listede 949 besin (Türk yemekleri, öğünler ve temel besinler) var. Değerler yaklaşıktır (100 g başına yuvarlak sayılar), kesin ölçüm yerine geçmez; bazı yemeklerde (mantı, pilav gibi) tek sayı yerine aralık gösterilir. Listede olmayanı kendin yazabilir, tarif oluşturabilir ya da paket etiketini fotoğraflayıp değerleri okutabilirsin (yazı tanıma telefonda yapılır, fotoğraf saklanmaz). İstemediğin besini porsiyon penceresinden silebilirsin.
 
 ## Barkod okutmak
 

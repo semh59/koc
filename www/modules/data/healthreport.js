@@ -95,8 +95,8 @@ const HealthReport=(()=>{
     if(typeof Units!=="undefined"&&Units.w&&Units.wl){const u=Units.wu?Units.wu():"kg";return `${r1(Units.w(kg,u))} ${Units.wl(u)}`}
     return `${kg} kg`;
   }
-  // Reuses existing translated key across all 7 languages while stripping the parenthetical "(TIR)" / target-range tag to comply with docs/roadmap.md:76.
-  const glucoseLabel=()=>_t("Kan şekeri (TIR)").replace(/\s*\([^)]*\)\s*$/,"");
+  // Neutral blood-glucose label across all 7 languages (no "(TIR)" / target-range tag per docs/roadmap.md:76).
+  const glucoseLabel=()=>_t("Kan şekeri");
   function fmtGRange(g){
     if(!g)return _t("Veri yok");
     if(typeof Units!=="undefined"&&Units.fg&&Units.gl&&Units.gu){
