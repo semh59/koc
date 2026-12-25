@@ -121,14 +121,14 @@ if(!obNeeded())noticeGate();
 if(!obNeeded())scheduleReminders().then(setNotif); // the first run asks for notifications only after the intro
 setInterval(gTick,1000);
 abBoot();
-if(S.settings.stepsOn&&SC()){SC().start().catch(()=>{});stepsSync();motionBoot()}
+if(S.settings.stepsOn&&SC()){SC().start().catch(e=>console.warn("nw:steps-start",e?.name||"err"));stepsSync();motionBoot()}
 setInterval(stepsTick,STEP_POLL);
 {const gr=$("#grest");if(gr){const sync=()=>document.body.classList.toggle("rest-on",!gr.hidden);sync();if(typeof MutationObserver!=="undefined")new MutationObserver(sync).observe(gr,{attributes:true,attributeFilter:["hidden"]})}}
 if(DH())DH().info().then(r=>{oem=String(r.manufacturer||"");render()},()=>{});
 if(isNative())pmRefresh();
-try{const P=window.Capacitor?.Plugins||{};console.log("NW-DIAG "+["LocalNotifications","Share","Filesystem","App","KeyVault","DeviceHelp","BarcodeScanner","StepCounter","Ocr","Motion","Speech","Widget","BackupFolder","MedWake","Health"].map(n=>n+"="+typeof P[n]).join(" "))}catch{}
+try{const P=window.Capacitor?.Plugins||{};console.log("NW-DIAG "+["LocalNotifications","Share","Filesystem","App","KeyVault","DeviceHelp","BarcodeScanner","StepCounter","Ocr","Motion","Speech","Widget","BackupFolder","MedWake","Health"].map(n=>n+"="+typeof P[n]).join(" "))}catch(e){console.warn("nw:diag",e?.name||"err")}
 /* Native key-vault self-test: the backup password is stored through this same plugin. */
-try{const kv=KV();if(kv)kv.encrypt({text:"nw-vault-test"}).then(r=>kv.decrypt({data:r.data})).then(r=>console.log("NW-VAULT "+(r.text==="nw-vault-test"?"ok":"fail"))).catch(()=>console.log("NW-VAULT fail"))}catch{}
+try{const kv=KV();if(kv)kv.encrypt({text:"nw-vault-test"}).then(r=>kv.decrypt({data:r.data})).then(r=>console.log("NW-VAULT "+(r.text==="nw-vault-test"?"ok":"fail"))).catch(()=>console.log("NW-VAULT fail"))}catch(e){console.warn("nw:vault-test",e?.name||"err")}
 /* Once a minute Today redraws when the dose or measurement rows changed (a dose time came, or a row was cleared elsewhere). The screen is not touched while a sheet is open or the user is typing. */
 let todoSig="";
 function todoTick(){

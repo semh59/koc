@@ -317,7 +317,7 @@ function render(){
   $('meta[name="theme-color"]').content=getComputedStyle(de).getPropertyValue("--bg").trim();
   // Android 15+ status bar is transparent: the icon colour must follow the app theme, not the system's.
   const sb=plugin("SystemBars"),st={dark:"DARK",light:"LIGHT"}[S.settings.theme]||"DEFAULT";
-  if(sb&&render.sb!==st){render.sb=st;sb.setStyle({style:st}).catch(()=>{})}
+  if(sb&&render.sb!==st){render.sb=st;sb.setStyle({style:st}).catch(e=>console.warn("nw:status-bar",e?.name||"err"))}
   document.body.classList.toggle("ob",onb);$("#back").hidden=onb||!UP(tab);
   if(onb){$("#ttl").innerHTML='<img class="brand" src="logo.svg" alt="" width="28" height="28">NeoWell';$("#streak").innerHTML="";v.innerHTML=recovery?recView():obView();widgetPush();return}
   const ttl={today:"",gym:"Salon",trend:"Trend",more:"Daha fazla",settings:"Ayarlar",exlib:"Egzersiz kütüphanesi",steps:"Adım raporu",labs:"Tahlil takibi",bp:"Tansiyon",glucose:"Şeker",meds:"İlaçlar",cycle:"Döngü",history:"Geçmiş",day:"Gün",...Object.fromEntries(SETTINGS_TABS.map(([k,t])=>["settings-"+k,t]))}[tab];
@@ -348,6 +348,6 @@ function widgetPush(){
   const t=dayKey(),st=S.settings,d={day:t,ds:st.dayStart|0,water:sum("water",t,t),waterGoal:st.waterMl,glass:st.glass,focus:st.todayBig==="steps"?"steps":"kcal",...widgetKcal(t),steps:st.stepsOn||st.hcOn?stepsShown():null,...(st.lockOn||st.widgetHide)&&{hide:true,why:st.lockOn?"lock":"set"}},fw=Habits.fastWindow();
   if(fw){d.imsakAt=fw[0];d.iftarAt=fw[1]}
   const j=JSON.stringify(d);if(j===widgetLast)return;
-  widgetLast=j;try{WG().update(d).catch(()=>{})}catch{}
+  widgetLast=j;try{WG().update(d).catch(e=>console.warn("nw:widget-update",e?.name||"err"))}catch(e){console.warn("nw:widget-update",e?.name||"err")}
 }
 

@@ -13,7 +13,7 @@ let bg={}; // background limits read from the alarm log (MedLib.bgState)
 function pmItems(){
   const st=S.settings,steps=!!(isNative()&&SC()),med=!!(st.medOn&&Meds.count()),p=motionPerm||{},items=[];
   items.push({id:"notif",t:"Bildirimler",why:"Su, ilaç ve diğer hatırlatmaların gelmesi için.",ok:pmNotif,need:true,go:async()=>{
-    let r={display:"denied"};try{r=await LN().requestPermissions()}catch{}
+    let r={display:"denied"};try{r=await LN().requestPermissions()}catch(e){console.warn("nw:pm-notif-req",e?.name||"err")}
     if(r.display!=="granted")openDH("openDetails")}});
   items.push({id:"exact",...PM_TEXT.exact,ok:exactOk,need:med,go:()=>exactAsk()});
   if(st.medOn)items.push({id:"fsi",...PM_TEXT.fsi,ok:fsiOk,need:med,go:()=>MW()?.fsiSettings().catch(()=>openDH("openDetails"))});
@@ -21,7 +21,7 @@ function pmItems(){
     if(st.medOn&&bg[id]!=null)items.push({id,t,why,ok:bg[id]<0?null:bg[id]===0,need:med,go:()=>MW()?.settings({to:"miui"}).catch(()=>openDH("openDetails"))});
   if(steps)items.push({id:"act",t:"Fiziksel aktivite",why:"Adım sayar ve hareket algılama için; konum sormaz.",ok:st.stepsOn?p.activity===undefined?null:!!p.activity:false,need:st.stepsOn,go:async()=>{
     if(!st.stepsOn)return stepsOpen();
-    let g={granted:false};try{g=await SC().requestAccess()}catch{}
+    let g={granted:false};try{g=await SC().requestAccess()}catch(e){console.warn("nw:pm-steps-req",e?.name||"err")}
     if(!g.granted)openDH("openDetails")}});
   if(steps&&st.stepsOn)items.push({id:"loc",t:"Konum (yalnız yürüyüşte)",why:"Elle başlattığın yürüyüşte mesafeyi daha doğru ölçmek için; vermezsen mesafe boyuna göre tahmin edilir.",ok:p.fine===undefined?null:!!p.fine,need:false,go:()=>walkGpsAsk()});
   if(isNative()){
@@ -37,10 +37,10 @@ const pmMissing=()=>isNative()?pmItems().filter(i=>i.need&&i.ok===false):[];
 const pmMany=()=>pmMissing().length>=2;
 async function pmRefresh(){
   const ln=LN();
-  if(ln){try{pmNotif=(await ln.checkPermissions()).display==="granted"}catch{}}
-  try{const w=MW();if(w)fsiOk=(await w.fsi()).allowed!==false}catch{}
-  try{if(ln)exactOk=(await ln.checkExactNotificationSetting()).exact_alarm!=="denied"}catch{}
-  try{const w=MW();if(w){const r=await w.log();bg=MedLib.bgState(r.state||{},r.items||[],Date.now())}}catch{}
+  if(ln){try{pmNotif=(await ln.checkPermissions()).display==="granted"}catch(e){console.warn("nw:pm-notif-chk",e?.name||"err")}}
+  try{const w=MW();if(w)fsiOk=(await w.fsi()).allowed!==false}catch(e){console.warn("nw:pm-fsi-chk",e?.name||"err")}
+  try{if(ln)exactOk=(await ln.checkExactNotificationSetting()).exact_alarm!=="denied"}catch(e){console.warn("nw:pm-exact-chk",e?.name||"err")}
+  try{const w=MW();if(w){const r=await w.log();bg=MedLib.bgState(r.state||{},r.items||[],Date.now())}}catch(e){console.warn("nw:pm-bg-log",e?.name||"err")}
   await motionStatus();
   if(document.querySelector('#sheet [data-pm="wiz"]'))pmSheet();
   else if(tab==="today"||tab==="settings")render();

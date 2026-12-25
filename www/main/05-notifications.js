@@ -39,9 +39,9 @@ async function scheduleOnce(){
     if(p.display!=="granted"&&!notifAsked){notifAsked=true;p=await ln.requestPermissions()}
     if(p.display!=="granted")return "denied";
     /* Android 14+ does not grant the exact-alarm permission on a fresh install; the plugin then sets the alarm to an approximate time, and the user is told. */
-    try{const v=(await ln.checkExactNotificationSetting()).exact_alarm!=="denied";if(v!==exactOk){exactOk=v;if(tab==="today")render()}}catch{}
+    try{const v=(await ln.checkExactNotificationSetting()).exact_alarm!=="denied";if(v!==exactOk){exactOk=v;if(tab==="today")render()}}catch(e){console.warn("nw:notif-exact",e?.name||"err")}
     /* Full-screen notification permission (Android 14+): when off, the medication alarm does not open the locked screen; the user is told. */
-    try{const w=MW();if(w){const v=(await w.fsi()).allowed!==false;if(v!==fsiOk){fsiOk=v;if(tab==="today")render()}}}catch{}
+    try{const w=MW();if(w){const v=(await w.fsi()).allowed!==false;if(v!==fsiOk){fsiOk=v;if(tab==="today")render()}}}catch(e){console.warn("nw:notif-fsi",e?.name||"err")}
     try{
       const dl=await ln.getDeliveredNotifications(),gone=[];
       for(const n of dl.notifications){
@@ -55,10 +55,10 @@ async function scheduleOnce(){
         if(grp.every(x=>MedLib.statusOf(Meds.log(),x.m.id,day,x.slot)))gone.push({id:n.id});
       }
       if(gone.length)await ln.removeDeliveredNotifications({notifications:gone});
-    }catch{}
+    }catch(e){console.warn("nw:notif-delivered",e?.name||"err")}
     lastSched=0;
     /* The plugin's daily repeat sets an alarm that Doze defers after the first notification. So every day is scheduled as its own one-shot alarm that pierces idle mode. */
-    try{await ln.registerActionTypes({types:[{id:"water",actions:[{id:"water",title:`+${S.settings.glass} ml`}]},{id:"med",actions:[{id:"med",title:T("✓ Aldım")},{id:"medskip",title:T("Atla")}]},{id:"medgrp",actions:[{id:"med",title:T("✓ Hepsini aldım")}]}]})}catch{}
+    try{await ln.registerActionTypes({types:[{id:"water",actions:[{id:"water",title:`+${S.settings.glass} ml`}]},{id:"med",actions:[{id:"med",title:T("✓ Aldım")},{id:"medskip",title:T("Atla")}]},{id:"medgrp",actions:[{id:"med",title:T("✓ Hepsini aldım")}]}]})}catch(e){console.warn("nw:notif-actions",e?.name||"err")}
     let list=[];const medList=[],now=Date.now(),lb=S.settings.lastBackup;
     const fastBlock=!!risk().block;
     const preg=risk().pregnant;
@@ -93,7 +93,7 @@ async function scheduleOnce(){
     /* The notification plugin does not light the locked screen: for medication doses (reminder repeats excluded) a separate alarm screen wakes it briefly.
        That screen draws over the lock screen, so a name goes there only with lock-screen detail on and never with the app lock on (no name reaches the phone side then).
        The unmarked doses of the last 3 hours go too (the in-app alarm's window): a minute partly marked or snoozed in the app keeps its open doses on the lock screen. */
-    const st=S.settings,mw=MW();if(mw)await mw.set({times:MedLib.wakeTimes(list),doses:MedLib.wakeDoses(list,Meds.meds(),st.medShowName&&medLockDetail(),st.medOn?AlarmLib.due(Meds.meds(),Meds.log(),new Date()).filter(i=>i.at<=Date.now()+LEAD_MS):[]),detail:medLockDetail()}).catch(()=>{});
+    const st=S.settings,mw=MW();if(mw)await mw.set({times:MedLib.wakeTimes(list),doses:MedLib.wakeDoses(list,Meds.meds(),st.medShowName&&medLockDetail(),st.medOn?AlarmLib.due(Meds.meds(),Meds.log(),new Date()).filter(i=>i.at<=Date.now()+LEAD_MS):[]),detail:medLockDetail()}).catch(e=>console.warn("nw:medwake-set",e?.name||"err"));
     lastSched=t0;lastTz=tzKey();
     return "ok";
   }catch(e){console.log("NW-SCHED error "+(e&&e.message||e));return "Bildirimler kurulamadı. Bildirim iznini kontrol edip tekrar dene"}
@@ -134,7 +134,7 @@ async function notifTest(){
   const ln=LN();if(!ln)return toast(T("Bildirimler yalnızca telefondaki uygulamada çalışır"));
   try{
     const p=await ln.checkPermissions();
-    let ex="bilinmiyor";try{ex=(await ln.checkExactNotificationSetting()).exact_alarm}catch{}
+    let ex="bilinmiyor";try{ex=(await ln.checkExactNotificationSetting()).exact_alarm}catch(e){console.warn("nw:notif-test-exact",e?.name||"err")}
     const pend=(await ln.getPending()).notifications.length;
     const tr={granted:T("açık"),denied:T("kapalı"),prompt:T("henüz sorulmadı"),"prompt-with-rationale":T("henüz sorulmadı")};
     notifDiag=T`Bildirim izni: ${tr[p.display]||T("bilinmiyor")}. Tam saat alarmı: ${tr[ex]||T("bilinmiyor")}. Kurulu hatırlatma: ${pend}.`;

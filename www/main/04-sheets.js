@@ -153,7 +153,7 @@ const ownOpen=()=>{$("#fown").hidden=false;const b=$("[data-act=\"own\"]");if(b)
 let foodVoiceCleanup=null,foodVoiceRecognizer=null;
 const foodVoiceSearchAtOk=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(s)&&Number.isFinite(Date.parse(s))&&Date.parse(s)<=Date.now()+60000;
 const foodVoiceAllowed=()=>S.settings.foodVoiceConsent===true&&S.settings.foodVoiceConsentVersion===1&&foodVoiceSearchAtOk(S.settings.foodVoiceConsentAt);
-function foodVoiceStop(){const c=foodVoiceCleanup;foodVoiceCleanup=null;try{c?.()}catch{}const r=foodVoiceRecognizer;foodVoiceRecognizer=null;try{r?.abort?.()}catch{}try{plugin("Speech")?.stopListening?.()}catch{}}
+function foodVoiceStop(){const c=foodVoiceCleanup;foodVoiceCleanup=null;try{c?.()}catch(e){console.warn("nw:voice-cleanup",e?.name||"err")}const r=foodVoiceRecognizer;foodVoiceRecognizer=null;try{r?.abort?.()}catch(e){console.warn("nw:voice-abort",e?.name||"err")}try{plugin("Speech")?.stopListening?.()}catch(e){console.warn("nw:voice-stop",e?.name||"err")}}
 function foodVoiceSetStatus(text){const e=$("#food-voice-status");if(e)e.textContent=text}
 function foodVoiceHandleTranscript(text){const q=String(text||"").trim();if(!q)return foodVoiceSetStatus(T("Bir yemek adı duyamadım. Yazıyla aramayı sürdürebilirsin."));const input=$("#fq");if(!input)return;input.value=q;foodAskQ=q;$("#flist").innerHTML=foodListHtml(q);foodVoiceSetStatus(T`Arama hazır: “${q}”. Listeden yemeği seç.`);input.focus()}
 function foodVoiceConsent(){openSheet(`<h3>${T("Sesle yemek ara")}</h3><p class="hint">${T("Mikrofon yalnızca bu ekrandaki yerel yemek aramasını doldurur. Ham ses NeoWell'e kaydedilmez; telefonun konuşma tanıma hizmeti sesi çevrimiçi işleyebilir.")}</p><p>${T("İzin vermezsen arama alanına yazarak devam edebilirsin.")}</p><div class="bgrid"><button class="btn" data-fvoice="consent">${T("Mikrofonu kullan")}</button><button class="btn ghost" data-fvoice="cancel">${T("Vazgeç")}</button></div>`)}
@@ -278,7 +278,7 @@ function sheetPortion(i,food){
   openSheet(`<h3>${esc(FOOD_GLOBAL.name(curFood))}</h3><div class="lbl">${T("Porsiyon")}</div><div class="chips" id="fpc">${curFood.u.map((u,j)=>`<button class="chip" data-fp="${j}" aria-pressed="${j===0}">${esc(u[0])}</button>`).join("")}</div>
   <label class="lbl" for="fqty">${T("Kaç porsiyon")}</label><input class="in num" id="fqty" inputmode="decimal" value="1" autocomplete="off"><div class="ferr" id="berr" role="alert"></div>
   <div class="my-2"><div class="lbl">${T("Tahmini değer")}</div><div id="fprev" aria-live="polite"></div></div>
-  <details class="acc mb-2"><summary>${T("Kaynak ve hesap")}</summary><p class="m0 mut sm">${curFood.hint||(curFood.src==="off"?T("Kaynak: Open Food Facts (topluluk verisi, ODbL)."):curFood.my?T("Senin girdiğin tahmin."):curFood.o?T("Öğün: bileşenlerin USDA ve tarif değerlerinden hesaplandı; porsiyon boyutu ve yağ miktarı yere göre değişir."):curFood.s?T("Kaynak: USDA FoodData Central. Pişirme ve markaya göre değişebilir."):T("Tahmini değer. Tarife ve markaya göre belirgin değişir."))}${curFood.v?" "+curFood.v:""}${curFood.lo!=null?T(RNOTE):""}</p></details>${mealChips()}${dayOptions()}<button class="btn" data-go="nutrition">${T("Ekle")}</button>${curFood.rec?`<button class="lnk" data-rp="edit:${curFood.rec}">${T("Tarifi düzenle")}</button>`:""}${curFood.my&&!curFood.hint?`<button class="lnk dng" data-go="mydel">${T("Bu besini listemden sil")}</button>`:""}`);
+  <details class="acc mb-2"><summary>${T("Kaynak ve hesap")}</summary><p class="m0 mut sm">${curFood.hint?esc(curFood.hint):(curFood.src==="off"?T("Kaynak: Open Food Facts (topluluk verisi, ODbL)."):curFood.my?T("Senin girdiğin tahmin."):curFood.o?T("Öğün: bileşenlerin USDA ve tarif değerlerinden hesaplandı; porsiyon boyutu ve yağ miktarı yere göre değişir."):curFood.s?T("Kaynak: USDA FoodData Central. Pişirme ve markaya göre değişebilir."):T("Tahmini değer. Tarife ve markaya göre belirgin değişir."))}${curFood.v?" "+esc(curFood.v):""}${curFood.lo!=null?T(RNOTE):""}</p></details>${mealChips()}${dayOptions()}<button class="btn" data-go="nutrition">${T("Ekle")}</button>${curFood.rec?`<button class="lnk" data-rp="edit:${curFood.rec}">${T("Tarifi düzenle")}</button>`:""}${curFood.my&&!curFood.hint?`<button class="lnk dng" data-go="mydel">${T("Bu besini listemden sil")}</button>`:""}`);
   foodPreview();
 }
 /* Nutrition value block (food detail and recipe): big calories, a protein/carbohydrate/fat grid, the rest as a small line. A missing value is not written. */
@@ -313,7 +313,7 @@ async function barcodeRead(){
 /* Barcode not resolved: the own-food form opens with the reason and the next step written in it, not in a toast that fades. */
 function barcodeMiss(code,msg){
   sheetFood();ownOpen();setPendingBarcode(code);
-  $("#fown").insertAdjacentHTML("afterbegin",`<div class="banner" role="status"><p>${msg}</p></div>`);
+  $("#fown").insertAdjacentHTML("afterbegin",`<div class="banner" role="status"><p>${esc(msg)}</p></div>`);
 }
 /* Network failure: the form opens like for a missing product and the two ways forward are buttons, not a fading toast. */
 function barcodeFail(code,why){
@@ -338,7 +338,7 @@ async function barcodeFind(raw){
   }catch(e){return barcodeFail(code,e?.name==="TimeoutError"?T("Barkod araması 10 saniyede cevap vermedi."):T("İnternete ulaşılamadı, barkod aranamadı."))}
   const x=OffLib.parse(j);
   if(x.status==="none"||x.status==="bad"){
-    return barcodeMiss(x.status==="none"?code:"",x.status==="none"?T("Ürün bulunamadı, bu barkod Open Food Facts'te yok.")+(plugin("Ocr")?T(" Paketin arkasındaki besin tablosunu \"Etiket oku\" ile fotoğraflarsan ürünü kaydederim; sonraki okutmada kendiliğinden gelir."):T(" Ürünün adını ve kalorisini elle yazabilirsin.")):T`${x.why}. Etiketteki değerleri elle yaz.`);
+    return barcodeMiss(x.status==="none"?code:"",x.status==="none"?T("Ürün bulunamadı, bu barkod Open Food Facts'te yok.")+(plugin("Ocr")?T(" Paketin arkasındaki besin tablosunu \"Etiket oku\" ile fotoğraflarsan ürünü kaydederim; sonraki okutmada kendiliğinden gelir."):T(" Ürünün adını ve kalorisini elle yazabilirsin.")):T`${trText(x.why)}. Etiketteki değerleri elle yaz.`);
   }
   const food=Object.assign({},x.food,{src:"off"});
   if(x.status==="ok"&&Nutrition.putMy(food)){save();return sheetPortion(Nutrition.my().findIndex(m=>m.b===code))}

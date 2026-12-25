@@ -246,7 +246,7 @@ function load(){
   }else{
     raw=Store.get("nw_state");
     if(raw==null)return structuredClone(DEF);
-    try{r=JSON.parse(raw)}catch{}
+    try{r=JSON.parse(raw)}catch(e){console.warn("nw:load-parse",e?.name||"err")}
   }
   if(!r||!Array.isArray(r.entries)){recovery={raw};return structuredClone(DEF)}
   const b=buildState(r);
@@ -258,7 +258,7 @@ function load(){
 }
 /* localStorage holds 5-10 MB depending on the browser; a JS string is UTF-16, so a character counts as 2 bytes. Other keys such as the pre-restore copy use the same quota. */
 const STORE_WARN=Store.mode==="idb"?200e6:3.5e6; // the IndexedDB quota is bound by disk; 3.5 MB applies to localStorage mode only
-const lsOther=()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=="nw_state")n+=(k.length+(localStorage.getItem(k)||"").length)*2}}catch{}return n};
+const lsOther=()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=="nw_state")n+=(k.length+(localStorage.getItem(k)||"").length)*2}}catch(e){console.warn("nw:ls-other",e?.name||"err")}return n};
 let saveFail=false,otherBytes=lsOther(),storeBytes=otherBytes+JSON.stringify(S).length*2;
 
 let lastJ="";
@@ -266,7 +266,7 @@ let lastJ="";
 const copyHeld=()=>!!S.settings.copyAt&&(Date.parse(dayKey())-Date.parse(S.settings.copyAt))/864e5<7&&Store.get("nw_state_previous")!=null;
 /* The lock screen is needed before the first paint (lockui.js); a small flag avoids parsing the big state text. */
 let lockSeen=null;
-function lockFlag(){const v=S.settings.lockOn===true?"1":"0";if(v!==lockSeen){lockSeen=v;try{localStorage.setItem("nw_lockon",v)}catch{}}}
+function lockFlag(){const v=S.settings.lockOn===true?"1":"0";if(v!==lockSeen){lockSeen=v;try{localStorage.setItem("nw_lockon",v)}catch(e){console.warn("nw:lock-flag",e?.name||"err")}}}
 lockFlag();
 /* A failed write keeps the change in memory: it is announced every time, Today and Settings show a permanent warning, the backup screen takes the in-memory state. */
 const SAVE_FAIL="Son değişiklik kaydedilemedi. Depolama dolu olabilir; kapatmadan önce yedek al.";
@@ -299,7 +299,7 @@ function save(soft){
     if(soft&&copyHeld())return false;
     /* When storage is full the safety copies (pre-restore, unreadable record) go first, not the user's data. */
     let ok=false;
-    for(const k of ["nw_state_previous","nw_state_corrupt"])if(!ok&&Store.get(k)!=null){Store.del(k);try{localStorage.setItem("nw_state",j);ok=true}catch{}}
+    for(const k of ["nw_state_previous","nw_state_corrupt"])if(!ok&&Store.get(k)!=null){Store.del(k);try{localStorage.setItem("nw_state",j);ok=true}catch(e){console.warn("nw:save-retry",e?.name||"err")}}
     otherBytes=lsOther();storeBytes=otherBytes+j.length*2;
     if(!ok){saveFail=true;toast(SAVE_FAIL);return false}
     saveFail=false;toast("Depolama doluydu: eski güvenlik kopyaları silindi. Yedek almayı unutma");
@@ -330,7 +330,7 @@ const nativeWipe=names=>{
   return ps.length?Promise.all(ps).then(()=>true,()=>false):true;
 };
 const NATIVE_FAIL="Telefondaki kayıtlar silinemedi. Biraz sonra yeniden dene.";
-navigator.storage?.persist?.()?.catch(()=>{});
+navigator.storage?.persist?.()?.catch(e=>console.warn("nw:storage-persist",e?.name||"err"));
 
 
 /* The safety brake's input in one place; without kg the latest trend weight is used. */

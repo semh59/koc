@@ -7,7 +7,7 @@ const Store=(()=>{
   const ls={
     get:k=>{try{return localStorage.getItem(k)}catch{return null}},
     set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}},
-    del:k=>{try{localStorage.removeItem(k)}catch{}}
+    del:k=>{try{localStorage.removeItem(k)}catch(e){console.warn("nw:store-del",e?.name||"err")}}
   };
   const S={mode:"ls",failed:false,rev:0,sharded:false};
   let db=null,cache={},pending=new Map(),busy=false,idleCbs=[],stateCb=null;

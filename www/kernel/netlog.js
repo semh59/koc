@@ -7,7 +7,7 @@ const NetLog=(()=>{
   };
   function add(row){
     const cut=Date.now()-DAYS*864e5;
-    try{localStorage.setItem(KEY,JSON.stringify(read().filter(x=>x.t>=cut).concat(row).slice(-MAX)))}catch{}
+    try{localStorage.setItem(KEY,JSON.stringify(read().filter(x=>x.t>=cut).concat(row).slice(-MAX)))}catch(e){console.warn("nw:netlog-save",e?.name||"err")}
   }
   /* window.fetch is looked up at call time so a replaced fetch (tests, polyfills) is used. Every request stops after 10 s, body read included. */
   async function fetchLogged(kind,url,init){
@@ -22,7 +22,7 @@ const NetLog=(()=>{
       throw e;
     }finally{if(tid)clearTimeout(tid)}
   }
-  const clear=()=>{try{localStorage.removeItem(KEY)}catch{}};
+  const clear=()=>{try{localStorage.removeItem(KEY)}catch(e){console.warn("nw:netlog-clear",e?.name||"err")}};
   return {KEY,fetch:fetchLogged,read,clear,recent:()=>{const cut=Date.now()-DAYS*864e5;return read().filter(x=>x.t>=cut)}};
 })();
 if(typeof module!=="undefined")module.exports=NetLog;

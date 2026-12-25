@@ -4,6 +4,7 @@
    - Displays animated 2-phase 3D exercise execution demos (Start <-> Peak contraction) for core movement archetypes, replacing 2D stick figures. */
 const Ex3D=(()=>{
   const _t=s=>typeof T==="function"?T(s):s;
+  const _esc=s=>typeof esc==="function"?esc(s):String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
   /* Strict 1-to-1 movement sprites under www/ex3d/mv/<key>-{0,1}.webp (never show a mismatched exercise image) */
   const MOVES={
@@ -173,7 +174,7 @@ const Ex3D=(()=>{
     host.innerHTML=`<div class="ex3d-box">
       <div class="ex3d-stage" id="ex3dstg"></div>
       <div class="chips my-2" id="ex3dctl"></div>
-      <div class="mut sm"><span class="ex3d-p">●</span> ${_t("Birincil")}: <b>${_t(pri)}</b>${sec.length?` · <span class="ex3d-s">●</span> ${_t("İkincil")}: ${sec.map(s=>_t(s)).join(", ")}`:""}</div>
+      <div class="mut sm"><span class="ex3d-p">●</span> ${_t("Birincil")}: <b>${_esc(_t(pri))}</b>${sec.length?` · <span class="ex3d-s">●</span> ${_t("İkincil")}: ${sec.map(s=>_esc(_t(s))).join(", ")}`:""}</div>
     </div>`;
 
     const stg=host.querySelector("#ex3dstg");
