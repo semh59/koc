@@ -79,7 +79,7 @@ function alarmMark(ks,st,force){
   const next=document.querySelector('#alarm [data-al^="t:"]');(next||$("#alt")).focus({preventScroll:true});
   if(AlarmLib.allDone(a.items)){alarmSnoozeCancel();alarmAuto()}
 }
-function alarmSnoozeCancel(){LN()?.cancel({notifications:[{id:AlarmLib.SNOOZE_NID}]}).catch(()=>{});MW()?.snooze?.({at:0}).catch(()=>{})}
+function alarmSnoozeCancel(){LN()?.cancel({notifications:[{id:AlarmLib.SNOOZE_NID}]}).catch(e=>console.warn("nw:alarm-snooze-cancel",e?.name||"err"));MW()?.snooze?.({at:0}).catch(e=>console.warn("nw:alarm-mw-snooze-cancel",e?.name||"err"))}
 /* Snooze: the dose is not marked; 10 minutes later a one-shot medication notification and an alarm wake the screen again. */
 async function alarmSnooze(){
   const a=alarm;if(!a)return;
