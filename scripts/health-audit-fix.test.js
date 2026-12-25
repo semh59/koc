@@ -116,10 +116,13 @@ const CycleLib=require("../www/modules/cycle/cyclelib.js");
   ok("P1-1: medLockLink warns when medShowName is on while lockDetail is off",
     /bildirim çekmecesinde/.test(q("#view").textContent)&&!!q('#view [data-tab="settings-data"].lnk'));
 
-  // medui medTodo row does not use squeezed .mrow class
+  // medui medTodo row preserves .mrow contract (e2e/today.spec.js:127) with safe CSS wrapping (app.css)
   ev("S.meds=MedLib.cleanMeds([{id:1,n:'Parasetamol',t:['00:00'],on:true,s:calKey()}]);S.medLog=[];tab='today';render()");
-  ok("P1-1: medTodo dose row omits squeezed mrow class",
-    !q("#view .mrow")&&/Parasetamol/.test(q("#view").textContent));
+  const appCss=require("fs").readFileSync(require("path").join(__dirname,"../www/app.css"),"utf8");
+  ok("P1-1: medTodo dose row keeps .mrow contract with safe word-break/min-width CSS",
+    !!q("#view .todo .mrow")&&/Parasetamol/.test(q("#view").textContent)&&
+    /\.todo \.mrow>span\{[^}]*word-break:normal/.test(appCss)&&
+    /\.mdose>\.grow\{[^}]*min-width:0;max-width:100%/.test(appCss));
 
   // vAlert handles severe hypotension and shows non-medical-device + regional note
   ev("S.vitals=[{id:1,day:dayKey(),time:'09:00',k:'t',sys:55,dia:35,session:'morning',sid:'a',i:1}];vAlert([S.vitals[0]],[S.vitals[0]])");
