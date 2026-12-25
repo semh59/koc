@@ -98,7 +98,7 @@ const ferr=(id,msg)=>{$("#"+id).textContent=msg};
 /* Inline error: the container is a live region, the field is marked invalid and takes focus. */
 const fieldBad=(errId,inputId,msg)=>{ferr(errId,msg);const f=$("#"+inputId);if(f){f.setAttribute("aria-invalid","true");f.focus({preventScroll:true})}};
 /* Day/month navigator: data-<attr>="1" back, "-1" forward; forward is disabled when there is none. */
-const dayNav=(attr,label,last)=>`<div class="dnav"><button data-${attr}="1" aria-label="Önceki gün">${Icons.svg("back")}</button><h2 aria-live="polite">${label}</h2><button data-${attr}="-1" aria-label="Sonraki gün"${last?" disabled":""}>${Icons.svg("chev")}</button></div>`;
+const dayNav=(attr,label,last)=>`<div class="dnav"><button data-${attr}="1" aria-label="${T("Önceki gün")}">${Icons.svg("back")}</button><h2 aria-live="polite">${label}</h2><button data-${attr}="-1" aria-label="${T("Sonraki gün")}"${last?" disabled":""}>${Icons.svg("chev")}</button></div>`;
 /* A collapsible section stays open across redraws: <details ${keepOpen(name)}>. toggle does not bubble, so it is listened for in the capture phase. */
 const OPEN=new Set(),keepOpen=k=>`data-keep="${k}"${OPEN.has(k)?" open":""}`;
 document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.keep;if(k)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
@@ -220,31 +220,31 @@ async function goEntry(){
   /* WAI 3.3.1/3.3.3: the message is a live region, linked to every field, and the first invalid field takes focus. */
   const bad=(m,id)=>{ferr("eerr",m);const f=id&&$("#"+id);if(f){f.setAttribute("aria-invalid","true");f.focus({preventScroll:true})}return};
   const same=!!$("#ev")&&$("#ev").value===$("#ev").defaultValue;
-  if(!/^\d{4}-\d\d-\d\d$/.test(day)||day>dayKey())return bad("Geçerli bir gün seç, gelecek günler olmaz","eday");
-  if(!/^\d\d:\d\d$/.test(time))return bad("Saati yaz, örneğin 08:30","etime");
+  if(!/^\d{4}-\d\d-\d\d$/.test(day)||day>dayKey())return bad(T("Geçerli bir gün seç, gelecek günler olmaz"),"eday");
+  if(!/^\d\d:\d\d$/.test(time))return bad(T("Saati yaz, örneğin 08:30"),"etime");
   if(t==="weight"){
     const kg=same?e.v:Units.wIn(num(raw));
-    if(!(kg>=20&&kg<=400)||(!same&&/[.,]\d{3}/.test(raw)))return bad(`Kiloyu ${wlab()} olarak yaz, örneğin ${wlab()==="lb"?"185,4":"84,3"}`,"ev");
-    if(day!==e.day&&of("weight",day).length&&!await confirmSheet({title:"Bu günde başka kilo var",body:`${fd(day)} gününde bir tartı kaydı var. İki kayıttan saati geç olan o günün kilosu sayılır.`,ok:"Taşı"}))return;
+    if(!(kg>=20&&kg<=400)||(!same&&/[.,]\d{3}/.test(raw)))return bad(T`Kiloyu ${wlab()} olarak yaz, örneğin ${wlab()==="lb"?"185,4":"84,3"}`,"ev");
+    if(day!==e.day&&of("weight",day).length&&!await confirmSheet({title:T("Bu günde başka kilo var"),body:T`${fd(day)} gününde bir tartı kaydı var. İki kayıttan saati geç olan o günün kilosu sayılır.`,ok:T("Taşı")}))return;
     next.v=kg;
   }else if(t==="water"||t==="exercise"||t==="steps"){
     const n=same?e.v:num(raw,true),max=t==="water"?5000:t==="steps"?1e5:600;
-    if(!(n>0&&n<=max))return bad(t==="water"?"Miktarı ml olarak yaz (1-5000), örneğin 250":t==="steps"?"Adımı 1 ile 100.000 arasında yaz":"Süreyi dakika olarak yaz (1-600), örneğin 40","ev");
+    if(!(n>0&&n<=max))return bad(t==="water"?T("Miktarı ml olarak yaz (1-5000), örneğin 250"):t==="steps"?T("Adımı 1 ile 100.000 arasında yaz"):T("Süreyi dakika olarak yaz (1-600), örneğin 40"),"ev");
     next.v=n;
   }else if(t==="food"){
     const kc=same?e.v??NaN:num(raw,true);
-    if(raw&&isNaN(kc))return bad("Kaloriyi tam sayı olarak yaz, örneğin 250","ev");
-    if(!text&&isNaN(kc))return bad("Yemeğin adını ya da kalorisini yaz","et");
-    if(!isNaN(kc)&&kc>20000)return bad("Kalori çok yüksek görünüyor, kontrol et","ev");
+    if(raw&&isNaN(kc))return bad(T("Kaloriyi tam sayı olarak yaz, örneğin 250"),"ev");
+    if(!text&&isNaN(kc))return bad(T("Yemeğin adını ya da kalorisini yaz"),"et");
+    if(!isNaN(kc)&&kc>20000)return bad(T("Kalori çok yüksek görünüyor, kontrol et"),"ev");
     next.v=isNaN(kc)?null:kc;next.meal=fmeal();
     for(const [k,id] of MACRO_IDS){
       const r=$("#"+id).value.trim(),g=num(r);
       if(!r)delete next[k];
-      else if(!(g>=0&&g<=LogLib.MAX[k]))return bad(`${NLBL[k][0].toUpperCase()+NLBL[k].slice(1)} değerini gram olarak yaz, örneğin 12`,id);
+      else if(!(g>=0&&g<=LogLib.MAX[k]))return bad(T`${NLBL[k][0].toUpperCase()+NLBL[k].slice(1)} değerini gram olarak yaz, örneğin 12`,id);
       else next[k]=g;
     }
     if(next.v!==e.v){delete next.lo;delete next.hi}
-  }else if(t==="note"&&!text)return bad("Önce notunu yaz","et");
+  }else if(t==="note"&&!text)return bad(T("Önce notunu yaz"),"et");
   if(t==="exercise"){
     if(day!==dayKey())next.bt=true;else delete next.bt;
     if(e.kcal!=null){const kc=Algo.netKcal(EXERCISE_MET[text],motionKg(),next.v);if(kc)next.kcal=kc;else delete next.kcal}
@@ -411,21 +411,21 @@ async function backupText(){
 /* Share sheet on the phone, file download in a browser. */
 async function exportBackup(){
   const txt=await backupText();
-  if(txt&&await shareFile(BackupLib.manualName(dayKey()),"NeoWell yedeği","application/json",txt,true)){markBackup();toast(isNative()?BK_SENT:"Yedek dosyası indirildi. Güvenli bir yere kopyala ve yeni telefonda Geri yükle > Yalnız denetle ile sına")}
+  if(txt&&await shareFile(BackupLib.manualName(dayKey()),"NeoWell yedeği","application/json",txt,true)){markBackup();toast(isNative()?BK_SENT:T("Yedek dosyası indirildi. Güvenli bir yere kopyala ve yeni telefonda Geri yükle > Yalnız denetle ile sına"))}
 }
 /* Decrypts and validates a backup without touching the app state; null (after a toast) when it cannot be used. */
 async function openBackup(text,pw){
   const bad=m=>{toast(m);return null};
-  let r;try{r=JSON.parse(text)}catch{return bad("Yedek metni okunamadı")}
-  if(!(r&&(r.enc||r.neowell>1)))return bad("Yalnız parolalı yedek geri yüklenir");
-  if(!pw)return bad("Şifreli yedek: önce parolayı yaz");
-  if(!(r.neowell>1)&&!BackupLib.wellFormed(r))return bad("Yedek biçimi tanınmıyor. Dosya bozuk ya da başka bir uygulamadan olabilir");
+  let r;try{r=JSON.parse(text)}catch{return bad(T("Yedek metni okunamadı"))}
+  if(!(r&&(r.enc||r.neowell>1)))return bad(T("Yalnız parolalı yedek geri yüklenir"));
+  if(!pw)return bad(T("Şifreli yedek: önce parolayı yaz"));
+  if(!(r.neowell>1)&&!BackupLib.wellFormed(r))return bad(T("Yedek biçimi tanınmıyor. Dosya bozuk ya da başka bir uygulamadan olabilir"));
   let at="",app="",shared=false;
   try{const p=await BackupLib.decrypt(r,pw);shared=!!p.file;r=p.S;at=/^\d{4}-\d{2}-\d{2}$/.test(p.at)?p.at:"";app=typeof p.app==="string"?p.app.slice(0,20):""}
-  catch(e){return bad(e.message==="version"?"Bu yedek NeoWell'in daha yeni bir sürümüyle alınmış. Önce uygulamayı güncelle":e.message==="format"?"Yedek biçimi tanınmıyor. Dosya bozuk ya da başka bir uygulamadan olabilir":"Parola yanlış ya da yedek bozuk")}
-  if(!r||!Array.isArray(r.entries))return bad(shared?"Bu paylaşılan bir dosya, yedek değil. Ayarlar > Veri ve yedek > Şifreli dosyayı aç ile aç":"Bu bir NeoWell yedeği değil");
+  catch(e){return bad(e.message==="version"?T("Bu yedek NeoWell'in daha yeni bir sürümüyle alınmış. Önce uygulamayı güncelle"):e.message==="format"?T("Yedek biçimi tanınmıyor. Dosya bozuk ya da başka bir uygulamadan olabilir"):T("Parola yanlış ya da yedek bozuk"))}
+  if(!r||!Array.isArray(r.entries))return bad(shared?T("Bu paylaşılan bir dosya, yedek değil. Ayarlar > Veri ve yedek > Şifreli dosyayı aç ile aç"):T("Bu bir NeoWell yedeği değil"));
   const b=buildState(r);
-  if(!b.S.entries.length&&r.entries.length)return bad("Yedekte geçerli kayıt yok");
+  if(!b.S.entries.length&&r.entries.length)return bad(T("Yedekte geçerli kayıt yok"));
   return {b,at,app};
 }
 const backupCounts=s=>[[s.entries,"kayıt"],[s.workouts,"antrenman"],[s.meds,"ilaç"],[s.vitals,"ölçüm"]].filter(([a])=>a.length).map(([a,n])=>`${fint(a.length)} ${n}`).join(", ");
@@ -433,14 +433,17 @@ const backupCounts=s=>[[s.entries,"kayıt"],[s.workouts,"antrenman"],[s.meds,"il
 async function checkBackup(text,pw){
   const o=await openBackup(text,pw);if(!o)return;
   const days=o.b.S.entries.map(e=>e.day).sort(),last=days[days.length-1];
-  toast(`Parola doğru. Yedekte ${backupCounts(o.b.S)||"kayıt yok"}${last?`; son kayıt ${fd(last)}`:""}. Hiçbir şey yüklenmedi.`);
+  const cnt=backupCounts(o.b.S)||T("kayıt yok"),lastTxt=last?T`; son kayıt ${fd(last)}`:"";
+  toast(T`Parola doğru. Yedekte ${cnt}${lastTxt}. Hiçbir şey yüklenmedi.`);
 }
 /* Returns whether the backup was loaded. */
 async function goRestore(text=$("#bk").value,pw=$("#bkpw").value){
   const o=await openBackup(text,pw);if(!o)return;
   const {b,at,app}=o,drop=b.drop,out=b.S.entries,hasData=Log.all().length>0||Gym.workouts().length>0||Meds.count()>0,fresh=obNeeded();
   const pj=JSON.stringify(S),canCopy=otherBytes+JSON.stringify(b.S).length*2+pj.length*2<=STORE_WARN;
-  if(!await confirmSheet({title:"Yedek yüklensin mi?",ok:"Yükle",danger:true,body:`Yedekten ${backupCounts(b.S)||"0 kayıt"} yüklenecek${drop?`; ${drop} geçersiz kayıt atlanacak`:""}. Yedek tarihi: ${at?fd(at):"bilinmiyor"}${app?`, sürüm ${app}`:""}.${hasData?` Bu telefondaki ${backupCounts(S)||"veriler"} değişecek.`:""} ${BK_PHOTOS}${canCopy||!hasData?"":" Depolama dolu olduğundan eski verin için güvenlik kopyası ALINAMAYACAK; geri dönüş olmaz, önce yedek al."} Devam edilsin mi?`}))return;
+  const rCnt=backupCounts(b.S)||T("0 kayıt"),rDrop=drop?T`; ${drop} geçersiz kayıt atlanacak`:"",rAt=at?fd(at):T("bilinmiyor"),rApp=app?T`, sürüm ${app}`:"";
+  const rCur=hasData?T` Bu telefondaki ${backupCounts(S)||T("veriler")} değişecek.`:"",rNoCopy=canCopy||!hasData?"":T(" Depolama dolu olduğundan eski verin için güvenlik kopyası ALINAMAYACAK; geri dönüş olmaz, önce yedek al.");
+  if(!await confirmSheet({title:T("Yedek yüklensin mi?"),ok:T("Yükle"),danger:true,body:T`Yedekten ${rCnt} yüklenecek${rDrop}. Yedek tarihi: ${rAt}${rApp}.${rCur} ${T(BK_PHOTOS)}${rNoCopy} Devam edilsin mi?`}))return;
   /* The safety copy is taken before anything is overwritten; if the new data then does not fit, save() drops the copy and retries. */
   const copyIn=hasData&&canCopy&&Store.set("nw_state_previous",pj),prevS=S;
   S=b.S;
@@ -454,7 +457,7 @@ async function goRestore(text=$("#bk").value,pw=$("#bkpw").value){
     Object.assign(a,{riskOff:off.join(","),edFlag:a.edFlag||p.edFlag,pregnant:(a.pregnant||p.pregnant)&&on("preg"),nursing:(a.nursing||p.nursing)&&on("nurs"),pregAt:at});
     if(pg){a.pregnant=pg.on;a.riskOff=off.filter(k=>k!=="preg"||pg.off).join(",")}}
   
-  if(!save()){S=prevS;saveFail=false;if(copyIn)Store.del("nw_state_previous");return toast("Yedek yüklenemedi, depolama dolu. Mevcut verinin yedeğini al, sonra eski kayıtları sil")}
+  if(!save()){S=prevS;saveFail=false;if(copyIn)Store.del("nw_state_previous");return toast(T("Yedek yüklenemedi, depolama dolu. Mevcut verinin yedeğini al, sonra eski kayıtları sil"))}
   let miss=false;
   const copy=copyIn&&Store.get("nw_state_previous")!=null;
   if(!copy)Store.del("nw_state_previous");
@@ -465,7 +468,7 @@ async function goRestore(text=$("#bk").value,pw=$("#bkpw").value){
   if(typeof T!=="undefined"&&T.use)T.use(S.settings.lang);
   logOff=0;closeSheet();render();scheduleReminders().then(setNotif);
   const ps=prevS.settings;
-  toast((drop?`Yedek yüklendi, ${drop} geçersiz kayıt atlandı`:"Yedek yüklendi")+(b.lost.length?`; okunamayan alanlar varsayılana döndü (${b.lost.join(", ")})`:"")+(copy||!hasData?"":". Eski verin için güvenlik kopyası alınamadı (depolama dolu); yedek al")+(lostRecents?". Son uygulamalarda gizleme bu telefonda kapalı kaldı; Ayarlar > Veri ve yedek'ten aç":"")+(S.settings.ramOn&&S.settings.ramLat&&!ramGet()?". Ramazan vakit doğrulaması yedekte yoktur; Ramazan ayarından Doğrula'ya dokun":""));
+  toast((drop?T`Yedek yüklendi, ${drop} geçersiz kayıt atlandı`:T("Yedek yüklendi"))+(b.lost.length?`; okunamayan alanlar varsayılana döndü (${b.lost.join(", ")})`:"")+(copy||!hasData?"":". Eski verin için güvenlik kopyası alınamadı (depolama dolu); yedek al")+(lostRecents?". Son uygulamalarda gizleme bu telefonda kapalı kaldı; Ayarlar > Veri ve yedek'ten aç":"")+(S.settings.ramOn&&S.settings.ramLat&&!ramGet()?". Ramazan vakit doğrulaması yedekte yoktur; Ramazan ayarından Doğrula'ya dokun":""));
   return true;
 }
 

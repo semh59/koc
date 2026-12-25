@@ -52,21 +52,21 @@ function medToggle(){
   const st=S.settings;st.medOn=!st.medOn;
   if(!commit(()=>{st.medOn=!st.medOn}))return;
   render();medResched();if(!st.medOn&&typeof alarmSnoozeCancel==="function")alarmSnoozeCancel();
-  if(!st.medOn)return toast("Kapatıldı. İlaç kayıtların durur, bildirimler kesildi",()=>{st.medOn=true;if(commit(()=>{st.medOn=false})){render();medResched()}});
-  toast(S.meds.length?"İlaç hatırlatıcı açık":"İlaç hatırlatıcı açık. İlacını ekle");
+  if(!st.medOn)return toast(T("Kapatıldı. İlaç kayıtların durur, bildirimler kesildi"),()=>{st.medOn=true;if(commit(()=>{st.medOn=false})){render();medResched()}});
+  toast(S.meds.length?T("İlaç hatırlatıcı açık"):T("İlaç hatırlatıcı açık. İlacını ekle"));
   if(!S.meds.length)medOpen(0);
 }
 
 /* Real dose test: the medication notification (same channel, no buttons, no name) and the screen alarm are set for the same ms; dose log and stock are untouched. */
 const MED_TEST_NID=7149;let medWakeText="",medTestAt=0;
 async function medRealTest(){
-  const w=MW(),ln=LN();if(!w||!ln)return toast("Yalnızca telefondaki uygulamada çalışır");
+  const w=MW(),ln=LN();if(!w||!ln)return toast(T("Yalnızca telefondaki uygulamada çalışır"));
   const at=Date.now()+60000;
   try{
     await lnSchedule(ln,[{id:MED_TEST_NID,title:MedLib.TITLE,body:"Test",schedule:{at:new Date(at),allowWhileIdle:true},channelId:"nw_med",ongoing:true,autoCancel:true}]);
     await w.test({at});
-    medTestAt=at;toast("1 dakika sonra test alarmı çalacak: telefonu kilitle, ekranı kapat ve bekle");
-  }catch(e){toast("Test kurulamadı")}
+    medTestAt=at;toast(T("1 dakika sonra test alarmı çalacak: telefonu kilitle, ekranı kapat ve bekle"));
+  }catch(e){toast(T("Test kurulamadı"))}
 }
 /* Alarm log: the last 20 alarm/setup entries and likely problems; Copy shares them for support. */
 async function medWakeLog(){
@@ -86,38 +86,38 @@ async function medWakeLog(){
 function medAllBtn(day,rec){
   const n=new Map(),done=new Set(),now=medNowHM();
   if(day===calKey())for(const {m,slot} of MedLib.dosesOn(S.meds,day))if(medMins(slot)<=medMins(now)+30&&!rec(m.id,day,slot))n.set(slot,(n.get(slot)||0)+1);
-  return slot=>n.get(slot)>1&&!done.has(slot)&&done.add(slot)?`<button class="chip" data-md="takeall:${slot}" aria-label="Hepsini aldım: ${slot}, ${n.get(slot)} ilaç">Hepsini aldım</button>`:"";
+  return slot=>n.get(slot)>1&&!done.has(slot)&&done.add(slot)?`<button class="chip" data-md="takeall:${slot}" aria-label="${T`Hepsini aldım: ${slot}, ${n.get(slot)} ilaç`}">${T("Hepsini aldım")}</button>`:"";
 }
 function medRows(day=calKey()){
   const isToday=day===calKey(),doses=MedLib.dosesOn(S.meds,day);
-  if(!doses.length)return isToday&&medPrnRows().length?"":`<p class="m0 mut sm">${isToday?"Bugün":fd(day)} için ilaç yok.</p>`;
-  const rec=MedLib.logIndex(S.medLog,day),now=medNowHM(),sfx=isToday?"":":"+day,all=medAllBtn(day,rec),dn=isToday?"":`, ${WEEKDAYS_SHORT[new Date(day+"T12:00").getDay()]} ${fd(day)}`;
+  if(!doses.length)return isToday&&medPrnRows().length?"":`<p class="m0 mut sm">${isToday?T("Bugün için ilaç yok."):T`${fd(day)} için ilaç yok.`}</p>`;
+  const rec=MedLib.logIndex(S.medLog,day),now=medNowHM(),sfx=isToday?"":":"+day,all=medAllBtn(day,rec),dn=isToday?"":`, ${T.weekdayShort(new Date(day+"T12:00").getDay())} ${fd(day)}`;
   return doses.map(({m,slot}) => {
     const r=rec(m.id,day,slot),st=r?.st,tag=`${m.id}:${slot}`,wh=`, ${slot}${dn}`;
-    const late=!st&&(isToday?slot<=now&&medDue(slot,now):T("İşaretlenmedi"));
+    const late=!st&&(isToday?slot<=now&&medDue(slot,now):"İşaretlenmedi");
     const undo=`<button class="chip" data-md="clear:${tag}${sfx}" aria-label="${esc(m.n)}${wh}: ${T("kaydı geri al")}">${Icons.svg("undo")} ${T("Geri al")}</button>`;
     const tail=st==="t"?`<button class="chip num" data-md="at:${tag}:${day}" aria-label="${esc(r?.at?T`${m.n}: alındı ${r.at}, saati değiştir`:T`${m.n}${wh}: alındı, saat ekle`)}">✓ ${r.at||T("saat ekle")}</button>${undo}`
       :st==="s"?`<span class="mut">${T("Atlandı")}</span><button class="b7 chip" data-md="take:${tag}${sfx}" aria-label="${T(isToday?"Şimdi aldım":"Aldım")}: ${esc(m.n)}${wh}">${T(isToday?"Şimdi aldım":"Aldım")}</button>${undo}`
       :`<button class="chip go" data-md="take:${tag}${sfx}" aria-label="${T("Aldım")}: ${esc(m.n)}${wh}">${Icons.svg("check")} ${T("Aldım")}</button><button class="chip skip" data-md="skip:${tag}${sfx}" aria-label="${T("Atla")}: ${esc(m.n)}${wh}">${T("Atla")}</button>${all(slot)}`;
     const sub=[esc(MedLib.doseText(m,slot,day)),m.fed?T(MED_FED[m.fed]):""].filter(Boolean).join(" · ");
-    return `<div class="wrap row mdose"><b class="num tm">${slot}</b><span class="grow"><b>${esc(m.n)}</b>${sub||late?`<small class="sub">${sub}${late?` <span class="tag">${late}</span>`:""}</small>`:""}</span><span class="mda">${tail}</span></div>`;
+    return `<div class="wrap row mdose"><b class="num tm">${slot}</b><span class="grow"><b>${esc(m.n)}</b>${sub||late?`<small class="sub">${sub}${late?` <span class="tag">${T(late)}</span>`:""}</small>`:""}</span><span class="mda">${tail}</span></div>`;
   }).join("");
 }
 /* As-needed medications (no time, no reminder): one "Şimdi aldım" and the last record, on Today and on the Meds screen's today. */
 function medPrnRows(){
   const t=calKey();
   return S.meds.filter(m=>m.prn&&m.on&&!(m.e&&m.e<t)).map(m=>{
-    const x=MedLib.lastTaken(S.medLog,m.id),d=x&&(x.ad||x.day),when=x?`son: ${d===t?"":d===MedLib.addDay(t,-1)?"dün ":fd(d)+" "}${x.at}`:"henüz kayıt yok";
-    return `<div class="row"><span class="grow"><b>${esc(m.n)}</b><small class="sub">${["Gerektiğinde",esc(m.d||""),when].filter(Boolean).join(" · ")}</small></span><button class="chip go" data-md="prn:${m.id}" aria-label="Şimdi aldım: ${esc(m.n)}">${Icons.svg("check")} Şimdi aldım</button></div>`;
+    const x=MedLib.lastTaken(S.medLog,m.id),d=x&&(x.ad||x.day),when=x?(d===t?T`son: ${x.at}`:d===MedLib.addDay(t,-1)?T`son: dün ${x.at}`:T`son: ${fd(d)} ${x.at}`):T("henüz kayıt yok");
+    return `<div class="row"><span class="grow"><b>${esc(m.n)}</b><small class="sub">${[T("Gerektiğinde"),esc(m.d||""),when].filter(Boolean).join(" · ")}</small></span><button class="chip go" data-md="prn:${m.id}" aria-label="${T("Şimdi aldım")}: ${esc(m.n)}">${Icons.svg("check")} ${T("Şimdi aldım")}</button></div>`;
   });
 }
 function medPrn(id,force){
   const m=S.meds.find(x=>x.id===id);if(!m)return;
   const r=!force&&MedLib.prnRecent(S.medLog,m,Date.now());
-  if(r)return confirmSheet({title:"Yine de kaydedilsin mi?",body:MedLib.recentText(r,m.n),ok:"Evet, kaydet",no:"Hayır, kaydetme"}).then(yes=>yes?medPrn(id,true):toast("Kaydedilmedi"));
+  if(r)return confirmSheet({title:T("Yine de kaydedilsin mi?"),body:MedLib.recentText(r,m.n),ok:T("Evet, kaydet"),no:T("Hayır, kaydetme")}).then(yes=>yes?medPrn(id,true):toast(T("Kaydedilmedi")));
   const t=medNowHM(),day=calKey(),res=MedLib.mark(S,id,day,t,"t",t,day);
   if(!res||!commit(res.undo))return;
-  render();medResched();medUndoToast(`${m.n} alındı olarak kaydedildi, saat ${t}`,res);
+  render();medResched();medUndoToast(T`${m.n} alındı olarak kaydedildi, saat ${t}`,res);
 }
 /* One line for the Today card, to today on the Meds screen (yesterday may have been opened before): the next dose that has not come yet and how many of today's are marked. */
 function medInfo(){
@@ -125,29 +125,31 @@ function medInfo(){
   if(!ds.length)return "";
   const st=ds.map(({m,slot})=>MedLib.statusOf(S.medLog,m.id,t,slot)),taken=st.filter(x=>x==="t").length,skipped=st.filter(x=>x==="s").length;
   const up=ds.filter((d,i)=>!st[i]&&d.slot>now),nx=up.filter(d=>d.slot===up[0]?.slot);
-  const cnt=`İlaç: bugün ${taken}/${ds.length} alındı${skipped?`, ${skipped} atlandı`:""}`;
+  const ratio=`<bdi dir="ltr">${taken}/${ds.length}</bdi>`;
+  const cnt=skipped?T`İlaç: bugün ${ratio} alındı, ${skipped} atlandı`:T`İlaç: bugün ${ratio} alındı`;
   const go='data-tab="meds" data-md="dtoday"';
-  return nx.length?navRow(go,"meds",`Sıradaki: ${nx[0].slot} ${esc(nx.map(d=>d.m.n).join(", "))}`,cnt):navRow(go,"meds",cnt,"");
+  const slotBdi=nx.length?`<bdi dir="ltr">${nx[0].slot}</bdi>`:"",nextNames=esc(nx.map(d=>d.m.n).join(", "));
+  return nx.length?navRow(go,"meds",T`Sıradaki: ${slotBdi} ${nextNames}`,cnt):navRow(go,"meds",cnt,"");
 }
 /* Today's to-do: doses whose time has come and that are neither taken nor skipped, one row each; yesterday's unmarked doses ("Dün işaretlenmedi", marked with that day), one line to that day of the Meds screen when there are several; the next dose one line. A marked dose is undone from the toast or the Meds screen. */
 function medTodo(){
   if(!S.settings.medOn)return [];
   /* A test nobody confirms tells nothing: after it should have rung, Today asks, and "Hayır" opens the settings that usually block it. */
-  const test=medTestAt&&Date.now()>=medTestAt+1000?[`<div class="row"><span>${Icons.svg("bell")} Test alarmı çaldı mı?</span><div class="acts"><button class="chip" data-md="testyes">Evet</button><button class="chip" data-md="testno">Hayır</button></div></div>`]:[];
-  if(!S.meds.length)return test.length?test:S.settings.medNudgeOff?[]:[`<div class="row"><span>${Icons.svg("meds")} Henüz ilaç eklenmemiş</span><div class="acts"><button class="chip" data-md="new">${Icons.svg("plus")} Ekle</button><button class="chip" data-act="mednono">Şimdi değil</button></div></div>`];
+  const test=medTestAt&&Date.now()>=medTestAt+1000?[`<div class="row"><span>${Icons.svg("bell")} ${T("Test alarmı çaldı mı?")}</span><div class="acts"><button class="chip" data-md="testyes">${T("Evet")}</button><button class="chip" data-md="testno">${T("Hayır")}</button></div></div>`]:[];
+  if(!S.meds.length)return test.length?test:S.settings.medNudgeOff?[]:[`<div class="row"><span>${Icons.svg("meds")} ${T("Henüz ilaç eklenmemiş")}</span><div class="acts"><button class="chip" data-md="new">${Icons.svg("plus")} ${T("Ekle")}</button><button class="chip" data-act="mednono">${T("Şimdi değil")}</button></div></div>`];
   const t=calKey(),now=medNowHM(),y=MedLib.addDay(t,-1),rec=MedLib.logIndex(S.medLog,y);
   /* Once, before the limit trims the oldest days: the CSV keeps them outside the app. */
-  const full=S.medLog.length>=MedLib.WARNLOG&&!S.settings.medLogWarn?[`<div class="row"><span>${Icons.svg("meds")} Eski ilaç kayıtları silinecek, CSV al<small class="sub">Kayıt ${MedLib.MAXLOG.toLocaleString("tr")} satırı geçince en eski günler silinir.</small></span><div class="acts"><button class="chip" data-pv="export" data-md="logok">CSV al</button><button class="chip" data-md="logok">Tamam</button></div></div>`]:[];
-  const ram=medRamTodo(),paused=S.meds.filter(m=>!m.on&&m.ou&&m.ou<=t).map(m=>`<div class="row"><span class="grow">${esc(m.n)}<small class="db mut sm">Ara verme süresi doldu</small></span><button class="b7 chip" data-md="resume:${m.id}" aria-label="Tekrar aç: ${esc(m.n)}">Tekrar aç</button></div>`);
+  const full=S.medLog.length>=MedLib.WARNLOG&&!S.settings.medLogWarn?[`<div class="row"><span>${Icons.svg("meds")} ${T("Eski ilaç kayıtları silinecek, CSV al")}<small class="sub">${T`Kayıt ${MedLib.MAXLOG.toLocaleString(T.locale())} satırı geçince en eski günler silinir.`}</small></span><div class="acts"><button class="chip" data-pv="export" data-md="logok">${T("CSV al")}</button><button class="chip" data-md="logok">${T("Tamam")}</button></div></div>`]:[];
+  const ram=medRamTodo(),paused=S.meds.filter(m=>!m.on&&m.ou&&m.ou<=t).map(m=>`<div class="row"><span class="grow">${esc(m.n)}<small class="db mut sm">${T("Ara verme süresi doldu")}</small></span><button class="b7 chip" data-md="resume:${m.id}" aria-label="${T`Tekrar aç: ${esc(m.n)}`}">${T("Tekrar aç")}</button></div>`);
   let near=0;
   const night=S.settings.dayStart>0&&new Date().getHours()<S.settings.dayStart; // before the day start, last evening's unmarked dose is still "late", not "yesterday's"
   const allT=medAllBtn(t,rec);
-  const row=(day,{m,slot},tag,sfx)=>`<div class="row"><span><b class="num tm">${slot}</b> <b>${esc(m.n)}</b><small class="sub">${[esc(MedLib.doseText(m,slot,day)),T(MED_FED[m.fed]),tag].filter(Boolean).join(" · ")}</small></span><div class="acts"><button class="chip go" data-md="take:${m.id}:${slot}${sfx}" aria-label="Aldım: ${esc(m.n)}, ${slot}${day===t?"":", dün"}">${Icons.svg("check")} Aldım</button><button class="chip skip" data-md="skip:${m.id}:${slot}${sfx}" aria-label="Atla: ${esc(m.n)}, ${slot}${day===t?"":", dün"}">Atla</button>${day===t&&S.settings.medNear&&tag==="Gecikti"&&!near++?`<button class="chip" data-md="nearsend">${T("Yakınıma haber ver")}</button>`:""}</div></div>`;
+  const row=(day,{m,slot},tag,sfx)=>`<div class="row"><span><b class="num tm"><bdi dir="ltr">${slot}</bdi></b> <b>${esc(m.n)}</b><small class="sub">${[esc(MedLib.doseText(m,slot,day)),m.fed?T(MED_FED[m.fed]):"",T(tag)].filter(Boolean).join(" · ")}</small></span><div class="acts"><button class="chip go" data-md="take:${m.id}:${slot}${sfx}" aria-label="${T("Aldım")}: ${esc(m.n)}, ${slot}${day===t?"":`, ${T("dün")}`}">${Icons.svg("check")} ${T("Aldım")}</button><button class="chip skip" data-md="skip:${m.id}:${slot}${sfx}" aria-label="${T("Atla")}: ${esc(m.n)}, ${slot}${day===t?"":`, ${T("dün")}`}">${T("Atla")}</button>${day===t&&S.settings.medNear&&tag==="Gecikti"&&!near++?`<button class="chip" data-md="nearsend">${T("Yakınıma haber ver")}</button>`:""}</div></div>`;
   const due=MedLib.dosesOn(S.meds,t).filter(({m,slot})=>medMins(slot)<=medMins(now)&&!rec(m.id,t,slot)),yd=MedLib.dosesOn(S.meds,y).filter(({m,slot})=>!rec(m.id,y,slot));
   /* "Hepsini aldım" is a row of its own under the doses of its minute, so it is not taken for one dose's button. */
-  const allRow=slot=>{const b=allT(slot);return b&&`<div class="row mrow"><span class="mut">Saat ${slot}, ${due.filter(d=>d.slot===slot).length} ilaç</span>${b}</div>`};
+  const allRow=slot=>{const b=allT(slot);return b&&`<div class="row mrow"><span class="mut">${T`Saat ${slot}, ${due.filter(d=>d.slot===slot).length} ilaç`}</span>${b}</div>`};
   /* Before the day start last evening's doses are still late: rows, never the summary line. */
-  const yRows=night||yd.length<2?yd.map(x=>row(y,x,night?"Gecikti":"Dün işaretlenmedi",":"+y)):[navRow(`data-tab="meds" data-md="dday:${y}"`,"meds",`Dün ${yd.length} doz işaretlenmedi`,"Gözden geçir")];
+  const yRows=night||yd.length<2?yd.map(x=>row(y,x,night?"Gecikti":"Dün işaretlenmedi",":"+y)):[navRow(`data-tab="meds" data-md="dday:${y}"`,"meds",T`Dün ${yd.length} doz işaretlenmedi`,T("Gözden geçir"))];
   return test.concat(full,ram,paused,due.flatMap((x,i)=>[row(t,x,medDue(x.slot,now),""),due[i+1]?.slot===x.slot?"":allRow(x.slot)]),yRows,medPrnRows(),medInfo()).filter(Boolean);
 }
 
@@ -170,18 +172,18 @@ const medRamBack=()=>S.settings.ramOn?[]:S.meds.filter(medRamDone);
 const medRamPair=map=>Object.entries(map).map(([a,b])=>`${a} → ${b}`).join(", ");
 function medRamTodo(){
   const k=medRamPlan().filter(x=>Object.keys(x.map).length).length,b=medRamBack().length,old=S.meds.some(medRamStale);
-  const t=b?"Ramazan bitti; ilaç saatlerini eski saatlerine döndürelim mi?":old?"Geçen Ramazan'dan kalan kaydırılmış ilaç saatlerin var; eski saatlerine dönelim mi?":k?"İlaç saatlerini sahur ya da iftara kaydırmak ister misin?":"";
-  return t?[`<div class="row"><span>${Icons.svg("meds")} ${t}<small class="mut sm">Sen onaylamadan hiçbir saat değişmez.</small></span><button class="chip" data-tab="meds">İncele</button></div>`]:[];
+  const t=b?T("Ramazan bitti; ilaç saatlerini eski saatlerine döndürelim mi?"):old?T("Geçen Ramazan'dan kalan kaydırılmış ilaç saatlerin var; eski saatlerine dönelim mi?"):k?T("İlaç saatlerini sahur ya da iftara kaydırmak ister misin?"):"";
+  return t?[`<div class="row"><span>${Icons.svg("meds")} ${t}<small class="mut sm">${T("Sen onaylamadan hiçbir saat değişmez.")}</small></span><button class="chip" data-tab="meds">${T("İncele")}</button></div>`]:[];
 }
 function medRamCard(){
   const plan=medRamPlan(),back=S.settings.ramOn?S.meds.filter(medRamDone):medRamBack();
   const fresh=m=>medRamStale(m)?" Geçen Ramazan'dan kalmış; bugünün imsağına göre yeniden hesaplayabilir ya da eski saatlere dönebilirsin.":"";
   if(!plan.length&&!back.length)return "";
   const row=(m,t,btn)=>`<div class="row wrap"><span class="grow"><b>${esc(m.n)}</b><small class="sub num">${t}</small></span>${btn}</div>`;
-  return `<div class="card"><div class="lbl">${S.settings.ramOn?"Ramazan ve ilaç saatleri":"Ramazan bitti"}</div>
-  ${plan.map(({m,map,left})=>row(m,(Object.keys(map).length?medRamPair(map):"")+(left.length?`${Object.keys(map).length?". ":""}${left.join(", ")} için boş saat bulunamadı, o doz kaydırılmadı; hekimine danış`:""),Object.keys(map).length?`<button class="chip" data-md="ramgo:${m.id}" aria-label="Saatleri kaydır: ${esc(m.n)}">Saatleri kaydır</button>`:"")).join("")}
-  ${back.map(m=>{const dr=medRamDrift(m),old=medRamStale(m),late=Math.abs(dr)>=RAM_DRIFT;return row(m,"Kaydırıldı: "+medRamPair(S.settings.ramMeds[m.id])+(old?"."+fresh(m):"")+(late?`. İmsak artık yaklaşık ${Math.abs(dr)} dk daha ${dr<0?"erken":"geç"}; saatleri bugünün imsağına göre yeniden hesaplayabilirsin`:""),`${late||old?`<button class="chip" data-md="ramredo:${m.id}" aria-label="Yeniden hesapla: ${esc(m.n)}">Yeniden hesapla</button>`:""}<button class="chip" data-md="ramback:${m.id}" aria-label="Eski saatlere dön: ${esc(m.n)}">Eski saatlere dön</button>`)}).join("")}
-  <p class="hint">İlaç saatlerini hekimine sormadan değiştirme. Kaydırma yalnız senin onayınla yapılır; her ilaç ayrı geri alınır.</p>${plan.length?`<button class="lnk" data-md="ramno">Gerek yok</button>`:""}</div>`;
+  return `<div class="card"><div class="lbl">${S.settings.ramOn?T("Ramazan ve ilaç saatleri"):T("Ramazan bitti")}</div>
+  ${plan.map(({m,map,left})=>row(m,(Object.keys(map).length?medRamPair(map):"")+(left.length?`${Object.keys(map).length?". ":""}${left.join(", ")} için boş saat bulunamadı, o doz kaydırılmadı; hekimine danış`:""),Object.keys(map).length?`<button class="chip" data-md="ramgo:${m.id}" aria-label="${T("Saatleri kaydır")}: ${esc(m.n)}">${T("Saatleri kaydır")}</button>`:"")).join("")}
+  ${back.map(m=>{const dr=medRamDrift(m),old=medRamStale(m),late=Math.abs(dr)>=RAM_DRIFT;return row(m,"Kaydırıldı: "+medRamPair(S.settings.ramMeds[m.id])+(old?"."+fresh(m):"")+(late?`. İmsak artık yaklaşık ${Math.abs(dr)} dk daha ${dr<0?"erken":"geç"}; saatleri bugünün imsağına göre yeniden hesaplayabilirsin`:""),`${late||old?`<button class="chip" data-md="ramredo:${m.id}" aria-label="${T("Yeniden hesapla")}: ${esc(m.n)}">${T("Yeniden hesapla")}</button>`:""}<button class="chip" data-md="ramback:${m.id}" aria-label="${T("Eski saatlere dön")}: ${esc(m.n)}">${T("Eski saatlere dön")}</button>`)}).join("")}
+  <p class="hint">${T("İlaç saatlerini hekimine sormadan değiştirme. Kaydırma yalnız senin onayınla yapılır; her ilaç ayrı geri alınır.")}</p>${plan.length?`<button class="lnk" data-md="ramno">${T("Gerek yok")}</button>`:""}</div>`;
 }
 /* Moves a medication's times by {from: to}: the same revise/since bookkeeping as an edit, so past days keep the old schedule. */
 function medRetime(m,map,undo){
@@ -200,12 +202,12 @@ function medRetime(m,map,undo){
 }
 function medRamGo(id){
   const p=medRamPlan().find(x=>x.m.id===id);if(!p)return;
-  confirmSheet({title:`${p.m.n} saatleri kaydırılsın mı?`,body:`${medRamPair(p.map)}. İlaç saatini hekimine danışmadan değiştirme; danıştıysan kaydır. İstediğin zaman eski saatlere dönebilirsin.`,ok:"Kaydır"}).then(ok=>{
+  confirmSheet({title:T`${p.m.n} saatleri kaydırılsın mı?`,body:`${medRamPair(p.map)}. İlaç saatini hekimine danışmadan değiştirme; danıştıysan kaydır. İstediğin zaman eski saatlere dönebilirsin.`,ok:T("Kaydır")}).then(ok=>{
     const m=S.meds.find(x=>x.id===id);if(!ok||!m)return;
     const prev=S.settings.ramMeds,prevRef=S.settings.ramMedsRef;
     S.settings.ramMeds={...prev,[id]:p.map};S.settings.ramMedsRef={...prevRef,[id]:p.im};
     if(!medRetime(m,p.map,()=>{S.settings.ramMeds=prev;S.settings.ramMedsRef=prevRef}))return;
-    render();medResched();toast(`${m.n}: saatler kaydırıldı`,()=>medRamUndo(id));
+    render();medResched();toast(T`${m.n}: saatler kaydırıldı`,()=>medRamUndo(id));
   });
 }
 function medRamUndo(id){
@@ -216,7 +218,7 @@ function medRamUndo(id){
   if(Object.keys(inv).length&&!medRetime(m,inv,()=>{S.settings.ramMeds=prev;S.settings.ramMedsRef=prevRef}))return;
   if(!Object.keys(inv).length)save();
   const n=Object.keys(rec).length,k=Object.keys(inv).length;
-  render();medResched();toast(k===n?`${m.n}: eski saatlere döndü`:k?`${m.n}: ${k} saat eski yerine döndü, ${n-k} saat sen değiştirdiğin için aynı kaldı`:`${m.n}: saatleri sen değiştirdiğin için eski saatlere dönülecek bir şey kalmadı`);
+  render();medResched();toast(k===n?T`${m.n}: eski saatlere döndü`:k?`${m.n}: ${k} saat eski yerine döndü, ${n-k} saat sen değiştirdiğin için aynı kaldı`:`${m.n}: saatleri sen değiştirdiğin için eski saatlere dönülecek bir şey kalmadı`);
 }
 
 /* Moves the shifted times to today's imsak and iftar in one step: current time -> its original -> its new target. */
@@ -228,7 +230,7 @@ function medRamRedo(id){
   const prev=S.settings.ramMeds,prevRef=S.settings.ramMedsRef;
   S.settings.ramMeds={...prev,[id]:map};S.settings.ramMedsRef={...prevRef,[id]:d[0]};
   if(!medRetime(m,total,()=>{S.settings.ramMeds=prev;S.settings.ramMedsRef=prevRef}))return;
-  render();medResched();toast(`${m.n}: saatler bugünün imsağına göre yeniden hesaplandı`,()=>medRamUndo(id));
+  render();medResched();toast(T`${m.n}: saatler bugünün imsağına göre yeniden hesaplandı`,()=>medRamUndo(id));
 }
 
 /* ---- Meds screen ---- */
@@ -328,34 +330,34 @@ const medSnap=()=>{medCollect();const {o0,more,...x}=medDraft;return JSON.string
 document.addEventListener("click",ev=>{
   if(!medDraft||!document.querySelector("#sheet.on #mn")||!ev.target.closest?.("#scrim,[data-shx]")||medSnap()===medDraft.o0)return;
   ev.stopPropagation();
-  confirmSheet({title:"Vazgeçilsin mi?",body:"Değişiklikler kaydedilmez.",ok:"Kapat",no:"Düzenlemeye dön",danger:true}).then(ok=>{if(ok)medClose()});
+  confirmSheet({title:T("Vazgeçilsin mi?"),body:T("Değişiklikler kaydedilmez."),ok:T("Kapat"),no:T("Düzenlemeye dön"),danger:true}).then(ok=>{if(ok)medClose()});
 },true);
 function medSave(force){
   medCollect();const d=medDraft,warn=medWarn;
   if(!d.id&&S.meds.length>=MedLib.MAXM)return warn(MED_FULL);
-  if(!d.n.trim())return warn("İlacın adını yaz","#mn");
+  if(!d.n.trim())return warn(T("İlacın adını yaz"),"#mn");
   const prn=d.fq==="p",times=prn?[]:[...new Set(d.t.filter(timeOk))];
-  if(!prn&&!times.length||!prn&&times.length!==d.t.filter(x=>x!=="").length)return warn("Saatleri doldur (boş ya da yinelenen saat var)","#mt"+Math.max(0,d.t.findIndex((x,i)=>x!==""&&(!timeOk(x)||d.t.indexOf(x)<i))));
-  if(!prn&&!d.w.length)return warn("En az bir gün seç",'[data-md="wd:1"]');
-  if(d.fq==="n"&&!d.iv.trim())return warn("Kaç günde bir alınacağını yaz","#miv");
+  if(!prn&&!times.length||!prn&&times.length!==d.t.filter(x=>x!=="").length)return warn(T("Saatleri doldur (boş ya da yinelenen saat var)"),"#mt"+Math.max(0,d.t.findIndex((x,i)=>x!==""&&(!timeOk(x)||d.t.indexOf(x)<i))));
+  if(!prn&&!d.w.length)return warn(T("En az bir gün seç"),'[data-md="wd:1"]');
+  if(d.fq==="n"&&!d.iv.trim())return warn(T("Kaç günde bir alınacağını yaz"),"#miv");
   const k=LabLib.optNum(d.k),p=LabLib.optNum(d.p),c=LabLib.optNum(d.mc),iv=LabLib.optNum(d.iv),sd=LabLib.optNum(d.sd),kb=LabLib.optNum(d.kb),gap=prn?LabLib.optNum(d.gap):null;
-  if(prn&&d.gap.trim()!==""&&(gap==null||!Number.isInteger(gap)||gap<1||gap>48))return warn("Aralık 1 ile 48 saat arasında bir tam sayı olmalı","#mgap");
+  if(prn&&d.gap.trim()!==""&&(gap==null||!Number.isInteger(gap)||gap<1||gap>48))return warn(T("Aralık 1 ile 48 saat arasında bir tam sayı olmalı"),"#mgap");
   const sb=d.k.trim()!==""&&(k==null||k<0||k>99999)?"#mk":d.p.trim()!==""&&(p==null||p<=0||p>100)?"#mp":d.kb.trim()!==""&&(kb==null||kb<=0||kb>99999)?"#mkb":"";
-  if(sb)return warn("Stok ve adetler sayı olmalı",sb);
-  if(d.mc.trim()!==""&&(c==null||!Number.isInteger(c)||c<1||c>365))return warn("Gün sayısı 1 ile 365 arasında bir tam sayı olmalı","#mc");
-  if(d.iv.trim()!==""&&(iv==null||!Number.isInteger(iv)||iv<2||iv>60))return warn("Aralık 2 ile 60 arasında bir tam sayı olmalı","#miv");
-  if(d.sd.trim()!==""&&(sd==null||!Number.isInteger(sd)||sd<1||sd>90))return warn("Stok uyarısı 1 ile 90 arasında bir gün sayısı olmalı","#msd");
+  if(sb)return warn(T("Stok ve adetler sayı olmalı"),sb);
+  if(d.mc.trim()!==""&&(c==null||!Number.isInteger(c)||c<1||c>365))return warn(T("Gün sayısı 1 ile 365 arasında bir tam sayı olmalı"),"#mc");
+  if(d.iv.trim()!==""&&(iv==null||!Number.isInteger(iv)||iv<2||iv>60))return warn(T("Aralık 2 ile 60 arasında bir tam sayı olmalı"),"#miv");
+  if(d.sd.trim()!==""&&(sd==null||!Number.isInteger(sd)||sd<1||sd>90))return warn(T("Stok uyarısı 1 ile 90 arasında bir gün sayısı olmalı"),"#msd");
   const today=calKey(),q={};
-  if(iv&&d.ia>today)return warn("İlk doz günü bugünden sonra olamaz","#mia");
+  if(iv&&d.ia>today)return warn(T("İlk doz günü bugünden sonra olamaz"),"#mia");
   for(let i=0;!prn&&i<d.t.length;i++){
     const a=d.q[i],pa=LabLib.optNum(a.p);
-    if(a.p.trim()!==""&&(pa==null||pa<=0||pa>100))return warn("Saatteki adet 0'dan büyük bir sayı olmalı","#mpa"+i);
+    if(a.p.trim()!==""&&(pa==null||pa<=0||pa>100))return warn(T("Saatteki adet 0'dan büyük bir sayı olmalı"),"#mpa"+i);
     if(timeOk(d.t[i])&&(a.d.trim()||pa!=null))q[d.t[i]]={...(a.d.trim()&&{d:a.d.trim()}),...(pa!=null&&{p:pa})};
   }
-  if(!d.on&&d.ou&&d.ou<=today)return warn("Ara verme bitiş günü bugünden sonra olmalı","#mou");
-  if(d.e&&d.e!==d.e0&&d.e<today)return warn("Bitiş günü bugünden önce olamaz","#me");
+  if(!d.on&&d.ou&&d.ou<=today)return warn(T("Ara verme bitiş günü bugünden sonra olmalı"),"#mou");
+  if(d.e&&d.e!==d.e0&&d.e<today)return warn(T("Bitiş günü bugünden önce olamaz"),"#me");
   const same=d.n.trim().toLocaleLowerCase("tr");
-  if(!force&&!d.id&&!d.cp&&S.meds.some(m=>m.n.toLocaleLowerCase("tr")===same))return confirmSheet({title:`${d.n.trim()} zaten var. Yine de eklensin mi?`,ok:"Ekle"}).then(ok=>{if(ok)medSave(true)});
+  if(!force&&!d.id&&!d.cp&&S.meds.some(m=>m.n.toLocaleLowerCase("tr")===same))return confirmSheet({title:T`${d.n.trim()} zaten var. Yine de eklensin mi?`,ok:T("Ekle")}).then(ok=>{if(ok)medSave(true)});
   const o={id:d.id,n:d.n.trim(),d:d.d.trim(),t:times,q,w:d.w.length===7||iv||prn?undefined:d.w.slice().sort(),...(prn&&{prn,...(gap&&{gap})}),on:d.on!==false,...(d.bp?{bp:true}:{}),...(d.fed?{fed:d.fed}:{}),...(sd?{sd}:{}),...(kb?{kb}:{}),...(!d.on&&d.ou?{ou:d.ou}:{})};
   if(iv){o.iv=iv;o.ia=d.ia||today}
   if(k!=null)o.k=k;if(p!=null)o.p=p;
@@ -374,13 +376,13 @@ function medSave(force){
   medClose();render();medResched();
   const undo=()=>{const cur=[S.meds,S.settings.medShowName];[S.meds,S.settings.medShowName]=[before,shown];if(commit(()=>{[S.meds,S.settings.medShowName]=cur})){render();medResched()}};
   const pl=(a,one,many)=>a.length>1?many:one;
-  toast(dropped.length?`İlaç kaydedildi. Eski ${dropped.join(", ")} ${pl(dropped,"saati","saatleri")} bugün de çalar, yarından kalkar.${added.length?` Yeni ${pl(added,"saat","saatler")} ${todayNew.length?"bugün":"yarın"} başlar.`:""}`:"İlaç kaydedildi",was?undo:undefined);
+  toast(dropped.length?`İlaç kaydedildi. Eski ${dropped.join(", ")} ${pl(dropped,"saati","saatleri")} bugün de çalar, yarından kalkar.${added.length?` Yeni ${pl(added,"saat","saatler")} ${todayNew.length?"bugün":"yarın"} başlar.`:""}`:T("İlaç kaydedildi"),was?undo:undefined);
 }
 function medBoxAdd(id){
   const m=S.meds.find(x=>x.id===id);if(!m||!m.kb)return;
   const prev=m.k;m.k=Math.min(99999,Math.round(((m.k||0)+m.kb)*100)/100);
   if(!commit(()=>{m.k=prev}))return;
-  render();medResched();toast(`${m.n}: kutu eklendi`,()=>{const cur=m.k;m.k=prev;if(commit(()=>{m.k=cur})){render();medResched()}});
+  render();medResched();toast(T`${m.n}: kutu eklendi`,()=>{const cur=m.k;m.k=prev;if(commit(()=>{m.k=cur})){render();medResched()}});
 }
 function medResume(id){
   const m=S.meds.find(x=>x.id===id);if(!m)return;
@@ -388,7 +390,7 @@ function medResume(id){
   MedLib.revise(m,o,calKey());
   S.meds=MedLib.cleanMeds(S.meds.map(x=>x.id===id?o:x));
   if(!commit(()=>{S.meds=before}))return;
-  render();medResched();toast(`${m.n} tekrar açıldı`,()=>{const cur=S.meds;S.meds=before;if(commit(()=>{S.meds=cur})){render();medResched()}});
+  render();medResched();toast(T`${m.n} tekrar açıldı`,()=>{const cur=S.meds;S.meds=before;if(commit(()=>{S.meds=cur})){render();medResched()}});
 }
 const medUndoToast=(msg,res)=>toast(msg,()=>{const sn=Meds.snapshot();res.undo();if(commit(()=>Meds.rollback(sn))){render();medResched()}});
 function medMark(mid,slot,st,force,day=calKey()){
@@ -397,7 +399,7 @@ function medMark(mid,slot,st,force,day=calKey()){
   const live=isToday||tab==="today";
   if(st==="t"&&!force&&live){
     const r=MedLib.recentTaken(S.medLog,mid,day,slot,Date.now());
-    if(r){confirmSheet({title:"Yine de kaydedilsin mi?",body:MedLib.recentText(r,S.meds.find(x=>x.id===mid)?.n),ok:"Evet, kaydet",no:"Hayır, kaydetme"}).then(yes=>yes?medMark(mid,slot,st,true,day):toast(MedLib.NOT_SAVED));return}
+    if(r){confirmSheet({title:T("Yine de kaydedilsin mi?"),body:MedLib.recentText(r,S.meds.find(x=>x.id===mid)?.n),ok:T("Evet, kaydet"),no:T("Hayır, kaydetme")}).then(yes=>yes?medMark(mid,slot,st,true,day):toast(T(MedLib.NOT_SAVED)));return}
   }
   const at=st==="t"&&live?medNowHM():undefined,res=MedLib.mark(S,mid,day,slot,st,at,calKey());
   if(!res)return;
@@ -405,21 +407,21 @@ function medMark(mid,slot,st,force,day=calKey()){
   render();medResched();if(isToday&&(st==="t"||st==="s")&&typeof alarmSnoozeCancel==="function")alarmSnoozeCancel();
   const m=S.meds.find(x=>x.id===mid);
   if(st==="t"&&!live)medAtSheet(mid,slot,day);
-  medUndoToast(st==="t"?`${m.n} alındı olarak kaydedildi${isToday||!at?"":`, saat ${at}. Başka saatse İlaçlar ekranında düzelt`}`:st==="s"?`${m.n} atlandı`:"Kayıt geri alındı",res);
+  medUndoToast(st==="t"?(isToday||!at?T`${m.n} alındı olarak kaydedildi`:`${m.n} alındı olarak kaydedildi, saat ${at}. Başka saatse İlaçlar ekranında düzelt`):st==="s"?T`${m.n} atlandı`:T("Kayıt geri alındı"),res);
 }
 function medTakeAll(slot,force){
   const t=calKey(),ds=MedLib.dosesOn(S.meds,t).filter(d=>d.slot===slot&&!MedLib.statusOf(S.medLog,d.m.id,t,slot));
   if(ds.length<2)return;
   if(!force){
     const [d,r]=ds.map(d=>[d,MedLib.recentTaken(S.medLog,d.m.id,t,slot,Date.now())]).find(x=>x[1])||[];
-    if(r){confirmSheet({title:"Yine de kaydedilsin mi?",body:MedLib.recentText(r,d.m.n),ok:"Evet, kaydet",no:"Hayır, kaydetme"}).then(yes=>yes?medTakeAll(slot,true):toast(MedLib.NOT_SAVED));return}
+    if(r){confirmSheet({title:T("Yine de kaydedilsin mi?"),body:MedLib.recentText(r,d.m.n),ok:T("Evet, kaydet"),no:T("Hayır, kaydetme")}).then(yes=>yes?medTakeAll(slot,true):toast(T(MedLib.NOT_SAVED)));return}
   }
   const at=medNowHM(),rs=ds.map(d=>MedLib.mark(S,d.m.id,t,slot,"t",at,t)).filter(Boolean);
   if(!rs.length)return;
   const undo=()=>rs.slice().reverse().forEach(x=>x.undo());
   if(!commit(undo))return;
   render();medResched();if(typeof alarmSnoozeCancel==="function")alarmSnoozeCancel();
-  medUndoToast(`${rs.length} ilaç alındı olarak kaydedildi`,{undo});
+  medUndoToast(T`${rs.length} ilaç alındı olarak kaydedildi`,{undo});
 }
 function medAtSheet(mid,slot,day){
   const r=S.medLog.find(x=>x.m===mid&&x.day===day&&x.slot===slot&&x.st==="t"),m=S.meds.find(x=>x.id===mid);
@@ -470,13 +472,13 @@ document.addEventListener("click",ev=>{
   else if(a==="nearclear")medNearSet("",T("Numara silindi"));
   else if(a==="nearclose")closeSheet();
   else if(a==="nearsend")medNearSend();
-  else if(a==="locktest"){const w=MW();if(!w)return toast("Yalnızca telefondaki uygulamada çalışır");w.test().then(()=>toast("15 saniye sonra alarm çalacak: telefonu kilitle")).catch(()=>toast("Test kurulamadı"))}
+  else if(a==="locktest"){const w=MW();if(!w)return toast(T("Yalnızca telefondaki uygulamada çalışır"));w.test().then(()=>toast(T("15 saniye sonra alarm çalacak: telefonu kilitle"))).catch(()=>toast(T("Test kurulamadı")))}
   else if(a==="realtest")medRealTest();
-  else if(a==="testyes"||a==="testno"){medTestAt=0;render();if(a==="testyes")toast("İlaç alarmın çalışıyor");else if(oemXiaomi())sheetOem();else pmRefresh().then(pmSheet)}
+  else if(a==="testyes"||a==="testno"){medTestAt=0;render();if(a==="testyes")toast(T("İlaç alarmın çalışıyor"));else if(oemXiaomi())sheetOem();else pmRefresh().then(pmSheet)}
   else if(a==="wakelog")medWakeLog();
-  else if(a==="wset"){if(r[0]==="autostart")openDH("openAutostart");else MW()?.settings({to:r[0],id:r[1]}).catch(()=>toast("Ayar ekranı açılamadı"))}
-  else if(a==="wcopy")(navigator.clipboard?navigator.clipboard.writeText(medWakeText):Promise.reject()).then(()=>toast("Kayıt panoya kopyalandı"),()=>{const s=getSelection(),g=document.createRange(),b=document.getElementById("wlog");if(b){g.selectNodeContents(b);s.removeAllRanges();s.addRange(g)}toast("Kopyalanamadı: metni seçtim, uzun basıp kopyala")});
-  else if(a==="wclear")MW()?.clearLog().then(medWakeLog,()=>toast("Temizlenemedi"));
+  else if(a==="wset"){if(r[0]==="autostart")openDH("openAutostart");else MW()?.settings({to:r[0],id:r[1]}).catch(()=>toast(T("Ayar ekranı açılamadı")))}
+  else if(a==="wcopy")(navigator.clipboard?navigator.clipboard.writeText(medWakeText):Promise.reject()).then(()=>toast(T("Kayıt panoya kopyalandı")),()=>{const s=getSelection(),g=document.createRange(),b=document.getElementById("wlog");if(b){g.selectNodeContents(b);s.removeAllRanges();s.addRange(g)}toast(T("Kopyalanamadı: metni seçtim, uzun basıp kopyala"))});
+  else if(a==="wclear")MW()?.clearLog().then(medWakeLog,()=>toast(T("Temizlenemedi")));
   else if(a==="shown"){S.settings.medShowName=el.checked;save();render();medResched()}
   else if(a==="ramgo")medRamGo(+r[0]);
   else if(a==="ramback")medRamUndo(+r[0]);
@@ -489,7 +491,7 @@ document.addEventListener("click",ev=>{
   else if(a==="save")medSave();
   else if(a==="del"){
     const id=medDraft?.id,m=S.meds.find(x=>x.id===id);if(!m)return;
-    confirmSheet({title:`${m.n} silinsin mi?`,body:`${m.n} ve kayıtları silinecek. Geçmişi korumak için düzenlemede 'Hatırlatma açık'ı kapatabilirsin.`,ok:"Sil",danger:true}).then(ok=>{
+    confirmSheet({title:T`${m.n} silinsin mi?`,body:T`${m.n} ve kayıtları silinecek. Geçmişi korumak için düzenlemede 'Hatırlatma açık'ı kapatabilirsin.`,ok:T("Sil"),danger:true}).then(ok=>{
       if(!ok)return;
       /* The Ramadan shift records go too: freeId hands this number to the next new medication. */
       const st=S.settings,dl=S.medLog.filter(x=>x.m===id),keep=()=>[S.meds,S.medLog,st.ramMeds,st.ramMedsRef],put=v=>{[S.meds,S.medLog,st.ramMeds,st.ramMedsRef]=v},was=keep();
@@ -497,8 +499,8 @@ document.addEventListener("click",ev=>{
       const meds=S.meds.filter(x=>x.id!==id);put([meds,MedLib.cleanLog(S.medLog,meds),ram,ref]);
       if(!commit(()=>put(was)))return;
       medClose();render();medResched();
-      toast("İlaç silindi",()=>{
-        if(S.meds.some(x=>x.id===id))return toast("Geri alınamadı: bu ilacın yerine yeni bir ilaç eklendi");
+      toast(T("İlaç silindi"),()=>{
+        if(S.meds.some(x=>x.id===id))return toast(T("Geri alınamadı: bu ilacın yerine yeni bir ilaç eklendi"));
         const cur=keep(),meds=MedLib.cleanMeds(S.meds.concat([m]).sort((a,b)=>a.id-b.id));
         put([meds,MedLib.cleanLog(S.medLog.concat(dl),meds),r0?{...st.ramMeds,[id]:r0}:st.ramMeds,f0?{...st.ramMedsRef,[id]:f0}:st.ramMedsRef]);
         if(commit(()=>put(cur))){render();medResched()}
@@ -520,12 +522,12 @@ document.addEventListener("click",ev=>{
   else if(a==="boxadd")medBoxAdd(+r[0]);
   else if(a==="box"){
     medCollect();const kb=LabLib.optNum(medDraft.kb);
-    if(!(kb>0&&kb<=99999))return medWarn("Önce bir kutuda kaç tane olduğunu yaz","#mkb");
+    if(!(kb>0&&kb<=99999))return medWarn(T("Önce bir kutuda kaç tane olduğunu yaz"),"#mkb");
     medDraft.k=medNum(Math.min(99999,Math.round(((LabLib.optNum(medDraft.k)||0)+kb)*100)/100));medRender();
   }
   else if(a==="fed"){medCollect();medDraft.fed=medDraft.fed===r[0]?"":r[0];medRender()}
   else if(a==="dup"){if(S.meds.length>=MedLib.MAXM)return medWarn(MED_FULL);medCollect();Object.assign(medDraft,{id:0,k:"",mc:"",s:undefined,e:undefined,ts:undefined,t0:[],ia:undefined,ou:"",on:true,cp:true});medRender()}
-  else if(a==="dprev"){const d=MedLib.addDay(medViewDay(),-1);if(d<calOff(-MED_BACK))return toast("Daha eski güne gidilemez");medDay=d;render()}
+  else if(a==="dprev"){const d=MedLib.addDay(medViewDay(),-1);if(d<calOff(-MED_BACK))return toast(T("Daha eski güne gidilemez"));medDay=d;render()}
   else if(a==="dnext"){const d=MedLib.addDay(medViewDay(),1);medDay=d<calKey()?d:"";render()}
   else if(a==="dtoday"){medDay="";render()}
   else if(a==="dday"){medDay=r[0]<calKey()?r[0]:"";render();document.getElementById("mdoses")?.scrollIntoView?.({block:"start"})}

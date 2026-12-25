@@ -96,7 +96,11 @@ function goSteps(){
 function stepCard(cls="mini"){
   const g=S.settings.stepGoal,sh=stepsShown(),n=sh==null?null:Math.round(sh),ok=n!=null&&n>=g;
   if(S.settings.hideNums)return `<button class="rbtn" data-tab="steps" aria-label="${T("Adım raporunu aç")}">${ring(0,"var(--prim)","•••",T("Adım"),T("sayılar gizli"),"",cls)}</button>`;
-  return `<button class="rbtn" data-tab="steps" aria-label="${T("Adım")}${n==null?"":`: ${ok?T("hedef tamam"):T`${fint(g-n)} adım kaldı`}, ${fint(n)} / ${fint(g)}`}, ${T("raporu aç")}">${ring((n??0)/g,"var(--prim)",n==null?"–":ok?"✓":fint(g-n),T("Adım"),`${n==null?"–":fint(n)} / ${fint(g)}`,ok?T("Hedef tamam"):n==null?T("veri yok"):T("adım kaldı"),cls+(ok?" done":""))}</button>`;
+  const rem=n==null?null:g-n,lri=s=>`\u2066${s}\u2069`;
+  const centerHtml=n==null?"–":ok?"✓":`<bdi dir="ltr">${fint(rem)}</bdi> `;
+  const subHtml=`<bdi dir="ltr">${n==null?"–":fint(n)} / ${fint(g)}</bdi>`;
+  const ariaStatus=n==null?"":`: ${ok?T("hedef tamam"):T`${lri(fint(rem))} adım kaldı`}, ${lri(`${fint(n)} / ${fint(g)}`)}`;
+  return `<button class="rbtn" data-tab="steps" aria-label="${T("Adım")}${ariaStatus}, ${T("raporu aç")}">${ring((n??0)/g,"var(--prim)",centerHtml,T("Adım"),subHtml,ok?T("Hedef tamam"):n==null?T("veri yok"):T("adım kaldı"),cls+(ok?" done":""))}</button>`;
 }
 let stepRange=14;
 /* Step length: a measurement the user made beats the height-based estimate. Distance and energy stay labelled as estimates. */

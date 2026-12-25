@@ -1,5 +1,5 @@
 /* ---------- screens ---------- */
-const isEmulator=()=>isNative() && /sdk_gphone|Android SDK|emulator|google_sdk/i.test(navigator.userAgent);
+const isEmulator=()=>globalThis.__NW_SMOKE===true||(isNative()&&/sdk_gphone|Android SDK|emulator|google_sdk/i.test(navigator.userAgent));
 /* Touch/drag: the nearest point's value in a bubble. data-tip: [[x,y,text]...] (viewBox units). */
 function chartTip(svg,cx){
   const P=JSON.parse(svg.dataset.tip),[,,W]=svg.getAttribute("viewBox").split(" ").map(Number),r=svg.getBoundingClientRect(),x=(cx-r.left)*W/(r.width||W);
@@ -65,7 +65,7 @@ function viewToday(){
     const gi=goalInfo(cur,wAll[days[0]]),sl=Algo.slopePerWeek(wAll);
     const bits=st.hideNums?[]:[sl!=null?T`${dwS(sl,2)} ${wlab()}/hafta`:prev!=null?(dwS(cur-prev)==="0,0"?T`öncekiyle aynı (${fd(days[days.length-2])})`:T`öncekine göre ${dwS(cur-prev)} ${wlab()} (${fd(days[days.length-2])})`):"",gi?(gi.done?T("Hedefe ulaştın"):T`hedefe ${dw(gi.left)} ${wlab()}`):""].filter(Boolean);
     const fl=fastLossNow(wAll)?`<p class="hint">${T("Kilon haftada %1'den hızlı düşüyor; hekimine danış.")}</p>`:"";
-    weight=`<button class="stepcard" data-tab="trend" aria-label="${st.hideNums?"":T`Kilo ${dw(cur)} ${wlab()}, `}${T("Kilo grafiğini Trend'de aç")}"><div class="scr"><span class="mut">${Icons.svg("weight")} ${curDay===t?T("Bugünkü tartı"):T`Son tartı, ${fd(curDay)}`}</span><span class="num b7 wv">${st.hideNums?"•••":`${dw(cur)} <small>${wlab()}</small>`} <span class="mut" aria-hidden="true">›</span></span></div>${bits.length?`<div class="mut sm num">${bits.join(" · ")}</div>`:""}</button>${fl}`;
+    weight=`<button class="stepcard" data-tab="trend" aria-label="${st.hideNums?"":T`Kilo ${dw(cur)} ${wlab()}, `}${T("Kilo grafiğini Trend'de aç")}"><div class="scr"><span class="mut">${Icons.svg("weight")} ${curDay===t?T("Bugünkü tartı"):T`Son tartı, ${fd(curDay)}`}</span><span class="num b7 wv">${st.hideNums?"•••":`<bdi dir="ltr">${dw(cur)} <small>${wlab()}</small></bdi>`} <span class="mut" aria-hidden="true">›</span></span></div>${bits.length?`<div class="mut sm num">${bits.join(" · ")}</div>`:""}</button>${fl}`;
   }
   const water=sum("water",t,t),sh=st.waterMl,kc=sum("food",t,t),sw=sum("exercise",t,t),sg=sportDay();
   const kgl=kcalGoal(t),kcP=kgl>0&&kcalCount()?kc/kgl:0;
@@ -97,8 +97,8 @@ function viewToday(){
   const stepMode=st.todayBig==="steps"&&sOn;
   const rings=`<div class="card"><div class="rings">
     ${stepMode?stepCard("main"):rb("kcal",T("Kalori"),ring(...kcalArgs,"main"),kcalVal)}
-    <div class="rmini">${rb("water",T("Su"),ring(water/sh,"var(--water)",waterC||wrT,T("Su"),`<bdi dir="ltr">${fmt(water/1000,1)} / ${fmt(sh/1000,1)} L</bdi>${fasting?T(", oruç saatinde"):""}`,waterU,"mini"+(waterC?" done":"")),`${waterC?T("hedef tamam"):`${wrT} ${waterU}`}, ${fmt(water/1000,1)} / ${fmt(sh/1000,1)} L`)}
-    ${rb("exercise",T("Spor"),ring(sw/sg,"var(--exercise)",spC||spLeft,T("Spor"),`<bdi dir="ltr">${Math.round(sw)} / ${sg}</bdi> ${T("dk")}`,spU,"mini"+(spC?" done":"")),`${spC?T("hedef tamam"):`${spLeft} ${spU}`}, ${Math.round(sw)} / ${sg} ${T("dk")}`)}${stepMode?rb("kcal",T("Kalori"),ring(...kcalArgs,"mini"),kcalVal):sOn?stepCard():""}</div>
+    <div class="rmini">${rb("water",T("Su"),ring(water/sh,"var(--water)",waterC||`<bdi dir="ltr">${wrT}</bdi> `,T("Su"),`<bdi dir="ltr">${fmt(water/1000,1)} / ${fmt(sh/1000,1)} L</bdi>${fasting?T(", oruç saatinde"):""}`,waterU,"mini"+(waterC?" done":"")),`${waterC?T("hedef tamam"):`${wrT} ${waterU}`}, ${fmt(water/1000,1)} / ${fmt(sh/1000,1)} L`)}
+    ${rb("exercise",T("Spor"),ring(sw/sg,"var(--exercise)",spC||`<bdi dir="ltr">${spLeft}</bdi> `,T("Spor"),`<bdi dir="ltr">${Math.round(sw)} / ${sg}</bdi> ${T("dk")}`,spU,"mini"+(spC?" done":"")),`${spC?T("hedef tamam"):`${spLeft} ${spU}`}, ${Math.round(sw)} / ${sg} ${T("dk")}`)}${stepMode?rb("kcal",T("Kalori"),ring(...kcalArgs,"mini"),kcalVal):sOn?stepCard():""}</div>
   </div>${notes}${daySum()}</div>`;
   /* The chips sit in a fixed three-column grid, so a thumb never lands on another chip: a value on a chip, or a walk in progress, changes its text, not its place; the drink type sits right beside the water chip. */
   const chip=([k,a,ic,l,al])=>`<button class="chip${a.startsWith("data-act")?" act":""}" data-chip="${k}" ${a}${al?` aria-label="${al}"`:""}>${Icons.svg(ic)} ${l}</button>`;
@@ -304,7 +304,7 @@ function viewSettings(){
 const COPIES=[["nw_state_corrupt","Okunamayan eski kayıt kopyası"],["nw_state_previous","Geri yüklemeden önceki güvenlik kopyası"]];
 const recView=()=>`<div class="card todo" role="alert"><h3>${T("Kayıtların okunamadı")}</h3><p class="hint">${T("Telefondaki kayıt bozuk görünüyor. Hiçbir şey silinmedi ve yeni kayıt yazılmıyor. Önce ham veriyi dışa aktar; sonra yeniden dene ya da boş başla.")}</p><div class="btns"><button class="btn" data-act="recexp">${T("Ham veriyi dışa aktar")}</button><button class="btn ghost" data-act="rectry">${T("Yeniden dene")}</button><button class="btn ghost" data-act="recnew">${T("Boş başla")}</button></div></div>`;
 function render(){
-  if(isEmulator() && obNeeded()){
+  if(isEmulator() && obNeeded() && !(typeof ob!=="undefined" && ob.redo)){
     S.settings.obSkipped=true;
     obDone();
     scheduleReminders().then(setNotif);
