@@ -13,7 +13,7 @@ const rd = f => fs.readFileSync(path.join(root, f), "utf8");
   ok("wave1b pose: defines MIN_MODEL_BYTES and MAX_MODEL_BYTES upper bound", /MIN_MODEL_BYTES\s*=\s*1024L\s*\*\s*1024L/.test(pose) && /MAX_MODEL_BYTES\s*=\s*100L\s*\*\s*1024L\s*\*\s*1024L/.test(pose));
   ok("wave1b pose: enforces HTTPS and pinned host with redirect disabled/bounded", /setInstanceFollowRedirects\(false\)/.test(pose) && /"https"\.equalsIgnoreCase\(url\.getProtocol\(\)\)/.test(pose) && /MODEL_HOST\.equalsIgnoreCase\(url\.getHost\(\)\)/.test(pose) && /MAX_REDIRECTS/.test(pose));
   ok("wave1b pose: checks Content-Length and streaming byte limit, deletes temp file on violation", /getContentLengthLong\(\)/.test(pose) && /total > MAX_MODEL_BYTES/.test(pose) && /deleteQuietly\(tmp\)/.test(pose));
-  ok("wave1b pose: SHA-256 verification infrastructure uses constant-time compare and no fabricated hash", /EXPECTED_MODEL_SHA256\s*=\s*""/.test(pose) && /MessageDigest\.getInstance\("SHA-256"\)/.test(pose) && /MessageDigest\.isEqual\(a, b\)/.test(pose) && /deleteQuietly\(f\)/.test(pose));
+  ok("wave1b pose: SHA-256 verification infrastructure uses constant-time compare and pinned 64-hex hash", /EXPECTED_MODEL_SHA256\s*=\s*"59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a"/.test(pose) && /MessageDigest\.getInstance\("SHA-256"\)/.test(pose) && /MessageDigest\.isEqual\(a, b\)/.test(pose) && /deleteQuietly\(f\)/.test(pose));
   ok("wave1b pose: temp download flushed and renamed atomically to target", /out\.getFD\(\)\.sync\(\)/.test(pose) && /tmp\.renameTo\(f\)/.test(pose));
 }
 

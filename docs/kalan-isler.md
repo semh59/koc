@@ -9,11 +9,10 @@ Tek güncel liste. Eski ayrıntılar: `todo.md` (telefon test adımları), `road
 - Güvenlik ve yaşam döngüsü (`04-sheets.js` `stopSheetMedia()`, `healthreport.js` nötr şeker etiketi + `sealOut`, `historyui.js` CSV injection + `esc(hgTxt)`, `backuplib.js`, `privacyui.js` `cacheClean`, `apk.yml` `sha256sum -c` + `persist-credentials: false`).
 - Android yerel P1 (`PosePlugin.java` HTTPS/boyut/atomik/SHA-256 altyapısı, `SpeechPlugin.java` `EXTRA_PREFER_OFFLINE`, `StepStore.java` `hh_d`/`hh_b` tarih filtresi, `MedWakeReceiver.java` `PARTIAL_WAKE_LOCK`, `BillingPlugin.java` allowlist/`pending_ack`/lifecycle, `patch-android.js` `WAKE_LOCK`/`RecognitionService`/tek `release`/dinamik ML Kit, `nw_widget.xml` 7 dil).
 - Mağaza ve i18n (`docs/store-listing.md` 7/7 sınırlar + güncel sayılar, `store/*.png` 8/8 RGB opak 4 sekme UI, `docs/play-data-safety.md`, `README.md`, `i18n-en.js` 0 duplicate, `i18n-global.js` 5 dil eşit, `03-screens.js` `<bdi dir="ltr">`).
-- Dalga 3 (bu dal): `ReviewLib` + `ReviewPlugin.request()` güvenli olumlu dönüm noktası bağlantısı, `billinglib`/`billingui` etik Plus değer özeti, `privacy-policy.md` teknik `PosePlugin` HTTPS beyanı (yasal yer tutucular dokunulmadı), USDA lif doğrulaması (`usda-subset.json` `f` = yağ, `l` = lif; `0` uydurma!).
+- Dalga 3 (bu dal): `PosePlugin.java` resmi `pose_landmarker_lite.task` SHA-256 özeti pinlendi (`59929e1d…574a`), `BillingPlugin.java` `SHA1withRSA` doğrulama altyapısı (opsiyonel `PLAY_LICENSE_KEY` secret), 22 yeni Android Java string anahtarı (7/7 dil eşit), `medui`/`stepsui`/`03-screens`/`04-sheets` Arapça RTL & Türkçe sızıntı temizliği, `bike`/donuk/`quadstretch`/`pushuptri`/`plank-0` egzersiz görsel davranışı & `ex-real873`/`ex-global` temizliği, `ReviewLib` + `ReviewPlugin.request()` olumlu dönüm noktası bağlantısı, `billinglib`/`billingui` etik Plus değer özeti, `privacy-policy.md` teknik `PosePlugin` HTTPS beyanı (yasal yer tutucular dokunulmadı), USDA lif doğrulaması (`usda-subset.json` `f` = yağ, `l` = lif; `0` uydurma!).
 
 **Gerçekten açık kalan insan / yasal / CI / cihaz işleri:**
-- `PosePlugin.java`: resmi `pose_landmarker_lite.task` `EXPECTED_MODEL_SHA256` özetinin pinlenmesi.
-- `BillingPlugin.java`: Play Console `PLAY_LICENSE_KEY` RSA imza doğrulaması anahtarı.
+- `BillingPlugin.java`: Play Console `PLAY_LICENSE_KEY` sırrının CI'da (`scripts/patch-android.js` `buildConfigField`) tanımlanması.
 - `docs/privacy-policy.md`: `[DOLDURULACAK]` (9) ve `[TO BE FILLED]` (3) yasal alanları, hukukçu kontrolü ve yayın URL'si.
 - Google Play 12 testçi × 14 gün kapalı test, Play App Signing ve beyanlar (Sağlık, tam ekran bildirim, ön plan servisi videosu, IARC, hedef kitle).
 - Gerçek cihaz QA (API 31 WebView dahil), CI Gradle derlemesi ve yerel git-ignored `android/` senkronu.
