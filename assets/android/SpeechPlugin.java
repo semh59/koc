@@ -14,6 +14,7 @@ import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.util.Log;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -27,6 +28,7 @@ import java.util.Locale;
  *  If the engine or voice is missing there is no error: spoken:false is returned and the app continues silently. */
 @CapacitorPlugin(name = "Speech", permissions = { @Permission(strings = { Manifest.permission.RECORD_AUDIO }, alias = "microphone") })
 public class SpeechPlugin extends Plugin {
+    private static final String TAG = "SpeechPlugin";
     private static final AudioAttributes ATTRS = new AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
@@ -148,7 +150,7 @@ public class SpeechPlugin extends Plugin {
     private void cleanupRecognizer(int generation) {
         mainHandler.post(() -> {
             if (generation != speechGeneration) return;
-            try { if (recognizer != null) recognizer.destroy(); } catch (RuntimeException ignored) {}
+            try { if (recognizer != null) recognizer.destroy(); } catch (RuntimeException e) { Log.w(TAG, "recognizer destroy failed: " + e.getClass().getSimpleName()); }
             recognizer = null;
         });
     }
@@ -157,8 +159,8 @@ public class SpeechPlugin extends Plugin {
     public void stopListening(PluginCall call) {
         mainHandler.post(() -> {
             speechGeneration++;
-            try { if (recognizer != null) recognizer.stopListening(); } catch (RuntimeException ignored) {}
-            try { if (recognizer != null) recognizer.destroy(); } catch (RuntimeException ignored) {}
+            try { if (recognizer != null) recognizer.stopListening(); } catch (RuntimeException e) { Log.w(TAG, "recognizer stop failed: " + e.getClass().getSimpleName()); }
+            try { if (recognizer != null) recognizer.destroy(); } catch (RuntimeException e) { Log.w(TAG, "recognizer destroy failed: " + e.getClass().getSimpleName()); }
             recognizer = null;
         });
         call.resolve();
@@ -199,7 +201,7 @@ public class SpeechPlugin extends Plugin {
         ready = false;
         mainHandler.post(() -> {
             speechGeneration++;
-            try { if (recognizer != null) recognizer.destroy(); } catch (RuntimeException ignored) {}
+            try { if (recognizer != null) recognizer.destroy(); } catch (RuntimeException e) { Log.w(TAG, "recognizer destroy failed: " + e.getClass().getSimpleName()); }
             recognizer = null;
         });
         if (tts != null) tts.shutdown();
