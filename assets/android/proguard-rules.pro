@@ -18,6 +18,9 @@
 -keep class com.getcapacitor.** { *; }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 
+# Keep BuildConfig.PLAY_LICENSE_KEY read via reflection in BillingPlugin
+-keepclassmembers class com.neowell.app.BuildConfig { public static final java.lang.String PLAY_LICENSE_KEY; }
+
 # Google Play Billing Library v8
 -keep class com.android.billingclient.api.** { *; }
 

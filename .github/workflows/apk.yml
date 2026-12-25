@@ -88,6 +88,7 @@ jobs:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          PLAY_LICENSE_KEY: ${{ secrets.PLAY_LICENSE_KEY }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon

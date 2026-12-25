@@ -180,6 +180,17 @@ patchGradle("mediapipe:tasks-vision", /dependencies \{/, m => m + '\n    impleme
 patchGradle("profileinstaller", /dependencies \{/, m => m + '\n    implementation "androidx.profileinstaller:profileinstaller:1.4.1"');
 // APK size: no 32-bit x86; x86_64 stays for the x86_64 CI smoke emulator (Play AAB strips x86_64 automatically for ARM phones).
 patchGradle("abiFilters", /defaultConfig \{/, m => m + '\n        ndk { abiFilters "arm64-v8a", "armeabi-v7a", "x86_64" }');
+// Play Billing RSA licensing key: read from the CI environment at Gradle build time so no secret is committed or written to disk.
+if (/buildConfig\s+false/.test(gradle)) {
+  gradle = gradle.replace(/buildConfig\s+false/g, "buildConfig true");
+} else if (!/buildConfig\s+true/.test(gradle)) {
+  if (/buildFeatures\s*\{/.test(gradle)) {
+    gradle = gradle.replace(/buildFeatures\s*\{/, m => `${m}\n        buildConfig true`);
+  } else {
+    gradle = gradle.replace(/android\s*\{/, m => `${m}\n    buildFeatures {\n        buildConfig true\n    }`);
+  }
+}
+patchGradle("PLAY_LICENSE_KEY", /defaultConfig\s*\{/, m => `${m}\n        buildConfigField "String", "PLAY_LICENSE_KEY", "\\"" + (System.getenv("PLAY_LICENSE_KEY") ?: "").replace("\\\\", "\\\\\\\\").replace("\\"", "\\\\\\"") + "\\""`);
 // The barcode is read with Google's scanner screen (scan); the plugin's embedded barcode engine (startScan, readBarcodesFromImage) is never called, so it is not packaged.
 patchGradle("libbarhopper_v3.so", /android \{/, `android {
     packaging {

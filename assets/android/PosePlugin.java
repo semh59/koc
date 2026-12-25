@@ -346,7 +346,9 @@ public class PosePlugin extends Plugin {
                     landmarker = null;
                     lastTsMs = 0L;
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                Log.w(TAG, "pose landmarker release failed: " + e.getClass().getSimpleName());
+            }
             call.resolve();
         });
     }

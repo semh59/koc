@@ -326,7 +326,9 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             if (u == 'D') return n;
             if (u == 'W') return n * 7;
             if (u == 'M') return n * 30;
-        } catch (NumberFormatException ignored) {}
+        } catch (NumberFormatException e) {
+            Log.w(TAG, "invalid billing trial period format");
+        }
         return 0;
     }
 
