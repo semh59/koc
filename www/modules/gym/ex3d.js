@@ -29,11 +29,9 @@ const Ex3D=(()=>{
     legcurl:"legcurl"
   };
 
-  /* Movement sprites whose frame 0 is unsafe/misleading on disk (e.g. plank-0 shows knees down);
-     show only the verified frame as a static pose with no fake animation/scrubber. */
-  const STATIC_MV={
-    plank:1
-  };
+  /* Movement sprites whose frame 0 is unsafe/misleading on disk (currently none after plank-0 replacement);
+     any entry here renders only the verified frame as a static pose with no fake animation/scrubber. */
+  const STATIC_MV={};
 
   /* Posterior-dominant muscles auto-open the Back 3D anatomical view */
   const BACK_REGIONS=new Set(["Sırt","Kalça","Arka bacak","Triseps","Baldır","Trapez","Bel","Boyun"]);

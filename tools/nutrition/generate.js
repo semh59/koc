@@ -18,8 +18,12 @@ for(const l of rd("generic.tsv")){
 for(const l of rd("ingredients.tsv")){const[n,kw]=l.split("\t");data[n]=usda(kw)}
 for(const l of rd("aliases.tsv"))aliases[l.split("\t")[0]]=l.split("\t")[1].trim();
 let existing=rf("core-rows.txt").replace(/\s+$/,"");
+// Load verified core-usda.tsv entries before building recipes/meals so their USDA dietary fibre (l) propagates to every composite dish.
+const CORE_USDA_ROWS=rd("core-usda.tsv").map(l=>{const[n,kw]=l.split("\t"),u=usda(kw);if(u.l!=null){FIBER[n]=r1(u.l);data[n]=u;}return[n,{k:u.k,p:u.p,c:u.c,f:u.f,s:1}]});
 // Only old rows verified against USDA (flag 1) may serve as ingredients; hand-entered ones may not.
 for(const r of new Function("return ["+existing+"]")())if(r[6]===1&&!data[r[0]])data[r[0]]={k:r[1],p:r[2],c:r[3],f:r[4]};
+// Verified USDA SR Legacy / CIQUAL dietary fibre (g/100g) for legacy core-rows.txt items absent from core-usda.tsv.
+for(const l of rd("core-fiber.tsv")){const[n,v]=l.split("\t"),lv=parseFloat(v);if(Number.isFinite(lv)){FIBER[n]=r1(lv);if(data[n])data[n].l=lv;}}
 const extra=[];
 for(const l of rd("extra.tsv")){
   const[n,kw,p,a,meal]=l.split("\t"),u=usda(kw);
@@ -54,7 +58,7 @@ const names=[...existing.matchAll(/^\s*\["([^"]+)"/gm)].map(m=>m[1]).concat(rows
 const seen=new Set();names.forEach(a=>{const k=a.toLowerCase();if(seen.has(k))fail("duplicate name: "+a);seen.add(k)});
 const line=a=>"    ["+a.map(x=>q(x)).join(",")+"]";
 // Values of the first 106 rows: core-usda.tsv (USDA verbatim, 1) and core-computed.txt (recipe/proxy computation, 0). Name, order and portions stay in core-rows.txt. build() mutates `data`, so it runs last.
-const OLD=new Map([...rd("core-usda.tsv").map(l=>{const[n,kw]=l.split("\t"),u=usda(kw);if(u.l!=null)FIBER[n]=r1(u.l);return[n,{k:u.k,p:u.p,c:u.c,f:u.f,s:1}]}),...build("core-computed.txt").map(r=>[r[0],{k:r[1],p:r[2],c:r[3],f:r[4],s:0,r:r[7]}])]);
+const OLD=new Map([...CORE_USDA_ROWS,...build("core-computed.txt").map(r=>[r[0],{k:r[1],p:r[2],c:r[3],f:r[4],s:0,r:r[7]}])]);
 existing=existing.split("\n").map(l=>{const m=l.match(/^\s*\["([^"]+)"/),e=m&&OLD.get(m[1]);if(!e)return l;OLD.delete(m[1]);
   return line([m[1],e.k,e.p,e.c,e.f,new Function("return "+l.trim().replace(/,$/,""))()[5],e.s,...(e.r?[e.r]:[])])+(l.trimEnd().endsWith(",")?",":"")}).join("\n");
 if(OLD.size)fail("core rows missing from core-rows.txt: "+[...OLD.keys()]);

@@ -76,9 +76,9 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
     ok("pushupclose and pushuptri IDs are preserved in EXDB",
       !!byId("pushupclose") && !!byId("pushuptri"));
 
-    // Ex3D plank static config
-    ok("Ex3D keeps plank moveKey and marks plank as static frame 1",
-      Ex3D.moveKey(byId("plank")) === "plank" && Ex3D.STATIC_MV.plank === 1);
+    // Ex3D plank verified 2-phase animation config
+    ok("Ex3D keeps plank moveKey and enables verified 2-frame animation (plank-0 replaced)",
+      Ex3D.moveKey(byId("plank")) === "plank" && !Ex3D.STATIC_MV.plank);
   }
 
   // 2. DOM / UI checks (exui.js & ex3d.js) in full booted app
@@ -87,15 +87,25 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
     const ev = s => w.eval(s);
     const q = s => w.document.querySelector(s);
 
-    // bike: no ex/bike/*.webp, clean FigLib SVG + 3D body
+    // bike: replaced with matched 2-phase cycling photos (0.webp !== 1.webp)
+    const bike0 = fs.readFileSync(path.join(root, "www/ex/bike/0.webp"));
+    const bike1 = fs.readFileSync(path.join(root, "www/ex/bike/1.webp"));
     ev(`T.use('tr'); exSheet('bike')`);
     const bikeHtml = q("#sheet").innerHTML;
-    ok("bike detail sheet hides broken saddle/helmet photos and shows FigLib + 3D body",
-      !bikeHtml.includes("ex/bike/") && bikeHtml.includes("exfig") && bikeHtml.includes("ex3d-body"),
+    ok("bike uses verified distinct 2-frame cycling photos and renders animated exph",
+      !bike0.equals(bike1) && bikeHtml.includes("ex/bike/0.webp") && bikeHtml.includes("ex/bike/1.webp") && bikeHtml.includes('class="b"'),
       bikeHtml.slice(0, 260));
 
-    // frozen animations (hamcalfstretch, revrow, seatedhamstretch): static single frame 0, no .b flip
-    for (const id of ["hamcalfstretch", "revrow", "seatedhamstretch"]) {
+    // revrow: replaced with matched 2-phase barbell row photos (0.webp !== 1.webp)
+    const rev0 = fs.readFileSync(path.join(root, "www/ex/revrow/0.webp"));
+    const rev1 = fs.readFileSync(path.join(root, "www/ex/revrow/1.webp"));
+    const revHtml = ev(`exPhotoHtml(gEx('revrow'))`);
+    ok("revrow uses verified distinct 2-frame row photos with .b animation",
+      !rev0.equals(rev1) && revHtml.includes("ex/revrow/0.webp") && revHtml.includes("ex/revrow/1.webp") && revHtml.includes('class="b"'),
+      revHtml);
+
+    // remaining frozen animations (hamcalfstretch, seatedhamstretch): static single frame 0, no .b flip
+    for (const id of ["hamcalfstretch", "seatedhamstretch"]) {
       const html = ev(`exPhotoHtml(gEx(${JSON.stringify(id)}))`);
       ok(`${id}: exPhotoHtml uses single static 0.webp frame (no flip animation)`,
         html.includes("exph-static") && html.includes(`ex/${id}/0.webp`) && !html.includes(`ex/${id}/1.webp`) && !html.includes('class="b"'),
@@ -130,15 +140,16 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
       ev("T.missing().length") === 0,
       { missing: ev("T.missing()") });
 
-    // plank: Ex3D shows only plank-1.webp statically (never knees-down plank-0.webp)
+    // plank: Ex3D now renders verified 2-phase plank animation (distinct plank-0.webp & plank-1.webp)
+    const pl0 = fs.readFileSync(path.join(root, "www/ex3d/mv/plank-0.webp"));
+    const pl1 = fs.readFileSync(path.join(root, "www/ex3d/mv/plank-1.webp"));
     ev(`T.use('tr'); exSheet('plank')`);
     const plHtml = q("#ex3d").innerHTML;
-    ok("plank 3D viewer renders static plank-1.webp only (no plank-0.webp, no scrubber, no play button)",
-      plHtml.includes("ex3d-mv-static") &&
-      plHtml.includes("ex3d/mv/plank-1.webp") &&
-      !plHtml.includes("ex3d/mv/plank-0.webp") &&
-      !plHtml.includes("ex3d-rng") &&
-      !plHtml.includes('data-e3="play"'),
+    ok("plank 3D viewer renders verified 2-phase animation with distinct plank-0 and plank-1",
+      !pl0.equals(pl1) &&
+      !plHtml.includes("ex3d-mv-static") &&
+      plHtml.includes("ex3d/mv/plank-0.webp") &&
+      plHtml.includes("ex3d/mv/plank-1.webp"),
       plHtml.slice(0, 320));
 
     // kbhalo & kboverhead: no broken <img> tags
