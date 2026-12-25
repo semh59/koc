@@ -59,7 +59,7 @@ async function plStart(){
   catch(e){plSheet();return toast(e?.name==="NotAllowedError"||e?.name==="SecurityError"?T("Kamera izni verilmedi. Telefon ayarlarından aç"):T("Kamera şu an açılamadı; başka bir uygulama kullanıyor olabilir, biraz sonra tekrar dene"))}
   const {stream,track}=pick;
   let torch=false;
-  try{if(!pick.noTorch){await track.applyConstraints({advanced:[{torch:true}]});torch=true}}catch(e){}
+  try{if(!pick.noTorch){await track.applyConstraints({advanced:[{torch:true}]});torch=true}}catch(e){console.warn("nw:pulse-torch",e?.name||"err")}
   const video=document.createElement("video");video.muted=true;video.playsInline=true;video.srcObject=stream;
   try{await video.play()}catch(e){stream.getTracks().forEach(t=>t.stop());plSheet();return toast(T("Kamera açılamadı"))}
   const ctx=Object.assign(document.createElement("canvas"),{width:PL_PX,height:PL_PX}).getContext("2d",{willReadFrequently:true});
@@ -86,7 +86,7 @@ async function plStart(){
           plProgress(T`${PL_SEC} sn`,T(PL_WAIT),0);
         }
       }
-    }catch(e){}
+    }catch(e){console.warn("nw:pulse-tick",e?.name||"err")}
     me.raf=plNext(video,tick);
   };
   me.raf=plNext(video,tick);

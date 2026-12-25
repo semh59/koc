@@ -233,11 +233,11 @@ document.addEventListener("click",ev=>{
 /* Once on the device: do canvas, JPEG, PDF generation and the embedded pdf.js (worker included) work? The result goes to the console and the smoke test reads it. */
 async function labSelfTest(){
   if(window.__noSelfTest)return;
-  try{if(localStorage.getItem("nw_pdfok"))return}catch(e){}
+  try{if(localStorage.getItem("nw_pdfok"))return}catch(e){console.warn("nw:lab-selftest-read",e?.name||"err")}
   try{
     const lib=await labLoadPdf();const pdfBytes=labBuildReport();const doc=await lib.getDocument({data:Array.from(pdfBytes),isEvalSupported:false,verbosity:0}).promise;
     console.log("NW-PDF ok pages="+doc.numPages);
-    try{localStorage.setItem("nw_pdfok","1")}catch(e){}
+    try{localStorage.setItem("nw_pdfok","1")}catch(e){console.warn("nw:lab-selftest-write",e?.name||"err")}
   }catch(e){const m=(e&&e.message||e||"").toString();if(/syntax|unexpected/i.test(m))console.log("NW-PDF skip (old webview)");else console.log("NW-PDF hata "+(e&&e.stack||m))}
 }
 document.addEventListener("nw:boot",()=>{if(isNative())setTimeout(labSelfTest,4000)});

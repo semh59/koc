@@ -17,7 +17,7 @@ const FormCheckUI=(()=>{
     const sp=typeof plugin==="function"?plugin("Speech"):null;
     if(sp&&sp.speak){sp.speak({text,lang:typeof T==="function"&&T.locale?T.locale():"tr-TR"}).catch(()=>{});return}
     if(typeof speechSynthesis!=="undefined"){
-      try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=typeof T==="function"&&T.locale?T.locale():"tr-TR";speechSynthesis.speak(u)}catch(_){}
+      try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=typeof T==="function"&&T.locale?T.locale():"tr-TR";speechSynthesis.speak(u)}catch(e){console.warn("nw:fc-tts",e?.name||"err")}
     }
   }
 
@@ -145,7 +145,7 @@ const FormCheckUI=(()=>{
               speakCue(_t(st.cue));
             }
           }
-        }catch(_){}
+        }catch(e){console.warn("nw:fc-frame",e?.name||"err")}
         finally{busy=false}
       },120);
     }catch(_){

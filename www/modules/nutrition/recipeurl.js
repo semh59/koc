@@ -55,7 +55,7 @@ const RecipeUrlLib=(()=>{
             ingredients
           };
         }
-      }catch{}
+      }catch(e){console.warn("nw:recipe-jsonld",e?.name||"err")}
     }
     return null;
   }

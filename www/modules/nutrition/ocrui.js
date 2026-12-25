@@ -105,13 +105,13 @@ document.addEventListener("click",ev=>{
 async function ocrSelfTest(){
   const P=plugin("Ocr");
   if(!P||window.__noSelfTest)return;
-  try{if(localStorage.getItem("nw_ocrok"))return}catch{}
+  try{if(localStorage.getItem("nw_ocrok"))return}catch(e){console.warn("nw:ocr-selftest-read",e?.name||"err")}
   try{
     const c=document.createElement("canvas");c.width=900;c.height=220;
     const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,900,220);x.fillStyle="#000";x.font="bold 80px sans-serif";x.textBaseline="middle";x.fillText("Enerji 440 kcal",40,110);
     const r=await P.recognize({image:c.toDataURL("image/jpeg",0.95).split(",")[1]});
     const txt=(r.lines||[]).map(l=>l.t).join(" ");
-    if(/440/.test(txt)){console.log("NW-OCR ok");try{localStorage.setItem("nw_ocrok","1")}catch{}}
+    if(/440/.test(txt)){console.log("NW-OCR ok");try{localStorage.setItem("nw_ocrok","1")}catch(e){console.warn("nw:ocr-selftest-write",e?.name||"err")}}
     else console.log("NW-OCR hata okunan="+txt);
   }catch(e){console.log("NW-OCR hata "+(e&&e.message||e))}
 }

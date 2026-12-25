@@ -115,14 +115,14 @@ const PulseLib=(()=>{
   async function pickTorchCamera(md,base){
     const has=t=>{try{return !!t.getCapabilities?.().torch}catch(e){return false}};
     const open=extra=>md.getUserMedia({video:{...base,...extra},audio:false});
-    const stop=s=>s.getTracks().forEach(t=>{try{t.stop()}catch(e){}});
+    const stop=s=>s.getTracks().forEach(t=>{try{t.stop()}catch(e){console.warn("nw:pulse-track-stop",e?.name||"err")}});
     const wait=ms=>new Promise(r=>setTimeout(r,ms));
     let stream=await open({facingMode:{ideal:"environment"}}),track=stream.getVideoTracks()[0],tried=1;
     if(!has(track))await wait(TORCH_WAIT_MS); // some devices report the capability shortly after the stream starts
     if(has(track))return {stream,track,tried};
     const cur=track.getSettings?.().deviceId;
     let devs=[];
-    try{devs=(await md.enumerateDevices()).filter(d=>d.kind==="videoinput"&&d.deviceId&&d.deviceId!==cur&&!/front|user/i.test(d.label||""))}catch(e){}
+    try{devs=(await md.enumerateDevices()).filter(d=>d.kind==="videoinput"&&d.deviceId&&d.deviceId!==cur&&!/front|user/i.test(d.label||""))}catch(e){console.warn("nw:pulse-enum",e?.name||"err")}
     stop(stream); // only one camera can be open at a time
     for(const d of devs.slice(0,MAX_CAMERAS)){
       tried++;
@@ -131,7 +131,7 @@ const PulseLib=(()=>{
         if(!has(t))await wait(TORCH_WAIT_MS);
         if(has(t))return {stream:s,track:t,tried};
         stop(s);
-      }catch(e){}
+      }catch(e){console.warn("nw:pulse-cam-open",e?.name||"err")}
     }
     stream=await open({facingMode:{ideal:"environment"}});
     return {stream,track:stream.getVideoTracks()[0],tried,noTorch:true};

@@ -22,7 +22,7 @@ const gSetOk=s=>!s.w&&(s.reps>0||s.sec>0); // w: warm-up set, excluded from ever
 const gDoneSets=x=>x.sets.filter(t=>t.done&&gSetOk(t));
 const gOpenSets=w=>w.ex.reduce((s,x)=>s+x.sets.filter(t=>!t.done&&gSetOk(t)).length,0);
 const gCompleteAll=w=>{for(const x of w.ex)for(const t of x.sets)if(gSetOk(t))t.done=true};
-const gVib=p=>{try{navigator.vibrate?.(p)}catch{}};
+const gVib=p=>{try{navigator.vibrate?.(p)}catch(e){console.warn("nw:gym-vib",e?.name||"err")}};
 /* Record and progression rule in one place: a drop set (t:"d") counts toward volume, but its light weight with many reps must not skew the 1RM estimate or the suggestion, so it is excluded from both. */
 const gRecOk=s=>gSetOk(s)&&s.t!=="d";
 const gWork=a=>{const r=a.filter(gRecOk);return r.length?r:a};

@@ -4,7 +4,7 @@
 const AL=()=>plugin("AppLock");
 let lockHiddenAt=0,lockBusy=false;
 /* Before the first paint: with the lock on, the content starts hidden. save() keeps the nw_lockon flag in sync, so the state is not parsed here. */
-try{if(localStorage.getItem("nw_lockon")==="1")document.documentElement.classList.add("locked")}catch(e){}
+try{if(localStorage.getItem("nw_lockon")==="1")document.documentElement.classList.add("locked")}catch(e){console.warn("nw:lock-read",e?.name||"err")}
 const lockUp=()=>document.documentElement.classList.contains("locked");
 /* Recent-apps preview and screenshots (FLAG_SECURE) are their own setting, independent of the lock. */
 const recentsSync=()=>{const a=AL();if(a)a.setSecure({on:S.settings.hideRecents===true}).catch(()=>{})};

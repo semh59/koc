@@ -32,7 +32,7 @@ async function hcSync(force){
     for(const d of days)if(typeof m[d]==="number"&&setHc(d,m[d],idx))ch=true;
     const t=typeof m[today]==="number"?m[today]:null;
     if(hcToday!==t){hcToday=t;ch=true}
-    if(st.sleep||st.hr){try{if(hcApplyDaily(await p.daily({days}),days))ch=true}catch(e){}}
+    if(st.sleep||st.hr){try{if(hcApplyDaily(await p.daily({days}),days))ch=true}catch(e){console.warn("nw:hc-daily",e?.name||"err")}}
     if(ch){save();if((tab==="today"||tab==="steps")&&!$("#sheet").classList.contains("on")&&!viewBusy())render();else widgetPush()}
   }catch(e){hcErr="read"}finally{hcBusy=false}
 }
@@ -73,7 +73,7 @@ async function hcToggle(el){
 }
 async function hcAsk(){
   const p=HP();if(!p)return;
-  try{await p.request()}catch(e){}
+  try{await p.request()}catch(e){console.warn("nw:hc-request",e?.name||"err")}
   const i=await hcStatus();
   if(i&&!(i.granted&&i.sleep&&i.hr))toast(T("Bazı izinler verilmedi. Health Connect ayarlarından NeoWell'e adım, uyku ve nabız izinlerini aç"));
 }

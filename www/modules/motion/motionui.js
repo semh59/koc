@@ -11,7 +11,7 @@ function motionConfigure(){MO()?.configure({cm:S.settings.heightCm||0,kg:motionK
 
 async function motionStatus(){
   const m=MO();if(!m)return;
-  try{motionPerm=await m.status()}catch(e){}
+  try{motionPerm=await m.status()}catch(e){console.warn("nw:motion-status",e?.name||"err")}
 }
 
 function motionSettingsHtml(){
@@ -26,7 +26,7 @@ async function motionToggle(){
   const m=MO(),st=S.settings;if(!m)return;
   if(st.motionOn){
     await motionIngest();
-    st.motionOn=false;save();try{await m.stop()}catch(e){}await motionStatus();render();return toast("Hareket algılama kapatıldı. Eski kayıtların durur");
+    st.motionOn=false;save();try{await m.stop()}catch(e){console.warn("nw:motion-stop",e?.name||"err")}await motionStatus();render();return toast("Hareket algılama kapatıldı. Eski kayıtların durur");
   }
   try{
     const p=await m.requestAccess();
@@ -50,7 +50,7 @@ async function motionIngest(){
 async function motionStopAll(){
   if(!S.settings.motionOn)return;
   await motionIngest();S.settings.motionOn=false;save();
-  try{await MO()?.stop()}catch(e){}
+  try{await MO()?.stop()}catch(e){console.warn("nw:motion-stop-all",e?.name||"err")}
 }
 /* A restored backup or a revoked permission can leave the setting on while the native side is off: switch it off so it does not look active and do nothing. */
 async function motionBoot(){
@@ -88,7 +88,7 @@ function walkGpsGo(){if(S.walk&&!S.walk.t1)MO()?.walkGps({on:true}).catch(()=>{}
 function walkGpsOff(){MO()?.walkGps({on:false}).catch(()=>{})}
 async function walkGpsAsk(){
   const m=MO();if(!m)return;
-  let ok=false;try{ok=(await m.requestPermissions({permissions:["fine"]})).fine==="granted"}catch(e){}
+  let ok=false;try{ok=(await m.requestPermissions({permissions:["fine"]})).fine==="granted"}catch(e){console.warn("nw:motion-gps-perm",e?.name||"err")}
   await motionStatus();
   if(ok){lsDel(WGPS_NO);walkGpsGo();toast("Konum izni verildi")}
   else{lsSet(WGPS_NO,"1");toast(T("Hassas konum izni verilmedi. Mesafe boyuna göre tahmin edilir"))}

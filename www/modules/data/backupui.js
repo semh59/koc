@@ -14,11 +14,11 @@ const bkTooBig=f=>f.size>BK_MAX&&(toast(T("Dosya 20 MB'tan büyük, bir NeoWell 
 async function bkRemembered(){
   const kv=KV(),e=lsGet(BKPW_LS);
   if(!kv||!e)return null;
-  try{return (await kv.decrypt({data:e})).text||null}catch{return null}
+  try{return (await kv.decrypt({data:e})).text||null}catch(e){console.warn("nw:bk-remembered",e?.name||"err");return null}
 }
 async function bkRemember(pw){
   const kv=KV();if(!kv)return false;
-  try{lsSet(BKPW_LS,(await kv.encrypt({text:pw})).data);return true}catch{return false}
+  try{lsSet(BKPW_LS,(await kv.encrypt({text:pw})).data);return true}catch(e){console.warn("nw:bk-remember",e?.name||"err");return false}
 }
 /* A new password from two fields: the password and, when it is unusable, the warning to show. */
 function bkNewPw(first,again){
@@ -47,9 +47,9 @@ async function bkSend(){
   try{text=await backupJson(pw)}catch(e){return toast(T("Yedek hazırlanamadı"))}
   const remember=fresh&&$("#bkrem")?.checked;
   if(!await shareFile(BackupLib.manualName(dayKey()),T("NeoWell yedeği"),"application/json",text,true))return;
-  if(remember)await bkRemember(pw);
+  const remOk=remember?await bkRemember(pw):true;
   markBackup();closeSheet();render();scheduleReminders().then(setNotif);
-  toast(T(BK_SENT));
+  toast(remOk?T(BK_SENT):`${T(BK_SENT)} (${T("Parola bu telefonda saklanamadı")})`);
 }
 document.addEventListener("click",ev=>{
   const el=ev.target.closest("[data-bk]");if(!el)return;
@@ -99,27 +99,30 @@ async function abPick(){
 }
 async function abOff(){
   S.settings.autoBk=false;abErr="";save();
-  try{await BF().clear()}catch(e){}
+  try{await BF().clear()}catch(e){console.warn("nw:ab-clear",e?.name||"err")}
 }
 async function abBoot(){
   if(!S.settings.autoBk||!BF())return;
-  try{abName=(await BF().status()).name||""}catch(e){}
+  try{abName=(await BF().status()).name||""}catch(e){console.warn("nw:ab-status",e?.name||"err")}
   abRun();
 }
 async function abRun(){
   const st=S.settings,bf=BF();
-  if(!st.autoBk||!bf||abBusy||abErr||!BackupLib.autoDue(st.lastAutoBk,dayKey()))return;
+  if(!st.autoBk||!bf||abBusy||!BackupLib.autoDue(st.lastAutoBk,dayKey()))return;
   abBusy=true;
+  const hadErr=!!abErr;
   try{
     const pw=await bkRemembered();
     if(!pw)throw new Error("no-password");
     const name=BackupLib.autoName(dayKey()),r=await bf.write({name,data:await backupJson(pw)});
     const old=BackupLib.autoPrune(r.names||[],name);
-    if(old.length)await bf.remove({names:old}).catch(()=>{});
+    if(old.length)await bf.remove({names:old}).catch(e=>console.warn("nw:ab-prune",e?.name||"err"));
+    abErr="";
     st.lastAutoBk=dayKey();markBackup(true);
   }catch(e){
+    console.warn("nw:ab-run",e?.name||"err");
     abErr=T(e.message==="no-password"?"Yedek parolası bu telefonda bulunamadı.":"Klasöre yazılamadı. Klasör silinmiş ya da izni kaldırılmış olabilir.");
-    toast(T("Otomatik yedek alınamadı. Ayarlar > Veri ve yedek'ten yeniden kurabilir ya da kapatabilirsin"));
+    if(!hadErr)toast(T("Otomatik yedek alınamadı. Ayarlar > Veri ve yedek'ten yeniden kurabilir ya da kapatabilirsin"));
   }
   abBusy=false;render();
 }

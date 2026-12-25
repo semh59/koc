@@ -17,7 +17,7 @@ async function quickTake(){
   const wall=i=>Number.isFinite(i.z)?i.t+(i.z+new Date(i.t).getTimezoneOffset())*6e4:i.t;
   const all=raw.filter(okT);
   const water=all.filter(i=>Number.isFinite(i.v)&&i.v>=1&&i.v<=1500&&!done.has(i.t)),meds=all.filter(i=>Number.isInteger(i.m)&&typeof i.s==="string").map(i=>({...i,t:wall(i)}));
-  const ack=async()=>{if(upto&&q.ack)try{await Store.whenIdle();if(!Store.failed)await q.ack({upto})}catch{}};
+  const ack=async()=>{if(upto&&q.ack)try{await Store.whenIdle();if(!Store.failed)await q.ack({upto})}catch(e){console.warn("nw:quick-ack",e?.name||"err")}};
   if(!water.length&&!meds.length)return ack();
   const n0=S.entries.length,id0=S.nextId,med0=Meds.snapshot();
   const added=[];
