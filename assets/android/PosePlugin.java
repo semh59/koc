@@ -56,8 +56,9 @@ public class PosePlugin extends Plugin {
     private static final long MIN_MODEL_BYTES = 1024L * 1024L;
     private static final long MAX_MODEL_BYTES = 100L * 1024L * 1024L;
     private static final int MAX_REDIRECTS = 3;
-    // TODO(CI/release): Pin the verified lowercase hex SHA-256 of official pose_landmarker_lite.task before release.
-    private static final String EXPECTED_MODEL_SHA256 = "";
+    // Verified official MediaPipe pose_landmarker_lite.task (float16/1) downloaded from storage.googleapis.com:
+    // size=5777746 bytes, md5(x-goog-hash)=BKdd33yBGsehpFIyZt19iA==, entries=pose_detector.tflite + pose_landmarks_detector.tflite.
+    private static final String EXPECTED_MODEL_SHA256 = "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a";
     private static final String[] KEYS = {
         "no", "lear", "rear",
         "ls", "rs", "le", "re", "lw", "rw",

@@ -77,18 +77,18 @@ public class MotionPlugin extends Plugin {
     public void start(final PluginCall call) {
         final Context c = getContext();
         if (!has("activity")) {
-            call.reject("izin yok");
+            call.reject(c.getString(R.string.nw_motion_err_perm));
             return;
         }
         try {
             MotionStore.setEnabled(c, true);
             MotionReceiver.register(c).addOnSuccessListener(v -> call.resolve(status())).addOnFailureListener(e -> {
                 MotionStore.setEnabled(c, false);
-                call.reject("Bu telefonda etkinlik tanıma (Google Play hizmetleri) kullanılamıyor");
+                call.reject(c.getString(R.string.nw_motion_err_unavailable));
             });
         } catch (Exception e) {
             MotionStore.setEnabled(c, false);
-            call.reject("Etkinlik tanıma kurulamadı");
+            call.reject(c.getString(R.string.nw_motion_err_init));
         }
     }
 

@@ -9,4 +9,14 @@ final class LockText {
     static String channel(String id, boolean detail) {
         return detail ? id : id + "p";
     }
+
+    /** Returns the localized generic lock-screen title, falling back to the default Turkish string. */
+    static String title(String localized) {
+        return localized != null && !localized.trim().isEmpty() ? localized : TITLE;
+    }
+
+    /** Returns the localized generic lock-screen body text, falling back to the default Turkish string. */
+    static String text(String localized) {
+        return localized != null && !localized.trim().isEmpty() ? localized : TEXT;
+    }
 }

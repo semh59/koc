@@ -19,4 +19,26 @@
     <string name="nw_w_iftar">İftara</string>
     <string name="nw_w_hr">sa</string>
     <string name="nw_w_min">dk</string>
+    <string name="nw_lock_title">NeoWell: hatırlatma</string>
+    <string name="nw_lock_text">Açmak için dokun</string>
+    <string name="nw_alarm_test">Test alarmı</string>
+    <string name="nw_alarm_snoozed_open">Ertelediğin ilaç için uygulamayı aç</string>
+    <string name="nw_alarm_none">Bekleyen ilaç yok</string>
+    <string name="nw_alarm_title">İlaç zamanı</string>
+    <string name="nw_alarm_taken">Aldım</string>
+    <string name="nw_alarm_skip">Atla</string>
+    <string name="nw_alarm_take_all">Hepsini aldım</string>
+    <string name="nw_alarm_take_all_time">Hepsini aldım · %1$s</string>
+    <string name="nw_alarm_snooze_10">10 dk sonra hatırlat</string>
+    <string name="nw_alarm_open_app">Uygulamayı aç</string>
+    <string name="nw_alarm_close">Kapat</string>
+    <string name="nw_med_snooze_body">Ertelediğin ilacın saati geldi</string>
+    <string name="nw_med_tap_to_view">İlaçlarını görmek için dokun</string>
+    <string name="nw_med_ch_alarm">İlaç alarmı</string>
+    <string name="nw_med_ch_alarm_desc">İlaç saatinde alarm gibi çalan hatırlatıcı</string>
+    <string name="nw_motion_ch_name">Hareket ölçümü</string>
+    <string name="nw_motion_fg_text">Yürüyüşte adım uzunluğu ölçülüyor (kısa süreli)</string>
+    <string name="nw_motion_err_perm">İzin yok</string>
+    <string name="nw_motion_err_unavailable">Bu telefonda etkinlik tanıma (Google Play hizmetleri) kullanılamıyor</string>
+    <string name="nw_motion_err_init">Etkinlik tanıma kurulamadı</string>
 </resources>

@@ -19,4 +19,26 @@
     <string name="nw_w_iftar">Iftar in</string>
     <string name="nw_w_hr">Std</string>
     <string name="nw_w_min">Min</string>
+    <string name="nw_lock_title">NeoWell: Erinnerung</string>
+    <string name="nw_lock_text">Zum Öffnen tippen</string>
+    <string name="nw_alarm_test">Testalarm</string>
+    <string name="nw_alarm_snoozed_open">App für die verschobene Einnahme öffnen</string>
+    <string name="nw_alarm_none">Keine ausstehende Einnahme</string>
+    <string name="nw_alarm_title">Medikamentenzeit</string>
+    <string name="nw_alarm_taken">Genommen</string>
+    <string name="nw_alarm_skip">Überspringen</string>
+    <string name="nw_alarm_take_all">Alle genommen</string>
+    <string name="nw_alarm_take_all_time">Alle genommen · %1$s</string>
+    <string name="nw_alarm_snooze_10">In 10 Min erinnern</string>
+    <string name="nw_alarm_open_app">App öffnen</string>
+    <string name="nw_alarm_close">Schließen</string>
+    <string name="nw_med_snooze_body">Zeit für dein verschobenes Medikament</string>
+    <string name="nw_med_tap_to_view">Tippen, um deine Medikamente zu sehen</string>
+    <string name="nw_med_ch_alarm">Medikamentenalarm</string>
+    <string name="nw_med_ch_alarm_desc">Erinnerung, die zur Einnahmezeit wie ein Wecker klingelt</string>
+    <string name="nw_motion_ch_name">Bewegungsmessung</string>
+    <string name="nw_motion_fg_text">Schrittlänge wird beim Gehen gemessen (kurzzeitig)</string>
+    <string name="nw_motion_err_perm">Keine Berechtigung</string>
+    <string name="nw_motion_err_unavailable">Aktivitätserkennung (Google Play-Dienste) ist auf diesem Telefon nicht verfügbar</string>
+    <string name="nw_motion_err_init">Aktivitätserkennung konnte nicht eingerichtet werden</string>
 </resources>

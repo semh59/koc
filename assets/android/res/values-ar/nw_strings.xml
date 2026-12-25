@@ -19,4 +19,26 @@
     <string name="nw_w_iftar">الإفطار بعد</string>
     <string name="nw_w_hr">س</string>
     <string name="nw_w_min">د</string>
+    <string name="nw_lock_title">NeoWell: تذكير</string>
+    <string name="nw_lock_text">اضغط للفتح</string>
+    <string name="nw_alarm_test">منبه تجريبي</string>
+    <string name="nw_alarm_snoozed_open">افتح التطبيق للجرعة المؤجلة</string>
+    <string name="nw_alarm_none">لا توجد جرعات منتظرة</string>
+    <string name="nw_alarm_title">موعد الدواء</string>
+    <string name="nw_alarm_taken">تم التناول</string>
+    <string name="nw_alarm_skip">تخطي</string>
+    <string name="nw_alarm_take_all">تناولت الكل</string>
+    <string name="nw_alarm_take_all_time">تناولت الكل · %1$s</string>
+    <string name="nw_alarm_snooze_10">تذكير بعد 10 دقائق</string>
+    <string name="nw_alarm_open_app">فتح التطبيق</string>
+    <string name="nw_alarm_close">إغلاق</string>
+    <string name="nw_med_snooze_body">حان وقت دوائك المؤجل</string>
+    <string name="nw_med_tap_to_view">اضغط لعرض أدويتك</string>
+    <string name="nw_med_ch_alarm">منبه الدواء</string>
+    <string name="nw_med_ch_alarm_desc">تذكير يرن كالمنبه في موعد الدواء</string>
+    <string name="nw_motion_ch_name">قياس الحركة</string>
+    <string name="nw_motion_fg_text">جارٍ قياس طول الخطوة أثناء المشي (لفترة قصيرة)</string>
+    <string name="nw_motion_err_perm">لا يوجد إذن</string>
+    <string name="nw_motion_err_unavailable">التعرف على النشاط (خدمات Google Play) غير متاح على هذا الهاتف</string>
+    <string name="nw_motion_err_init">تعذر إعداد التعرف على النشاط</string>
 </resources>

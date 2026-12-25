@@ -19,4 +19,26 @@
     <string name="nw_w_iftar">Iftar dans</string>
     <string name="nw_w_hr">h</string>
     <string name="nw_w_min">min</string>
+    <string name="nw_lock_title">NeoWell : rappel</string>
+    <string name="nw_lock_text">Appuyez pour ouvrir</string>
+    <string name="nw_alarm_test">Alarme de test</string>
+    <string name="nw_alarm_snoozed_open">Ouvrez l\'application pour votre prise reportée</string>
+    <string name="nw_alarm_none">Aucune prise en attente</string>
+    <string name="nw_alarm_title">Heure du médicament</string>
+    <string name="nw_alarm_taken">Pris</string>
+    <string name="nw_alarm_skip">Ignorer</string>
+    <string name="nw_alarm_take_all">Tout pris</string>
+    <string name="nw_alarm_take_all_time">Tout pris · %1$s</string>
+    <string name="nw_alarm_snooze_10">Rappeler dans 10 min</string>
+    <string name="nw_alarm_open_app">Ouvrir l\'application</string>
+    <string name="nw_alarm_close">Fermer</string>
+    <string name="nw_med_snooze_body">C\'est l\'heure de votre médicament reporté</string>
+    <string name="nw_med_tap_to_view">Appuyez pour voir vos médicaments</string>
+    <string name="nw_med_ch_alarm">Alarme médicament</string>
+    <string name="nw_med_ch_alarm_desc">Rappel qui sonne comme une alarme à l\'heure de la prise</string>
+    <string name="nw_motion_ch_name">Mesure du mouvement</string>
+    <string name="nw_motion_fg_text">Mesure de la longueur de pas pendant la marche (brève)</string>
+    <string name="nw_motion_err_perm">Autorisation manquante</string>
+    <string name="nw_motion_err_unavailable">La reconnaissance d\'activité (services Google Play) n\'est pas disponible sur ce téléphone</string>
+    <string name="nw_motion_err_init">Impossible de configurer la reconnaissance d\'activité</string>
 </resources>

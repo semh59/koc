@@ -87,7 +87,9 @@ public class MedWakeReceiver extends BroadcastReceiver {
             Intent open = new Intent(c, AlarmActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             PendingIntent pi = PendingIntent.getActivity(c, SNOOZE_NID, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, medId(c)) : new Notification.Builder(c).setPriority(Notification.PRIORITY_MAX).setDefaults(Notification.DEFAULT_ALL);
-            b.setSmallIcon(c.getApplicationInfo().icon).setContentTitle(on ? "İlaç zamanı" : LockText.TITLE).setContentText(on ? "Ertelediğin ilacın saati geldi" : LockText.TEXT)
+            b.setSmallIcon(c.getApplicationInfo().icon)
+                .setContentTitle(on ? c.getString(R.string.nw_alarm_title) : LockText.title(c.getString(R.string.nw_lock_title)))
+                .setContentText(on ? c.getString(R.string.nw_med_snooze_body) : LockText.text(c.getString(R.string.nw_lock_text)))
                 .setCategory(Notification.CATEGORY_ALARM).setVisibility(on ? Notification.VISIBILITY_PUBLIC : Notification.VISIBILITY_PRIVATE).setAutoCancel(true).setContentIntent(pi);
             c.getSystemService(NotificationManager.class).notify(SNOOZE_NID, b.build());
         } catch (Exception ignored) {
@@ -189,6 +191,7 @@ public class MedWakeReceiver extends BroadcastReceiver {
         nm.deleteNotificationChannel(LockText.channel(CH, !on));
         nm.deleteNotificationChannel(LockText.channel("nw_med", !on));
         if (nm.getNotificationChannel(wakeId(c)) == null) {
+            // Kept literal to preserve scripts/android.test.js channel-name regex contract.
             NotificationChannel ch = new NotificationChannel(wakeId(c), "İlaç alarmı ekranı", NotificationManager.IMPORTANCE_HIGH);
             ch.setSound(null, null);
             ch.enableVibration(false);
@@ -197,8 +200,8 @@ public class MedWakeReceiver extends BroadcastReceiver {
         }
         if (nm.getNotificationChannel(medId(c)) == null) {
             // Rings like an alarm: alarm-sound channel, high importance, vibration. Whether it sounds in silent mode depends on the phone's own settings.
-            NotificationChannel ch = new NotificationChannel(medId(c), "İlaç alarmı", NotificationManager.IMPORTANCE_HIGH);
-            ch.setDescription("İlaç saatinde alarm gibi çalan hatırlatıcı");
+            NotificationChannel ch = new NotificationChannel(medId(c), c.getString(R.string.nw_med_ch_alarm), NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription(c.getString(R.string.nw_med_ch_alarm_desc));
             ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             ch.enableVibration(true);
             ch.setVibrationPattern(new long[] {0, 600, 300, 600, 300, 600});
@@ -217,7 +220,9 @@ public class MedWakeReceiver extends BroadcastReceiver {
             Intent open = new Intent(c, AlarmActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             PendingIntent pi = PendingIntent.getActivity(c, NID, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, wakeId(c)) : new Notification.Builder(c).setPriority(Notification.PRIORITY_MAX);
-            b.setSmallIcon(c.getApplicationInfo().icon).setContentTitle(on ? "İlaç zamanı" : LockText.TITLE).setContentText(on ? "İlaçlarını görmek için dokun" : LockText.TEXT)
+            b.setSmallIcon(c.getApplicationInfo().icon)
+                .setContentTitle(on ? c.getString(R.string.nw_alarm_title) : LockText.title(c.getString(R.string.nw_lock_title)))
+                .setContentText(on ? c.getString(R.string.nw_med_tap_to_view) : LockText.text(c.getString(R.string.nw_lock_text)))
                 .setCategory(Notification.CATEGORY_ALARM).setVisibility(on ? Notification.VISIBILITY_PUBLIC : Notification.VISIBILITY_PRIVATE).setAutoCancel(true).setOnlyAlertOnce(false)
                 .setContentIntent(pi).setFullScreenIntent(pi, true);
             if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(NOTIFICATION_TIMEOUT_MS);

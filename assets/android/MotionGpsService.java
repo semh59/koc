@@ -77,9 +77,9 @@ public class MotionGpsService extends Service implements LocationListener {
     private void foreground() {
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel("nw_motion") == null)
-            nm.createNotificationChannel(new NotificationChannel("nw_motion", "Hareket ölçümü", NotificationManager.IMPORTANCE_LOW));
+            nm.createNotificationChannel(new NotificationChannel("nw_motion", getString(R.string.nw_motion_ch_name), NotificationManager.IMPORTANCE_LOW));
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "nw_motion") : new Notification.Builder(this);
-        Notification n = b.setSmallIcon(android.R.drawable.ic_menu_mylocation).setContentTitle("NeoWell").setContentText("Yürüyüşte adım uzunluğu ölçülüyor (kısa süreli)").setOngoing(true).build();
+        Notification n = b.setSmallIcon(android.R.drawable.ic_menu_mylocation).setContentTitle("NeoWell").setContentText(getString(R.string.nw_motion_fg_text)).setOngoing(true).build();
         if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
         else startForeground(NOTIF_ID, n);
     }

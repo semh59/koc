@@ -135,7 +135,9 @@ public class AlarmActivity extends Activity {
         clock.setTextColor(INK);
         clock.setGravity(Gravity.CENTER);
         root.addView(clock, full(0));
-        TextView head = text(test ? "Test alarmı" : lost ? "Ertelediğin ilaç için uygulamayı aç" : doses.isEmpty() ? "Bekleyen ilaç yok" : "İlaç zamanı", 22, TEAL, true);
+        TextView head = text(
+            getString(test ? R.string.nw_alarm_test : lost ? R.string.nw_alarm_snoozed_open : doses.isEmpty() ? R.string.nw_alarm_none : R.string.nw_alarm_title),
+            22, TEAL, true);
         head.setGravity(Gravity.CENTER);
         root.addView(head, full(4));
         LinearLayout rows = new LinearLayout(this);
@@ -153,10 +155,10 @@ public class AlarmActivity extends Activity {
             bar.setOrientation(LinearLayout.HORIZONTAL);
             LinearLayout.LayoutParams left = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
             left.rightMargin = dp(6);
-            bar.addView(button("Aldım", true, v -> mark(doses, d, false)), left);
+            bar.addView(button(getString(R.string.nw_alarm_taken), true, v -> mark(doses, d, false)), left);
             LinearLayout.LayoutParams right = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
             right.leftMargin = dp(6);
-            bar.addView(button("Atla", false, v -> mark(doses, d, true)), right);
+            bar.addView(button(getString(R.string.nw_alarm_skip), false, v -> mark(doses, d, true)), right);
             r.addView(bar, full(10));
             rows.addView(r, full(12));
         }
@@ -168,20 +170,20 @@ public class AlarmActivity extends Activity {
         for (JSONObject d : doses) byAt.computeIfAbsent(d.optLong("at"), k -> new ArrayList<>()).add(d);
         for (final List<JSONObject> g : byAt.values()) {
             if (g.size() < 2) continue;
-            root.addView(button(byAt.size() > 1 ? "Hepsini aldım · " + g.get(0).optString("s") : "Hepsini aldım", true, v -> {
+            root.addView(button(byAt.size() > 1 ? getString(R.string.nw_alarm_take_all_time, g.get(0).optString("s")) : getString(R.string.nw_alarm_take_all), true, v -> {
                 for (JSONObject d : g) QuickLogPlugin.recordMed(this, key(d, false), d.optInt("nid"));
                 if (g.size() == doses.size()) finish();
                 else draw();
             }), full(12));
         }
         if (!doses.isEmpty()) {
-            root.addView(button("10 dk sonra hatırlat", false, v -> {
+            root.addView(button(getString(R.string.nw_alarm_snooze_10), false, v -> {
                 MedWakePlugin.snoozeAt(this, System.currentTimeMillis() + SNOOZE);
                 MedWakeReceiver.snoozeNote(this, true);
                 finish();
             }), full(10));
         }
-        root.addView(button(open ? "Uygulamayı aç" : "Kapat", false, v -> {
+        root.addView(button(getString(open ? R.string.nw_alarm_open_app : R.string.nw_alarm_close), false, v -> {
             if (open) startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
             finish();
         }), full(10));

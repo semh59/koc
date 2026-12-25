@@ -19,4 +19,26 @@
     <string name="nw_w_iftar">Iftar in</string>
     <string name="nw_w_hr">h</string>
     <string name="nw_w_min">m</string>
+    <string name="nw_lock_title">NeoWell: reminder</string>
+    <string name="nw_lock_text">Tap to open</string>
+    <string name="nw_alarm_test">Test alarm</string>
+    <string name="nw_alarm_snoozed_open">Open the app for your snoozed medication</string>
+    <string name="nw_alarm_none">No pending medication</string>
+    <string name="nw_alarm_title">Medication time</string>
+    <string name="nw_alarm_taken">Taken</string>
+    <string name="nw_alarm_skip">Skip</string>
+    <string name="nw_alarm_take_all">Take all</string>
+    <string name="nw_alarm_take_all_time">Take all · %1$s</string>
+    <string name="nw_alarm_snooze_10">Remind in 10 min</string>
+    <string name="nw_alarm_open_app">Open app</string>
+    <string name="nw_alarm_close">Close</string>
+    <string name="nw_med_snooze_body">Time for your snoozed medication</string>
+    <string name="nw_med_tap_to_view">Tap to view your medications</string>
+    <string name="nw_med_ch_alarm">Medication alarm</string>
+    <string name="nw_med_ch_alarm_desc">Reminder that rings like an alarm at medication time</string>
+    <string name="nw_motion_ch_name">Motion measurement</string>
+    <string name="nw_motion_fg_text">Measuring stride length during your walk (brief)</string>
+    <string name="nw_motion_err_perm">Permission required</string>
+    <string name="nw_motion_err_unavailable">Activity recognition (Google Play services) is unavailable on this phone</string>
+    <string name="nw_motion_err_init">Could not set up activity recognition</string>
 </resources>

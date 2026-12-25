@@ -19,4 +19,26 @@
     <string name="nw_w_iftar">Iftar en</string>
     <string name="nw_w_hr">h</string>
     <string name="nw_w_min">min</string>
+    <string name="nw_lock_title">NeoWell: recordatorio</string>
+    <string name="nw_lock_text">Toca para abrir</string>
+    <string name="nw_alarm_test">Alarma de prueba</string>
+    <string name="nw_alarm_snoozed_open">Abre la app para tu dosis pospuesta</string>
+    <string name="nw_alarm_none">No hay dosis pendientes</string>
+    <string name="nw_alarm_title">Hora del medicamento</string>
+    <string name="nw_alarm_taken">Tomado</string>
+    <string name="nw_alarm_skip">Omitir</string>
+    <string name="nw_alarm_take_all">Tomar todo</string>
+    <string name="nw_alarm_take_all_time">Tomar todo · %1$s</string>
+    <string name="nw_alarm_snooze_10">Recordar en 10 min</string>
+    <string name="nw_alarm_open_app">Abrir la app</string>
+    <string name="nw_alarm_close">Cerrar</string>
+    <string name="nw_med_snooze_body">Es hora de tu medicamento pospuesto</string>
+    <string name="nw_med_tap_to_view">Toca para ver tus medicamentos</string>
+    <string name="nw_med_ch_alarm">Alarma de medicamento</string>
+    <string name="nw_med_ch_alarm_desc">Recordatorio que suena como alarma a la hora de la dosis</string>
+    <string name="nw_motion_ch_name">Medición de movimiento</string>
+    <string name="nw_motion_fg_text">Midiendo la longitud de paso al caminar (breve)</string>
+    <string name="nw_motion_err_perm">Sin permiso</string>
+    <string name="nw_motion_err_unavailable">El reconocimiento de actividad (servicios de Google Play) no está disponible en este teléfono</string>
+    <string name="nw_motion_err_init">No se pudo configurar el reconocimiento de actividad</string>
 </resources>

@@ -7,6 +7,8 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Base64;
+import android.util.Log;
 import androidx.annotation.NonNull;
 import com.android.billingclient.api.AcknowledgePurchaseParams;
 import com.android.billingclient.api.BillingClient;
@@ -25,6 +27,12 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.KeyFactory;
+import java.security.PublicKey;
+import java.security.Signature;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -47,6 +55,10 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     private static final List<String> SUBS_SKUS = Arrays.asList(SKU_YEARLY, SKU_MONTHLY);
     private static final String PREFS = "nw_billing";
     private static final String KEY_PENDING_ACK = "pending_ack";
+    private static final String TAG = "NW-BILLING";
+    private static final String KEY_FACTORY_ALGORITHM = "RSA";
+    private static final String SIGNATURE_ALGORITHM = "SHA1withRSA";
+    private static volatile boolean warnedMissingKey;
 
     private BillingClient client;
     private PluginCall pendingPurchase;
@@ -71,6 +83,59 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
         return INAPP_SKUS.contains(sku) || SUBS_SKUS.contains(sku);
     }
 
+    /**
+     * Reads the Play Console Base64 RSA licensing public key from BuildConfig.PLAY_LICENSE_KEY.
+     * CI/release setup: add a GitHub Actions secret named PLAY_LICENSE_KEY and inject it as
+     * buildConfigField "String", "PLAY_LICENSE_KEY", "\"...\"" in scripts/patch-android.js
+     * (and keep com.neowell.app.BuildConfig.PLAY_LICENSE_KEY in proguard-rules.pro for R8 reflection).
+     * Never hardcode or commit a fabricated public key.
+     * Reflection is used here so compilation succeeds while scripts/patch-android.js does not yet declare the field.
+     */
+    private String readPlayLicenseKey() {
+        try {
+            Class<?> bc = Class.forName(getContext().getPackageName() + ".BuildConfig");
+            Object val = bc.getField("PLAY_LICENSE_KEY").get(null);
+            return val instanceof String ? ((String) val).trim() : "";
+        } catch (ReflectiveOperationException e) {
+            return "";
+        }
+    }
+
+    /**
+     * Verifies a Google Play purchase receipt with SHA1withRSA against BuildConfig.PLAY_LICENSE_KEY.
+     * Fail-closed when a key is configured: missing/invalid receipt, signature, or key returns false.
+     * When PLAY_LICENSE_KEY is empty, logs a warning once and continues with allowlist/package/ack protections.
+     */
+    private boolean verifyPurchaseSignature(String originalJson, String signature) {
+        String base64Key = readPlayLicenseKey();
+        if (base64Key.isEmpty()) {
+            if (!warnedMissingKey) {
+                warnedMissingKey = true;
+                Log.w(TAG, "PLAY_LICENSE_KEY is not configured; skipping RSA signature verification (add GitHub secret PLAY_LICENSE_KEY before release)");
+            }
+            return true;
+        }
+        if (originalJson == null || originalJson.isEmpty() || signature == null || signature.isEmpty()) {
+            Log.w(TAG, "purchase signature verification rejected: missing receipt or signature");
+            return false;
+        }
+        try {
+            byte[] keyBytes = Base64.decode(base64Key, Base64.DEFAULT);
+            PublicKey publicKey = KeyFactory.getInstance(KEY_FACTORY_ALGORITHM)
+                .generatePublic(new X509EncodedKeySpec(keyBytes));
+            byte[] sigBytes = Base64.decode(signature, Base64.DEFAULT);
+            Signature sig = Signature.getInstance(SIGNATURE_ALGORITHM);
+            sig.initVerify(publicKey);
+            sig.update(originalJson.getBytes(StandardCharsets.UTF_8));
+            boolean valid = sig.verify(sigBytes);
+            if (!valid) Log.w(TAG, "purchase signature verification failed");
+            return valid;
+        } catch (IllegalArgumentException | GeneralSecurityException e) {
+            Log.w(TAG, "purchase signature verification rejected: invalid key or signature");
+            return false;
+        }
+    }
+
     private boolean isValidPurchase(Purchase p, String expectedType) {
         if (p == null || p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) return false;
         String pkg = getContext().getPackageName();
@@ -80,7 +145,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
         for (String s : products) {
             if (!isAllowedSku(s, expectedType)) return false;
         }
-        return true;
+        return verifyPurchaseSignature(p.getOriginalJson(), p.getSignature());
     }
 
     private boolean isAllowedPendingPurchase(Purchase p) {
