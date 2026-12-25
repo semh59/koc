@@ -86,12 +86,22 @@ const NutriIntel=(()=>{
     const weAvg=weN?Math.round(weSum/weN):0;
     const weekendLeak=wkN>=3&&weN>=2&&(weAvg-wkAvg)>=300?{diff:weAvg-wkAvg,wkAvg,weAvg}:null;
 
-    const ws=weightLog
-      .filter(w=>w&&w.type==="weight"&&w.v>20&&dayNum(w.day)>=todayN-27&&dayNum(w.day)<=todayN)
-      .sort((a,b)=>dayNum(a.day)-dayNum(b.day));
+    // Deduplicate weigh-ins per calendar day (keep latest entry by time/id/order) so same-day entries cannot inflate confidence or delta.
+    const wByDay=new Map();
+    for(const w of weightLog){
+      if(!w||w.type!=="weight"||!(w.v>20)||!w.day)continue;
+      const dn=dayNum(w.day);
+      if(dn<todayN-27||dn>todayN)continue;
+      const prev=wByDay.get(w.day);
+      if(!prev||String(w.time||"")>String(prev.time||"")||(String(w.time||"")===String(prev.time||"")&&(+w.id||0)>=(+prev.id||0))){
+        wByDay.set(w.day,w);
+      }
+    }
+    const ws=[...wByDay.values()].sort((a,b)=>dayNum(a.day)-dayNum(b.day));
     let realTdee=null,weeklyKgDelta=null,confidence="low";
-    if(validDays.length>=7&&ws.length>=3){
-      const span=Math.max(7,dayNum(ws[ws.length-1].day)-dayNum(ws[0].day));
+    const rawSpan=ws.length>=2?dayNum(ws[ws.length-1].day)-dayNum(ws[0].day):0;
+    if(validDays.length>=7&&ws.length>=3&&rawSpan>=7){
+      const span=rawSpan;
       const firstAvg=ws.length>=4?(ws[0].v+ws[1].v)/2:ws[0].v;
       const lastAvg=ws.length>=4?(ws[ws.length-1].v+ws[ws.length-2].v)/2:ws[ws.length-1].v;
       const kgDiff=lastAvg-firstAvg;

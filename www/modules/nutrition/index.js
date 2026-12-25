@@ -6,12 +6,19 @@ const Nutrition={
   setFav:l=>{S.favFoods=l},setMy:l=>{S.myFoods=l},
   addTpl:t=>{S.mealTpl=LogLib.cleanTpl([...S.mealTpl,t])},
   removeTpl:id=>{S.mealTpl=S.mealTpl.filter(t=>t.id!==id)},
-  /* My foods: an AI estimate, a scanned barcode or a saved meal enters the searchable list with its one-portion values. A food with the same barcode or name is replaced; false when the list is full. */
+  /* My foods: an AI estimate, a scanned barcode or a saved meal enters the searchable list with its one-portion values. A food with the same barcode (or unbarcoded same name) is replaced; false when the list is full. */
+  _lastIdx:-1,_lastSaved:null,
   putMy(f){
-    /* The same name replaces an entry only when it is not a different barcoded product; a different product with a clashing name gets a (2) suffix. */
-    const my=S.myFoods,i=my.findIndex(x=>(f.b&&x.b===f.b)||(tr(x.n)===tr(f.n)&&!(f.b&&x.b&&f.b!==x.b)));
-    if(i<0&&my.some(x=>tr(x.n)===tr(f.n)))f={...f,n:f.n.slice(0,55)+" (2)"};
-    if(i>=0)my[i]=f;else if(my.length<MYFOODS_MAX)my.unshift(f);else return false;
+    /* Never overwrite a barcoded product with an unbarcoded label (or vice versa); a clashing name gets a numbered suffix. */
+    const my=S.myFoods,i=my.findIndex(x=>f.b?x.b===f.b:(!x.b&&tr(x.n)===tr(f.n)));
+    let saved=f;
+    if(i<0&&my.some(x=>tr(x.n)===tr(f.n))){
+      let n=f.n.slice(0,55)+" (2)",k=3;
+      while(my.some(x=>tr(x.n)===tr(n)))n=`${f.n.slice(0,54)} (${k++})`;
+      saved={...f,n};
+    }
+    if(i>=0)my[i]=saved;else if(my.length<MYFOODS_MAX)my.unshift(saved);else return false;
+    Nutrition._lastIdx=i>=0?i:0;Nutrition._lastSaved=saved;
     return true;
   },
   addMy(n,kcal,p,b){

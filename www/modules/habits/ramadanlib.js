@@ -11,7 +11,7 @@ const RamadanLib=(()=>{
   const NID=7000000,isNid=id=>id>=NID&&id<NID+1000; // sahur/iftar notification ids; medication ids (1e6+) must not claim them
   const p2=n=>String(n).padStart(2,"0");
   const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);
-  const hm=m=>`${p2(Math.floor(m/60))}:${p2(m%60)}`;
+  const hm=m=>{if(!Number.isFinite(m))return "00:00";const n=((Math.round(m)%1440)+1440)%1440;return `${p2(Math.floor(n/60))}:${p2(n%60)}`};
   const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
   /* ms -> {day:"YYYY-MM-DD", min:minutes since midnight} in UTC+3. */
   const tr=ms=>{const d=new Date(ms+TR_MS);return {day:`${d.getUTCFullYear()}-${p2(d.getUTCMonth()+1)}-${p2(d.getUTCDate())}`,min:d.getUTCHours()*60+d.getUTCMinutes()}};
@@ -27,8 +27,8 @@ const RamadanLib=(()=>{
     const eps=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60+0.00256*Math.cos(rad(om));
     const dec=deg(Math.asin(Math.sin(rad(eps))*Math.sin(rad(lam)))),yy=Math.tan(rad(eps/2))**2;
     const eq=4*deg(yy*Math.sin(2*rad(L0))-2*e*Math.sin(rad(M))+4*e*yy*Math.sin(rad(M))*Math.cos(2*rad(L0))-0.5*yy*yy*Math.sin(4*rad(L0))-1.25*e*e*Math.sin(2*rad(M)));
-    const noon=720-4*lon-eq+tzMin,H=a=>deg(Math.acos((Math.sin(rad(-a))-Math.sin(rad(lat))*Math.sin(rad(dec)))/(Math.cos(rad(lat))*Math.cos(rad(dec)))));
-    return {imsak:noon-4*H(ANGLE),sunset:noon+4*H(HORIZON)};
+    const noon=720-4*lon-eq+tzMin,cosH=a=>(Math.sin(rad(-a))-Math.sin(rad(lat))*Math.sin(rad(dec)))/(Math.cos(rad(lat))*Math.cos(rad(dec))),H=a=>deg(Math.acos(cosH(a)));
+    return {imsak:noon-4*H(ANGLE),sunset:noon+4*H(HORIZON),sunrise:noon-4*H(HORIZON),cosIm:cosH(ANGLE)};
   }
   const inTurkey=(lat,lon)=>Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=35.5&&lat<=42.5&&lon>=25.5&&lon<=45;
   /* [imsak, iftar] as "HH:MM" for a day and place in Turkey (UTC+3), or null (outside Turkey, polar, nonsense). */
@@ -46,7 +46,15 @@ const RamadanLib=(()=>{
   ];
   function timesGlobal(day,lat,lon,tzMin){
     if(!dayOk(day)||!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(tzMin)||lat<-60||lat>60||lon<-180||lon>180||tzMin<-720||tzMin>840)return null;
-    const r=sun(day,lat,lon,tzMin),im=Math.round(r.imsak),ft=Math.round(r.sunset+2);
+    const r=sun(day,lat,lon,tzMin);
+    if(!Number.isFinite(r.sunset)||!Number.isFinite(r.sunrise))return null;
+    let rawIm=r.imsak;
+    // High-latitude summer persistent twilight (e.g. London/Berlin/Paris): sun never dips 18.3° below horizon; use 1/7th of the night before sunrise.
+    if(!Number.isFinite(rawIm)&&r.cosIm<-1){
+      const night=1440-(r.sunset-r.sunrise);
+      rawIm=night>0?r.sunrise-night/7:NaN;
+    }
+    const im=Math.round(rawIm),ft=Math.round(r.sunset+2);
     return Number.isFinite(im)&&Number.isFinite(ft)&&im>0&&ft>im&&ft<1440?[hm(im),hm(ft)]:null;
   }
   /* Nearest provincial centre: {i, km}. */
@@ -114,7 +122,7 @@ const RamadanLib=(()=>{
     const out=[],t0=tr(nowMs).day;
     for(let i=0;i<days;i++){
       const day=addDay(t0,i),d=get(day);if(!d)continue;
-      const at=m=>dayAt(day,hm(m)),tail=calcFrom!==undefined&&day>=calcFrom?" Resmî takvimle karşılaştır.":"";
+      const at=m=>Date.parse(day+"T00:00:00Z")+m*6e4-TR_MS,tail=calcFrom!==undefined&&day>=calcFrom?" Resmî takvimle karşılaştır.":"";
       if(opt.sahur&&at(mins(d[0])-45)>nowMs+lead)out.push({id:NID+i*2,at:at(mins(d[0])-45),title:"Sahur",body:"Hesaplanan imsaka yaklaşık 45 dakika var."+tail});
       if(opt.iftar&&at(mins(d[1])-5)>nowMs+lead)out.push({id:NID+1+i*2,at:at(mins(d[1])-5),title:"İftar",body:"Hesaplanan iftara yaklaşık 5 dakika var."+tail});
     }
@@ -123,9 +131,9 @@ const RamadanLib=(()=>{
   /* A daytime reminder time t ("HH:MM") on a day with times d=[imsak, iftar]: water inside the fast moves after iftar (k = 0..2 spreads three of them), the motion reminder waits an hour after iftar; anything else stays.
      With spread on, every water reminder goes to the evening: the first half an hour after iftar, the rest evenly up to 23:00. */
   function shift(d,kind,t,k,spread){
-    const m=mins(t),im=mins(d[0]),ft=mins(d[1]);
-    if(kind==="water"&&spread)return hm(Math.min(ft+30+Math.max(15,Math.min(150,Math.floor((1380-ft-30)/2)))*k,1410));
-    if(kind==="water")return m>=im&&m<ft?hm(Math.min(ft+[30,120,210][k],1410)):t;
+    const m=mins(t),im=mins(d[0]),ft=mins(d[1]),ki=Number.isFinite(+k)?Math.max(0,Math.floor(+k)):0,offs=[30,120,210];
+    if(kind==="water"&&spread)return hm(Math.min(ft+30+Math.max(15,Math.min(150,Math.floor((1380-ft-30)/2)))*Math.min(ki,2),1410));
+    if(kind==="water")return m>=im&&m<ft?hm(Math.min(ft+(offs[ki]??offs[offs.length-1]),1410)):t;
     return m>=im&&m<ft+60?hm(Math.min(ft+60,1410)):t;
   }
   /* Medication times inside the fast, each moved to the nearer of sahur (30 min before imsak) and iftar (10 min after): {from: to}, empty when none is inside. */
@@ -143,9 +151,9 @@ const RamadanLib=(()=>{
     return out;
   }
   const HJ=(()=>{try{return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric",timeZone:"Europe/Istanbul"})}catch{return null}})();
-  const hijri=ms=>HJ?+HJ.format(ms):0;
+  const hijri=ms=>HJ&&Number.isFinite(ms)?+HJ.format(ms):0;
   /* The holiday has started: the mode was opened in the 9th Hijri month (Ramadan) and the 10th has begun. */
-  const bayram=(fromDay,nowMs)=>hijri(Date.parse(fromDay+"T12:00:00Z"))===9&&hijri(nowMs)===10;
+  const bayram=(fromDay,nowMs)=>dayOk(fromDay)&&Number.isFinite(nowMs)&&hijri(Date.parse(fromDay+"T12:00:00Z"))===9&&hijri(nowMs)===10;
   const nightMin=d=>1440-(mins(d[1])-mins(d[0]));
   /* Qada (kaza) fasting tracker: counts missed vs made-up days cleanly with zero religious ruling. */
   function qadaSummary(list){

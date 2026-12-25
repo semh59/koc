@@ -53,12 +53,13 @@ function labelReview(r){
   labelMeta={basis:r.basis||"100g",servingG:r.servingG||0,servingUnit:r.servingUnit||"g"};
   const f=r.food,miss=LABEL_FIELDS.slice(0,4).filter(([k])=>f[k]==null).map(x=>T(x[1]).toLocaleLowerCase(T.locale()));
   const inp=(k,ph)=>`<input class="in num" id="e${k}" value="${labelNum(f[k])}" placeholder="${ph}" inputmode="decimal" autocomplete="off">`;
-  const basisNote=labelMeta.basis==="serving"&&labelMeta.servingG?T`${labelMeta.servingG} ${labelMeta.servingUnit} porsiyon etiketi 100 g değerine çevrildi.`:T("100 g başına değerler.");
+  const badServing=labelMeta.basis==="serving"&&!(labelMeta.servingG>0);
+  const basisNote=badServing?T("Porsiyon gramajı okunamadı — 100 g değerlerini elle kontrol et."):labelMeta.basis==="serving"&&labelMeta.servingG>0?T`${labelMeta.servingG} ${labelMeta.servingUnit} porsiyon etiketi 100 g değerine çevrildi.`:T("100 g başına değerler.");
   openSheet(`<h3>${T("Etiketten okunan")}</h3><input class="in" id="en" aria-label="${T("Ürünün adı")}" placeholder="${T("Ürünün adı (zorunlu)")}" autocomplete="off" autofocus>
   <div class="mb-2 mut sm">${basisNote} ${miss.length?T`Okunamayan: ${miss.join(", ")}. Etiketten bakıp yaz.`:T("Etiketle karşılaştırıp kontrol et.")}</div>
   <div class="g2">${LABEL_FIELDS.slice(0,4).map(([k,n,u])=>`<div><label class="lbl" for="e${k}">${T(n)} (${u})</label>${inp(k,u)}</div>`).join("")}</div>
   <div class="g3 mt-2">${LABEL_FIELDS.slice(4).map(([k,n,u])=>`<div><label class="lbl" for="e${k}">${T(n)}</label>${inp(k,u)}</div>`).join("")}</div>
-  <div class="hint" id="ewarn" role="alert"></div><button class="btn" data-ocr="esave">${T("Kaydet ve ekle")}</button><button class="mt-2 btn ghost" data-ocr="close">${T("Vazgeç")}</button>`);
+  <div class="hint" id="ewarn" role="alert">${badServing?esc(basisNote):""}</div><button class="btn" data-ocr="esave">${T("Kaydet ve ekle")}</button><button class="mt-2 btn ghost" data-ocr="close">${T("Vazgeç")}</button>`);
 }
 function labelSave(){
   const g=id=>document.getElementById(id)?.value.trim()??"",name=g("en").slice(0,60);
@@ -84,10 +85,10 @@ function labelSave(){
   for(const [k] of LABEL_FIELDS)if(f[k]!=null)food[k]=Math.round(f[k]*10)/10;
   if(pendingBarcode)food.b=pendingBarcode;
   if(!Nutrition.putMy(food))return toast(T`Besin listesi dolu (en çok ${MYFOODS_MAX})`);
-  const bar=pendingBarcode;pendingBarcode="";
+  const saved=Nutrition._lastSaved||food,bar=pendingBarcode;pendingBarcode="";
   save();
-  const i=S.myFoods.findIndex(m=>bar?m.b===bar:m.n===food.n);
-  closeSheet();sheetPortion(i);
+  const i=Number.isInteger(Nutrition._lastIdx)&&S.myFoods[Nutrition._lastIdx]===saved?Nutrition._lastIdx:S.myFoods.findIndex(m=>bar?m.b===bar:(m===saved||(!m.b&&tr(m.n)===tr(saved.n))));
+  closeSheet();if(i>=0)sheetPortion(i);
 }
 
 document.addEventListener("click",ev=>{

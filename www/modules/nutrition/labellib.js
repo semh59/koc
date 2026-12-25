@@ -7,10 +7,11 @@ const LabelLib=(()=>{
   const fixOcrNums=s=>String(s||"").replace(/(?<=\d)[Oo]|[Oo](?=[\d.,])/g,"0");
   const NUM="(?:[<>]\\s*)?(\\d+(?:[.,]\\d+)?)";
   const toN=s=>Number(s.replace(",","."));
-  // All "<number> <unit>" pairs in a line.
+  const isNeg=(str,idx)=>/[\-\u2212]\s*$/.test(str.slice(0,idx))&&/(?:^|[\s:;,(=])[\-\u2212]\s*$/.test(str.slice(0,idx));
+  // All non-negative "<number> <unit>" pairs in a line.
   function pairs(line,unit){
     const re=new RegExp(NUM+"\\s*"+unit+"(?![a-zA-Z])","gi");
-    return [...line.matchAll(re)].map(m=>toN(m[1]));
+    return [...line.matchAll(re)].filter(m=>!isNeg(line,m.index)).map(m=>toN(m[1]));
   }
   // Which comes first in a header line, "100 g" or "portion"? 0 = the 100 g column is first, 1 = the second.
   function col100(lines){
@@ -37,7 +38,7 @@ const LabelLib=(()=>{
   const SUB=/\s*[,;(]?\s*\b(?:bunun|bunlardan|of which|davon|dont|de los cuales|dos quais)\s+/i;
   const split=l=>{const m=SUB.exec(l);return m?[l.slice(0,m.index),l.slice(m.index+m[0].length)].filter(Boolean):[l]};
   const pick=(arr,i)=>arr.length?arr[i]??arr[0]:null;
-  const numbers=s=>[...s.matchAll(new RegExp(NUM,"g"))].map(m=>toN(m[1]));
+  const numbers=s=>[...s.matchAll(new RegExp(NUM,"g"))].filter(m=>!isNeg(s,m.index)).map(m=>toN(m[1]));
   // Detects whether the label reports per-100g/ml or per-serving (e.g. US FDA Nutrition Facts) and extracts serving grams/ml.
   function servingInfo(lines){
     let has100=false,hasServing=false,servingG=0,servingUnit="g";
@@ -69,7 +70,7 @@ const LabelLib=(()=>{
           const kc=pairs(raw,"kcal"),kj=pairs(raw,"kj");
           v=kc.length?pick(kc,ci):kj.length?pick(kj,ci)/4.184:null;
           if(v==null){// unit in the heading: "Enerji (kcal) 440", "Enerji (kJ/kcal) 1420 / 340", or US FDA "Calories 230"
-            const nums=numbers(raw.replace(/^\D*/,""));
+            const nums=numbers(raw.replace(/^[^\d]*?(?=[\-\u2212]?\d)/,""));
             if(/kj/i.test(raw)&&/kcal/i.test(raw)&&nums.length>=2){
               const kjFirst=raw.search(/kj/i)<raw.search(/kcal/i);
               v=kjFirst&&nums[0]>nums[1]*2.5?nums[1]:nums[0];
@@ -81,11 +82,11 @@ const LabelLib=(()=>{
         }else{
           for(const [u,mul] of units){const g=pick(pairs(raw,u),ci);if(g!=null){v=g*mul;break}}
           if(v==null&&bare!=null){// bare number, "Protein 8,5"; a percentage like "(%1,5)" is not a value
-            const n=pick(numbers(raw.replace(/%\s*\d+(?:[.,]\d+)?/g,"").replace(/^\D*/,"")),ci);
+            const n=pick(numbers(raw.replace(/%\s*\d+(?:[.,]\d+)?/g,"").replace(/^[^\d]*?(?=[\-\u2212]?\d)/,"")),ci);
             if(n!=null)v=n*bare;
           }
         }
-        if(v!=null)res[key]=Math.round(v*10)/10;
+        if(v!=null&&v>=0)res[key]=Math.round(v*10)/10;
       }
     }
     if(si.basis==="serving"&&si.servingG>0){

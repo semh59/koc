@@ -20,8 +20,9 @@ function sheetMenu(){
   const diets=[["",T("Tümü")],["veg",T("Vejetaryen")],["vegan",T("Vegan")],["hp",T("Yüksek protein")]];
   const dietChips=`<div class="chips mb-2">${diets.map(([k,l])=>`<button class="chip" data-mn="diet:${k}" aria-pressed="${curDiet===k}">${l}</button>`).join("")}</div>`;
   const rows=p.days.map((r,i)=>{
-    const names=r.map(id=>MenuLib.nameOf(id,rs)),kc=r.reduce((s,id)=>s+(MenuLib.kcalOf(id,rs)||0),0);
-    return `<div class="prow"><span class="grow"><b>${i===0?T("Bugün"):i===1?T("Yarın"):T`${i+1}. gün`}</b><span class="mut sm">${names.map(esc).join(" · ")}${hide?"":` · ~${kc} kcal`}</span></span><button class="chip" data-mn="apply:${i}">${T("Ekle")}</button><button class="del" data-mn="swap:${i}" aria-label="${T`${i+1}. günü değiştir`}">↻</button></div>`;
+    const names=r.map((id,m)=>{const nm=esc(MenuLib.nameOf(id,rs)),sc=MenuLib.scaleOf(p,rs,i,m);return sc===1?nm:`${nm} (${fmt(sc,sc%1?1:0)}×)`});
+    const kc=MenuLib.dayKcal(p,rs,i);
+    return `<div class="prow"><span class="grow"><b>${i===0?T("Bugün"):i===1?T("Yarın"):T`${i+1}. gün`}</b><span class="mut sm">${names.join(" · ")}${hide?"":` · ~${kc} kcal`}</span></span><button class="chip" data-mn="apply:${i}">${T("Ekle")}</button><button class="del" data-mn="swap:${i}" aria-label="${T`${i+1}. günü değiştir`}">↻</button></div>`;
   }).join("");
   const target=hide?T("gizli"):T`~${Math.round(p.kcal)} kcal/gün`;
   openSheet(`<h3>${T("Haftalık menü")}</h3><p class="flush hint">${T`Hedefin ${target}. Tarifler yerel besin değerlerinden hesaplanır; porsiyon ve pişirme farkı gerçek değeri değiştirir. Tıbbi öneri değildir.`}</p>
@@ -57,7 +58,7 @@ document.addEventListener("click",async ev=>{
   if(a==="close")return closeSheet();
   if(a==="pdf"&&state){
     let pdf;
-    try{pdf=canvasPdf(1,ctx=>MenuLib.drawPage(ctx,state,menuRecipes(),{today:dayKey(),people:shopPeople}))}
+    try{pdf=canvasPdf(1,ctx=>MenuLib.drawPage(ctx,state,menuRecipes(),{today:dayKey(),people:shopPeople,hideNums:!!S.settings.hideNums}))}
     catch(e){return toast(T("PDF hazırlanamadı"))}
     return void sharePdf(pdf,`neowell-menu-${dayKey()}.pdf`,T("Haftalık menü"));
   }
@@ -74,10 +75,11 @@ document.addEventListener("click",async ev=>{
   }
   if(a==="share")return void shareFile("neowell-alisveris.txt",T("Haftalık alışveriş listesi"),"text/plain",shopText(),true);
   if(a==="apply"&&state){
-    const rs=menuRecipes(),items=state.days[+p].map((id,i)=>{
+    const rs=menuRecipes(),di=+p,items=state.days[di].map((id,i)=>{
       const r=rs.find(x=>x.id===id),f=r&&r.food;if(!f)return null;
-      const o={v:Math.round(f.k*f.u[0][1]/100),text:`${f.n}, ${T("1 porsiyon")}`,meal:["breakfast","lunch","dinner"][i],time:["08:00","13:00","19:00"][i]};
-      for(const k of NUTR)if(f[k]!=null)o[k]=Math.round(f[k]*f.u[0][1]/100*10)/10;
+      const sc=MenuLib.scaleOf(state,rs,di,i),porLbl=sc===1?T("1 porsiyon"):`${fmt(sc,sc%1?1:0)} ${T("porsiyon")}`;
+      const o={v:Math.round(f.k*f.u[0][1]/100*sc),text:`${f.n}, ${porLbl}`,meal:["breakfast","lunch","dinner"][i],time:["08:00","13:00","19:00"][i]};
+      for(const k of NUTR)if(f[k]!=null)o[k]=Math.round(f[k]*f.u[0][1]/100*sc*10)/10;
       return o;
     }).filter(Boolean);
     if(!items.length)return toast(T("Menüdeki tarif bulunamadı"));

@@ -12,17 +12,17 @@ function qkInput(){
 }
 function qkKeep(){const m=typeof fmeal==="function"?fmeal():undefined,d=document.getElementById("fday");if(m)qkSt.meal=m;if(d)qkSt.day=d.value}
 function qkPreview(){
-  const s=qkSt,rows=s.rows,ok=rows.filter(r=>!r.miss),open=ok.some(r=>r.flag&&!s.ack.has(r)),tot=ok.reduce((a,r)=>a+qkR(r).k,0);
+  const s=qkSt,rows=s.rows,ok=rows.filter(r=>!r.miss),open=ok.some(r=>r.flag&&!s.ack.has(r)),tot=ok.reduce((a,r)=>a+qkR(r).k,0),hide=typeof S!=="undefined"&&S.settings&&!!S.settings.hideNums;
   const line=(r,i)=>{
     if(r.miss)return `<div class="prow"><span class="grow"><b>${esc(r.text)}</b><span class="mut sm">${T("Besin bulunamadı, eklenmez")}</span></span><button class="del" data-qk="rm:${i}" aria-label="${T("Satırı kaldır")}">✕</button></div>`;
-    const f=s.list[r.f],c=qkR(r),alt=r.hits.map((h,k)=>k).filter(k=>k!==r.k).slice(0,3);
-    return `<div class="prow wrap"><span class="grow"><b>${esc(QuickLib.label(f,r))}</b><span class="mut sm num">${Math.round(c.k)} kcal${r.grams==null?` · ${Math.round(c.g)} g`:""}</span>
+    const f=s.list[r.f],c=qkR(r),alt=r.hits.map((h,k)=>k).filter(k=>k!==r.k).slice(0,3),meta=hide?(r.grams==null?`${Math.round(c.g)} g`:""):`${Math.round(c.k)} kcal${r.grams==null?` · ${Math.round(c.g)} g`:""}`;
+    return `<div class="prow wrap"><span class="grow"><b>${esc(QuickLib.label(f,r))}</b>${meta?`<span class="mut sm num">${meta}</span>`:""}
       ${r.flag==="unit"&&!s.ack.has(r)?`<span class="sm">${T`Yazdığın ölçü bu besinin ölçülerinde yok; 1 ${esc(f.u[r.por][0])} varsaydım.`}</span>`:""}
       ${r.flag==="qty"?`<span class="sm">${T`Miktar 0,1-${QuickLib.MAX_Q} arasında olmalı; 1 varsaydım.`}</span>`:""}</span><button class="del" data-qk="rm:${i}" aria-label="${T("Satırı kaldır")}">✕</button>
       <span class="chips">${f.u.length>1?f.u.map((u,j)=>`<button class="chip" data-qk="por:${i}:${j}" aria-pressed="${r.grams==null&&j===r.por}">${esc(u[0])}</button>`).join(""):""}${alt.map(k=>`<button class="chip" data-qk="alt:${i}:${k}">${esc(s.list[r.hits[k]].n)}</button>`).join("")}${r.flag==="unit"&&!s.ack.has(r)?`<button class="chip" data-qk="ack:${i}">Tamam</button>`:""}</span></div>`;
   };
   openSheet(`<h3>${T("Bunları ekleyeyim mi?")}</h3>${rows.map(line).join("")}
-  <div class="row"><span>${T("Toplam")}</span><b class="num">${Math.round(tot)} kcal</b></div>${mealChips()}${dayOptions(true)}
+  ${hide?"":`<div class="row"><span>${T("Toplam")}</span><b class="num">${Math.round(tot)} kcal</b></div>`}${mealChips()}${dayOptions(true)}
   ${open?`<p class="hint">${T("Ölçüsü anlaşılmayan satırlarda \"Tamam\"a dokun ya da doğru ölçüyü seç.")}</p>`:""}
   <div class="btns"><button class="btn" data-qk="add" ${ok.length&&!open?"":"disabled"}>${T`Hepsini ekle (${ok.length})`}</button><button class="btn ghost" data-qk="back">${T("Yazıya dön")}</button></div>`);
   if(s.meal)document.querySelectorAll("#fml .chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ml===s.meal)));

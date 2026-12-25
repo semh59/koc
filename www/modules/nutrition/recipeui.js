@@ -3,16 +3,19 @@
 const {RECIPES_MAX,RECIPE_ITEMS_MAX}=LogLib;
 let recipeDraft=null,recipeHits=[]; // recipe being edited; ingredient search results
 const rpFmt=x=>fmt(x,x<10?1:0);
+const rpHide=()=>typeof S!=="undefined"&&S.settings&&!!S.settings.hideNums;
 const newRecipeId=()=>Math.max(0,...S.recipes.map(x=>x.id))+1;
 function recipeListHtml(){
-  const ready=readyRecipes().map(r=>{const f=LogLib.recipeFood(r);return `<div class="prow"><button class="grow pbtn" data-rp="radd:${r.id}"><span class="grow"><b>${esc(r.n)}</b><span class="mut sm">${T`Hazır tarif · 1 porsiyon: ${Math.round(f.k*f.u[0][1]/100)} kcal`}</span></span><span class="plus">›</span></button><button class="plus" data-rp="rcopy:${r.id}" aria-label="${T`${esc(r.n)} tarifini kopyala ve düzenle`}">${Icons.svg("note")}</button></div>`}).join("");
-  const mine=S.recipes.length?`<div class="lbl">${T("Tariflerim")}</div>${S.recipes.map(r=>{const f=LogLib.recipeFood(r);return `<div class="prow"><button class="grow pbtn" data-rp="add:${r.id}"><span class="grow"><b>${esc(r.n)}</b><span class="mut sm">${T`1 porsiyon: ${Math.round(f.k*f.u[0][1]/100)} kcal`}</span></span></button><button class="plus" data-rp="edit:${r.id}" aria-label="${T`${esc(r.n)} tarifini düzenle`}">${Icons.svg("note")}</button></div>`}).join("")}`:"";
+  const hide=rpHide();
+  const ready=readyRecipes().map(r=>{const f=LogLib.recipeFood(r);return `<div class="prow"><button class="grow pbtn" data-rp="radd:${r.id}"><span class="grow"><b>${esc(r.n)}</b><span class="mut sm">${hide?T("Hazır tarif"):T`Hazır tarif · 1 porsiyon: ${Math.round(f.k*f.u[0][1]/100)} kcal`}</span></span><span class="plus">›</span></button><button class="plus" data-rp="rcopy:${r.id}" aria-label="${T`${esc(r.n)} tarifini kopyala ve düzenle`}">${Icons.svg("note")}</button></div>`}).join("");
+  const mine=S.recipes.length?`<div class="lbl">${T("Tariflerim")}</div>${S.recipes.map(r=>{const f=LogLib.recipeFood(r);return `<div class="prow"><button class="grow pbtn" data-rp="add:${r.id}"><span class="grow"><b>${esc(r.n)}</b><span class="mut sm">${hide?T`${r.s} porsiyon`:T`1 porsiyon: ${Math.round(f.k*f.u[0][1]/100)} kcal`}</span></span></button><button class="plus" data-rp="edit:${r.id}" aria-label="${T`${esc(r.n)} tarifini düzenle`}">${Icons.svg("note")}</button></div>`}).join("")}`:"";
   return `<button class="lnk" data-mn="open">${T("Haftalık menü oluştur")}</button>${ready?`<div class="lbl">${T("Hazır tarifler")}</div>${ready}`:""}${mine}`;
 }
 function rpRows(){
+  const hide=rpHide();
   return recipeDraft.items.map((it,i)=>{
     const amt=it.portion?T("1 porsiyon"):"100 g",unit=it.portion?T("porsiyon"):"g",aria=it.portion?T`${esc(it.n)} porsiyon`:T`${esc(it.n)} gram`;
-    return `<div class="prow"><span class="grow"><b>${esc(it.n)}</b><span class="mut sm">${T`${amt}: ${Math.round(it.k)} kcal`}</span></span><input class="in num rgin" data-rg="${i}" inputmode="decimal" aria-label="${aria}" value="${it.portion?(it.g?it.g/100:""):it.g||""}"><span class="mut">${unit}</span><button class="del" data-rp="rm:${i}" aria-label="${T`${esc(it.n)} malzemesini çıkar`}">✕</button></div>`;
+    return `<div class="prow"><span class="grow"><b>${esc(it.n)}</b><span class="mut sm">${hide?esc(amt):T`${amt}: ${Math.round(it.k)} kcal`}</span></span><input class="in num rgin" data-rg="${i}" inputmode="decimal" aria-label="${aria}" value="${it.portion?(it.g?it.g/100:""):it.g||""}"><span class="mut">${unit}</span><button class="del" data-rp="rm:${i}" aria-label="${T`${esc(it.n)} malzemesini çıkar`}">✕</button></div>`;
   }).join("")||`<p class="mut sm">${T("Malzemeleri aşağıdan arayıp ekle.")}</p>`;
 }
 const rpCap=s=>s.charAt(0).toUpperCase()+s.slice(1),rpLbl=m=>rpCap(m==="k"?T("Kalori"):T(NLBL[m]));
@@ -26,7 +29,7 @@ function rpSum(){
   const total=[`${Math.round(c.tot.k)} kcal`,...NUTR.map(m=>c.tot[m]!=null&&`${T(NLBL[m])} ${rpFmt(c.tot[m])} ${NUNIT(m)}`)].filter(Boolean).join(" · ");
   const per={k:c.tot.k/s};for(const m of NUTR)per[m]=c.tot[m]==null?null:c.tot[m]/s;
   const ap=recipeDraft.items.some(i=>i.portion),perLbl=ap?T`Porsiyon başı (${s} porsiyon)`:T`Porsiyon başı (${s} porsiyon, ${Math.round(gShown/s)} g)`,allLbl=ap?T("Tarifin tamamı"):T`Tarifin tamamı (${Math.round(gShown)} g${useCw?", pişmiş":""})`;
-  $("#rsum").innerHTML=ok.length?`<div class="lbl">${perLbl}</div>${nutrBlock(per)}<div class="mt-2 lbl">${allLbl}</div><p class="m0 sm num">${total}</p>`:`<p class="m0 hint">${T("Malzeme ve gram girince değerler burada görünür.")}</p>`;
+  $("#rsum").innerHTML=ok.length?(rpHide()?`<div class="lbl">${perLbl}</div><p class="m0 hint">${T("Sayılar gizli")}</p>`:`<div class="lbl">${perLbl}</div>${nutrBlock(per)}<div class="mt-2 lbl">${allLbl}</div><p class="m0 sm num">${total}</p>`):`<p class="m0 hint">${T("Malzeme ve gram girince değerler burada görünür.")}</p>`;
   $("#rnote").textContent=ok.length?rpNote(c,useCw):T("Çiğ ağırlıklarla hesaplanır, pişince değişir; tahmindir.");
 }
 function rpRead(){if(!recipeDraft)return;recipeDraft.n=$("#rn").value;recipeDraft.s=$("#rs").value;const w=$("#rcw");if(w)recipeDraft.cw=w.value}
@@ -107,7 +110,7 @@ document.addEventListener("input",ev=>{
   const t=ev.target;
   if(t.id==="rq"){
     const q=t.value.trim(),all=allFoods();recipeHits=q?foodSearch(q,6,all).map(i=>all[i]):[];
-    $("#rlist").innerHTML=recipeHits.map((f,i)=>`<button class="prow" data-rp="pick:${i}"><span class="grow"><b>${esc(f.n)}</b><span class="mut sm">${T`100 g: ${Math.round(f.k)} kcal`}</span></span><span class="aic" aria-hidden="true">${Icons.svg("plus")}</span></button>`).join("");
+    $("#rlist").innerHTML=recipeHits.map((f,i)=>`<button class="prow" data-rp="pick:${i}"><span class="grow"><b>${esc(f.n)}</b>${rpHide()?"":`<span class="mut sm">${T`100 g: ${Math.round(f.k)} kcal`}</span>`}</span><span class="aic" aria-hidden="true">${Icons.svg("plus")}</span></button>`).join("");
   }else if(t.dataset.rg!==undefined&&recipeDraft){const v=num(t.value),it=recipeDraft.items[+t.dataset.rg];it.g=v>0?Math.round(v*(it.portion?100:1)*10)/10:0;rpSum()}
   else if((t.id==="rs"||t.id==="rcw")&&recipeDraft)rpSum();
 });

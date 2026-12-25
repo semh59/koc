@@ -11,7 +11,7 @@ const NutriUI=(()=>{
     return f?FOOD_GLOBAL.name(f):n;
   };
   const _activeDay=()=>typeof fday==="function"?fday():typeof dayKey==="function"?dayKey():new Date().toISOString().slice(0,10);
-  const _hideNums=()=>typeof kcalCount==="function"?!kcalCount():(typeof S!=="undefined"&&S.settings&&!!S.settings.hideNums);
+  const _hideNums=()=>(typeof S!=="undefined"&&S.settings&&!!S.settings.hideNums)||(typeof kcalCount==="function"&&!kcalCount());
 
   function ctxData(){
     const day=_activeDay();
@@ -70,8 +70,8 @@ const NutriUI=(()=>{
         ${d.hideNums?"":`<div class="mut sm my-2">${_t("Kalan bütçe")}: <b>${d.remK} kcal</b> · <b>${d.remP} g P</b></div>`}
         <div class="chips my-2">${NutriIntel.PANTRY_PRESETS.map(n=>`<button type="button" class="chip" data-ni-p="${esc(n)}" aria-pressed="${picked.has(n)}">${esc(_fname(n))}</button>`).join("")}</div>
         ${meal?`<div class="card ni-card">
-          <div class="ni-top"><b>${d.hideNums?`${meal.totP} g P`:`${meal.totK} kcal · ${meal.totP} g P`}</b><span class="badge num">%${meal.matchPct}</span></div>
-          <div class="mut sm">${_t("Tokluk")}: <b>${meal.satiety.score}/100</b> (~${meal.satiety.hours} ${_t("saat")}) · ${_t(meal.satiety.tip)}</div>
+          <div class="ni-top"><b>${d.hideNums?_t("Önerilen öğün"):`${meal.totK} kcal · ${meal.totP} g P`}</b>${d.hideNums?"":`<span class="badge num">%${meal.matchPct}</span>`}</div>
+          ${d.hideNums?"":`<div class="mut sm">${_t("Tokluk")}: <b>${meal.satiety.score}/100</b> (~${meal.satiety.hours} ${_t("saat")}) · ${_t(meal.satiety.tip)}</div>`}
           <ul class="cues">${meal.items.map(x=>`<li><b>${esc(_fname(x.n))}</b> — ${x.g} g${d.hideNums?"":` (${x.k} kcal · ${x.p} g P)`}</li>`).join("")}</ul>
           <button type="button" class="btn mt-2" id="niadd">${_t("Bu öğünü bugüne ekle")}</button>
         </div>`:`<p class="hint">${_t("En az bir malzeme seç.")}</p>`}`;

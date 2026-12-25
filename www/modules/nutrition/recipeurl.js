@@ -17,11 +17,27 @@ const RecipeUrlLib=(()=>{
     return n>=1&&n<=50?n:1;
   };
   const ENT={"&amp;":"&","&lt;":"<","&gt;":">","&quot;":"\"","&#39;":"'","&#x27;":"'","&apos;":"'","&nbsp;":" "};
-  const cleanText=x=>String(x||"")
-    .replace(/<[^>]*>/g," ")
+  const safeCp=n=>((n>=32&&n<=0x7e)||(n>=0xa0&&n<=0xd7ff)||(n>=0xe000&&n<=0xfffd))?String.fromCodePoint(n):"";
+  const decodeOnce=s=>s
     .replace(/&(?:amp|lt|gt|quot|apos|nbsp|#39|#x27);/gi,m=>ENT[m.toLowerCase()]||m)
-    .replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n))
-    .replace(/\s+/g," ").trim();
+    .replace(/&#(\d+);/g,(_,n)=>safeCp(+n))
+    .replace(/&#x([0-9a-f]+);/gi,(_,h)=>safeCp(parseInt(h,16)));
+  // Decode entities BEFORE stripping tags/handlers/schemes so encoded XSS payloads cannot survive decode.
+  const cleanText=x=>{
+    let s=String(x||"");
+    for(let i=0;i<3;i++){
+      const next=decodeOnce(s);
+      if(next===s)break;
+      s=next;
+    }
+    return s
+      .replace(/<(script|style|iframe|object|embed|svg|math)[^>]*>[\s\S]*?<\/\1\s*>/gi," ")
+      .replace(/<[^>]*>/g," ")
+      .replace(/[<>]/g,"")
+      .replace(/\b(?:javascript|vbscript|data)\s*:/gi,"")
+      .replace(/\bon(?:error|load|click|mouse\w*|focus|blur|key\w*|submit|change|input|toggle|animation\w*|pointer\w*|touch\w*)\s*=/gi,"")
+      .replace(/\s+/g," ").trim();
+  };
   function parseHtml(html){
     const s=String(html||"");
     const re=/<script[^>]*type=["']application\/ld\+json(?:\s*;[^"']*)?["'][^>]*>([\s\S]*?)<\/script>/gi;
