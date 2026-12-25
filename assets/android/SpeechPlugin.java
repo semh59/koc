@@ -33,7 +33,7 @@ public class SpeechPlugin extends Plugin {
         .build();
     /** The command texts of guidelib.js stay below this length (guide.test.js). */
     private static final int SHORT = 20;
-    private TextToSpeech tts;
+    private volatile TextToSpeech tts;
     private SpeechRecognizer recognizer;
     private volatile int speechGeneration;
     private volatile boolean ready;
@@ -132,6 +132,7 @@ public class SpeechPlugin extends Plugin {
                 Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                 i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, listenLang);
                 i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, listenLang);
+                i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
                 i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
                 recognizer.startListening(i);
             } catch (SecurityException e) {
@@ -195,6 +196,7 @@ public class SpeechPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
+        ready = false;
         mainHandler.post(() -> {
             speechGeneration++;
             try { if (recognizer != null) recognizer.destroy(); } catch (RuntimeException ignored) {}

@@ -5,6 +5,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.SystemClock;
 import android.util.Base64;
+import android.util.Log;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -21,11 +22,15 @@ import com.google.mediapipe.tasks.vision.core.RunningMode;
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker;
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarkerResult;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -43,9 +48,16 @@ import java.util.concurrent.Executors;
     }
 )
 public class PosePlugin extends Plugin {
+    private static final String TAG = "NW-POSE";
+    private static final String MODEL_HOST = "storage.googleapis.com";
     private static final String MODEL_URL =
-        "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+        "https://" + MODEL_HOST + "/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
     private static final String MODEL_NAME = "pose_landmarker_lite.task";
+    private static final long MIN_MODEL_BYTES = 1024L * 1024L;
+    private static final long MAX_MODEL_BYTES = 100L * 1024L * 1024L;
+    private static final int MAX_REDIRECTS = 3;
+    // TODO(CI/release): Pin the verified lowercase hex SHA-256 of official pose_landmarker_lite.task before release.
+    private static final String EXPECTED_MODEL_SHA256 = "";
     private static final String[] KEYS = {
         "no", "lear", "rear",
         "ls", "rs", "le", "re", "lw", "rw",
@@ -69,11 +81,89 @@ public class PosePlugin extends Plugin {
         return new File(dir, MODEL_NAME);
     }
 
+    private static boolean isModelSizeValid(long bytes) {
+        return bytes >= MIN_MODEL_BYTES && bytes <= MAX_MODEL_BYTES;
+    }
+
+    private static boolean isValidModelUrl(URL url) {
+        return url != null
+            && "https".equalsIgnoreCase(url.getProtocol())
+            && MODEL_HOST.equalsIgnoreCase(url.getHost());
+    }
+
+    private static HttpURLConnection openHttpsConnection(String urlStr) throws Exception {
+        URL current = new URL(urlStr);
+        for (int hops = 0; hops <= MAX_REDIRECTS; hops++) {
+            if (!isValidModelUrl(current)) {
+                throw new SecurityException("disallowed model URL");
+            }
+            HttpURLConnection conn = (HttpURLConnection) current.openConnection();
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
+            conn.connect();
+            int code = conn.getResponseCode();
+            if (code == HttpURLConnection.HTTP_OK) return conn;
+            if (code == HttpURLConnection.HTTP_MOVED_PERM
+                || code == HttpURLConnection.HTTP_MOVED_TEMP
+                || code == HttpURLConnection.HTTP_SEE_OTHER
+                || code == 307
+                || code == 308) {
+                String loc = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (loc == null || loc.isEmpty() || hops == MAX_REDIRECTS) {
+                    throw new SecurityException("invalid model redirect");
+                }
+                current = new URL(current, loc);
+                continue;
+            }
+            conn.disconnect();
+            throw new IllegalStateException("HTTP " + code);
+        }
+        throw new SecurityException("too many model redirects");
+    }
+
+    private static String toHex(byte[] digest) {
+        StringBuilder sb = new StringBuilder(digest.length * 2);
+        for (byte b : digest) sb.append(String.format(Locale.US, "%02x", b & 0xff));
+        return sb.toString();
+    }
+
+    private static String sha256File(File file) throws Exception {
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        try (InputStream in = new FileInputStream(file)) {
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+        }
+        return toHex(md.digest());
+    }
+
+    private static boolean verifySha256(String actualHex) {
+        String expected = EXPECTED_MODEL_SHA256 == null ? "" : EXPECTED_MODEL_SHA256.trim().toLowerCase(Locale.US);
+        if (expected.isEmpty()) {
+            Log.w(TAG, "model SHA-256 pin not configured; pin EXPECTED_MODEL_SHA256 before release");
+            return true;
+        }
+        if (expected.length() != 64 || !expected.matches("[0-9a-f]{64}")) {
+            return false;
+        }
+        byte[] a = actualHex.toLowerCase(Locale.US).getBytes(StandardCharsets.UTF_8);
+        byte[] b = expected.getBytes(StandardCharsets.UTF_8);
+        return MessageDigest.isEqual(a, b);
+    }
+
+    private static void deleteQuietly(File f) {
+        if (f != null && f.exists() && !f.delete()) {
+            Log.w(TAG, "could not delete model file: " + f.getName());
+        }
+    }
+
     @PluginMethod
     public void status(PluginCall call) {
         JSObject r = new JSObject();
         r.put("available", true);
-        r.put("modelReady", modelFile().length() > 1024 * 1024);
+        r.put("modelReady", isModelSizeValid(modelFile().length()));
         r.put("cameraGranted", getPermissionState("camera") == PermissionState.GRANTED);
         call.resolve(r);
     }
@@ -99,23 +189,58 @@ public class PosePlugin extends Plugin {
     @PluginMethod
     public void ensureModel(PluginCall call) {
         exec.execute(() -> {
+            File f = modelFile();
+            File tmp = new File(f.getParentFile(), MODEL_NAME + ".part");
             try {
-                File f = modelFile();
-                if (f.length() < 1024 * 1024) {
-                    File tmp = new File(f.getParentFile(), MODEL_NAME + ".part");
-                    HttpURLConnection conn = (HttpURLConnection) new URL(MODEL_URL).openConnection();
-                    conn.setConnectTimeout(15000);
-                    conn.setReadTimeout(30000);
-                    conn.connect();
-                    if (conn.getResponseCode() != 200) throw new IllegalStateException("HTTP " + conn.getResponseCode());
-                    try (InputStream in = conn.getInputStream(); FileOutputStream out = new FileOutputStream(tmp)) {
-                        byte[] buf = new byte[16384];
-                        int n;
-                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                if (f.exists()) {
+                    if (!isModelSizeValid(f.length())) {
+                        deleteQuietly(f);
+                        throw new IllegalStateException("existing model size out of bounds");
+                    }
+                    if (!verifySha256(sha256File(f))) {
+                        deleteQuietly(f);
+                        throw new SecurityException("existing model sha256 mismatch");
+                    }
+                }
+                if (!f.exists()) {
+                    deleteQuietly(tmp);
+                    HttpURLConnection conn = openHttpsConnection(MODEL_URL);
+                    long total = 0L;
+                    MessageDigest md = MessageDigest.getInstance("SHA-256");
+                    try {
+                        long contentLen = conn.getContentLengthLong();
+                        if (contentLen >= 0 && !isModelSizeValid(contentLen)) {
+                            throw new IllegalStateException("model content-length out of bounds");
+                        }
+                        try (InputStream in = conn.getInputStream(); FileOutputStream out = new FileOutputStream(tmp)) {
+                            byte[] buf = new byte[16384];
+                            int n;
+                            while ((n = in.read(buf)) > 0) {
+                                total += n;
+                                if (total > MAX_MODEL_BYTES) {
+                                    throw new IllegalStateException("model exceeds max size");
+                                }
+                                md.update(buf, 0, n);
+                                out.write(buf, 0, n);
+                            }
+                            out.getFD().sync();
+                        }
                     } finally {
                         conn.disconnect();
                     }
-                    if (!tmp.renameTo(f)) throw new IllegalStateException("model rename failed");
+                    if (!isModelSizeValid(total)) {
+                        deleteQuietly(tmp);
+                        throw new IllegalStateException("downloaded model size out of bounds");
+                    }
+                    if (!verifySha256(toHex(md.digest()))) {
+                        deleteQuietly(tmp);
+                        deleteQuietly(f);
+                        throw new SecurityException("model sha256 mismatch");
+                    }
+                    if (!tmp.renameTo(f)) {
+                        deleteQuietly(tmp);
+                        throw new IllegalStateException("model rename failed");
+                    }
                 }
                 if (landmarker == null) {
                     BaseOptions base = BaseOptions.builder().setModelAssetPath(f.getAbsolutePath()).build();
@@ -134,6 +259,7 @@ public class PosePlugin extends Plugin {
                 r.put("ready", true);
                 call.resolve(r);
             } catch (Exception e) {
+                deleteQuietly(tmp);
                 call.reject("pose model init failed: " + e.getMessage());
             }
         });

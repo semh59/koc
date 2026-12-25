@@ -122,9 +122,17 @@ public class MedWakeReceiver extends BroadcastReceiver {
         try {
             PowerManager pm = c.getSystemService(PowerManager.class);
             boolean locked = c.getSystemService(KeyguardManager.class).isKeyguardLocked(), dark = !pm.isInteractive();
-            made = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE, "neowell:medwake");
             // Full-screen notification while locked or dark: vendors (Xiaomi) do not rely on the wake lock alone, alarm apps use this.
-            put(e, "fs", locked || dark ? fullScreen(c) : "skip");
+            String fs = locked || dark ? fullScreen(c) : "skip";
+            put(e, "fs", fs);
+            // Primary wake path on API 27+ is full-screen intent + AlarmActivity (setShowWhenLocked/setTurnScreenOn).
+            // Use PARTIAL_WAKE_LOCK alone there (never combine PARTIAL_WAKE_LOCK with ACQUIRE_CAUSES_WAKEUP: Android throws IllegalArgumentException).
+            // Keep the legacy screen-bright wake lock strictly as a fallback when the screen is dark and full-screen intent cannot run.
+            boolean canFsi = Build.VERSION.SDK_INT < 34 || c.getSystemService(NotificationManager.class).canUseFullScreenIntent();
+            boolean useLegacyWake = dark && (Build.VERSION.SDK_INT < 27 || !"ok".equals(fs) || !canFsi);
+            made = useLegacyWake
+                ? pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE, "neowell:medwake")
+                : pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "neowell:medwake");
             if (dark) grace = FSI_GRACE_MS;
         } catch (Exception x) {
             put(e, "err", String.valueOf(x));

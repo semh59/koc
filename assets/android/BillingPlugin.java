@@ -1,7 +1,9 @@
 package com.neowell.app;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -26,8 +28,10 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Zero-login Google Play Billing v8 (8.3.0) bridge.
@@ -41,14 +45,86 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     private static final String SKU_MONTHLY = "neowell_plus_monthly";
     private static final List<String> INAPP_SKUS = Arrays.asList(SKU_LIFETIME);
     private static final List<String> SUBS_SKUS = Arrays.asList(SKU_YEARLY, SKU_MONTHLY);
+    private static final String PREFS = "nw_billing";
+    private static final String KEY_PENDING_ACK = "pending_ack";
 
     private BillingClient client;
     private PluginCall pendingPurchase;
+    private final Object purchaseLock = new Object();
+    private volatile boolean destroyed;
     private final Map<String, ProductDetails> cache = new HashMap<>();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
+    @Override
+    public void load() {
+        destroyed = false;
+    }
+
+    private SharedPreferences prefs() {
+        return getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static boolean isAllowedSku(String sku, String type) {
+        if (sku == null || sku.isEmpty()) return false;
+        if (BillingClient.ProductType.INAPP.equals(type)) return INAPP_SKUS.contains(sku);
+        if (BillingClient.ProductType.SUBS.equals(type)) return SUBS_SKUS.contains(sku);
+        return INAPP_SKUS.contains(sku) || SUBS_SKUS.contains(sku);
+    }
+
+    private boolean isValidPurchase(Purchase p, String expectedType) {
+        if (p == null || p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) return false;
+        String pkg = getContext().getPackageName();
+        if (pkg == null || !pkg.equals(p.getPackageName())) return false;
+        List<String> products = p.getProducts();
+        if (products == null || products.isEmpty()) return false;
+        for (String s : products) {
+            if (!isAllowedSku(s, expectedType)) return false;
+        }
+        return true;
+    }
+
+    private boolean isAllowedPendingPurchase(Purchase p) {
+        if (p == null || p.getPurchaseState() != Purchase.PurchaseState.PENDING) return false;
+        String pkg = getContext().getPackageName();
+        if (pkg == null || !pkg.equals(p.getPackageName())) return false;
+        List<String> products = p.getProducts();
+        if (products == null || products.isEmpty()) return false;
+        for (String s : products) {
+            if (!isAllowedSku(s, null)) return false;
+        }
+        return true;
+    }
+
+    private synchronized void queuePendingAck(String token) {
+        if (token == null || token.isEmpty()) return;
+        SharedPreferences sp = prefs();
+        Set<String> set = new HashSet<>(sp.getStringSet(KEY_PENDING_ACK, new HashSet<>()));
+        if (set.add(token)) sp.edit().putStringSet(KEY_PENDING_ACK, set).apply();
+    }
+
+    private synchronized void removePendingAck(String token) {
+        if (token == null || token.isEmpty()) return;
+        SharedPreferences sp = prefs();
+        Set<String> set = new HashSet<>(sp.getStringSet(KEY_PENDING_ACK, new HashSet<>()));
+        if (set.remove(token)) sp.edit().putStringSet(KEY_PENDING_ACK, set).apply();
+    }
+
+    private void flushPendingAcks() {
+        if (destroyed || client == null || !client.isReady()) return;
+        Set<String> pending;
+        synchronized (this) {
+            pending = new HashSet<>(prefs().getStringSet(KEY_PENDING_ACK, new HashSet<>()));
+        }
+        for (String token : pending) acknowledgeToken(token, 0);
+    }
+
     private synchronized void ensureClient(Runnable onReady, Runnable onFail) {
+        if (destroyed) {
+            onFail.run();
+            return;
+        }
         if (client != null && client.isReady()) {
+            flushPendingAcks();
             onReady.run();
             return;
         }
@@ -63,8 +139,13 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             client.startConnection(new BillingClientStateListener() {
                 @Override
                 public void onBillingSetupFinished(@NonNull BillingResult res) {
-                    if (res.getResponseCode() == BillingClient.BillingResponseCode.OK) onReady.run();
-                    else onFail.run();
+                    if (destroyed) return;
+                    if (res.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                        flushPendingAcks();
+                        onReady.run();
+                    } else {
+                        onFail.run();
+                    }
                 }
                 @Override
                 public void onBillingServiceDisconnected() {
@@ -129,7 +210,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             }
             String found = null;
             for (Purchase p : list) {
-                if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
+                if (isValidPurchase(p, type)) {
                     acknowledge(p, 0);
                     if (found == null && !p.getProducts().isEmpty()) found = p.getProducts().get(0);
                 }
@@ -139,12 +220,25 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     }
 
     private void acknowledge(Purchase p, int attempt) {
-        if (p.isAcknowledged() || client == null || !client.isReady()) return;
+        String token = p.getPurchaseToken();
+        if (p.isAcknowledged()) {
+            removePendingAck(token);
+            return;
+        }
+        queuePendingAck(token);
+        acknowledgeToken(token, attempt);
+    }
+
+    private void acknowledgeToken(String token, int attempt) {
+        if (destroyed || token == null || token.isEmpty() || client == null || !client.isReady()) return;
         AcknowledgePurchaseParams ack = AcknowledgePurchaseParams.newBuilder()
-            .setPurchaseToken(p.getPurchaseToken()).build();
+            .setPurchaseToken(token).build();
         client.acknowledgePurchase(ack, res -> {
-            if (res.getResponseCode() != BillingClient.BillingResponseCode.OK && attempt < 3) {
-                mainHandler.postDelayed(() -> acknowledge(p, attempt + 1), 1500L << attempt);
+            int code = res.getResponseCode();
+            if (code == BillingClient.BillingResponseCode.OK || code == BillingClient.BillingResponseCode.ITEM_NOT_OWNED) {
+                removePendingAck(token);
+            } else if (!destroyed && attempt < 3) {
+                mainHandler.postDelayed(() -> acknowledgeToken(token, attempt + 1), 1500L << attempt);
             }
         });
     }
@@ -242,17 +336,41 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
         });
     }
 
+    private void finishPending(PluginCall call, JSObject out) {
+        synchronized (purchaseLock) {
+            if (pendingPurchase == call) pendingPurchase = null;
+        }
+        call.resolve(out);
+    }
+
     @PluginMethod
     public void purchase(PluginCall call) {
         String sku = call.getString("sku", "");
         String type = call.getString("type", BillingClient.ProductType.INAPP);
+        if (!isAllowedSku(sku, type)) {
+            JSObject out = new JSObject();
+            out.put("ok", false);
+            out.put("reason", "invalid_sku");
+            call.resolve(out);
+            return;
+        }
         Activity act = getActivity();
-        if (sku.isEmpty() || act == null) {
+        if (act == null) {
             JSObject out = new JSObject();
             out.put("ok", false);
             out.put("reason", "unavailable");
             call.resolve(out);
             return;
+        }
+        synchronized (purchaseLock) {
+            if (pendingPurchase != null) {
+                JSObject out = new JSObject();
+                out.put("ok", false);
+                out.put("reason", "busy");
+                call.resolve(out);
+                return;
+            }
+            pendingPurchase = call;
         }
         ensureClient(() -> {
             ProductDetails details = cache.get(sku);
@@ -272,14 +390,14 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     JSObject out = new JSObject();
                     out.put("ok", false);
                     out.put("reason", "not_found");
-                    call.resolve(out);
+                    finishPending(call, out);
                 }
             });
         }, () -> {
             JSObject out = new JSObject();
             out.put("ok", false);
             out.put("reason", "unavailable");
-            call.resolve(out);
+            finishPending(call, out);
         });
     }
 
@@ -292,40 +410,54 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 JSObject out = new JSObject();
                 out.put("ok", false);
                 out.put("reason", "no_offer");
-                call.resolve(out);
+                finishPending(call, out);
                 return;
             }
             pb.setOfferToken(offer.getOfferToken());
         }
         BillingFlowParams flow = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(Arrays.asList(pb.build())).build();
-        pendingPurchase = call;
         act.runOnUiThread(() -> {
-            BillingResult r = client.launchBillingFlow(act, flow);
-            if (r.getResponseCode() != BillingClient.BillingResponseCode.OK && pendingPurchase != null) {
-                PluginCall c = pendingPurchase;
-                pendingPurchase = null;
+            if (destroyed || client == null || !client.isReady()) {
                 JSObject out = new JSObject();
                 out.put("ok", false);
-                out.put("cancelled", r.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED);
-                c.resolve(out);
+                out.put("reason", "unavailable");
+                finishPending(call, out);
+                return;
+            }
+            try {
+                BillingResult r = client.launchBillingFlow(act, flow);
+                if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+                    JSObject out = new JSObject();
+                    out.put("ok", false);
+                    out.put("cancelled", r.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED);
+                    finishPending(call, out);
+                }
+            } catch (RuntimeException e) {
+                JSObject out = new JSObject();
+                out.put("ok", false);
+                out.put("reason", "unavailable");
+                finishPending(call, out);
             }
         });
     }
 
     @Override
     public void onPurchasesUpdated(@NonNull BillingResult res, List<Purchase> list) {
-        PluginCall c = pendingPurchase;
-        pendingPurchase = null;
+        PluginCall c;
+        synchronized (purchaseLock) {
+            c = pendingPurchase;
+            pendingPurchase = null;
+        }
         if (res.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null) {
             String bought = "";
             boolean pending = false;
             String pendingSku = "";
             for (Purchase p : list) {
-                if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
+                if (isValidPurchase(p, null)) {
                     acknowledge(p, 0);
                     if (bought.isEmpty() && !p.getProducts().isEmpty()) bought = p.getProducts().get(0);
-                } else if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) {
+                } else if (isAllowedPendingPurchase(p)) {
                     pending = true;
                     if (pendingSku.isEmpty() && !p.getProducts().isEmpty()) pendingSku = p.getProducts().get(0);
                 }
@@ -361,6 +493,19 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
 
     @Override
     protected void handleOnDestroy() {
+        destroyed = true;
+        mainHandler.removeCallbacksAndMessages(null);
+        PluginCall c;
+        synchronized (purchaseLock) {
+            c = pendingPurchase;
+            pendingPurchase = null;
+        }
+        if (c != null) {
+            JSObject out = new JSObject();
+            out.put("ok", false);
+            out.put("reason", "destroyed");
+            c.resolve(out);
+        }
         if (client != null) {
             client.endConnection();
             client = null;

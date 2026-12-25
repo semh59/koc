@@ -8,7 +8,7 @@ const manifestPath = "android/app/src/main/AndroidManifest.xml";
 let manifest = fs.readFileSync(manifestPath, "utf8");
 // No USE_EXACT_ALARM: Play grants it only to alarm and calendar apps. Without the exact-alarm permission the plugin sets an inexact alarm and the UI says so.
 // No ACCESS_BACKGROUND_LOCATION: the location service runs only in a walk started by hand while the app is visible, so the "while in use" permission is enough.
-for (const perm of ["POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED", "VIBRATE", "SCHEDULE_EXACT_ALARM", "USE_FULL_SCREEN_INTENT", "CAMERA", "RECORD_AUDIO", "ACTIVITY_RECOGNITION", "ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_LOCATION", "health.READ_STEPS", "health.READ_SLEEP", "health.READ_HEART_RATE", "USE_BIOMETRIC"]) {
+for (const perm of ["POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED", "VIBRATE", "WAKE_LOCK", "SCHEDULE_EXACT_ALARM", "USE_FULL_SCREEN_INTENT", "CAMERA", "RECORD_AUDIO", "ACTIVITY_RECOGNITION", "ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_LOCATION", "health.READ_STEPS", "health.READ_SLEEP", "health.READ_HEART_RATE", "USE_BIOMETRIC"]) {
   if (!manifest.includes(`android.permission.${perm}`)) {
     manifest = manifest.replace("</manifest>", `    <uses-permission android:name="android.permission.${perm}" />\n</manifest>`);
   }
@@ -52,6 +52,10 @@ if (manifest.includes('android:allowBackup="true"') || !manifest.includes('andro
 // Android 11+ package visibility: without declaring the TTS engine query, TextToSpeech finds no engine and guided mode stays silent.
 if (!manifest.includes("android.intent.action.TTS_SERVICE")) {
   manifest = manifest.replace("</manifest>", '    <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>\n</manifest>');
+}
+// Android 11+ package visibility: without declaring RecognitionService, SpeechRecognizer.isRecognitionAvailable may return false.
+if (!manifest.includes("android.speech.RecognitionService")) {
+  manifest = manifest.replace("</manifest>", '    <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n</manifest>');
 }
 // The WebView shrinks when the keyboard opens; the UI also adjusts with visualViewport.
 if (!manifest.includes("windowSoftInputMode")) manifest = manifest.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:windowSoftInputMode="adjustResize"');
@@ -133,20 +137,31 @@ patchGradle("signingConfigs", /android \{/, `android {
             }
         }
     }
-    buildTypes {
+    lint {
+        // lintVitalRelease does not know the documented device_* domains in nw_data_rules.xml (false positive).
+        disable "FullBackupContent"
+    }`);
+// Merge into a single buildTypes { release { ... } } block instead of injecting a duplicate next to Capacitor's template block.
+const releaseBlock = `buildTypes {
         release {
             signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
-    }
-    lint {
-        // lintVitalRelease does not know the documented device_* domains in nw_data_rules.xml (false positive).
-        disable "FullBackupContent"
-    }`);
-// Capacitor's default template defines `minifyEnabled false` in a later buildTypes.release block; flip it to true so R8 + shrinkResources work cleanly.
+    }`;
+const existingBuildTypes = /buildTypes\s*\{\s*release\s*\{[^}]*\}\s*\}/;
+if (!gradle.includes("signingConfig signingConfigs.release")) {
+  if (existingBuildTypes.test(gradle)) {
+    gradle = gradle.replace(existingBuildTypes, releaseBlock);
+  } else {
+    gradle = gradle.replace(/android \{/, `android {\n    ${releaseBlock}`);
+  }
+}
+// Defensive fallback in case a template still contains minifyEnabled false.
 gradle = gradle.replace(/minifyEnabled\s+false/g, "minifyEnabled true");
+// Drop any embedded ML Kit text recognition dependency when using the unbundled Play Services module.
+gradle = gradle.replace(/^\s*implementation\s+["']com\.google\.mlkit:text-recognition:[^"']+["']\r?\n/gm, "");
 // Copy custom R8/ProGuard keep rules for Capacitor 8 plugins, Billing v8, and dynamic ML Kit.
 if (fs.existsSync("assets/android/proguard-rules.pro")) {
   fs.copyFileSync("assets/android/proguard-rules.pro", "android/app/proguard-rules.pro");

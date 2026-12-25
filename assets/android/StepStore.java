@@ -211,12 +211,14 @@ final class StepStore {
         return today().equals(sp.getString("hh_d", "")) ? StepMath.hourlyParse(sp.getString("hh_b", "")) : new int[StepMath.HOURS];
     }
 
-    /** Hourly buckets of finished days, keyed by day. */
+    /** Hourly buckets of finished days, keyed by day. Filters out internal meta keys (hh_d, hh_b, etc.). */
     static Map<String, int[]> historyHours(Context c) {
         Map<String, int[]> out = new HashMap<>();
-        for (Map.Entry<String, ?> x : prefs(c).getAll().entrySet())
-            if (x.getKey().startsWith("hh_") && x.getValue() instanceof String)
-                out.put(x.getKey().substring(3), StepMath.hourlyParse((String) x.getValue()));
+        for (Map.Entry<String, ?> x : prefs(c).getAll().entrySet()) {
+            String k = x.getKey();
+            if (k.startsWith("hh_") && !"hh_d".equals(k) && !"hh_b".equals(k) && k.matches("hh_\\d{4}-\\d{2}-\\d{2}") && x.getValue() instanceof String)
+                out.put(k.substring(3), StepMath.hourlyParse((String) x.getValue()));
+        }
         return out;
     }
 }

@@ -153,6 +153,8 @@ public class NeoWidget extends AppWidgetProvider {
         }
         int glass = o.optInt("glass", 250);
         v.setTextViewText(R.id.nw_add, "+" + glass + " ml");
+        v.setTextViewText(R.id.nw_food, c.getString(R.string.nw_sc_food));
+        v.setTextViewText(R.id.nw_weight, c.getString(R.string.nw_sc_weight));
         int flags = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(OPEN, true);
         v.setOnClickPendingIntent(R.id.nw_root, PendingIntent.getActivity(c, 7201, open, flags));
