@@ -33,7 +33,14 @@ const BillingLib=(()=>{
   };
   /* Ethical Plus boundary: core health/food/gym/meds/backup features are ALWAYS free; Plus unlocks optional power-user extras. */
   const PLUS_ONLY=new Set(["unlimited_habits","custom_trials","story_templates","advanced_pdf"]);
+  const FREE_CORE=["Yemek ve su kayıtları","Spor ve antrenman","İlaç hatırlatıcı","Sağlık ölçümleri (tansiyon, şeker)","Tahlil","Barkod okut","Etiket oku","Veri ve yedek"];
+  const PLUS_PERKS=[
+    {feat:"unlimited_habits",label:"Alışkanlıklar"},
+    {feat:"story_templates",label:"9:16 Story kartı paylaş"},
+    {feat:"advanced_pdf",label:"PDF raporları"},
+    {feat:"custom_trials",label:"30 Günlük Sağlık Özeti"}
+  ];
   const hasFeature=(st,feat)=>!PLUS_ONLY.has(feat)||isPlus(st);
-  return {PLANS,VALID,PLUS_ONLY,clean,isPlus,hasFeature,planOf,mergeProducts,savingsPct};
+  return {PLANS,VALID,PLUS_ONLY,FREE_CORE,PLUS_PERKS,clean,isPlus,hasFeature,planOf,mergeProducts,savingsPct};
 })();
 if(typeof module!=="undefined")module.exports=BillingLib;

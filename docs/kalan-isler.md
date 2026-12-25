@@ -1,6 +1,22 @@
-# Kalan işler (11 Ekim 2026, sürüm 1.0.279)
+# Kalan işler (25 Aralık 2026)
 
-Tek güncel liste. Eski ayrıntılar: `todo.md` (telefon test adımları), `roadmap.md` (yapılanlar), `plan-acik-isler.md` (son plan). Kodla bitirilebilecek iş kalmadı; aşağıdakilerin hepsi Semih'e, telefona ya da Play'e bağlı.
+Tek güncel liste. Eski ayrıntılar: `todo.md` (telefon test adımları), `roadmap.md` (yapılanlar), `plan-acik-isler.md` (son plan).
+
+**Güncel envanter:** **949** besin (`793` doğrulanmış USDA lif, `156` eksik), **879** egzersiz, **23** hazır tarif, **19** 3D animasyonlu hareket (`www/ex3d/mv/`, 38 kare), **31** Android Java dosyası (`assets/android/*.java`), **7** dil (TR + EN/ES/DE/FR/PT/AR RTL), **111+** test dosyası (**2.800+** test).
+
+**Dalga 1A / 1B / 2 (`d7c925b`) ile kapananlar:**
+- API 31 WebView uyumu (`netlog.js`, `06-events.js`, `app.css`), klinik/veri P0 (`lablib.js`, `ramadanlib.js`, `gym.js`, `menulib.js`).
+- Güvenlik ve yaşam döngüsü (`04-sheets.js` `stopSheetMedia()`, `healthreport.js` nötr şeker etiketi + `sealOut`, `historyui.js` CSV injection + `esc(hgTxt)`, `backuplib.js`, `privacyui.js` `cacheClean`, `apk.yml` `sha256sum -c` + `persist-credentials: false`).
+- Android yerel P1 (`PosePlugin.java` HTTPS/boyut/atomik/SHA-256 altyapısı, `SpeechPlugin.java` `EXTRA_PREFER_OFFLINE`, `StepStore.java` `hh_d`/`hh_b` tarih filtresi, `MedWakeReceiver.java` `PARTIAL_WAKE_LOCK`, `BillingPlugin.java` allowlist/`pending_ack`/lifecycle, `patch-android.js` `WAKE_LOCK`/`RecognitionService`/tek `release`/dinamik ML Kit, `nw_widget.xml` 7 dil).
+- Mağaza ve i18n (`docs/store-listing.md` 7/7 sınırlar + güncel sayılar, `store/*.png` 8/8 RGB opak 4 sekme UI, `docs/play-data-safety.md`, `README.md`, `i18n-en.js` 0 duplicate, `i18n-global.js` 5 dil eşit, `03-screens.js` `<bdi dir="ltr">`).
+- Dalga 3 (bu dal): `ReviewLib` + `ReviewPlugin.request()` güvenli olumlu dönüm noktası bağlantısı, `billinglib`/`billingui` etik Plus değer özeti, `privacy-policy.md` teknik `PosePlugin` HTTPS beyanı (yasal yer tutucular dokunulmadı), USDA lif doğrulaması (`usda-subset.json` `f` = yağ, `l` = lif; `0` uydurma!).
+
+**Gerçekten açık kalan insan / yasal / CI / cihaz işleri:**
+- `PosePlugin.java`: resmi `pose_landmarker_lite.task` `EXPECTED_MODEL_SHA256` özetinin pinlenmesi.
+- `BillingPlugin.java`: Play Console `PLAY_LICENSE_KEY` RSA imza doğrulaması anahtarı.
+- `docs/privacy-policy.md`: `[DOLDURULACAK]` (9) ve `[TO BE FILLED]` (3) yasal alanları, hukukçu kontrolü ve yayın URL'si.
+- Google Play 12 testçi × 14 gün kapalı test, Play App Signing ve beyanlar (Sağlık, tam ekran bildirim, ön plan servisi videosu, IARC, hedef kitle).
+- Gerçek cihaz QA (API 31 WebView dahil), CI Gradle derlemesi ve yerel git-ignored `android/` senkronu.
 
 ## 1. Semih'ten gereken bilgi
 - Gizlilik politikası: veri sorumlusu adı, adres (il/ülke yeterli mi?), yayınlanabilir iletişim e-postası, yayın tarihi ve adresi (`todo.md` "Doldurulacaklar").
@@ -50,10 +66,5 @@ Araştırma: `reports/Adım sayısı doğruluğu araştırması.md`, notlar `res
 - **Büyük gösterge:** kullanıcı Ayarlar > Görünüm ve erişilebilirlik'ten Bugün ekranındaki büyük halkayı ve ana ekran widget'ındaki öne çıkan sayıyı kalori ya da adım olarak seçer (varsayılan kalori; adım sayarı kapalıysa kalori kalır). Yapıldı.
 - **Adım teknolojileri:** sonraki fazda ekip kurulup sensör doğruluğu, Health Connect verileri, aralıklı yürüyüş/dk geri bildirimi ve OEM cihaz matrisi üzerinde çalışılacak. Bu faz şimdilik kod kapsamı dışındadır; önce gerçek cihaz testi ve ölçüm gerekir.
 
-## 8. İngilizce yerelleştirme (10 Aralık 2026)
-
-`T()` (`www/kernel/i18n.js`) Türkçeyi kaynak dil yapar; katalog `www/kernel/i18n-en.js`. Kapsam testi `scripts/i18n.test.js` (her ekran için `T.missing()` boş), tarayıcı testi `e2e/i18n.spec.js`.
-
-- **Çevrilmiş ve testli:** kabuk, Bugün, Salon ana ekranı + kas haritası, Trend çerçevesi/grafiği/hareket kartı, Geçmiş (takvim/aylar/arama), Daha fazla, Ayarlar kökü ve Profil/Hatırlatmalar/Modüller/Veri/Hakkında, İlaç ekranı, Tahlil (liste + detay), Adım (boş + dolu + tanılama + saatlik), Tansiyon, Şeker, Döngü (boş + kayıtlı dönem), Gün, yemek/su/kilo/spor/not/barkod pencereleri.
-- **Kalan:** `EXCUE` egzersiz ipuçları, bazı tansiyon seans adı yüzeyleri, fotoğraf/geri yükleme sonrası onayları ve modül pencereleri.
-- Yeni kullanıcı metni eklerken `T()` kullan ve İngilizcesini aynı değişiklikte kataloğa ekle (`docs/code-conventions.md`).
+- **Beslenme lif doğrulaması (25 Aralık 2026):** `tools/nutrition/usda-subset.json` içinde `f` alanı **yağ**dır; diyet lifi (USDA 1079, g/100g) `l` alanındadır. `334/338` USDA anahtarında `l` mevcut olup `generate.js` ile `foods.js`'e eksiksiz işlenmiştir (`793/949`). Eksik **156** kayıttan `3` doğrudan USDA (`Semizotu`, `Brownie`, `trail mix`) ve `13` bileşende (`Waffle`, `12` CIQUAL/CoFID kaydı) kaynakta `l` değeri yoktur; tahmin/uydurma yapılmadı.
+- **İngilizce ve 7 dil yerelleştirme:** `i18n-en.js` (0 tekrar) ve `i18n-global.js` (5 dil eşit) senkronlandı; kalan `EXCUE`/bazı modül metinleri ve Arapça RTL ek sarmaları ayrı iş kalemidir.

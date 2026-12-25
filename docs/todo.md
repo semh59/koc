@@ -2,6 +2,8 @@
 
 Güncel kalan işler listesi: `kalan-isler.md`.
 
+Güncel kod sayıları (25 Aralık 2026): **949** besin (`793` doğrulanmış USDA lif, `156` eksik), **879** egzersiz, **23** hazır tarif, **19** 3D animasyonlu hareket (`www/ex3d/mv/`, 38 kare), **31** Android Java dosyası (`assets/android/*.java`), **7** dil (TR + EN/ES/DE/FR/PT/AR RTL), **111+** test dosyası (**2.800+** test).
+
 Durum: [ ] bekliyor, [~] yapıldı ama telefonda denenmedi, [x] telefonda denendi. Telefon test listesinde (aşağıda) [ ] hiç denenmedi demektir, [~] kısmen denendi ya da CI/jsdom testiyle kanıtlı ama telefonda tam denenmedi demektir; kodu yazılmış olsa da telefonda denenmeyen madde [x] olmaz.
 
 ## Play'i engelleyenler (yayın öncesi, sırayla)

@@ -1,6 +1,6 @@
 # İnceleme bulguları
 
-Plan: `docs/review-plan.md`. Ciddiyet: K kritik, Y yüksek, O orta, D düşük. Durum: Düzeltildi, Açık, Karar (senin kararın), Bilgi.
+Plan: `docs/review-plan.md`. Güncel kod envanteri (25 Aralık 2026): **949** besin (`793` doğrulanmış USDA lif, `156` eksik), **879** egzersiz, **23** hazır tarif, **19** 3D animasyonlu hareket (`www/ex3d/mv/`), **31** Android Java dosyası, **7** dil (TR + EN/ES/DE/FR/PT/AR RTL), **111+** test dosyası (**2.800+** test). Ciddiyet: K kritik, Y yüksek, O orta, D düşük. Durum: Düzeltildi, Açık, Karar (senin kararın), Bilgi.
 
 ## Faz 1: Veri bütünlüğü ve kayıp
 
@@ -56,7 +56,7 @@ Bakılanlar: `algo.js` formüllerinin tamamı, risk işaretleri, kalori tabanlar
 
 ## Faz 5: Android yerel katman
 
-Bakılanlar: 26 Java dosyasının tamamı en az bir kez satır satır okundu (bu inceleme ve önceki oturumlar): alarm, kilit, kasa, yedek klasörü, GPS, Health Connect, adım, hareket, widget, hızlı kayıt, OCR, ses.
+Bakılanlar: güncel **31** Java dosyası (`assets/android/*.java`) — alarm, kilit, kasa, yedek klasörü, GPS, Health Connect, adım, hareket, widget, hızlı kayıt, OCR, ses, faturalama, inceleme, kamera poz (`PosePlugin`).
 
 | No | Ciddiyet | Yer | Bulgu | Durum |
 |---|---|---|---|---|
@@ -64,6 +64,8 @@ Bakılanlar: 26 Java dosyasının tamamı en az bir kez satır satır okundu (bu
 | 5-2 | D | `BackupFolderPlugin.write` | Aynı günün eski otomatik yedeği, yeni dosya yeniden adlandırılmadan önce silinir. Yeniden adlandırma hata verirse o günün yedeği geçici adla kalır ve ertesi yazmada silinir. Kullanıcıya "otomatik yedek alınamadı" gösterilir. | Düzeltildi: yeniden adlandırma istisna verirse yedek yol yeni içeriği yazar, günün yedeği kaybolmaz. |
 | 5-3 | Bilgi | derleme | Java yerelde derlenemiyor (SDK yok), derleme CI'da. Health Connect çağrıları belgelere göre yazıldı ve CI'da derlendi. | Bilgi. |
 | 5-4 | Bilgi | izinler | Hareket algılama yalnız fiziksel aktivite iznini ister; konum yalnız elle yürüyüşte, ön planda. Arka plan konumu yok. | Doğrulandı. |
+| 5-5 | Y | Dalga 1A/1B/2 denetimi (`d7c925b`) | API 31 WebView (`netlog.js`, `06-events.js`, `app.css`), klinik/veri P0 (`lablib.js`, `ramadanlib.js`, `gym.js`, `menulib.js`), yaşam döngüsü/güvenlik (`04-sheets.js` `stopSheetMedia`, `healthreport.js` nötr şeker etiketi + `sealOut`, `historyui.js` CSV injection + `esc(hgTxt)`, `backuplib.js`, `privacyui.js` `cacheClean`, `apk.yml` `sha256sum -c` + `persist-credentials: false`), Android P1 (`PosePlugin` HTTPS/boyut/atomik/SHA-256 altyapısı, `SpeechPlugin` `EXTRA_PREFER_OFFLINE`, `StepStore` `hh_d`/`hh_b` filtresi, `MedWakeReceiver` `PARTIAL_WAKE_LOCK`, `BillingPlugin` allowlist/`pending_ack`/lifecycle, `patch-android.js` `WAKE_LOCK`/`RecognitionService`/tek `release`/dinamik ML Kit, `nw_widget.xml` 7 dil) ve mağaza/i18n (`store-listing.md`, `store/*.png` 8/8 RGB opak 4 sekme, `i18n-en.js` 0 duplicate, `i18n-global.js` 5 dil eşit, `03-screens.js` `<bdi dir="ltr">`). | Düzeltildi (111/111 test, 2.800/2.800 PASS). Açık yayın kapıları: `PosePlugin` SHA-256 pinleme, `BillingPlugin` `PLAY_LICENSE_KEY`, `privacy-policy.md` yer tutucuları, 12 testçi × 14 gün kapalı test, gerçek cihaz QA. |
+| 5-6 | Bilgi | `tools/nutrition/usda-subset.json` ve `foods.js` | `usda-subset.json` içinde `f` alanı **yağ**dır; diyet lifi (USDA 1079, g/100g) `l` alanındadır. `334/338` USDA anahtarında `l` mevcut ve `generate.js` ile `foods.js`'e eksiksiz işli (**949** besin: **793** dolu, **156** eksik — `3` doğrudan USDA ve `13` bileşen kaydında `l` yok, `external.json`'daki `12` CIQUAL/CoFID kaydı dahil). | Doğrulandı: `foods.js`'e uydurma değer yazılmadı; `generate.js --check` temiz. |
 
 ## Faz 6-9: Arayüz, dayanıklılık, test kalitesi
 

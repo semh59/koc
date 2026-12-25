@@ -35,13 +35,16 @@ function billingDraw(){
     parts.push(T(p.sub));
     return parts.join(" · ");
   };
+  const valueList=`<div class="card"><p class="m0 b7">${T("Veri ve uygulama")}</p><ul class="mut sm m0 mt-1 pl-4">${BillingLib.FREE_CORE.map(k=>`<li>${T(k)}</li>`).join("")}</ul><p class="hint m0 mt-2">${T("Google Play ile destek ol (giriş gerekmez)")}: ${BillingLib.PLUS_PERKS.map(x=>T(x.label)).join(" · ")}</p></div>`;
   const body=active
     ?`<div class="card"><p class="m0 b7 pc">${T("NeoWell Plus etkin")}</p><p class="hint m0 mt-1">${cur?T(cur.name):T("Google Play satın alması doğrulandı.")}</p></div>
       <p class="hint">${T("Hesap ya da giriş gerekmez; satın alman Google Play hesabınla yeni telefonunda da otomatik geri yüklenir.")}</p>
+      ${valueList}
       ${cur&&cur.type==="subs"&&native?`<button class="btn ghost" data-pb="manage">${T("Google Play'de yönet")}</button>`:""}
       <button class="mt-2 btn ghost" data-pb="restore">${T("Satın almayı geri yükle")}</button>`
     :`<p class="mut">${T("Hesap yok, reklam yok, abonelik baskısı yok. Tüm temel sağlık, beslenme, antrenman ve şifreli yedek özellikleri sonsuza dek ücretsiz kalır.")}</p>
       <p class="hint">${T("Ödeme doğrudan Google Play üzerinden yapılır; giriş yapman gerekmez ve başka telefonda tek dokunuşla geri yüklenir.")}</p>
+      ${valueList}
       ${native
         ?`<div class="card">${plans.map(p=>`<button class="prow" data-pb="buy:${p.sku}:${p.type}"${pbBusy?" disabled":""}><span class="grow"><b>${T(p.name)}</b><span class="sub">${subOf(p)}</span></span><span class="b7 pc nw">${p.price?esc(p.price):T("Seç")}</span></button>`).join("")}</div>
           <button class="mt-2 btn ghost" data-pb="restore"${pbBusy?" disabled":""}>${T("Satın almayı geri yükle")}</button>`
@@ -69,7 +72,7 @@ async function billingBuy(sku,type){
     }else if(r&&!r.cancelled){
       toast(T("Satın alma tamamlanamadı. Google Play bağlantını kontrol et."));
     }
-  }catch{toast(T("Satın alma tamamlanamadı. Google Play bağlantını kontrol et."))}
+  }catch(e){console.warn("billingBuy",e);toast(T("Satın alma tamamlanamadı. Google Play bağlantını kontrol et."))}
   finally{pbBusy=false;if($("#sheet").classList.contains("on")&&$("[data-pb]"))billingDraw()}
 }
 
@@ -84,7 +87,7 @@ async function billingRestore(){
     }else{
       toast(T("Etkin Google Play satın alması bulunamadı"));
     }
-  }catch{toast(T("Google Play'e şu an ulaşılamadı"))}
+  }catch(e){console.warn("billingRestore",e);toast(T("Google Play'e şu an ulaşılamadı"))}
   finally{pbBusy=false;if($("#sheet").classList.contains("on")&&$("[data-pb]"))billingDraw()}
 }
 

@@ -1,9 +1,18 @@
 /* ---------- data-act actions (registry: Act in kernel.js) ---------- */
 const {on,onPre}=Act;
+function reviewMilestone(){
+  if(typeof ReviewLib==="undefined"||!isNative())return Promise.resolve({prompted:false,reason:"non_native"});
+  const activeDays=new Set(Log.all().map(e=>e.day)).size;
+  const hadCrisis=typeof Vitals!=="undefined"&&ReviewLib.hasRecentCrisis(Vitals.all(),dayKey());
+  return ReviewLib.maybePrompt(
+    {activeDays,streak:streak(),workouts:typeof Gym!=="undefined"?Gym.workouts().length:0,hadCrisis},
+    {isNative:isNative(),plugin:plugin("Review"),getLastPromptMs:()=>Number(lsGet(ReviewLib.STORAGE_KEY))||0,setLastPromptMs:ms=>lsSet(ReviewLib.STORAGE_KEY,String(ms))}
+  ).catch(e=>{console.warn("reviewMilestone",e);return {prompted:false,reason:"error"}});
+}
 on("water",()=>{
   const {glass,waterMl}=S.settings,e=add("water",glass);render();
   const t=dayKey(),top=sum("water",t,t),reached=top>=waterMl&&top-glass<waterMl;
-  if(reached)scheduleReminders().then(setNotif);
+  if(reached){scheduleReminders().then(setNotif);reviewMilestone();}
   toast(T`+${glass} ml, bugün ${Math.round(top)} / ${waterMl} ml`+(reached?T(". Günlük hedef tamam"):""),e.id);
 });
 on("weight",()=>sheetWeight());
@@ -105,6 +114,6 @@ on("reset",()=>{confirmSheet({title:"Tüm veriler silinsin mi?",body:`Tüm kayı
   chain(S.settings.motionOn?motionStopAll():0,()=>chain(phClear(),photosOk=>chain(nativeWipe(["Motion","MedWake","Widget","QuickLog"]),nativeOk=>{
     if(!nativeOk)toast(NATIVE_FAIL);
     if(!photosOk||!nativeOk)return;
-    BF()?.clear().catch(()=>{});KV()?.resetKey?.().catch(()=>{});if(typeof abName!=="undefined")abName="";if(typeof abErr!=="undefined")abErr="";cacheClean();["nw_state",...COPIES.map(([k])=>k)].forEach(k=>Store.del(k));[NetLog.KEY,BKPW_LS,RAM_LS,"nw_walkgps_no","nw_pdfok","nw_ocrok"].forEach(lsDel);ramCache=undefined;S=structuredClone(DEF);if(typeof T!=="undefined"&&T.use)T.use(S.settings.lang);save();recentsSync();logOff=0;render();scheduleReminders().then(setNotif);toast(T("Tüm veriler silindi"));
+    BF()?.clear().catch(()=>{});KV()?.resetKey?.().catch(()=>{});if(typeof abName!=="undefined")abName="";if(typeof abErr!=="undefined")abErr="";cacheClean();["nw_state",...COPIES.map(([k])=>k)].forEach(k=>Store.del(k));[NetLog.KEY,BKPW_LS,RAM_LS,"nw_walkgps_no","nw_pdfok","nw_ocrok",ReviewLib.STORAGE_KEY].forEach(lsDel);ramCache=undefined;S=structuredClone(DEF);if(typeof T!=="undefined"&&T.use)T.use(S.settings.lang);save();recentsSync();logOff=0;render();scheduleReminders().then(setNotif);toast(T("Tüm veriler silindi"));
   })));
 })});
