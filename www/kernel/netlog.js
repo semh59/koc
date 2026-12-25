@@ -12,8 +12,15 @@ const NetLog=(()=>{
   /* window.fetch is looked up at call time so a replaced fetch (tests, polyfills) is used. Every request stops after 10 s, body read included. */
   async function fetchLogged(kind,url,init){
     const row={t:Date.now(),kind,host:new URL(url).host,out:init&&typeof init.body==="string"?new TextEncoder().encode(init.body).length:0};
-    try{const r=await window.fetch(url,init?.signal?init:{...init,signal:AbortSignal.timeout(TIMEOUT_MS)});add({...row,ok:r.ok});return r}
-    catch(e){add({...row,ok:false});throw e}
+    const own=init&&init.signal,ctrl=own?null:new AbortController();
+    let timedOut=false;
+    const tid=ctrl?setTimeout(()=>{timedOut=true;ctrl.abort()},TIMEOUT_MS):0;
+    try{const r=await window.fetch(url,own?init:{...init,signal:ctrl.signal});add({...row,ok:r.ok});return r}
+    catch(e){
+      add({...row,ok:false});
+      if(timedOut&&e&&e.name==="AbortError"){const err=new Error("Request timed out");err.name="TimeoutError";throw err}
+      throw e;
+    }finally{if(tid)clearTimeout(tid)}
   }
   const clear=()=>{try{localStorage.removeItem(KEY)}catch{}};
   return {KEY,fetch:fetchLogged,read,clear,recent:()=>{const cut=Date.now()-DAYS*864e5;return read().filter(x=>x.t>=cut)}};

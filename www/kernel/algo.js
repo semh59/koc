@@ -126,24 +126,26 @@ const Algo=(()=>{
      A keyword does not count when negated in Turkish ("hamile değilim", "emzirmiyorum", "kusmadım", "böbrek sorunum yok"); a non-empty note still stays soft.
      Text is folded to ASCII (ı->i, ğ->g...) and the patterns are written in ASCII, so "degilim" or "HAMILEYIM" without accents give the same result. */
   const low=s=>String(s||"").replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase().replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ş/g,"s").replace(/ç/g,"c").replace(/ö/g,"o").replace(/ü/g,"u");
-  const ED=/yeme bozuklu|anoreksi|bulimi|tikinma|yemeyi birak|ac kal(?=iyor)|kus(?=ma|uyor|tur|ar|tu)|eating disorder|anorexi|binge eat|purging|starving/g,
-    PREG=/hamile|gebe(?!r)|bebek bekl(?=iyor|eyen)|bebegim olacak|dogum yapaca|anne adayi|pregnant|pregnancy|expecting a baby|expecting baby/g,
-    NURS=/emzir|lohusa|breastfeed|nursing|lactat|postpartum/g,
+  /* Keeps "ü" distinct so Turkish "küstüm"/"küstü" (sulking) does not fold to "kustum"/"kustu" (vomiting). */
+  const lowU=s=>String(s||"").replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase().replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ş/g,"s").replace(/ç/g,"c").replace(/ö/g,"o");
+  const ED=/yeme bozuklu|anoreksi|bulimi|tikinma|yemeyi birak|ac kal(?=iyor)|\bkus(?=ma|uyor|tur|ar|tu)|eating disorder|anorexi|binge eat|purging|starving/g,
+    PREG=/hamile|\bgebe(?:\b|y|li|s|d|le|m)|bebek bekl(?=iyor|eyen)|bebegim olacak|dogum yapaca|anne adayi|pregnant|pregnancy|expecting a baby|expecting baby/g,
+    NURS=/emzir|lohusa|breastfeed|\bnursing\b(?!\s+(?:home|student|school|assistant|staff|career|degree|program|job|work|shift|care|facility|license|licence|major))|lactat|postpartum/g,
     KIDNEY=/bobrek|diyaliz|karaciger|siroz|kidney|renal|dialysis|liver|cirrhosis|hepatic/g,
     CHRONIC=/diyabet|seker hasta|insulin|bobrek|diyaliz|karaciger|siroz|kalp|tiroid|guatr|epilep|kanser|kemoterapi|tansiyon|diabetes|diabetic|kidney|renal|dialysis|liver|cirrhosis|heart disease|cardiac|thyroid|epilepsy|seizure|cancer|chemo|hypertension|blood pressure/g;
   function said(t,re){
     for(const m of t.matchAll(re)){
       const before=t.slice(0,m.index).split(/[,.;:!?\n]/).pop().trim().split(/\s+/).slice(-3);
-      if(before.some(w=>/^(not|no|never|without|non|negative|denies|don't|dont|isn't|isnt|aren't|arent)$/.test(w)))continue;
+      if(before.some(w=>/^(not|no|never|without|non|negati[fv]|denies|don't|dont|isn't|isnt|aren't|arent)$/.test(w)))continue;
       const rest=t.slice(m.index+m[0].length),suf=rest.match(/^[^\s,.;:!?]*/)[0];
       const next=rest.slice(suf.length).split(/[,.;:!?\n]/)[0].trim().split(/\s+/).slice(0,2);
-      if(!/^(m[iu]yor|m[ae](d[iu]|z|m[iu]s|y[ae]c))/.test(suf)&&!(/^(degil|yok|olmayan|olmad|hayir|m[iu]yor|m[ae]d[iu]|negative|free)/.test(next[0]||"")||/^(degil|yok|negative)/.test(next[1]||"")))return true;
+      if(!/^(m[iu]yor|m[ae](d[iu]|z|m[iu]s|y[ae]c))/.test(suf)&&!(/^(degil|yok|olmayan|olmad|kalmad|kalmay|birakt|hayir|m[iu]yor|m[ae]d[iu]|negati[fv]|free)/.test(next[0]||"")||/^(degil|yok|negati[fv])/.test(next[1]||"")))return true;
     }
     return false;
   }
   function riskFlags({age,cm,kg,goalKg,healthNote,meds,glucoseCount90d,bpCount90d,edFlag,pregnant:pf,nursing:nf,off,clearedAt,today}){
-    const t=low(healthNote).trim(),bmi=x=>x>0&&cm>0?x/Math.pow(cm/100,2):null,n=Array.isArray(meds)?meds.length:meds>0?meds:0;
-    const lifted=String(off||""),ed=!!edFlag||said(t,ED),hard=[],soft=[];
+    const t=low(healthNote).trim(),tU=lowU(healthNote).trim(),bmi=x=>x>0&&cm>0?x/Math.pow(cm/100,2):null,n=Array.isArray(meds)?meds.length:meds>0?meds:0;
+    const lifted=String(off||""),ed=!!edFlag||said(tU,ED),hard=[],soft=[];
     /* A lifted flag also silences the note text, so "hamileyim" in an old note does not bring it back. */
     const pregnant=!lifted.includes("preg")&&(!!pf||said(t,PREG)),nursing=!lifted.includes("nurs")&&(!!nf||said(t,NURS));
     if(age>0&&age<18)hard.push("18 yaş altındasın");

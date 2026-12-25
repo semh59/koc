@@ -46,4 +46,9 @@ for(const x of ["bebek bekliyorum","hamileyim","Hamileyim","HAMILEYIM","gebeyim"
 for(const x of ["hamile değilim","hamile degilim","HAMILE DEGILIM","bebek beklemiyorum","doğum yapmayacağım","yemeyi bırakmıyorum","aç kalmıyorum","kusmuyorum","geberiyorum"])
   ok("not hard (negation or similar word): "+x,R({healthNote:x}).hard.length===0,R({healthNote:x}).hard);
 ok("ASCII spelling: bobrek hastaligi sets kidney",R({healthNote:"bobrek hastaligim var"}).kidney);
+// Dalga 1 regression: Turkish/English/German false positives must not trigger hard blocks
+for(const x of ["eşime küstüm","eşime küstüm çok üzüldüm","küstü benimle konuşmuyor","KÜSTÜM","nursing student","working in a nursing home","gebelik testi negatif","hamile kalmadım","geben Sie mir Rat","emzirmeyi bıraktım"])
+  ok("regression not hard: "+x,R({healthNote:x}).hard.length===0,R({healthNote:x}).hard);
+for(const x of ["kustum","nursing my baby","currently nursing","pregnant"])
+  ok("regression still hard: "+x,R({healthNote:x,clearedAt:T}).hard.length>0,R({healthNote:x}));
 finish();

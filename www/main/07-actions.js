@@ -90,8 +90,13 @@ async function goHealth(){
 on("bksnooze",()=>{S.settings.bkSnoozeAt=dayKey();save();render()});
 on("comfyon",()=>{S.settings.comfy=true;S.settings.comfyAsked=true;save();render()});
 on("comfyno",()=>{S.settings.comfyAsked=true;save();render()});
-on("riskok",()=>{S.settings.riskClearedAt=dayKey();save();render();toast(T("Onaylandı, 30 gün geçerli"))});
-onPre("apply:",a=>{S.settings.kcal=+a.slice(6);save();render();toast(`Kalori hedefi ${S.settings.kcal} kcal oldu`)});
+on("riskok",()=>{confirmSheet({title:T("Hekimine danıştığını onayla"),body:T("Bu onayla sağlık notu, ilaç veya ölçüm kaynaklı yumuşak güvenlik frenleri 30 gün boyunca gevşetilir. Yalnız hekimine danıştıysan devam et."),ok:T("Onayla"),no:T("Vazgeç")}).then(ok=>{if(!ok)return;S.settings.riskClearedAt=dayKey();save();render();toast(T("Onaylandı, 30 gün geçerli"))})});
+onPre("apply:",a=>{
+  const raw=a.slice(6).trim(),v=Math.round(Number(raw)),[lo,hi]=RANGES.kcal;
+  if(!raw||!Number.isFinite(v)||v<lo||v>hi)return toast(T`Kalori hedefi ${lo} ile ${hi} kcal arasında olmalı`);
+  const why=kcalWhy(v);if(why)return toast(why);
+  S.settings.kcal=v;save();render();toast(T`Kalori hedefi ${S.settings.kcal} kcal oldu`);
+});
 on("shownums",()=>{trendNums=!trendNums;render()});
 on("recentson",()=>{S.settings.hideRecents=true;S.settings.recentsAsked=true;save();recentsSync();render()});
 on("recentsno",()=>{S.settings.recentsAsked=true;save();render()});

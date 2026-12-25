@@ -5,9 +5,17 @@ function trap(){const o=topLayer();for(const e of document.body.children)if(e.ta
 /* sheetEnd: called when a sheet that waits for a choice closes or is replaced by another sheet (a closed preview then counts as Cancel). */
 let sheetFrom=null,sheetEnd=null;
 const sheetDone=ok=>{const e=sheetEnd;sheetEnd=null;if(e)e(ok)};
+function stopSheetMedia(){
+  if(typeof FormCheckUI!=="undefined"&&typeof FormCheckUI.stop==="function"){
+    try{FormCheckUI.stop()}catch(e){console.warn("FormCheckUI.stop:",e)}
+  }
+  if(typeof Ex3D!=="undefined"&&typeof Ex3D.stop==="function"){
+    try{Ex3D.stop()}catch(e){console.warn("Ex3D.stop:",e)}
+  }
+}
 function openSheet(html){
   if(typeof foodVoiceStop==="function")foodVoiceStop();
-  
+  stopSheetMedia();
   Units.reset();sheetDone(false);$("#toast").classList.remove("on");const s=$("#sheet");
   if(!s.classList.contains("on"))sheetFrom=document.activeElement;
   s.innerHTML=`<div class="grab"></div><button class="shx" data-shx aria-label="${T("Pencereyi kapat")}">${Icons.svg("x")}</button>${html}`;
@@ -19,23 +27,34 @@ function openSheet(html){
 function closeSheet(){
   Units.reset();plStop();sheetDone(false);setPendingBarcode("");
   if(typeof foodVoiceStop==="function")foodVoiceStop();
+  stopSheetMedia();
   const s=$("#sheet"),was=s.classList.contains("on"),f=sheetFrom;
-  s.classList.remove("on");$("#scrim").classList.remove("on");sheetFrom=null;trap();
+  s.classList.remove("on");$("#scrim").classList.remove("on");s.innerHTML="";sheetFrom=null;trap();
   if(was&&f&&f.isConnected)f.focus({preventScroll:true});
 }
+/* Translates a raw Turkish source key only when it exists in the active (or English fallback) catalog, so already-translated strings never pollute T.missing(). */
+const trText=s=>{
+  if(typeof s!=="string"||!s||typeof T!=="function"||typeof T.lang!=="function"||T.lang()==="tr")return s;
+  const k=s.replace(/\s+/g," ").trim(),lang=T.lang();
+  const c=typeof T.catalog==="function"?T.catalog(lang):null;
+  if(c&&Object.prototype.hasOwnProperty.call(c,k))return T(k);
+  const en=lang!=="en"&&typeof T.catalog==="function"?T.catalog("en"):null;
+  if(en&&Object.prototype.hasOwnProperty.call(en,k))return T(k);
+  return s;
+};
 /* Confirmation dialog (instead of the browser's native one): Promise<boolean>, focus on Cancel, Escape and the back key cancel.
    In tests, window.__confirmAuto or a non-native window.confirm stub opens no dialog; the answer is given synchronously
    (the .then callback runs in the same step) and the stub receives the plain text. */
 let cfmDone=null;
 function confirmSheet({title,body="",ok="Tamam",no="Vazgeç",danger=false}){
-  const msg=body||title,c=window.confirm;
+  const tt=trText(title),tb=trText(body),msg=tb||tt,c=window.confirm;
   const auto=window.__confirmAuto||(typeof c==="function"&&!/\[native code\]/.test(Function.prototype.toString.call(c))&&c);
   if(auto){const v=!!auto(msg);return {then:f=>Promise.resolve(f?f(v):v)}}
   if(cfmDone)cfmDone(false);
   const d=$("#cfm"),from=document.activeElement;
-  $("#cfmt").textContent=title;$("#cfmb").textContent=body;$("#cfmb").hidden=!body;
+  $("#cfmt").textContent=tt;$("#cfmb").textContent=tb;$("#cfmb").hidden=!tb;
   const y=d.querySelector('[data-cf="1"]'),n=d.querySelector('[data-cf="0"]');
-  y.textContent=T(ok);y.className=danger?"btn danger":"btn";n.textContent=T(no);
+  y.textContent=trText(ok);y.className=danger?"btn danger":"btn";n.textContent=trText(no);
   d.hidden=false;trap();n.focus();
   return new Promise(res=>{cfmDone=v=>{cfmDone=null;d.hidden=true;trap();if(from&&from.isConnected)from.focus({preventScroll:true});res(v)}});
 }
@@ -51,10 +70,11 @@ function toastShow(msg,undoable,del){
 }
 /* del: the undo of a deletion (DEL_UNDO_MS). */
 function toast(msg,undo,del){
+  let out=trText(msg);
   /* While saving fails, a following message such as "+250 ml" must not cover the error. */
-  if(saveFail&&msg!==SAVE_FAIL)msg=SAVE_FAIL+" "+msg;
-  if(undo!=null){undoStack.push({undo,msg,t:Date.now()});if(undoStack.length>UNDO_KEEP)undoStack.shift()}
-  toastShow(msg,undo!=null,del);
+  if(saveFail&&msg!==SAVE_FAIL)out=trText(SAVE_FAIL)+" "+out;
+  if(undo!=null){undoStack.push({undo,msg:out,t:Date.now()});if(undoStack.length>UNDO_KEEP)undoStack.shift()}
+  toastShow(out,undo!=null,del);
 }
 function undoLast(){
   const e=undoStack.pop();if(!e)return;
@@ -399,6 +419,7 @@ async function openBackup(text,pw){
   let r;try{r=JSON.parse(text)}catch{return bad("Yedek metni okunamadı")}
   if(!(r&&(r.enc||r.neowell>1)))return bad("Yalnız parolalı yedek geri yüklenir");
   if(!pw)return bad("Şifreli yedek: önce parolayı yaz");
+  if(!(r.neowell>1)&&!BackupLib.wellFormed(r))return bad("Yedek biçimi tanınmıyor. Dosya bozuk ya da başka bir uygulamadan olabilir");
   let at="",app="",shared=false;
   try{const p=await BackupLib.decrypt(r,pw);shared=!!p.file;r=p.S;at=/^\d{4}-\d{2}-\d{2}$/.test(p.at)?p.at:"";app=typeof p.app==="string"?p.app.slice(0,20):""}
   catch(e){return bad(e.message==="version"?"Bu yedek NeoWell'in daha yeni bir sürümüyle alınmış. Önce uygulamayı güncelle":e.message==="format"?"Yedek biçimi tanınmıyor. Dosya bozuk ya da başka bir uygulamadan olabilir":"Parola yanlış ya da yedek bozuk")}
@@ -424,8 +445,8 @@ async function goRestore(text=$("#bk").value,pw=$("#bkpw").value){
   const copyIn=hasData&&canCopy&&Store.set("nw_state_previous",pj),prevS=S;
   S=b.S;
   const lostRecents=S.settings.hideRecents===true&&!prevS.settings.hideRecents;
-  /* The automatic backup folder belongs to this phone; the backup must not change it. */
-  Object.assign(S.settings,Object.fromEntries(["noticeOk","hideRecents"].map(k=>[k,prevS.settings[k]])),{lastBackup:dayKey(),autoBk:prevS.settings.autoBk,lastAutoBk:prevS.settings.lastAutoBk});
+  /* The automatic backup folder and Play purchase belong to this phone; the backup must not change them. */
+  Object.assign(S.settings,Object.fromEntries(["noticeOk","hideRecents","plusSku"].map(k=>[k,prevS.settings[k]])),{lastBackup:dayKey(),autoBk:prevS.settings.autoBk,lastAutoBk:prevS.settings.lastAutoBk});
   /* A brake on this phone stays and a backup brings its own, but a sign lifted on this phone or in the backup is not brought back by the other. */
   {const a=S.settings,p=prevS.settings,off=[...new Set((a.riskOff+","+p.riskOff).split(",").filter(Boolean))],on=k=>!off.includes(k);
     /* The side whose pregnancy flag changed last decides it, so a sign set on this phone after the backup is not dropped. */
@@ -439,8 +460,8 @@ async function goRestore(text=$("#bk").value,pw=$("#bkpw").value){
   if(!copy)Store.del("nw_state_previous");
   S.settings.copyAt=copy?dayKey():"";S.settings.keyMiss=miss;
   if(fresh)S.settings.obDone=S.settings.noticeOk=true;
+  otherBytes=lsOther();
   save(true);
-  otherBytes=lsOther();storeBytes=otherBytes+lastJ.length*2;
   if(typeof T!=="undefined"&&T.use)T.use(S.settings.lang);
   logOff=0;closeSheet();render();scheduleReminders().then(setNotif);
   const ps=prevS.settings;

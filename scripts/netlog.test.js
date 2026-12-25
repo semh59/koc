@@ -43,6 +43,13 @@ const NetLog=require("../www/kernel/netlog.js");
   const own=new AbortController();await NetLog.fetch("chat","https://a.b/c",{signal:own.signal});
   ok("a caller's own signal is kept as it is",seen.signal===own.signal);
 
+  const origTimeout=AbortSignal.timeout;
+  try{
+    AbortSignal.timeout=undefined;
+    await NetLog.fetch("off","https://a.b/chrome91");
+    ok("works without AbortSignal.timeout (Chrome 91 / API 31)",seen.signal instanceof AbortSignal&&!seen.signal.aborted);
+  }finally{AbortSignal.timeout=origTimeout}
+
   NetLog.clear();
   ok("clear empties the log",NetLog.recent().length===0);
   finish();

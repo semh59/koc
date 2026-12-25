@@ -123,6 +123,7 @@ setInterval(gTick,1000);
 abBoot();
 if(S.settings.stepsOn&&SC()){SC().start().catch(()=>{});stepsSync();motionBoot()}
 setInterval(stepsTick,STEP_POLL);
+{const gr=$("#grest");if(gr){const sync=()=>document.body.classList.toggle("rest-on",!gr.hidden);sync();if(typeof MutationObserver!=="undefined")new MutationObserver(sync).observe(gr,{attributes:true,attributeFilter:["hidden"]})}}
 if(DH())DH().info().then(r=>{oem=String(r.manufacturer||"");render()},()=>{});
 if(isNative())pmRefresh();
 try{const P=window.Capacitor?.Plugins||{};console.log("NW-DIAG "+["LocalNotifications","Share","Filesystem","App","KeyVault","DeviceHelp","BarcodeScanner","StepCounter","Ocr","Motion","Speech","Widget","BackupFolder","MedWake","Health"].map(n=>n+"="+typeof P[n]).join(" "))}catch{}
@@ -141,7 +142,7 @@ LN()?.addListener?.("localNotificationActionPerformed",notifTap);
 const OPEN_GO={food:()=>sheetFood(),weight:()=>sheetWeight(),exercise:()=>sheetExercise(),water:()=>sheetDrink()};
 function widgetOpen(e){
   tab="today";logOff=0;closeSheet();render();window.scrollTo(0,0);
-  const go=e&&e.go;if(typeof go==="string"&&Object.hasOwn(OPEN_GO,go))OPEN_GO[go]();
+  const go=e&&e.go;if(typeof go==="string"&&Object.prototype.hasOwnProperty.call(OPEN_GO,go))OPEN_GO[go]();
 }
 WG()?.addListener?.("open",widgetOpen);
 const AP=plugin("App");
