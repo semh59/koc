@@ -15,9 +15,15 @@ function hgExport(){
   if(foldTr(q).trim().length<HistoryLib.MIN_QUERY)return toast(T`Aramak için en az ${HistoryLib.MIN_QUERY} harf yaz`);
   const r=HistoryLib.search(S,q,0,w=>gNames(w,50),hg);
   if(!r.total)return toast(T("Paylaşılacak kayıt yok"));
-  const cell=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
-  const rows=[[T("gün"),T("saat"),T("tür"),T("açıklama"),T("ayrıntı")],...r.items.map(x=>[x.day,x.time||"",x.kind,x.text||"",x.sub||""])];
-  shareFile(`neowell-arama-${dayKey()}.csv`,T("Geçmiş arama sonuçları"),"text/csv; charset=utf-8",rows.map(row=>row.map(cell).join(",")).join("\r\n"),true);
+  const head=[T("gün"),T("saat"),T("tür"),T("açıklama"),T("ayrıntı")];
+  const body=r.items.map(x=>[x.day,x.time||"",x.kind,x.text||"",x.sub||""]);
+  const safe=v=>{let s=String(v==null?"":v);if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return s};
+  const cell=v=>`"${safe(v).replace(/"/g,'""')}"`;
+  const csv=typeof CsvLib!=="undefined"&&CsvLib.csv
+    ?CsvLib.csv(head,body.map(row=>row.map(safe)),typeof pvIntl!=="undefined"?pvIntl:false)
+    :"\uFEFF"+[head,...body].map(row=>row.map(cell).join(",")).join("\r\n");
+  const out=typeof shareOut==="function"?(n,t,m,d,u)=>shareOut(false,n,t,m,d,u):shareFile;
+  out(`neowell-arama-${dayKey()}.csv`,T("Geçmiş arama sonuçları"),"text/csv",csv,true);
 }
 
 function hgCal(idx){
@@ -65,7 +71,7 @@ function hgResults(){
   if(hg.from&&hg.to&&hg.from>hg.to)return `<p class="ferr" role="alert">${T("Başlangıç günü, bitiş gününden sonra olamaz. Tarihleri düzelt.")}</p>`;
   const r=HistoryLib.search(S,q,HistoryLib.SEARCH_MAX,w=>gNames(w,50),hg);
   if(!r.total)return emptyCard("note","",T`"${esc(q)}" için kayıt bulunamadı.`);
-  return `<p class="hint" role="status">${T`${r.total} kayıt, ${r.days} günde${r.total>r.items.length?T` (ilk ${r.items.length} gösteriliyor)`:""}.`}</p>`+r.items.map(x=>`<button class="rrow" data-hg="day:${x.day}"><span class="num mut">${fd(x.day)}</span><span class="grow tx"><b>${hgTxt(esc(x.text||x.kind))}</b><span class="mut sm">${T(x.kind)}${x.sub?` · ${hgTxt(esc(x.sub))}`:""}</span></span></button>`).join("")+`<button class="lnk" data-hg="export">${T`Tüm sonuçları dışa aktar (${r.total})`}</button>`;
+  return `<p class="hint" role="status">${T`${r.total} kayıt, ${r.days} günde${r.total>r.items.length?T` (ilk ${r.items.length} gösteriliyor)`:""}.`}</p>`+r.items.map(x=>`<button class="rrow" data-hg="day:${x.day}"><span class="num mut">${fd(x.day)}</span><span class="grow tx"><b>${esc(hgTxt(x.text||x.kind))}</b><span class="mut sm">${T(x.kind)}${x.sub?` · ${esc(hgTxt(x.sub))}`:""}</span></span></button>`).join("")+`<button class="lnk" data-hg="export">${T`Tüm sonuçları dışa aktar (${r.total})`}</button>`;
 }
 function viewHistory(){
   const seg=`<div class="seg" role="group" aria-label="${T("Geçmiş görünümü")}">${[["cal","Takvim"],["months","Aylar"],["search","Ara"]].map(([k,l])=>`<button data-hg="seg:${k}" aria-pressed="${hg.seg===k}">${T(l)}</button>`).join("")}</div>`;

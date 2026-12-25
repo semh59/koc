@@ -12,14 +12,15 @@ async function billingSync(force){
     if(r&&r.available){
       const next=r.active?BillingLib.clean(r.sku):"";
       if(next!==S.settings.plusSku){S.settings.plusSku=next;save();render()}
-    }
-  }catch{}
+    }else{pbLastSync=0}
+  }catch(e){pbLastSync=0;console.warn("billingSync",e)}
 }
 
 async function billingOpen(){
   const pb=PB();
-  if(pb?.products&&!pbItems){
-    try{const r=await pb.products();if(r?.available&&Array.isArray(r.items))pbItems=r.items}catch{}
+  if(pb?.products&&!(pbItems&&pbItems.length)){
+    try{const r=await pb.products();if(r?.available&&Array.isArray(r.items)&&r.items.length)pbItems=r.items}
+    catch(e){console.warn("billingOpen",e)}
   }
   billingDraw();
 }
@@ -54,9 +55,15 @@ async function billingBuy(sku,type){
   try{
     const r=await pb.purchase({sku,type});
     if(r&&r.ok){
-      S.settings.plusSku=BillingLib.clean(r.sku||sku);save();render();
-      toast(T("NeoWell Plus etkinleştirildi. Teşekkürler!"));
-      billingDraw();
+      const cleanSku=BillingLib.clean(r.sku||sku);
+      if(!cleanSku){
+        console.warn("billingBuy: invalid sku",r.sku||sku);
+        toast(T("Satın alma tamamlanamadı. Google Play bağlantını kontrol et."));
+      }else{
+        S.settings.plusSku=cleanSku;save();render();
+        toast(T("NeoWell Plus etkinleştirildi. Teşekkürler!"));
+        billingDraw();
+      }
     }else if(r&&r.pending){
       toast(T("Ödemen onay bekliyor; Google Play onayladığında NeoWell Plus otomatik açılacak."));
     }else if(r&&!r.cancelled){
@@ -87,7 +94,7 @@ document.addEventListener("click",ev=>{
   if(act==="open")billingOpen();
   else if(act==="buy")billingBuy(sku,type);
   else if(act==="restore")billingRestore();
-  else if(act==="manage")PB()?.openSubscriptions?.().catch(()=>{});
+  else if(act==="manage")PB()?.openSubscriptions?.().catch(e=>console.warn("openSubscriptions",e));
   else if(act==="close")closeSheet();
 });
 document.addEventListener("nw:boot",()=>{if(isNative())billingSync(true)});

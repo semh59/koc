@@ -18,14 +18,15 @@ const BackupLib=(()=>{
      The iteration count comes from the file, so it is bounded: a crafted file cannot stall the app. */
   async function decrypt(env,pw){
     if(env?.neowell>1)throw new Error("version");
-    if(env?.enc!=="aes-gcm-pbkdf2"||!(env.iter>=ITER_RANGE[0]&&env.iter<=ITER_RANGE[1]))throw new Error("format");
+    if(env?.neowell!==1||env?.enc!=="aes-gcm-pbkdf2"||!Number.isInteger(env.iter)||!(env.iter>=ITER_RANGE[0]&&env.iter<=ITER_RANGE[1]))throw new Error("format");
     const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(env.iv)},await derive(pw,unb64(env.salt),env.iter),unb64(env.data));
     return JSON.parse(td.decode(pt));
   }
   /* A shared file's envelope ({file:{name,mime,utf8,data}} inside the same AES-GCM box). AES-GCM cannot tell a wrong password from a changed file, so the shape is checked
      first: a file that fails wellFormed is damaged, one that passes and does not decrypt has the wrong password. */
-  const B64=/^[A-Za-z0-9+/]*={0,2}$/,MIMES=["application/pdf","text/csv","application/json","text/plain"];
-  const wellFormed=e=>!!e&&typeof e==="object"&&[["salt",16],["iv",12]].every(([k,n])=>typeof e[k]==="string"&&B64.test(e[k])&&atob(e[k]).length===n)&&typeof e.data==="string"&&B64.test(e.data)&&e.data.length>=24;
+  const B64=/^[A-Za-z0-9+/]*={0,2}$/,MIMES=["application/pdf","text/csv","application/json","text/plain","image/png"];
+  const validIter=n=>Number.isInteger(n)&&n>=ITER_RANGE[0]&&n<=ITER_RANGE[1];
+  const wellFormed=e=>!!e&&typeof e==="object"&&e.neowell===1&&e.enc==="aes-gcm-pbkdf2"&&validIter(e.iter)&&[["salt",16],["iv",12]].every(([k,n])=>typeof e[k]==="string"&&B64.test(e[k])&&e[k].length%4===0&&atob(e[k]).length===n)&&typeof e.data==="string"&&B64.test(e.data)&&e.data.length>=24;
   /* The file made safe to write (plain name under neowell-, known type); null when the decrypted object is not a shared file. */
   function sharedFile(p){
     const f=p&&p.file;
@@ -43,8 +44,14 @@ const BackupLib=(()=>{
   /* Backup password rule (only where a new password is typed; stored passwords and restore are not checked): at least 10 characters; digits only, one repeated character
      and common passwords (after trailing digits or symbols are stripped) are rejected. Returns "" when fine. */
   const MINPW=10,COMMON=["password","parola","sifre","qwerty","qwertyuiop","abcdefgh","abcdefghij","neowell","iloveyou","welcome","admin","letmein","istanbul","ankara","galatasaray","fenerbahce","besiktas","trabzonspor","merhaba","bismillah"];
-  const pwCheck=pw=>pw.length<MINPW?`Parola en az ${MINPW} karakter olmalı`
-    :/^\d+$/.test(pw)||/^(.)\1+$/.test(pw)||COMMON.includes(pw.toLowerCase().replace(/[\d\W_]+$/,""))?"Bu parola çok kolay tahmin edilir. Harf ve rakam karıştır ya da birkaç kelime yaz":"";
+  const hasLongSeq=t=>{let up=1,dn=1;for(let i=1;i<t.length;i++){const d=t.charCodeAt(i)-t.charCodeAt(i-1);up=d===1?up+1:1;dn=d===-1?dn+1:1;if(up>=6||dn>=6)return true}return false};
+  const pwCheck=pw=>{
+    const s=String(pw==null?"":pw).trim();
+    if(s.length<MINPW)return `Parola en az ${MINPW} karakter olmalı`;
+    const low=s.toLowerCase(),base=low.replace(/^[\d\W_]+|[\d\W_]+$/g,"");
+    if(/^\d+$/.test(s)||/^(.)\1+$/.test(s)||hasLongSeq(low)||COMMON.includes(low.replace(/[\d\W_]+$/,""))||COMMON.includes(base))return "Bu parola çok kolay tahmin edilir. Harf ve rakam karıştır ya da birkaç kelime yaz";
+    return "";
+  };
   return {b64,unb64,encrypt,decrypt,wellFormed,sharedFile,pwCheck,MINPW,manualName,autoName,autoPrune,autoDue};
 })();
 if(typeof module!=="undefined")module.exports=BackupLib;

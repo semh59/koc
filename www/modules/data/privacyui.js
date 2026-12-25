@@ -8,7 +8,7 @@ function pvDelete(i){
   confirmSheet({title:T`${label} silinsin mi?`,body:T`${label}: ${n()} kayıt silinecek. Bu geri alınamaz. ${bkLast()}. Önce yedek almanı öneririz. Silinsin mi?`,ok:"Sil",danger:true}).then(ok=>{if(ok)pvDeleteDo(name,del)});
 }
 function pvDeleteDo(name,del){
-  chain(del(),r=>{if(r===false)return;Store.del("nw_state_previous");Store.del("nw_state_corrupt");otherBytes=lsOther();save();render();scheduleReminders().then(setNotif);sheetPrivacy();toast(T`${T(name)} silindi`)});
+  chain(del(),r=>{if(r===false)return;Store.del("nw_state_previous");Store.del("nw_state_corrupt");if(typeof cacheClean==="function")cacheClean().catch(e=>console.warn("cacheClean",e));otherBytes=lsOther();save();render();scheduleReminders().then(setNotif);sheetPrivacy();toast(T`${T(name)} silindi`)});
 }
 const NET_KIND={off:"barkod numarası",ram:"ezan vakitleri (yalnız en yakın il merkezinin numarası)"};
 /* What NeoWell itself sent in the last 30 days; Google services (barcode scanner, text recognition) run outside the WebView and are not in this list. */
