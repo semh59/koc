@@ -28,6 +28,12 @@ const Ex3D=(()=>{
     legcurl:"legcurl"
   };
 
+  /* Movement sprites whose frame 0 is unsafe/misleading on disk (e.g. plank-0 shows knees down);
+     show only the verified frame as a static pose with no fake animation/scrubber. */
+  const STATIC_MV={
+    plank:1
+  };
+
   /* Posterior-dominant muscles auto-open the Back 3D anatomical view */
   const BACK_REGIONS=new Set(["Sırt","Kalça","Arka bacak","Triseps","Baldır","Trapez","Bel","Boyun"]);
 
@@ -202,11 +208,17 @@ const Ex3D=(()=>{
     function render(){
       stopTimer();
       if(mode==="mv"&&mv){
-        stg.innerHTML=`<div class="ex3d-mv"><img src="ex3d/mv/${mv}-0.webp" alt=""><img class="ex3d-mv-b" src="ex3d/mv/${mv}-1.webp" alt=""><span class="ex3d-tag">${_t("Başlangıç")}</span><input type="range" min="0" max="100" value="0" class="ex3d-rng" aria-label="${_t("Başlangıç")} - ${_t("Tepe")}"></div>`;
-        const rng=stg.querySelector(".ex3d-rng");
-        if(rng)rng.oninput=()=>{playing=false;stopTimer();applyProg(+rng.value/100);const pb=ctl.querySelector('[data-e3="play"]');if(pb){pb.textContent=_t("Oynat");pb.setAttribute("aria-pressed","false")}};
-        ctl.innerHTML=`<button type="button" class="chip" data-e3="mv" aria-pressed="true">${_t("3D Hareket")}</button><button type="button" class="chip" data-e3="body" aria-pressed="false">${_t("3D Kaslar")}</button><button type="button" class="chip" data-e3="play" aria-pressed="${playing}">${playing?_t("Duraklat"):_t("Oynat")}</button>`;
-        startTimer();
+        const sf=Object.prototype.hasOwnProperty.call(STATIC_MV,mv)?STATIC_MV[mv]:null;
+        if(sf!==null){
+          stg.innerHTML=`<div class="ex3d-mv ex3d-mv-static"><img src="ex3d/mv/${mv}-${sf}.webp" alt=""></div>`;
+          ctl.innerHTML=`<button type="button" class="chip" data-e3="mv" aria-pressed="true">${_t("3D Hareket")}</button><button type="button" class="chip" data-e3="body" aria-pressed="false">${_t("3D Kaslar")}</button>`;
+        }else{
+          stg.innerHTML=`<div class="ex3d-mv"><img src="ex3d/mv/${mv}-0.webp" alt=""><img class="ex3d-mv-b" src="ex3d/mv/${mv}-1.webp" alt=""><span class="ex3d-tag">${_t("Başlangıç")}</span><input type="range" min="0" max="100" value="0" class="ex3d-rng" aria-label="${_t("Başlangıç")} - ${_t("Tepe")}"></div>`;
+          const rng=stg.querySelector(".ex3d-rng");
+          if(rng)rng.oninput=()=>{playing=false;stopTimer();applyProg(+rng.value/100);const pb=ctl.querySelector('[data-e3="play"]');if(pb){pb.textContent=_t("Oynat");pb.setAttribute("aria-pressed","false")}};
+          ctl.innerHTML=`<button type="button" class="chip" data-e3="mv" aria-pressed="true">${_t("3D Hareket")}</button><button type="button" class="chip" data-e3="body" aria-pressed="false">${_t("3D Kaslar")}</button><button type="button" class="chip" data-e3="play" aria-pressed="${playing}">${playing?_t("Duraklat"):_t("Oynat")}</button>`;
+          startTimer();
+        }
       }else{
         const imgSrc=side==="b"?"ex3d/body-back.webp":"ex3d/body-front.webp";
         stg.innerHTML=`<div class="ex3d-body"><img src="${imgSrc}" alt="">${muscleSvg(pri,sec,side)}</div>`;
@@ -242,6 +254,6 @@ const Ex3D=(()=>{
     return {stop:stopTimer};
   }
 
-  return {MOVES,MUSCLES,BACK_REGIONS,resolveMuscles,moveKey,defaultSide,muscleSvg,mount};
+  return {MOVES,STATIC_MV,MUSCLES,BACK_REGIONS,resolveMuscles,moveKey,defaultSide,muscleSvg,mount};
 })();
 if(typeof module!=="undefined")module.exports=Ex3D;

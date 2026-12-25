@@ -87,11 +87,41 @@ function exCharts(id){
   exChM="e";exChI=null;exChId=id;
   return `<div id="xch">${exChartBody(id)}</div><p class="hint">${T("Tüm geçmiş. 1TM setten hesaplanan bir tahmindir (Epley). Grafiğe dokununca o seansın değeri görünür.")}</p>`;
 }
+/* Safe visual overrides for audited exercise photos without deleting binary assets or IDs:
+   - bike: photos show saddle/helmet selfie instead of cycling -> show FigLib animation fallback.
+   - hamcalfstretch, revrow, seatedhamstretch: frame 0 === frame 1 -> single static frame (no fake flip animation).
+   - quadstretch: frame 0 is hamstring stretch -> show only its own frame 1 as static image.
+   - pushuptri: identical duplicate of pushupclose -> clean FigLib fallback + shared-pose note. */
+const EX_PHOTO_FIX={
+  bike:{mode:"fig"},
+  hamcalfstretch:{mode:"static",frame:0},
+  revrow:{mode:"static",frame:0},
+  seatedhamstretch:{mode:"static",frame:0},
+  quadstretch:{mode:"static",frame:1},
+  pushuptri:{mode:"fig"}
+};
+const EX_DUP_NOTES={
+  pushupclose:["Gösterim standart şınav hareketidir; bu varyasyonda eller omuz genişliğinden daha dar konumlandırılır.","The visual shows a standard push-up; in this variation, place your hands narrower than shoulder width."],
+  pushuptri:["Gösterim standart şınav hareketidir; bu varyasyonda eller elmas biçiminde yaklaştırılır (triseps odaklı).","The visual shows a standard push-up; in this variation, place your hands close in a diamond shape (triceps focus)."]
+};
+function exPhotoHtml(e){
+  if(!e)return "";
+  const fix=Object.prototype.hasOwnProperty.call(EX_PHOTO_FIX,e.id)?EX_PHOTO_FIX[e.id]:null;
+  if(fix){
+    if(fix.mode==="fig")return e.tp?`<span class="exfig" aria-hidden="true">${exFig(e,true)}</span>`:"";
+    if(fix.mode==="static"&&e.im>0){
+      const f=fix.frame<e.im?fix.frame:0;
+      return `<span class="exph exph-static" aria-hidden="true"><img src="ex/${e.id}/${f}.webp" alt="" loading="lazy"></span>`;
+    }
+  }
+  return e.im>0?`<span class="exph" aria-hidden="true"><img src="ex/${e.id}/0.webp" alt="" loading="lazy">${e.im>1?`<img class="b" src="ex/${e.id}/1.webp" alt="" loading="lazy">`:""}</span>`:"";
+}
 function exSheet(id){
   const e=gEx(id);
   const has3dMv=typeof Ex3D!=="undefined"&&!!Ex3D.moveKey(e);
-  const photos=!has3dMv&&e.im>0?`<span class="exph" aria-hidden="true"><img src="ex/${e.id}/0.webp" alt="" loading="lazy">${e.im>1?`<img class="b" src="ex/${e.id}/1.webp" alt="" loading="lazy">`:""}</span>`:"";
+  const photos=!has3dMv?exPhotoHtml(e):"";
   const lang=T.lang();
+  const dupNote=EX_DUP_NOTES[e.id]?`<p class="hint">${esc(EX_DUP_NOTES[e.id][lang==="tr"?0:1])}</p>`:"";
   const rawSteps=lang==="tr"?(EXCUE[e.tp]||[]):lang==="en"?(Array.isArray(e.st)&&e.st.length?e.st:(EXCUE_EN[e.tp]||[])):(EXCUE_EN[e.tp]||[]);
   const cues=rawSteps.map(c=>`<li>${esc(c)}</li>`).join("");
   const canForm=typeof FormCheck!=="undefined"&&!!FormCheck.ruleFor(e);
@@ -99,6 +129,7 @@ function exSheet(id){
   openSheet(`<h3>${esc(EX_GLOBAL.name(e))}</h3><div class="mut sm">${T(e.r||e.g)}${e.q?" · "+T(e.q):""}${e.l?" · "+exLv(e.l):""}${e.c?" · "+T(EXCAT[e.c]):""}</div>
   <div id="ex3d" class="my-2"></div>
   ${photos?`<div class="exvis">${photos}</div>`:""}
+  ${dupNote}
   ${canForm?`<button type="button" class="btn ghost my-2" id="exformbtn">${T("Kamera ile form kontrolü (Beta)")}</button>`:""}
   ${cues?`<ul class="cues">${cues}</ul>`:""}
   <div class="mut sm">${T("Kayıt türü:")} ${T(EXKIND[e.k||"w"])}</div>${exHistLine(e)}${exCharts(id)}

@@ -1,5 +1,5 @@
 "use strict";
-/* Global English display names and search support for the 324-exercise library (exlib.js) without modifying the generated EXDB dataset. */
+/* Global English display names and search support for the 360-exercise library (exlib.js) without modifying the generated EXDB dataset. */
 const EX_GLOBAL=(()=>{
   const EN={
     fullsquat:"Deep barbell squat",frontsquat:"Front squat",bwsquat:"Bodyweight squat",widesquat:"Wide-stance squat",narrowsquat:"Narrow-stance squat",
@@ -74,9 +74,23 @@ const EX_GLOBAL=(()=>{
     seatedglute:"Seated glute stretch",wallcalf:"Wall calf stretch",seatedcalfstretch:"Seated calf stretch",
     chestshoulder:"Chest and front shoulder stretch",dynchest:"Dynamic chest stretch",behindchest:"Behind-head chest stretch",
     upstretch:"Overhead stretch",chinchest:"Chin-to-chest neck stretch",midback:"Mid-back stretch",upperback:"Upper-back stretch",
-    overheadlat:"Overhead lat stretch",lowerbackcurl:"Lower-back curl stretch",wgstretch:"World's greatest stretch",groiners:"Groin stretch"
+    overheadlat:"Overhead lat stretch",lowerbackcurl:"Lower-back curl stretch",wgstretch:"World's greatest stretch",groiners:"Groin stretch",
+    squat:"Squat",goblet:"Goblet squat",dbsquat:"Dumbbell squat",smithsquat:"Smith squat",pliesquat:"Plie squat",hacksquat:"Hack squat",
+    legpress:"Leg press",smithpress:"Smith leg press",legext:"Leg extension",rdl:"Romanian deadlift",goodmorning:"Good morning",
+    legcurl:"Leg curl",ghr:"Glute-ham raise",sumodl:"Sumo deadlift",cleandl:"Clean deadlift",trapdl:"Trap bar deadlift",
+    hipthrust:"Hip thrust",calf:"Calf raise",dbcalf:"Dumbbell calf raise",smithcalf:"Smith calf raise",
+    bench:"Bench press",dbbench:"Dumbbell bench press",incdb:"Incline dumbbell press",smithbench:"Smith bench press",
+    dbfly:"Dumbbell fly",pullover:"Pullover",arnold:"Arnold press",pushpress:"Push press",kbpress:"Kettlebell press",
+    lat:"Lateral raise",scaption:"Scaption",facepull:"Face pull",kbhalo:"Kettlebell halo",
+    chinup:"Chin-up",pulldown:"Lat pulldown",vbarpulldown:"V-bar pulldown",deadlift:"Deadlift",rackpull:"Rack pull",
+    defdl:"Deficit deadlift",superman:"Superman",curl:"Biceps curl",ezcurl:"EZ bar curl",preacher:"Preacher curl",
+    zottman:"Zottman curl",spider:"Spider curl",tri:"Triceps pushdown",vbarpushdown:"V-bar pushdown",skull:"Skull crusher",
+    kickback:"Triceps kickback",benchdips:"Bench dips",crunch:"Crunch",deadbug:"Dead bug",plank:"Plank",
+    pallof:"Pallof press",thruster:"Thruster",getup:"Turkish get-up",
+    seatedhamstretch:"Seated hamstring stretch",toetouch:"Standing toe touch",shoulderstretch:"Shoulder stretch",
+    tristretch:"Triceps stretch",bistretch:"Biceps stretch",sideneck:"Side neck stretch",neckiso:"Neck isometric (side)"
   };
-  const SYN={kalf:"baldir calf",dambil:"dumbbell",halter:"barbell",mekik:"crunch situp",sinav:"pushup",barfiks:"pullup",bicep:"biceps",tricep:"triceps"};
+  const SYN={kalf:"baldir calf",dambil:"dumbbell",halter:"barbell",mekik:"crunch situp",sinav:"pushup",barfiks:"pullup",bicep:"biceps biseps",biceps:"bicep biseps",biseps:"bicep biceps",tricep:"triceps triseps",triceps:"tricep triseps",triseps:"tricep triceps"};
   const norm=s=>String(s||"").replace(/İ/g,"i").replace(/I/g,"i").toLowerCase().replace(/ı/g,"i").replace(/ç/g,"c").replace(/ğ/g,"g").replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u").replace(/[-_/.,()]+/g," ").replace(/\s+/g," ").trim();
   const name=e=>!e?"":((typeof T!=="undefined"&&T.lang()!=="tr"&&EN[e.id])||e.n);
   const matches=(e,q)=>{
