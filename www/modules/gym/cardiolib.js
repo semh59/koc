@@ -9,7 +9,7 @@ const CardioLib=(()=>{
   /* Same Compendium points as Algo.moveSummary (km/h -> MET). */
   const WK=[3.2,4,4.8,5.6,6.4,7.2,8],WM=[2.8,3,3.5,4.3,5,7,8.3],RK=[8,9.7,11.3,12.9,14.5,16.1],RM=[8.3,9.8,11,11.8,12.8,14.5];
   const interp=(x,y,v)=>{if(v<=x[0])return y[0];for(let i=1;i<x.length;i++)if(v<=x[i])return y[i-1]+(y[i]-y[i-1])*(v-x[i-1])/(x[i]-x[i-1]);return y[y.length-1]};
-  const met=(c,kmh)=>c==="run"&&kmh?interp(RK,RM,kmh):c==="walk"&&kmh?(kmh>8?interp(RK,RM,kmh):interp(WK,WM,kmh)):kind(c)[2];
+  const met=(c,kmh)=>{const k=kind(c);return !k?0:c==="run"&&kmh?interp(RK,RM,kmh):c==="walk"&&kmh?(kmh>8?interp(RK,RM,kmh):interp(WK,WM,kmh)):k[2]};
   /* Duration in whole minutes (1-600), distance in km (none, or 0.1-100). A duration/distance pair above the kind's plausible speed counts as a typo. */
   function check({kind:c,min,km}){
     const k=kind(c);

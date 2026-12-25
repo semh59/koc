@@ -64,19 +64,76 @@ const Ex3D=(()=>{
   function moveKey(ex){
     if(!ex||!ex.tp||!MOVES[ex.tp])return null;
     const key=MOVES[ex.tp];
+    // Never swap stretch/plyo exercises with generic strength animations (except dedicated hamstring stretch).
+    if(ex.c==="p")return null;
+    if(ex.c==="e"&&key!=="stretch")return null;
     const en=(typeof EX_GLOBAL!=="undefined"&&EX_GLOBAL.EN&&EX_GLOBAL.EN[ex.id])||ex.en||ex.n||"";
     const s=(en+" "+(ex.n||"")).toLowerCase();
     // Reject obvious visual mismatches so real exercise-specific photos + 3D muscle body show instead
-    if(/\b(wrist|finger|neck|sled|prowler|throw|slam|sprint|handstand|car driver|crucifix|iron cross|rollout|roller|cat|inchworm|pistol|hack|smith|machine|ball|band|cable|seated|lying|decline|incline|floor|preacher|spider|concentration|upright|rotation|halo|windmill|stone|keg|tire|yoke|farmer|carry)\b/.test(s)){
+    if(/\b(wrist|finger|neck|sled|prowler|throw|slam|sprint|handstand|car drivers?|crucifix|iron cross|rollout|roller|cat|inchworm|pistol|hack|smith|machine|ball|band|bands|cable|seated|lying|decline|incline|floor|preacher|spider|concentration|upright|rotation|halo|windmill|stone|keg|tire|yoke|farmer|carry|ring|suspended|chains?|turkish|smr|isometric|dynamic|squeeze|pinch|circles?)\b/.test(s)){
       if(key==="pushdown"&&/\bcable\b/.test(s))return key;
       if(key==="legcurl"&&/\b(lying|machine)\b/.test(s)&&/\b(leg curl|hamstring)\b/.test(s))return key;
       if(key==="crunch"&&/\blying\b/.test(s))return key;
       return null;
     }
-    if(key==="bench"&&(/\b(dumbbell|dambıl|kettlebell|single|one-arm|one arm)\b/.test(s)||(ex.r&&ex.r!=="Göğüs")))return null;
-    if(key==="squat"&&s.trim()&&!/\bsquat\b/.test(s))return null;
-    if(key==="row"&&(/\b(pull-up|pullup|chin|muscle|upright|rower)\b/.test(s)||(ex.r&&ex.r!=="Sırt")))return null;
-    if(key==="stretch"&&s.trim()&&!/\b(hamstring|toe touch|forward)\b/.test(s))return null;
+    if(key==="bench"){
+      if(ex.r&&ex.r!=="Göğüs")return null;
+      if(/\b(dumbbell|dambıl|kettlebell|single|one-arm|one arm|pullover|push[- ]?ups?|pushups|svend|around the worlds?|chain|cross over|forward drag|thrust|drop push|chest push)\b/.test(s))return null;
+    }
+    if(key==="squat"){
+      if(ex.r&&ex.r!=="Ön bacak"&&ex.r!=="Kalça")return null;
+      if(s.trim()&&!/\bsquats?\b/.test(s))return null;
+      if(/\b(jump|sissy|jerk|plate mover|one leg|single-leg|kneeling)\b/.test(s))return null;
+    }
+    if(key==="hinge"){
+      if(/\b(clean|snatch|jerk|swing|toe touch|skip|hop|jump|claw|acceleration|linear|glute ham|slides?|stairs|prone|car deadlift|rickshaw|one-arm side)\b/.test(s))return null;
+      if(s.trim()&&!/\b(deadlift|rdl|good morning|rack pull)\b/.test(s))return null;
+    }
+    if(key==="row"){
+      if(ex.r&&ex.r!=="Sırt")return null;
+      if(/\b(pull[- ]?ups?|pull ups?|pullups?|chins?|muscle|upright|rower|rope climb|london bridges?|pulley|leverage|inverted|renegade)\b/.test(s))return null;
+    }
+    if(key==="ohp"){
+      if(ex.r&&ex.r!=="Omuz")return null;
+      if(/\b(clean|jerk|push press|board|tricep|ez-bar|ez bar|cuban|bent press|anti-gravity|pirate|side lateral|low-pulley|deltoid raise|dumbbell raise|front barbell raise|power partials|arm drill|jammer|log lift|circus bell|rack delivery|return push|see-saw)\b/.test(s))return null;
+      if(s.trim()&&!/\bpress(es)?\b/.test(s))return null;
+    }
+    if(key==="fly"){
+      if(ex.r&&ex.r!=="Göğüs")return null;
+      if(/\b(reverse|stride|jump|crossover|squeeze|stretch|one-arm|one arm)\b/.test(s))return null;
+    }
+    if(key==="lunge"){
+      if(/\b(stretch|flexor|calf|groin|world's greatest|turkish|pass through|jump|splits? jump)\b/.test(s))return null;
+      if(s.trim()&&!/\b(lunge|lunges|split squat)\b/.test(s))return null;
+    }
+    if(key==="legcurl"){
+      if(ex.r&&ex.r!=="Arka bacak")return null;
+      if(/\bkickback\b/.test(s))return null;
+    }
+    if(key==="shrug"){
+      if(ex.r&&ex.r!=="Trapez")return null;
+      if(s.trim()&&!/\bshrug\b/.test(s))return null;
+    }
+    if(key==="crunch"){
+      if(ex.r&&ex.r!=="Karın")return null;
+      if(/\b(sledgehammer|wind sprints?|figure 8|pass between|180|landmine|plate twist|spell caster|fallout|otis|cocoons?|butt-ups|bottoms up|elbow to knee|gorilla chin|lower-back)\b/.test(s))return null;
+    }
+    if(key==="plank"){
+      if(ex.r&&ex.r!=="Karın")return null;
+      if(/\b(wiper|side plank|push[- ]?up to)\b/.test(s))return null;
+    }
+    if(key==="pullup"){
+      if(ex.r&&ex.r!=="Sırt"&&ex.r!=="Trapez")return null;
+      if(/\bmuscle[- ]?up\b/.test(s))return null;
+    }
+    if(key==="pushdown"){
+      if(ex.r&&ex.r!=="Triseps")return null;
+      if(s.trim()&&!/\b(pushdown|cable triceps|cable pushdown)\b/.test(s))return null;
+    }
+    if(key==="pushup"){
+      if(/\b(plyo|plyometric|sıçramalı|off of a)\b/.test(s))return null;
+    }
+    if(key==="stretch"&&s.trim()&&!/\bhamstring\b/.test(s))return null;
     if(key==="curl"&&ex.r&&ex.r!=="Biseps")return null;
     return key;
   }

@@ -30,6 +30,7 @@ const gSetTx=s=>s.w?T("ısınma"):s.t==="d"?T("drop set"):s.t==="f"?T("başarıs
 /* Superset: consecutive exercises with the same ss. Grouping looks at neighbours only; a lone ss is removed. */
 function gSsNorm(l){for(let i=0;i<l.length;i++){const v=l[i].ss;if(v&&!(i&&l[i-1].ss===v)&&!(i<l.length-1&&l[i+1].ss===v))delete l[i].ss}}
 function gGrp(w,ei){
+  if(!w||!w.ex||!w.ex[ei])return null;
   const v=w.ex[ei].ss;if(!v)return null;let a=ei,b=ei;
   while(a>0&&w.ex[a-1].ss===v)a--;while(b<w.ex.length-1&&w.ex[b+1].ss===v)b++;
   return b>a?{a,b,n:b-a+1,i:ei-a+1}:null;
@@ -51,15 +52,15 @@ function gCfg(id,patch){
 }
 /* The rest end is also announced by a local notification: the JS timer does not run while the screen is off or the app is in the background. */
 /* With no unchecked set left there is nothing to rest for, and a workout recorded for an earlier day has no real rest: no counter and no notification. */
-const gRestStart=(w,ei)=>gRestSet(gNext(w)&&!gAged(w)?Date.now()+gRestSec(w.ex[ei].id)*1000:0,gNextTx(w,ei));
+const gRestStart=(w,ei)=>{if(gNext(w)&&!gAged(w)&&w.ex[ei])gRestSet(Date.now()+gRestSec(w.ex[ei].id)*1000,gNextTx(w,ei));else gRestSet(0)};
 const gRestGo=(w,ei)=>{if(gSsLast(w,ei))gRestStart(w,ei)};
 /* What the rest notification names: the first exercise with a set left, counted from this one (a superset round goes back to its first exercise), or the end. */
 function gNextTx(w,ei){
-  const g=gGrp(w,ei),a=g?g.a:ei,x=[...w.ex.slice(a),...w.ex.slice(0,a)].find(e=>e.sets.some(s=>!s.done));
+  const g=gGrp(w,ei),a=g?g.a:ei,x=(w&&w.ex?[...w.ex.slice(a),...w.ex.slice(0,a)]:[]).find(e=>e.sets.some(s=>!s.done));
   return x?T`Sıradaki: ${gEx(x.id).n}`:T("Tüm setler tamam, antrenmanı bitirebilirsin");
 }
 /* A set or exercise was deleted or moved while the counter runs: the notification names the exercise that is next now, and ends with the last set. */
-const gRestRefresh=w=>{if(restEnd)gRestSet(gNext(w)?restEnd:0,gNextTx(w,0))};
+const gRestRefresh=w=>{if(restEnd){if(gNext(w))gRestSet(restEnd,gNextTx(w,0));else gRestSet(0)}};
 /* tx is the line for the notification; without it (the +30 s buttons) the last one stays. */
 function gRestSet(end,tx){
   restEnd=end>Date.now()?end:0;
@@ -75,7 +76,7 @@ const fkg=x=>x==null||x===""?"":String(Math.round(x*100)/100).replace(".",",");
 /* Weight shown in the unit of the settings; storage and calculations stay in kg. */
 const gW=kg=>kg==null?"":fkg(Units.w(kg));
 /* The ± step in lb: the exercise's kg step rounded to a plate-like 2,5 / 5 / 10 lb. */
-const gLbStep=inc=>{const l=inc*2.20462;return Math.max(2.5,l<7.5?Math.round(l/2.5)*2.5:Math.round(l/5)*5)};
+const gLbStep=inc=>{const v=Number.isFinite(+inc)&&+inc>0?+inc:2.5,l=v*2.20462;return Math.max(2.5,l<7.5?Math.round(l/2.5)*2.5:Math.round(l/5)*5)};
 /* A set's stored field as the text of its input (the cardio duration in minutes). */
 const gShow=(f,s,id)=>{const v=s[f];return v==null?"":f==="sec"?Math.round(v/(gKind(id)==="c"?60:1)):f==="kg"?gW(v):f==="rpe"?fkg(v):v};
 /* One typed set field: {v} to store (null = empty) or {err} with the message. A text equal to what the stored value shows is not parsed again, so a lb round trip does not drift. */
@@ -177,7 +178,7 @@ function gHistory(exId,beforeT=Infinity){
 /* Increments and suggestions follow the inventory at hand: the dumbbell step (if set), twice the smallest plate for barbell lifts; otherwise the exercise's own step. */
 const gPr=id=>(gEx(id).pr||"").split("@")[0];
 function gInc(id){
-  const inc=gEx(id).inc,p=gPr(id);
+  const raw=gEx(id).inc,inc=Number.isFinite(+raw)&&+raw>0?+raw:2.5,p=gPr(id);
   return p==="db"&&S.dbStep?S.dbStep:p==="bar"?Math.max(inc,2*Math.min(...S.plates)):inc;
 }
 /* "This move bothered me": for 14 days the weight suggestion for the move does not go up. A mark is only a day; no text about what bothered. */
@@ -812,8 +813,9 @@ function gClick(v,el){
     case "kgm":case "kgp":case "rpm":case "rpp":{
       const x=w.ex[ei],s=x.sets[si],up=a[2]==="p";
       if(a[0]==="k"){
-        const r2=v=>Math.round(v*100)/100,step=Units.wu()==="lb"?gLbStep(gInc(x.id)):gInc(x.id);
-        s.kg=Math.min(KG_MAX,Units.wIn(Math.max(0,r2(r2(Units.w(s.kg||0))+(up?1:-1)*step))));
+        const r2=v=>Math.round(v*100)/100,inc=gInc(x.id),step=Units.wu()==="lb"?gLbStep(inc):inc,cur=Number.isFinite(+s.kg)?+s.kg:0;
+        const nxt=Math.min(KG_MAX,Units.wIn(Math.max(0,r2(r2(Units.w(cur))+(up?1:-1)*step))));
+        s.kg=Number.isFinite(nxt)?nxt:0;
       }
       else s.reps=Math.min(REPS_MAX,Math.max(1,(s.reps||0)+(up?1:-1)));
       save();return render();

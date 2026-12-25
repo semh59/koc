@@ -71,6 +71,8 @@ const FormCheck=(()=>{
     const alpha=(dt,cut)=>{const r=2*Math.PI*cut*dt;return r/(r+1)};
     let xPrev=null,dxPrev=0,tPrev=0;
     return (x,tMs)=>{
+      if(!Number.isFinite(x))return xPrev!=null?xPrev:0;
+      if(!Number.isFinite(tMs))return xPrev!=null?xPrev:x;
       if(xPrev==null){xPrev=x;tPrev=tMs;return x}
       const dt=Math.max(0.016,Math.min(0.5,(tMs-tPrev)/1000));
       tPrev=tMs;
@@ -143,26 +145,32 @@ const FormCheck=(()=>{
   function createSession(kind){
     const smooth2d=makePoseSmoother();
     const smooth3d=makePoseSmoother();
+    const faultKeys=new Set();
     const st={
       kind,reps:0,holdSec:0,phase:"up",minAng:180,maxAng:0,
-      lastTs:0,lastRepTs:0,quality:100,faultsInRep:0,
+      lastTs:null,lastRepTs:null,quality:100,faultsInRep:0,
       cue:"Kameraya yan ya da çapraz dur",status:"idle",angle:null
     };
 
     function snap(){return Object.assign({},st)}
 
+    function addFault(key){
+      if(!faultKeys.has(key)){faultKeys.add(key);st.faultsInRep=faultKeys.size}
+    }
+
     function countRep(now){
-      if(st.lastRepTs&&(now-st.lastRepTs)<MIN_REP_MS)return false;
+      if(st.lastRepTs!=null&&(now-st.lastRepTs)<MIN_REP_MS)return false;
       st.reps++;
       st.lastRepTs=now;
       st.quality=Math.max(55,100-st.faultsInRep*15);
       st.faultsInRep=0;
+      faultKeys.clear();
       return true;
     }
 
     function step(lmRaw,ts,worldRaw){
-      const now=ts||Date.now();
-      const dt=st.lastTs?Math.min(1,Math.max(0,(now-st.lastTs)/1000)):0;
+      const now=ts!=null&&Number.isFinite(ts)?ts:Date.now();
+      const dt=st.lastTs!=null?Math.min(1,Math.max(0,(now-st.lastTs)/1000)):0;
       st.lastTs=now;
       const lm=smooth2d(lmRaw,now);
       const src=worldRaw?smooth3d(worldRaw,now):lm;
@@ -176,7 +184,7 @@ const FormCheck=(()=>{
         if(knee<125){
           st.phase="down";
           if(knee<st.minAng)st.minAng=knee;
-          if(torsoLean>48){st.status="warn";st.faultsInRep++;st.cue="Göğsünü daha dik tut"}
+          if(torsoLean>48){st.status="warn";addFault("lean");st.cue="Göğsünü daha dik tut"}
           else if(knee<=102){st.status="ok";st.cue="Harika derinlik"}
           else{st.status="warn";st.cue="Biraz daha derin in"}
         }else if(knee>155){
@@ -193,20 +201,19 @@ const FormCheck=(()=>{
         const elb=angle3D(s.s,s.e,s.w);
         const body=angle3D(s.s,s.h,s.a);
         st.angle=elb;
-        if(body<150){
-          st.status="warn";st.faultsInRep++;
+        const bodyBad=body<150;
+        if(bodyBad){
+          st.status="warn";addFault("hips");
           const midY=(s.s.y+s.a.y)/2;
           st.cue=s.h.y>midY?"Belini ve kalçanı düz tut":"Kalçanı biraz indir";
-          return snap();
         }
         if(elb<115){
           st.phase="down";
           if(elb<st.minAng)st.minAng=elb;
-          st.status=elb<=98?"ok":"warn";
-          st.cue=elb<=98?"Harika derinlik":"Biraz daha derin in";
+          if(!bodyBad){st.status=elb<=98?"ok":"warn";st.cue=elb<=98?"Harika derinlik":"Biraz daha derin in"}
         }else if(elb>152){
-          if(st.phase==="down"&&st.minAng<=112&&countRep(now)){st.status="ok";st.cue="Harika tekrar"}
-          else{st.status="ok";st.cue="Duruş iyi — devam et"}
+          const counted=st.phase==="down"&&st.minAng<=112&&countRep(now);
+          if(!bodyBad){st.status="ok";st.cue=counted?"Harika tekrar":"Duruş iyi — devam et"}
           st.phase="up";st.minAng=180;
         }
         return snap();
@@ -236,7 +243,7 @@ const FormCheck=(()=>{
         const uaLen=Math.hypot(s.e.x-s.s.x,s.e.y-s.s.y)||0.1;
         const swing=Math.abs(s.e.x-s.s.x)/uaLen;
         st.angle=elb;
-        if(swing>0.55){st.status="warn";st.faultsInRep++;st.cue="Dirsekleri gövdede sabitle"}
+        if(swing>0.55){st.status="warn";addFault("swing");st.cue="Dirsekleri gövdede sabitle"}
         if(elb<75){
           st.phase="peak";
           if(elb<st.minAng)st.minAng=elb;
@@ -256,12 +263,14 @@ const FormCheck=(()=>{
         st.angle=elb;
         const overhead=s.w.y<s.s.y;
         if(elb>155&&overhead){
-          st.phase="peak";
+          if(elb>st.maxAng)st.maxAng=elb;
+          if(st.phase==="down"&&st.maxAng>=158&&st.minAng<=105)st.phase="peak";
           st.status="ok";st.cue="Tam açılım — kontrollü indir";
         }else if(elb<105){
-          if(st.phase==="peak"&&countRep(now)){st.status="ok";st.cue="Harika tekrar"}
+          if(elb<st.minAng)st.minAng=elb;
+          if(st.phase==="peak"&&st.maxAng>=158&&(st.maxAng-st.minAng)>=50&&countRep(now)){st.status="ok";st.cue="Harika tekrar"}
           else{st.status="ok";st.cue="Yukarı kontrollü it"}
-          st.phase="down";
+          st.phase="down";st.maxAng=0;st.minAng=elb;
         }
         return snap();
       }
@@ -289,12 +298,14 @@ const FormCheck=(()=>{
         const abd=angle3D(s.h,s.s,s.e);
         st.angle=abd;
         if(abd>72){
-          st.phase="peak";
+          if(abd>st.maxAng)st.maxAng=abd;
+          if(st.phase==="down"&&st.maxAng>=75&&st.minAng<=30)st.phase="peak";
           st.status="ok";st.cue="Omuz hizasında — yavaş indir";
         }else if(abd<30){
-          if(st.phase==="peak"&&countRep(now)){st.status="ok";st.cue="Harika tekrar"}
+          if(abd<st.minAng)st.minAng=abd;
+          if(st.phase==="peak"&&st.maxAng>=75&&(st.maxAng-st.minAng)>=45&&countRep(now)){st.status="ok";st.cue="Harika tekrar"}
           else{st.status="ok";st.cue="Kolları yana omuz hizasına kaldır"}
-          st.phase="down";
+          st.phase="down";st.maxAng=0;st.minAng=abd;
         }
         return snap();
       }

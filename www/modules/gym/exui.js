@@ -202,7 +202,7 @@ function exAlternatives(w,id,max=8){
 }
 function exAltSheet(ei){
   const w=gActive(),id=w.ex[ei].id,list=exAlternatives(w,id);
-  openSheet(`<h3>${T`${gEx(id).n}: benzer egzersizler`}</h3>${list.length?`<div class="plist">${list.map(a=>`<button class="prow" data-g="exadd:${a.id}"><span class="grow"><b>${esc(a.n)}</b></span></button>`).join("")}</div>`:`<p class="mut">${T("Aynı bölge ve ekipmanda başka egzersiz bulunamadı.")}</p>`}
+  openSheet(`<h3>${T`${esc(gEx(id).n)}: benzer egzersizler`}</h3>${list.length?`<div class="plist">${list.map(a=>`<button class="prow" data-g="exadd:${a.id}"><span class="grow"><b>${esc(a.n)}</b></span></button>`).join("")}</div>`:`<p class="mut">${T("Aynı bölge ve ekipmanda başka egzersiz bulunamadı.")}</p>`}
   <p class="hint">${T("Yalnız aynı bölgeyi çalıştıran egzersizlerin listesidir; ne olduğunu ya da ne yapman gerektiğini söylemez. Devam eden bir rahatsızlık için hekimine danış.")}</p><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button>`);
 }
 const EXRANGES=["5-8","8-12","12-15"];
