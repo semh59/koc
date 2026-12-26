@@ -88,12 +88,10 @@ function exCharts(id){
   return `<div id="xch">${exChartBody(id)}</div><p class="hint">${T("Tüm geçmiş. 1TM setten hesaplanan bir tahmindir (Epley). Grafiğe dokununca o seansın değeri görünür.")}</p>`;
 }
 /* Safe visual overrides for audited exercise photos without deleting binary assets or IDs:
-   - seatedhamstretch: frame 0 === frame 1 -> single static frame (no fake flip animation).
-   - pushuptri: identical duplicate of pushupclose -> clean FigLib fallback + shared-pose note.
-   (bike, revrow, quadstretch, hamcalfstretch, and ex3d/mv/plank-0 were replaced with verified matched watermark-free pairs.) */
+   - platepinch: frame 0 shows floor pickup squat -> static frame 1 hold.
+   - remaining fig entries: partner/wrong-exercise/cropped/logo-heavy photos shown via FigLib SVG until replaced.
+   (bike, revrow, quadstretch, hamcalfstretch, seatedhamstretch, pushuptri, sidequad, hipflexor, standhipflexor, shoulderstretch, wgstretch, and ex3d/mv/* were replaced with verified matched watermark-free frames.) */
 const EX_PHOTO_FIX={
-  seatedhamstretch:{mode:"static",frame:0},
-  pushuptri:{mode:"fig"},
   backextfloor:{mode:"fig"},
   ballwoodchop:{mode:"fig"},
   buttkick:{mode:"fig"},
@@ -112,16 +110,11 @@ const EX_PHOTO_FIX={
   chairsquat:{mode:"fig"},
   cablelat:{mode:"fig"},
   sideleg:{mode:"fig"},
-  sidequad:{mode:"static",frame:1},
   thruster:{mode:"fig"},
   clean:{mode:"fig"},
   cleanjerk:{mode:"fig"},
   cleanpress:{mode:"fig"},
-  hipflexor:{mode:"static",frame:1},
-  standhipflexor:{mode:"static",frame:0},
-  shoulderstretch:{mode:"static",frame:1},
-  tristretch:{mode:"static",frame:1},
-  wgstretch:{mode:"static",frame:1}
+  tristretch:{mode:"static",frame:1}
 };
 const EX_DUP_NOTES={
   pushupclose:["Gösterim standart şınav hareketidir; bu varyasyonda eller omuz genişliğinden daha dar konumlandırılır.","The visual shows a standard push-up; in this variation, place your hands narrower than shoulder width."],
