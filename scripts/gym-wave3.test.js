@@ -116,11 +116,11 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
     ok("seatedhamstretch detail sheet renders static single frame without .b animation",
       shHtml.includes("exph-static") && shHtml.includes("ex/seatedhamstretch/0.webp") && !shHtml.includes("ex/seatedhamstretch/1.webp"));
 
-    // quadstretch: static frame 1 only (never hamstring frame 0)
+    // quadstretch: verified matched 0.webp (neutral side-lying start) and 1.webp (pulled stretch)
     ev(`T.use('tr'); exSheet('quadstretch')`);
     const qsHtml = q("#sheet").innerHTML;
-    ok("quadstretch detail sheet shows only its own 1.webp statically (never wrong 0.webp)",
-      qsHtml.includes("exph-static") && qsHtml.includes("ex/quadstretch/1.webp") && !qsHtml.includes("ex/quadstretch/0.webp") && !qsHtml.includes('class="b"'));
+    ok("quadstretch detail sheet renders matched two-frame animation (0.webp + 1.webp)",
+      !qsHtml.includes("exph-static") && qsHtml.includes("ex/quadstretch/0.webp") && qsHtml.includes("ex/quadstretch/1.webp") && qsHtml.includes('class="b"'));
 
     // pushupclose & pushuptri: clean fallback on duplicate photo + shared-pose note
     const ptPhoto = ev(`exPhotoHtml(gEx('pushuptri'))`);

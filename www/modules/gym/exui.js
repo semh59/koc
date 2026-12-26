@@ -89,13 +89,11 @@ function exCharts(id){
 }
 /* Safe visual overrides for audited exercise photos without deleting binary assets or IDs:
    - hamcalfstretch, seatedhamstretch: frame 0 === frame 1 -> single static frame (no fake flip animation).
-   - quadstretch: frame 0 is hamstring stretch -> show only its own frame 1 as static image.
    - pushuptri: identical duplicate of pushupclose -> clean FigLib fallback + shared-pose note.
-   (bike, revrow, and ex3d/mv/plank-0 were replaced with verified matched watermark-free pairs.) */
+   (bike, revrow, quadstretch, and ex3d/mv/plank-0 were replaced with verified matched watermark-free pairs.) */
 const EX_PHOTO_FIX={
   hamcalfstretch:{mode:"static",frame:0},
   seatedhamstretch:{mode:"static",frame:0},
-  quadstretch:{mode:"static",frame:1},
   pushuptri:{mode:"fig"},
   backextfloor:{mode:"fig"},
   ballwoodchop:{mode:"fig"},

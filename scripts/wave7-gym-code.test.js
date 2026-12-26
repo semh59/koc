@@ -193,7 +193,7 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
   const w = await boot();
   const ev = s => w.eval(s);
   const requiredFixIds = [
-    "hamcalfstretch", "seatedhamstretch", "quadstretch", "pushuptri",
+    "hamcalfstretch", "seatedhamstretch", "pushuptri",
     "backextfloor", "ballwoodchop", "buttkick", "buttkick1", "widepull", "stepupknee",
     "midback", "longjump", "plyopushup", "platepinch", "flutter", "legpullin",
     "jumpsquat", "seatedglute", "overheadlat", "chairsquat", "cablelat", "sideleg",
