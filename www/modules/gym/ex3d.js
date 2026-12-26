@@ -76,7 +76,7 @@ const Ex3D=(()=>{
     const s=(en+" "+(ex.n||"")+" "+(ex.id||"")).toLowerCase();
     // Reject obvious visual mismatches so real exercise-specific photos + 3D muscle body show instead
     if(/\b(wrist|finger|neck|sled|prowler|throw|slam|sprint|handstand|car drivers?|crucifix|iron cross|rollout|roller|cat|inchworm|pistol|hack|smith|machine|lever|leverage|pec deck|leg press|ball|band|banded|bands|cable|seated|lying|decline|incline|floor|preacher|spider|concentration|upright|rotation|halo|windmill|stone|keg|tire|yoke|farmer|carry|ring|suspended|chains?|turkish|smr|isometric|dynamic|squeeze|pinch|circles?)\b/.test(s)){
-      if(key==="pushdown"&&/\bcable\b/.test(s)&&!/\b(low|incline|lying|overhead)\b/.test(s))return key;
+      if(key==="pushdown"&&/\bcable\b/.test(s)&&!/\b(low|incline|lying|overhead|one[- ]?arm|one arm|single[- ]?arm|tek kol)\b/.test(s))return key;
       if(key==="legcurl"&&/\b(lying|machine)\b/.test(s)&&/\b(leg curl|hamstring)\b/.test(s))return key;
       if(key==="crunch"&&/\blying\b/.test(s))return key;
       return null;
@@ -91,7 +91,7 @@ const Ex3D=(()=>{
       if(/\b(jump|sissy|jerk|plate movers?|one leg|single-leg|one[- ]?arm|one arm|kneeling|chair|jefferson|zercher)\b/.test(s))return null;
     }
     if(key==="hinge"){
-      if(/\b(clean|snatch|jerk|swing|toe touch|skip|hop|jump|claw|acceleration|linear|glute ham|slides?|stairs|prone|car deadlift|rickshaw|one-arm side)\b/.test(s))return null;
+      if(/\b(clean|snatch|jerk|swing|toe touch|skip|hop|jump|claw|acceleration|linear|glute ham|slides?|stairs|prone|car deadlift|rickshaw|one-arm side|one[- ]?leg|single[- ]?leg|tek bacak)\b/.test(s))return null;
       if(s.trim()&&!/\b(deadlift|rdl|good morning|rack pull)\b/.test(s))return null;
     }
     if(key==="row"){
@@ -100,7 +100,7 @@ const Ex3D=(()=>{
     }
     if(key==="ohp"){
       if(ex.r&&ex.r!=="Omuz")return null;
-      if(/\b(clean|jerk|push press|board|tricep|ez-bar|ez bar|cuban|bradford|bent press|anti-gravity|pirate|side lateral|low-pulley|deltoid raise|dumbbell raise|front barbell raise|power partials|arm drill|jammer|log lift|circus bell|rack delivery|return push|see-saw)\b/.test(s))return null;
+      if(/\b(clean|jerk|push press|board|tricep|ez-bar|ez bar|cuban|bradford|bent press|anti-gravity|pirate|side lateral|low-pulley|deltoid raise|dumbbell raise|front barbell raise|power partials|arm drill|jammer|log lift|circus bell|rack delivery|return push|see-saw|one[- ]?arm|one arm|tek kol)\b/.test(s))return null;
       if(s.trim()&&!/\bpress(es)?\b/.test(s))return null;
     }
     if(key==="fly"){
@@ -113,7 +113,7 @@ const Ex3D=(()=>{
     }
     if(key==="legcurl"){
       if(ex.r&&ex.r!=="Arka bacak")return null;
-      if(/\b(kickback|standing|seated|ball)\b/.test(s))return null;
+      if(/\b(kickback|standing|seated|ball|manual|partner)\b/.test(s))return null;
     }
     if(key==="calf"){
       if(/\b(single-leg|one-leg|tek bacak|yükseltili|calfdbstep|donkey|rocking|leg press)\b/.test(s))return null;
@@ -124,6 +124,7 @@ const Ex3D=(()=>{
     if(key==="shrug"){
       if(ex.r&&ex.r!=="Trapez")return null;
       if(s.trim()&&!/\bshrug\b/.test(s))return null;
+      if(/\b(behind|arkadan|bbshrugback)\b/.test(s))return null;
     }
     if(key==="crunch"){
       if(ex.r&&ex.r!=="Karın")return null;
@@ -140,11 +141,13 @@ const Ex3D=(()=>{
     if(key==="pushdown"){
       if(ex.r&&ex.r!=="Triseps")return null;
       if(s.trim()&&!/\b(pushdown|cable triceps|cable pushdown)\b/.test(s))return null;
+      if(/\b(one[- ]?arm|one arm|tek kol)\b/.test(s))return null;
     }
+    if(key==="latraise"&&/\b(one[- ]?arm|one arm|tek kol)\b/.test(s))return null;
     if(key==="pushup"){
-      if(/\b(plyo|plyometric|sıçramalı|off of a|close[- ]?and[- ]?wide)\b/.test(s))return null;
+      if(/\b(plyo|plyometric|sıçramalı|off of a|close[- ]?and[- ]?wide|one[- ]?arm|one arm|tek kol)\b/.test(s))return null;
     }
-    if(key==="stretch"&&s.trim()&&!/\bhamstring\b/.test(s))return null;
+    if(key==="stretch"&&(s.trim()&&!/\bhamstring\b/.test(s)||/\b(leg[- ]?up|bacak yukarı)\b/.test(s)))return null;
     if(key==="curl"){
       if(ex.r&&ex.r!=="Biseps")return null;
       if(/\breverse plate\b/.test(s))return null;

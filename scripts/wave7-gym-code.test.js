@@ -176,7 +176,11 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
     "standcurl", "benchdips", "fd_weighted_bench_dip", "fd_bradford_rocky_presses",
     "fd_jefferson_squats", "fd_zercher_squats", "fd_reverse_plate_curls", "fd_one_arm_chin_up",
     "fd_rope_crunch", "fd_squat_with_plate_movers", "fd_straight_bar_bench_mid_rows",
-    "fd_one_arm_long_bar_row", "fd_one_arm_overhead_kettlebell"
+    "fd_one_arm_long_bar_row", "fd_one_arm_overhead_kettlebell",
+    "kbdl1", "pushup1", "dbohp1", "cabletri1", "bbshrugback",
+    "fd_leg_up_hamstring_stretch", "fd_one_arm_kettlebell_military",
+    "fd_one_arm_kettlebell_para_pres", "fd_one_arm_side_laterals",
+    "fd_prone_manual_hamstring", "fd_standing_palm_in_one_arm_dum"
   ];
   const badMvIds = mvMustBeNull.filter(id => Ex3D.moveKey(byId(id)) !== null);
   const mvMustMatch = ["squat", "bench", "rdl", "deadlift", "row", "ohp", "curl", "crunch", "hamstretch", "pushup", "pullup", "dblunge", "dbfly", "calf", "plank", "shrug", "legcurl"];
@@ -211,9 +215,11 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
 
   const gNoteTr = ev(`EX_DUP_NOTES.bbguillotine && EX_DUP_NOTES.bbguillotine[0]`);
   const gNoteEn = ev(`EX_DUP_NOTES.bbguillotine && EX_DUP_NOTES.bbguillotine[1]`);
-  ok("EX_DUP_NOTES provides safety note for bbguillotine in TR and EN",
-    typeof gNoteTr === "string" && gNoteTr.includes("boyun") && typeof gNoteEn === "string" && gNoteEn.includes("neck"),
-    { gNoteTr, gNoteEn });
+  const riskNotes = ["bbguillotine", "fd_neck_press", "fd_push_press_behind_the_neck", "fd_standing_barbell_press_behin", "fd_wide_grip_pulldown_behind_th"];
+  const missingRiskNotes = riskNotes.filter(id => !ev(`EX_DUP_NOTES[${JSON.stringify(id)}] && EX_DUP_NOTES[${JSON.stringify(id)}].length===2`));
+  ok("EX_DUP_NOTES provides safety notes for bbguillotine and all 4 neck/behind-neck risks in TR and EN",
+    typeof gNoteTr === "string" && gNoteTr.includes("boyun") && typeof gNoteEn === "string" && gNoteEn.includes("neck") && missingRiskNotes.length === 0,
+    { gNoteTr, gNoteEn, missingRiskNotes });
 
   finish();
 })();

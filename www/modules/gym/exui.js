@@ -117,8 +117,12 @@ const EX_PHOTO_FIX={
 };
 const EX_DUP_NOTES={
   pushupclose:["Gösterim standart şınav hareketidir; bu varyasyonda eller omuz genişliğinden daha dar konumlandırılır.","The visual shows a standard push-up; in this variation, place your hands narrower than shoulder width."],
-  pushuptri:["Gösterim standart şınav hareketidir; bu varyasyonda eller elmas biçiminde yaklaştırılır (triseps odaklı).","The visual shows a standard push-up; in this variation, place your hands close in a diamond shape (triceps focus)."],
+  pushuptri:["İpucu: Eller elmas biçiminde göğüs altında yaklaştırılır; dirsekler gövdeye yakın iner (triseps odaklı).","Tip: Place your hands close in a diamond shape under your chest and keep elbows tucked (triceps focus)."],
   bbguillotine:["Uyarı: Giyotin bench press boyun ve omuz eklemine yüksek yük bindirir; hafif ağırlık ve güvenlik barı kullan.","Warning: Guillotine bench press stresses the neck and shoulders; use light weight with safety bars."],
+  fd_neck_press:["Uyarı: Boyna indirilen bench press boyun ve omuz eklemine yüksek yük bindirir; hafif ağırlık ve güvenlik barı kullan.","Warning: Neck press heavily stresses the neck and shoulders; use light weight with safety bars."],
+  fd_push_press_behind_the_neck:["Uyarı: Ense arkası itiş omuz eklemini ve boynu zorlar; hareket açıklığın kısıtlıysa önden press tercih et.","Warning: Behind-the-neck pressing strains shoulders and neck; use front pressing if mobility is limited."],
+  fd_standing_barbell_press_behin:["Uyarı: Ense arkası itiş omuz eklemini ve boynu zorlar; hareket açıklığın kısıtlıysa önden press tercih et.","Warning: Behind-the-neck pressing strains shoulders and neck; use front pressing if mobility is limited."],
+  fd_wide_grip_pulldown_behind_th:["Uyarı: Ense arkası çekiş omuz ve boyun eklemini zorlar; başı öne eğmeden kontrollü yap veya önden çek.","Warning: Behind-the-neck pulldown strains shoulders and neck; avoid jutting your head forward or pull to the front."],
   handstand:["Güvenlik: Duvar desteği kullan, düşme alanını boş tut; boyun basıncında dur.","Safety: Use wall support, keep the landing area clear, and stop on neck pressure."]
 };
 function exPhotoHtml(e){
