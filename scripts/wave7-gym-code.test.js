@@ -197,8 +197,7 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
   const w = await boot();
   const ev = s => w.eval(s);
   const requiredFixIds = [
-    "buttkick", "buttkick1", "stepupknee",
-    "midback", "longjump", "plyopushup", "platepinch", "flutter", "legpullin",
+    "plyopushup", "flutter", "legpullin",
     "jumpsquat", "seatedglute", "overheadlat", "chairsquat", "cablelat", "sideleg",
     "thruster", "clean", "cleanjerk", "cleanpress"
   ];
