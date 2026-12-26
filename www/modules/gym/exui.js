@@ -88,20 +88,17 @@ function exCharts(id){
   return `<div id="xch">${exChartBody(id)}</div><p class="hint">${T("Tüm geçmiş. 1TM setten hesaplanan bir tahmindir (Epley). Grafiğe dokununca o seansın değeri görünür.")}</p>`;
 }
 /* Safe visual overrides for audited exercise photos without deleting binary assets or IDs:
-   - platepinch: frame 0 shows floor pickup squat -> static frame 1 hold.
-   - backextfloor, buttkick: new watermark-free studio frame 0 ready; frame 1 awaits image quota reset -> static frame 0.
+   - platepinch, buttkick, buttkick1, stepupknee: new watermark-free studio frame 0 ready; frame 1 awaits image quota reset -> static frame 0.
    - remaining fig entries: partner/wrong-exercise/cropped/logo-heavy photos shown via FigLib SVG until replaced.
-   (bike, revrow, quadstretch, hamcalfstretch, seatedhamstretch, pushuptri, sidequad, hipflexor, standhipflexor, shoulderstretch, tristretch, wgstretch, ballwoodchop, and ex3d/mv/* were replaced with verified matched watermark-free frames.) */
+   (bike, revrow, quadstretch, hamcalfstretch, seatedhamstretch, pushuptri, sidequad, hipflexor, standhipflexor, shoulderstretch, tristretch, wgstretch, ballwoodchop, backextfloor, widepull, and ex3d/mv/* were replaced with verified matched watermark-free frames.) */
 const EX_PHOTO_FIX={
-  backextfloor:{mode:"static",frame:0},
   buttkick:{mode:"static",frame:0},
-  buttkick1:{mode:"fig"},
-  widepull:{mode:"fig"},
-  stepupknee:{mode:"fig"},
+  buttkick1:{mode:"static",frame:0},
+  stepupknee:{mode:"static",frame:0},
   midback:{mode:"fig"},
   longjump:{mode:"fig"},
   plyopushup:{mode:"fig"},
-  platepinch:{mode:"static",frame:1},
+  platepinch:{mode:"static",frame:0},
   flutter:{mode:"fig"},
   legpullin:{mode:"fig"},
   jumpsquat:{mode:"fig"},
