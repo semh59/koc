@@ -1,21 +1,29 @@
-# Kalan işler (25 Aralık 2026)
+# Kalan işler (26 Aralık 2026)
 
 Tek güncel liste. Eski ayrıntılar: `todo.md` (telefon test adımları), `roadmap.md` (yapılanlar), `plan-acik-isler.md` (son plan).
 
-**Güncel envanter:** **949** besin (`793` doğrulanmış USDA lif, `156` eksik), **879** egzersiz, **23** hazır tarif, **19** 3D animasyonlu hareket (`www/ex3d/mv/`, 38 kare), **31** Android Java dosyası (`assets/android/*.java`), **7** dil (TR + EN/ES/DE/FR/PT/AR RTL), **111+** test dosyası (**2.800+** test).
+**Güncel envanter:** **949** besin (**943/949 = %99,4** doğrulanmış USDA/CIQUAL/CoFID lif, 6 kayıtsız/proxy; **949/949 × 5** dil çevirisi), **879** egzersiz (**0** `TR=EN`, **0** mükerrer TR ad, **32** `EX_PHOTO_FIX`), **23** hazır tarif, **19** 3D animasyonlu hareket (`www/ex3d/mv/`, 38 kare), **31** Android Java dosyası (`assets/android/*.java`), **7** dil (TR + EN/ES/DE/FR/PT/AR RTL), **126** birim test dosyası + **266** Playwright E2E testi.
 
-**Dalga 1A / 1B / 2 (`d7c925b`) ile kapananlar:**
+**Dalga 1A – 7 (`fix/wave7-complete`) ile kapananlar:**
 - API 31 WebView uyumu (`netlog.js`, `06-events.js`, `app.css`), klinik/veri P0 (`lablib.js`, `ramadanlib.js`, `gym.js`, `menulib.js`).
-- Güvenlik ve yaşam döngüsü (`04-sheets.js` `stopSheetMedia()`, `healthreport.js` nötr şeker etiketi + `sealOut`, `historyui.js` CSV injection + `esc(hgTxt)`, `backuplib.js`, `privacyui.js` `cacheClean`, `apk.yml` `sha256sum -c` + `persist-credentials: false`).
-- Android yerel P1 (`PosePlugin.java` HTTPS/boyut/atomik/SHA-256 altyapısı, `SpeechPlugin.java` `EXTRA_PREFER_OFFLINE`, `StepStore.java` `hh_d`/`hh_b` tarih filtresi, `MedWakeReceiver.java` `PARTIAL_WAKE_LOCK`, `BillingPlugin.java` allowlist/`pending_ack`/lifecycle, `patch-android.js` `WAKE_LOCK`/`RecognitionService`/tek `release`/dinamik ML Kit, `nw_widget.xml` 7 dil).
-- Mağaza ve i18n (`docs/store-listing.md` 7/7 sınırlar + güncel sayılar, `store/*.png` 8/8 RGB opak 4 sekme UI, `docs/play-data-safety.md`, `README.md`, `i18n-en.js` 0 duplicate, `i18n-global.js` 5 dil eşit, `03-screens.js` `<bdi dir="ltr">`).
-- Dalga 3 (bu dal): `PosePlugin.java` resmi `pose_landmarker_lite.task` SHA-256 özeti pinlendi (`59929e1d…574a`), `BillingPlugin.java` `SHA1withRSA` doğrulama altyapısı (opsiyonel `PLAY_LICENSE_KEY` secret), 22 yeni Android Java string anahtarı (7/7 dil eşit), `medui`/`stepsui`/`03-screens`/`04-sheets` Arapça RTL & Türkçe sızıntı temizliği, `bike`/donuk/`quadstretch`/`pushuptri`/`plank-0` egzersiz görsel davranışı & `ex-real873`/`ex-global` temizliği, `ReviewLib` + `ReviewPlugin.request()` olumlu dönüm noktası bağlantısı, `billinglib`/`billingui` etik Plus değer özeti, `privacy-policy.md` teknik `PosePlugin` HTTPS beyanı (yasal yer tutucular dokunulmadı), USDA lif doğrulaması (`usda-subset.json` `f` = yağ, `l` = lif; `0` uydurma!).
+- Güvenlik ve yaşam döngüsü (`04-sheets.js` `stopSheetMedia()`, `healthreport.js` nötr şeker etiketi + `sealOut`, `historyui.js` CSV injection + `esc(hgTxt)`, `backuplib.js`, `privacyui.js` `cacheClean`, `apk.yml` `sha256sum -c` + `persist-credentials: false`, `zero-catch-wave5` + `java-zero-catch-wave6`).
+- Android yerel P1 (`PosePlugin.java` resmi `pose_landmarker_lite.task` SHA-256 `59929e1d…574a`, `SpeechPlugin.java` `EXTRA_PREFER_OFFLINE`, `StepStore.java` tarih filtresi, `MedWakeReceiver.java` `PARTIAL_WAKE_LOCK`, `BillingPlugin.java` allowlist/`pending_ack`/`SHA1withRSA` altyapısı, `patch-android.js` `buildConfigField PLAY_LICENSE_KEY`, `nw_strings.xml` + `nw_widget.xml` 7 dil).
+- Beslenme ve yerelleştirme (Dalga 5–6): `949/949 × 5` besin çevirisi (`food-global.js`), `943/949` doğrulanmış diyet lifi (`core-fiber.tsv` + `external.json` + `usda-subset.json`), `+70` toast/confirmSheet 7 dil anahtarı, `alarmui.js` catch loglaması, `bike`/`revrow`/`ex3d/mv/plank-0` özgün görsel yenilemeleri.
+- **Dalga 7 (879 egzersiz & 798 görsel denetim düzeltmeleri):**
+  - `bfd0c10`: `www/ex` içinde görsel olarak doğrulanan **22** ters `0.webp ↔ 1.webp` çifti takas edildi (`5` aday zaten doğru olduğu için korundu).
+  - `d472f9f`: `store/*.png` 4 P2 kusuru düzeltildi (`screen-1-today`, `feature-1024x500`, `screen-2-food`, `screen-3-gym`, `screen-4-trend`; 8/8 opak RGB).
+  - `ddd5646`: **15** yeni ortak `tp` (`sled`, `neckres`, `pullover`, `uprightrow`, `wrist`, `pallof`, `carry`, `getup`, `reardelt`, `extrot`, `mobility`, `plyo`, `olympic`, `invrow`, `airbike`) + 4 `FigTpl` alias, `exlib.js` düzeltmeleri, `FormCheck` sıkılaştırması (`307 → 98`, `chairstand` ölü kuralı düzeltildi), `Ex3D` sıkılaştırması (`162 → 134`), `EX_PHOTO_FIX` (`32` ID), `exui.js:149` catch loglaması ve `bbguillotine`/`handstand` güvenlik notları.
+  - `a72e14c`: `ex-real873.js` 511/511 kayıtta **294** `tp`, **430** TR başlık (`TR=EN`: `148 → 0`), **107** metadata, **52** EN yazım/artık temizliği, **136** kesik EN `st` tamamlama.
+  - `3cbc012`: `ex3d.js` ve `formcheck.js` `pullup`/`pushup` dışlama desenleri Dalga 7 `tp` düzeltmeleriyle hizalandı.
 
-**Gerçekten açık kalan insan / yasal / CI / cihaz işleri:**
-- `BillingPlugin.java`: Play Console `PLAY_LICENSE_KEY` sırrının CI'da (`scripts/patch-android.js` `buildConfigField`) tanımlanması.
+**Kalan insan / yasal / CI / lisanslı medya işleri:**
+- `main` dalına merge / `git push` ve GitHub Actions JDK 21 Gradle derlemesi (yerelde yalnız JDK 25 var; Gradle 8.14.3 JDK 17/21 ister).
+- `BillingPlugin.java`: Play Console `PLAY_LICENSE_KEY` sırrının CI'da tanımlanması.
 - `docs/privacy-policy.md`: `[DOLDURULACAK]` (9) ve `[TO BE FILLED]` (3) yasal alanları, hukukçu kontrolü ve yayın URL'si.
 - Google Play 12 testçi × 14 gün kapalı test, Play App Signing ve beyanlar (Sağlık, tam ekran bildirim, ön plan servisi videosu, IARC, hedef kitle).
-- Gerçek cihaz QA (API 31 WebView dahil), CI Gradle derlemesi ve yerel git-ignored `android/` senkronu.
+- Gerçek cihaz QA (API 31 WebView dahil).
+- Medya uzun vadeli iyileştirme: `www/ex/` içinde 3. parti salon/marka logosu içeren (`Bodybuilding.com`, `CrossFit`, `Nautilus`, `PRECOR`, `CYBEX` vb.) fotoğrafların lisanslı/özgün görsellerle değiştirilmesi; Nano Banana kotası yenilendiğinde `ex3d/mv/{hinge-1,legcurl-1,plank-1,shrug-1}.webp` karelerinin cilalanması; kalan 6 kayıtsız/proxy lif değeri (uydurulmadı: `Semizotu`, `Zeytinyağlı semizotu`, `Yoğurtlu semizotu`, `Waffle, fındık kreması ve muz`, `Et döner`, `Sucuk (pişmiş)`).
+- Bilinen test nüansı: `scripts/clock-matrix.js` gece yarısı `00:03`/`00:05` `alarm.test.js` mock'unda `slot = now-10m` bir önceki güne düştüğü için 4 senaryo sahte kırılır (`22/26` yeşil).
 
 ## 1. Semih'ten gereken bilgi
 - Gizlilik politikası: veri sorumlusu adı, adres (il/ülke yeterli mi?), yayınlanabilir iletişim e-postası, yayın tarihi ve adresi (`todo.md` "Doldurulacaklar").
