@@ -256,7 +256,7 @@ td.today,th.today{font-weight:700}
 .btn.ghost{background:var(--soft);color:var(--prim)}
 .btn.danger{background:transparent;color:var(--warn);border:1px solid var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,var(--card))}
 .btns{display:grid;gap:8px;margin-top:8px}
-body.ob nav{display:none}body.ob main{padding-bottom:24px}
+body.ob nav{display:none}body.ob main{padding-bottom:calc(32px + var(--sab))}
 .status{font-size:var(--fs-s);color:var(--mut);padding:2px 2px 8px}
 
 

@@ -26,8 +26,12 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
   ok("smoke-lib.sh matches both Turkish and English skip buttons and scrolls when needed",
     smokeLib.includes("Şimdilik geç|Skip for now") &&
     smokeLib.includes("input swipe") &&
+    smokeLib.includes("input keyevent 93") &&
     smokeLib.includes("input tap") &&
-    smokeLib.includes("welcome_re"));
+    smokeLib.includes("welcome_re") &&
+    smokeLib.includes("wm size"));
+  ok("app.css gives onboarding bottom safe-area clearance",
+    read("www/app.css").includes("body.ob main{padding-bottom:calc(32px + var(--sab))}"));
 
   // 3. Runtime check: native Android emulator UA must NOT auto-skip onboarding or medical notice
   const emuUAs = [
