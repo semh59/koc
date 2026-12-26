@@ -26,8 +26,8 @@ const A=require("../www/modules/meds/alarmlib.js"),M=require("../www/modules/med
 }
 
 // jsdom: opening with alarmOpen(), marking, privacy, snooze
-const p2=n=>String(n).padStart(2,"0"),hm=d=>p2(d.getHours())+":"+p2(d.getMinutes());
-const now=new Date(),slot=hm(new Date(now-600000)),later=hm(new Date(+now+7200000));
+const p2=n=>String(n).padStart(2,"0"),hm=d=>p2(d.getHours())+":"+p2(d.getMinutes()),dk=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const now=new Date(),slotDate=new Date(now-600000),slot=hm(slotDate),later=hm(new Date(+now+7200000)),repId=dk(slotDate)===dk(now)?2001000:2001039;
 const seed={settings:{obDone:true,noticeOk:true,heightCm:178,age:35,sex:"m",goalKg:78,kcal:2200,stepsAsked:true,medOn:true},entries:[],meds:[{id:1,n:"Aspirin",d:"100 mg",t:[slot],on:true},{id:2,n:"Gece",t:[later],on:true}]};
 const calls=[],errs=[];
 const rec=(p,defs)=>new Proxy({},{get:(_,k)=>k==="then"?undefined:k==="addListener"?()=>({remove(){}}):async a=>{calls.push([p+"."+k,a]);const v=defs[k];return typeof v==="function"?v(a):v||{}}});
@@ -36,7 +36,7 @@ boot(w=>{
   w.localStorage.setItem("nw_state",JSON.stringify(seed));
   w.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:{
     MedWake:rec("MW",{fsi:{allowed:true}}),
-    LocalNotifications:rec("LN",{checkPermissions:{display:"granted"},checkExactNotificationSetting:{exact_alarm:"granted"},getDeliveredNotifications:{notifications:[]},getPending:{notifications:[{id:2001000},{id:7148}]}}),
+    LocalNotifications:rec("LN",{checkPermissions:{display:"granted"},checkExactNotificationSetting:{exact_alarm:"granted"},getDeliveredNotifications:{notifications:[]},getPending:{notifications:[{id:repId},{id:7148}]}}),
     App:rec("App",{})}};
 }).then(async w=>{
 const $=s=>w.document.querySelector(s),ev=s=>w.eval(s),txt=()=>$("#alarm").textContent,n=k=>calls.filter(c=>c[0]===k);
@@ -49,7 +49,7 @@ const inert=()=>[...w.document.body.children].some(e=>e.contains($("#view"))&&e.
   const log=ev("JSON.stringify(S.medLog)"),saved=JSON.parse(w.localStorage.getItem("nw_state"));
   ok("Aldım: the dose is recorded and saved as taken, the row says 'Alındı'",/"m":1/.test(log)&&/"st":"t"/.test(log)&&saved.medLog.some(x=>x.m===1&&x.slot===slot&&x.st==="t")&&txt().includes("Alındı"),log);
   const last=n("LN.schedule").slice(s0).pop(),sch=last?last[1].notifications:[];
-  ok("Aldım: notifications are rescheduled, pending repeats are cancelled (the snooze id is kept), the taken dose is not rescheduled",n("LN.cancel").length>c0&&n("LN.cancel").slice(c0).some(c=>c[1].notifications.some(x=>x.id===2001000)&&!c[1].notifications.some(x=>x.id===7148))&&!sch.some(x=>x.extra&&x.extra.m===1&&+x.schedule.at<=+now+3600000),sch.map(x=>x.id));
+  ok("Aldım: notifications are rescheduled, pending repeats are cancelled (the snooze id is kept), the taken dose is not rescheduled",n("LN.cancel").length>c0&&n("LN.cancel").slice(c0).some(c=>c[1].notifications.some(x=>x.id===repId)&&!c[1].notifications.some(x=>x.id===7148))&&!sch.some(x=>x.extra&&x.extra.m===1&&+x.schedule.at<=+now+3600000),sch.map(x=>x.id));
   await until(()=>$("#alarm").hidden,3000);
   ok("closes 1.5 s after everything is done",$("#alarm").hidden&&!inert());
   ev("S.medLog=[];S.settings.medShowName=false;alarmOpen()");
