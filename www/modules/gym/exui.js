@@ -89,12 +89,12 @@ function exCharts(id){
 }
 /* Safe visual overrides for audited exercise photos without deleting binary assets or IDs:
    - platepinch: frame 0 shows floor pickup squat -> static frame 1 hold.
+   - backextfloor, buttkick: new watermark-free studio frame 0 ready; frame 1 awaits image quota reset -> static frame 0.
    - remaining fig entries: partner/wrong-exercise/cropped/logo-heavy photos shown via FigLib SVG until replaced.
-   (bike, revrow, quadstretch, hamcalfstretch, seatedhamstretch, pushuptri, sidequad, hipflexor, standhipflexor, shoulderstretch, wgstretch, and ex3d/mv/* were replaced with verified matched watermark-free frames.) */
+   (bike, revrow, quadstretch, hamcalfstretch, seatedhamstretch, pushuptri, sidequad, hipflexor, standhipflexor, shoulderstretch, tristretch, wgstretch, ballwoodchop, and ex3d/mv/* were replaced with verified matched watermark-free frames.) */
 const EX_PHOTO_FIX={
-  backextfloor:{mode:"fig"},
-  ballwoodchop:{mode:"fig"},
-  buttkick:{mode:"fig"},
+  backextfloor:{mode:"static",frame:0},
+  buttkick:{mode:"static",frame:0},
   buttkick1:{mode:"fig"},
   widepull:{mode:"fig"},
   stepupknee:{mode:"fig"},
@@ -113,8 +113,7 @@ const EX_PHOTO_FIX={
   thruster:{mode:"fig"},
   clean:{mode:"fig"},
   cleanjerk:{mode:"fig"},
-  cleanpress:{mode:"fig"},
-  tristretch:{mode:"static",frame:1}
+  cleanpress:{mode:"fig"}
 };
 const EX_DUP_NOTES={
   pushupclose:["Gösterim standart şınav hareketidir; bu varyasyonda eller omuz genişliğinden daha dar konumlandırılır.","The visual shows a standard push-up; in this variation, place your hands narrower than shoulder width."],

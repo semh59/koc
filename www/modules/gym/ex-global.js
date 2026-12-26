@@ -3,7 +3,7 @@
 const EX_GLOBAL=(()=>{
   const EN={
     fullsquat:"Deep barbell squat",frontsquat:"Front squat",bwsquat:"Bodyweight squat",widesquat:"Wide-stance squat",narrowsquat:"Narrow-stance squat",
-    boxsquat:"Box squat",ohsquat:"Overhead squat",chairsquat:"Chair squat",jumpsquat:"Jump squat",
+    boxsquat:"Box squat",ohsquat:"Overhead squat",chairsquat:"Smith machine chair squat",jumpsquat:"Jump squat",
     bblunge:"Barbell lunge",dblunge:"Dumbbell lunge",walklunge:"Walking lunge",rearlunge:"Reverse lunge",splitsquat:"Split squat",
     dbstepup:"Dumbbell step-up",bbstepup:"Barbell step-up",narrowpress:"Narrow-stance leg press",legext1:"Single-leg extension",
     stiffdl:"Stiff-leg deadlift",dbstiffdl:"Dumbbell stiff-leg deadlift",seatedcurl:"Seated leg curl",standcurl:"Standing leg curl",

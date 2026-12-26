@@ -193,10 +193,10 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
   const w = await boot();
   const ev = s => w.eval(s);
   const requiredFixIds = [
-    "backextfloor", "ballwoodchop", "buttkick", "buttkick1", "widepull", "stepupknee",
+    "backextfloor", "buttkick", "buttkick1", "widepull", "stepupknee",
     "midback", "longjump", "plyopushup", "platepinch", "flutter", "legpullin",
     "jumpsquat", "seatedglute", "overheadlat", "chairsquat", "cablelat", "sideleg",
-    "thruster", "clean", "cleanjerk", "cleanpress", "tristretch"
+    "thruster", "clean", "cleanjerk", "cleanpress"
   ];
   const badFix = requiredFixIds.filter(id => {
     const fix = ev(`EX_PHOTO_FIX[${JSON.stringify(id)}]`);
