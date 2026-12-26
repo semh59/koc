@@ -88,11 +88,10 @@ function exCharts(id){
   return `<div id="xch">${exChartBody(id)}</div><p class="hint">${T("Tüm geçmiş. 1TM setten hesaplanan bir tahmindir (Epley). Grafiğe dokununca o seansın değeri görünür.")}</p>`;
 }
 /* Safe visual overrides for audited exercise photos without deleting binary assets or IDs:
-   - hamcalfstretch, seatedhamstretch: frame 0 === frame 1 -> single static frame (no fake flip animation).
+   - seatedhamstretch: frame 0 === frame 1 -> single static frame (no fake flip animation).
    - pushuptri: identical duplicate of pushupclose -> clean FigLib fallback + shared-pose note.
-   (bike, revrow, quadstretch, and ex3d/mv/plank-0 were replaced with verified matched watermark-free pairs.) */
+   (bike, revrow, quadstretch, hamcalfstretch, and ex3d/mv/plank-0 were replaced with verified matched watermark-free pairs.) */
 const EX_PHOTO_FIX={
-  hamcalfstretch:{mode:"static",frame:0},
   seatedhamstretch:{mode:"static",frame:0},
   pushuptri:{mode:"fig"},
   backextfloor:{mode:"fig"},

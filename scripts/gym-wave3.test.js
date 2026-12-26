@@ -104,13 +104,17 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
       !rev0.equals(rev1) && revHtml.includes("ex/revrow/0.webp") && revHtml.includes("ex/revrow/1.webp") && revHtml.includes('class="b"'),
       revHtml);
 
-    // remaining frozen animations (hamcalfstretch, seatedhamstretch): static single frame 0, no .b flip
-    for (const id of ["hamcalfstretch", "seatedhamstretch"]) {
-      const html = ev(`exPhotoHtml(gEx(${JSON.stringify(id)}))`);
-      ok(`${id}: exPhotoHtml uses single static 0.webp frame (no flip animation)`,
-        html.includes("exph-static") && html.includes(`ex/${id}/0.webp`) && !html.includes(`ex/${id}/1.webp`) && !html.includes('class="b"'),
-        html);
-    }
+    // hamcalfstretch: verified matched 0.webp (start) and 1.webp (deep peak stretch, front heel grounded)
+    const hcHtml = ev(`exPhotoHtml(gEx('hamcalfstretch'))`);
+    ok("hamcalfstretch: exPhotoHtml renders matched two-frame animation (0.webp + 1.webp)",
+      !hcHtml.includes("exph-static") && hcHtml.includes("ex/hamcalfstretch/0.webp") && hcHtml.includes("ex/hamcalfstretch/1.webp") && hcHtml.includes('class="b"'),
+      hcHtml);
+
+    // remaining frozen animation (seatedhamstretch): static single frame 0, no .b flip
+    const shPhoto = ev(`exPhotoHtml(gEx('seatedhamstretch'))`);
+    ok("seatedhamstretch: exPhotoHtml uses single static 0.webp frame (no flip animation)",
+      shPhoto.includes("exph-static") && shPhoto.includes("ex/seatedhamstretch/0.webp") && !shPhoto.includes("ex/seatedhamstretch/1.webp") && !shPhoto.includes('class="b"'),
+      shPhoto);
     ev(`T.use('tr'); exSheet('seatedhamstretch')`);
     const shHtml = q("#sheet").innerHTML;
     ok("seatedhamstretch detail sheet renders static single frame without .b animation",
