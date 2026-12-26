@@ -20,7 +20,7 @@ const EX_GLOBAL=(()=>{
     incfly:"Incline dumbbell fly",decfly:"Decline dumbbell fly",crossover:"Cable crossover",lowcross:"Low cable crossover",butterfly:"Pec deck fly",cablefly:"Cable fly",
     pushup:"Push-up",pushupwide:"Wide push-up",pushupclose:"Close-grip push-up",pushupinc:"Incline push-up",pushupfeet:"Decline push-up (feet elevated)",
     pushupdec:"Decline push-up",pushup1:"One-arm push-up",plyopushup:"Plyometric push-up",dipschest:"Chest dips",bandbench:"Banded bench press",
-    floorpress:"Dumbbell floor press",chestsqueeze:"Isometric chest squeeze",
+    floorpress:"Kettlebell floor press",chestsqueeze:"Isometric chest squeeze",
     ohp:"Dumbbell shoulder press",bbohp:"Barbell overhead press",dbohp1:"Single-arm shoulder press",cableohp:"Cable shoulder press",levohp:"Machine shoulder press",
     bandlat:"Band lateral raise",cablelat:"Cable lateral raise",altraise:"Alternating front raise",frontraise:"Front raise",frontraise2:"Two-arm front raise",
     cablefront:"Cable front raise",plateraise:"Plate front raise",reardelt:"Rear delt fly",cablerear:"Cable rear delt fly",pullapart:"Band pull-apart",
