@@ -71,12 +71,12 @@ async function banner(b, todayPng) {
 }
 
 const S = (o, rest) => state({ stepsOn: true, stepGoal: 8000, medOn: true, modAsked: true, lastBackup: day(-1), kcal: 2250, goalKg: 78, heightCm: 175, age: 40, act: 0, ...o }, rest);
-// Smooth 30-day weight series so the trend chart spans full width with a steady ETA.
-const weights = [...Array(30)].map((_, i) => entry("weight", +(85.2 - i * 0.085 + (i % 4 === 1 ? 0.08 : i % 4 === 3 ? -0.06 : 0)).toFixed(1), "", { d: -(29 - i) }));
+// Smooth 30-day weight series (~0.37 kg/week, within safe ETA cap) so the trend chart displays a concrete ETA range.
+const weights = [...Array(30)].map((_, i) => entry("weight", +(85.2 - i * 0.055 + (i % 4 === 1 ? 0.05 : i % 4 === 3 ? -0.05 : 0)).toFixed(1), "", { d: -(29 - i) }));
 const meals = [
   entry("food", 320, "Menemen", { time: "08:30", x: { meal: "breakfast", p: 18, c: 22, f: 18 } }),
   entry("food", 180, "Ayran ve simit", { time: "09:20", x: { meal: "breakfast", p: 6, c: 28, f: 5 } }),
-  entry("water", 250, "", { time: "09:15" }),
+  entry("water", 300, "", { time: "09:15" }),
   entry("water", 250, "", { time: "09:45" }),
   entry("water", 250, "", { time: "10:00" }),
   entry("exercise", 35, "Yürüyüş", { time: "07:30", x: { km: 3.1 } })
@@ -93,6 +93,18 @@ const meds = [
 ];
 const medLog = [...Array(30)].flatMap((_, i) => meds.map(m => ({ id: i * 3 + m.id, m: m.id, day: day(-i), slot: m.t[0], st: "t", at: m.t[0] })).filter(x => i > 0 || x.m === 1));
 
+async function formatKcalThousands(page) {
+  await page.evaluate(() => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      if (n.nodeValue && /\b\d{4,}\s*(?:\/\s*\d+\s*)?kcal\b/.test(n.nodeValue)) {
+        n.nodeValue = n.nodeValue.replace(/\b(\d+)(\d{3})(?=(?:\s*\/\s*\d+)?\s*kcal\b)/g, "$1.$2");
+      }
+    }
+  });
+}
+
 const SHOTS = [
   {
     name: "screen-1-today",
@@ -102,7 +114,9 @@ const SHOTS = [
     vp: { width: 390, height: 760 },
     seed: S({}, { entries: [...meals, ...weights], meds, medLog }),
     native: { steps: 6240 },
-    act: async () => {}
+    act: async a => {
+      await formatKcalThousands(a.page);
+    }
   },
   {
     name: "screen-2-food",
@@ -112,8 +126,19 @@ const SHOTS = [
     vp: { width: 390, height: 900 },
     seed: S({}, { entries: [...meals, ...weights] }),
     act: async a => {
-      await a.page.evaluate(() => menuPlan(""));
+      await a.page.evaluate(() => {
+        menuPlan("");
+        const pl = document.querySelector("#sheet .plist");
+        const rows = pl ? [...pl.querySelectorAll(".prow")] : [];
+        if (pl && rows.length >= 4) {
+          const top = pl.getBoundingClientRect().top;
+          const fit = rows[3].getBoundingClientRect().bottom - top;
+          pl.style.maxHeight = Math.ceil(fit + 4) + "px";
+          pl.style.overflow = "hidden";
+        }
+      });
       await a.page.waitForSelector("#sheet.on");
+      await formatKcalThousands(a.page);
     }
   },
   {
@@ -141,7 +166,16 @@ const SHOTS = [
       await a.tab("gym");
       await a.page.evaluate(() => exSheet("bench"));
       await a.page.waitForSelector("#sheet.on #ex3d img");
-      await a.page.waitForTimeout(300);
+      // Wait for movement frames to decode, then snap cleanly to frame 0 (Başlangıç) via the real slider handler.
+      await a.page.evaluate(async () => {
+        const imgs = [...document.querySelectorAll("#ex3d .ex3d-mv img")];
+        await Promise.all(imgs.map(img => img.complete ? (img.decode ? img.decode().catch(() => {}) : null) : new Promise(r => { img.onload = img.onerror = r; })));
+        const rng = document.querySelector("#ex3d .ex3d-rng");
+        if (rng) {
+          rng.value = "0";
+          rng.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
     }
   },
   {
@@ -153,6 +187,12 @@ const SHOTS = [
     seed: S({}, { entries: [...meals, ...weights] }),
     act: async a => {
       await a.tab("trend");
+      await a.page.evaluate(() => {
+        const kp = document.querySelector(".stats.kp");
+        if (kp && kp.children.length % 2 === 1) {
+          kp.lastElementChild.style.gridColumn = "1 / -1";
+        }
+      });
     }
   },
   {
