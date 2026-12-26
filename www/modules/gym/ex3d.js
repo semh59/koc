@@ -135,14 +135,14 @@ const Ex3D=(()=>{
     }
     if(key==="pullup"){
       if(ex.r&&ex.r!=="Sırt"&&ex.r!=="Trapez")return null;
-      if(/\b(muscle[- ]?up|scap|one[- ]?arm|one arm)\b/.test(s))return null;
+      if(/\b(muscle[- ]?up|scap|one[- ]?arm|one arm|weighted|rope|gironda|sternum)\b/.test(s))return null;
     }
     if(key==="pushdown"){
       if(ex.r&&ex.r!=="Triseps")return null;
       if(s.trim()&&!/\b(pushdown|cable triceps|cable pushdown)\b/.test(s))return null;
     }
     if(key==="pushup"){
-      if(/\b(plyo|plyometric|sıçramalı|off of a)\b/.test(s))return null;
+      if(/\b(plyo|plyometric|sıçramalı|off of a|close[- ]?and[- ]?wide)\b/.test(s))return null;
     }
     if(key==="stretch"&&s.trim()&&!/\bhamstring\b/.test(s))return null;
     if(key==="curl"){

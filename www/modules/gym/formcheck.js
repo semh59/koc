@@ -38,7 +38,7 @@ const FormCheck=(()=>{
     if(kind==="squat"&&ex.tp!=="chairstand"&&ex.id!=="chairstand"&&ex.r&&ex.r!=="Ön bacak"&&ex.r!=="Kalça")return null;
     if(kind==="latraise"&&ex.r&&ex.r!=="Omuz")return null;
     if(kind==="row"&&(ex.r&&ex.r!=="Sırt"||/\b(chins?|pull[- ]?ups?|pull ups?|pullups?)\b/.test(s)))return null;
-    if(kind==="pullup"&&ex.r&&ex.r!=="Sırt")return null;
+    if(kind==="pullup"&&(ex.r&&ex.r!=="Sırt"||/\b(weighted|gironda|sternum|mixed[- ]?grip)\b/.test(s)))return null;
     if(kind==="hinge"&&ex.r&&ex.r!=="Arka bacak"&&ex.r!=="Sırt"&&ex.r!=="Kalça"&&ex.r!=="Bel")return null;
     return kind;
   }
