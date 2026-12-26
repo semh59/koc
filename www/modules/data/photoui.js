@@ -34,7 +34,7 @@ function phClear(){
 function phGuard(){
   const on=tab==="trend"&&phList.length>0,d=DH();
   if(on===phSecure||!d||!d.secure)return;
-  phSecure=on;d.secure({on}).catch(()=>{});
+  phSecure=on;d.secure({on}).catch(e=>console.warn("nw:photo-secure",e?.name||"err"));
 }
 const phImg=file=>new Promise((ok,no)=>{
   const u=URL.createObjectURL(file),i=new Image();

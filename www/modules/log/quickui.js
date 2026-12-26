@@ -6,7 +6,7 @@ async function quickToken(){const q=plugin("QuickLog");try{return q?.getToken&&(
    they come back on the next launch; a water entry carries qt (the notification time), so it is never added twice. */
 /* Runs one after another (scheduling waits for its own run): two take() calls at once would both get the in-flight entries. */
 let quickRun=Promise.resolve();
-const quickIngest=()=>quickRun=quickRun.catch(()=>{}).then(quickTake);
+const quickIngest=()=>quickRun=quickRun.catch(e=>console.warn("nw:quick-run",e?.name||"err")).then(quickTake);
 async function quickTake(){
   const q=plugin("QuickLog");if(!q)return;
   let r;try{r=await q.take()}catch{return}

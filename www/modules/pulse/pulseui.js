@@ -12,7 +12,7 @@ function plStop(){
   const p=pl;pl=null;if(!p)return;
   if(p.raf)p.video.cancelVideoFrameCallback?p.video.cancelVideoFrameCallback(p.raf):cancelAnimationFrame(p.raf);
   for(const t of p.stream.getTracks()){
-    if(p.torch)t.applyConstraints({advanced:[{torch:false}]}).catch(()=>{});
+    if(p.torch)t.applyConstraints({advanced:[{torch:false}]}).catch(e=>console.warn("nw:pulse-torch-off",e?.name||"err"));
     t.stop();
   }
   p.video.srcObject=null;

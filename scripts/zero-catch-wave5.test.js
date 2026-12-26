@@ -23,7 +23,7 @@ function walkJs(dir) {
   return out;
 }
 
-const emptyCatchRe = /catch\s*(?:\([^)]*\))?\s*\{\s*(?:\/\/[^\n]*\n|\/\*[\s\S]*?\*\/|\s)*\}/g;
+const emptyCatchRe = /(?:catch\s*(?:\([^)]*\))?\s*\{\s*(?:\/\/[^\n]*\n|\/\*[\s\S]*?\*\/|\s)*\}|\.catch\s*\(\s*(?:\(\s*\)|[a-zA-Z_$][\w$]*)\s*=>\s*\{\s*\}\s*\))/g;
 
 const files = walkJs(path.join(ROOT, "www"));
 const hits = [];

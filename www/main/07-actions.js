@@ -114,6 +114,6 @@ on("reset",()=>{confirmSheet({title:"Tüm veriler silinsin mi?",body:`Tüm kayı
   chain(S.settings.motionOn?motionStopAll():0,()=>chain(phClear(),photosOk=>chain(nativeWipe(["Motion","MedWake","Widget","QuickLog"]),nativeOk=>{
     if(!nativeOk)toast(NATIVE_FAIL);
     if(!photosOk||!nativeOk)return;
-    BF()?.clear().catch(()=>{});KV()?.resetKey?.().catch(()=>{});if(typeof abName!=="undefined")abName="";if(typeof abErr!=="undefined")abErr="";cacheClean();["nw_state",...COPIES.map(([k])=>k)].forEach(k=>Store.del(k));[NetLog.KEY,BKPW_LS,RAM_LS,"nw_walkgps_no","nw_pdfok","nw_ocrok",ReviewLib.STORAGE_KEY].forEach(lsDel);ramCache=undefined;S=structuredClone(DEF);if(typeof T!=="undefined"&&T.use)T.use(S.settings.lang);save();recentsSync();logOff=0;render();scheduleReminders().then(setNotif);toast(T("Tüm veriler silindi"));
+    BF()?.clear().catch(e=>console.warn("nw:bf-clear",e&&e.name||"err"));KV()?.resetKey?.().catch(e=>console.warn("nw:kv-reset",e&&e.name||"err"));if(typeof abName!=="undefined")abName="";if(typeof abErr!=="undefined")abErr="";cacheClean();["nw_state",...COPIES.map(([k])=>k)].forEach(k=>Store.del(k));[NetLog.KEY,BKPW_LS,RAM_LS,"nw_walkgps_no","nw_pdfok","nw_ocrok",ReviewLib.STORAGE_KEY].forEach(lsDel);ramCache=undefined;S=structuredClone(DEF);if(typeof T!=="undefined"&&T.use)T.use(S.settings.lang);save();recentsSync();logOff=0;render();scheduleReminders().then(setNotif);toast(T("Tüm veriler silindi"));
   })));
 })});

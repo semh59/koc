@@ -406,7 +406,7 @@ let gAwakeOn=false;
 function gAwake(force){
   const on=!!(S.settings.awakeOn&&(gActive()&&tab==="gym"||gdOn())&&!document.hidden),d=DH();
   if((on===gAwakeOn&&!force)||!d||!d.keepAwake)return;
-  gAwakeOn=on;d.keepAwake({on}).catch(()=>{});
+  gAwakeOn=on;d.keepAwake({on}).catch(e=>console.warn("nw:gym-awake",e?.name||"err"));
 }
 document.addEventListener("visibilitychange",()=>gAwake(true));
 function gTick(){

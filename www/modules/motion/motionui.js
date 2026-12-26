@@ -7,7 +7,7 @@ function motionKg(){
   const t=Algo.trend(weights()),ks=Object.keys(t);
   return ks.length?t[ks[ks.length-1]]:0;
 }
-function motionConfigure(){MO()?.configure({cm:S.settings.heightCm||0,kg:motionKg()||0}).catch(()=>{})}
+function motionConfigure(){MO()?.configure({cm:S.settings.heightCm||0,kg:motionKg()||0}).catch(e=>console.warn("nw:motion-cfg",e?.name||"err"))}
 
 async function motionStatus(){
   const m=MO();if(!m)return;
@@ -84,8 +84,8 @@ async function walkGpsOn(){
   if(motionPerm?.fine)walkGpsGo();
   else if(!lsGet(WGPS_NO))motionDisclose();
 }
-function walkGpsGo(){if(S.walk&&!S.walk.t1)MO()?.walkGps({on:true}).catch(()=>{})}
-function walkGpsOff(){MO()?.walkGps({on:false}).catch(()=>{})}
+function walkGpsGo(){if(S.walk&&!S.walk.t1)MO()?.walkGps({on:true}).catch(e=>console.warn("nw:motion-gps-on",e?.name||"err"))}
+function walkGpsOff(){MO()?.walkGps({on:false}).catch(e=>console.warn("nw:motion-gps-off",e?.name||"err"))}
 async function walkGpsAsk(){
   const m=MO();if(!m)return;
   let ok=false;try{ok=(await m.requestPermissions({permissions:["fine"]})).fine==="granted"}catch(e){console.warn("nw:motion-gps-perm",e?.name||"err")}

@@ -5,7 +5,7 @@ const GD_NID=9003; // 9001 (timed set) and 9002 (rest) can be armed at the same 
 const gdOn=()=>!!gd&&!gd.fin;
 const gdName=id=>EX_GLOBAL.name(gEx(id));
 /* speechSynthesis makes no sound in the Android WebView, so only the native plugin speaks. Without it the flow stays silent. */
-function gdSay(t){const sp=plugin("Speech");if(t&&S.settings.gdVoice&&sp)sp.speak({text:t,lang:T.locale()}).catch(()=>{})}
+function gdSay(t){const sp=plugin("Speech");if(t&&S.settings.gdVoice&&sp)sp.speak({text:t,lang:T.locale()}).catch(e=>console.warn("nw:gd-speak",e?.name||"err"))}
 function gdVib(p){if(S.settings.gdVib)gVib(p)}
 const gdDur=steps=>Math.max(1,Math.round(GuideLib.total(GuideLib.phases(steps))/60));
 /* Interval walks: neutral step-rate feedback from the phone counter at phase boundaries. It is context, never a score. */
@@ -142,7 +142,7 @@ function gdSave(){
 }
 function gdClose(){
   clearInterval(gdTick.iv);gNotifyCancel(GD_NID);
-  plugin("Speech")?.stop().catch(()=>{});
+  plugin("Speech")?.stop().catch(e=>console.warn("nw:gd-stop",e?.name||"err"));
   const f=guideFrom;guideFrom=null;gd=null;$("#guide").hidden=true;$("#guide").innerHTML="";document.body.classList.remove("gdon");trap();gAwake(true);
   if(f&&f.isConnected)f.focus({preventScroll:true});
 }

@@ -7,7 +7,7 @@ let lockHiddenAt=0,lockBusy=false;
 try{if(localStorage.getItem("nw_lockon")==="1")document.documentElement.classList.add("locked")}catch(e){console.warn("nw:lock-read",e?.name||"err")}
 const lockUp=()=>document.documentElement.classList.contains("locked");
 /* Recent-apps preview and screenshots (FLAG_SECURE) are their own setting, independent of the lock. */
-const recentsSync=()=>{const a=AL();if(a)a.setSecure({on:S.settings.hideRecents===true}).catch(()=>{})};
+const recentsSync=()=>{const a=AL();if(a)a.setSecure({on:S.settings.hideRecents===true}).catch(e=>console.warn("nw:lock-secure",e?.name||"err"))};
 
 function lockEl(){
   let d=document.getElementById("lock");

@@ -15,7 +15,7 @@ const FormCheckUI=(()=>{
   function speakCue(text){
     if(!text)return;
     const sp=typeof plugin==="function"?plugin("Speech"):null;
-    if(sp&&sp.speak){sp.speak({text,lang:typeof T==="function"&&T.locale?T.locale():"tr-TR"}).catch(()=>{});return}
+    if(sp&&sp.speak){sp.speak({text,lang:typeof T==="function"&&T.locale?T.locale():"tr-TR"}).catch(e=>console.warn("nw:fc-speak",e?.name||"err"));return}
     if(typeof speechSynthesis!=="undefined"){
       try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=typeof T==="function"&&T.locale?T.locale():"tr-TR";speechSynthesis.speak(u)}catch(e){console.warn("nw:fc-tts",e?.name||"err")}
     }
@@ -70,7 +70,7 @@ const FormCheckUI=(()=>{
       running=false;
       if(timer){clearInterval(timer);timer=null}
       if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
-      if(pose&&pose.release)pose.release().catch(()=>{});
+      if(pose&&pose.release)pose.release().catch(e=>console.warn("nw:fc-release",e?.name||"err"));
     };
     activeCleanup=cleanup;
 
