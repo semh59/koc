@@ -58,7 +58,22 @@ const EXCUE={
   stretch:["Sırtı düz tutarak kontrollü esne.","Gerginlik hisset, acı noktasında dur; nefesini tutma."],
   raise:["Dirsekler hafif bükük, ağırlığı kontrollü omuz hizasına kaldır.","Gövdeyi sallamadan yavaşça indir."],
   tricep:["Üst kolları sabit tut, hareketi yalnızca dirsekten yap.","Tepe noktada trisepsi sık, kontrollü dön."],
-  glute:["Topuklardan iterek kalçayı kaldır ve üstte sık.","Beli aşırı çukurlaştırmadan kontrollü in."]
+  glute:["Topuklardan iterek kalçayı kaldır ve üstte sık.","Beli aşırı çukurlaştırmadan kontrollü in."],
+  sled:["Gövdeyi hafif öne eğ, karnı sık ve kısa adımlarla ilerle.","Sırtı düz tut, kontrollü nefes al."],
+  neckres:["Çok hafif ağırlık ve yavaş tempo kullan; ani hareketten kaçın.","Ağrı, uyuşma veya baş dönmesinde hemen dur."],
+  pullover:["Sırtüstü uzan, dirsekler hafif bükük ağırlığı baş arkasına indir.","Karnı sık, göğüs/kanatla başlangıca dön."],
+  uprightrow:["Ağırlığı gövdeye yakın tut, dirsekleri yana yukarı kaldır.","Omuz hizasını zorlamadan yavaş indir."],
+  wrist:["Ön kolları sabit tut, hareketi yalnız bilekten yap.","Tam açıklıkta yavaş ve kontrollü çalış."],
+  pallof:["Gövdeyi çevirme; karnı sıkıp kolları düz ileri uzat.","Geri çekerken de omurgayı sabit tut."],
+  carry:["Omuzlar geride ve düşük, gövde dik ve karın sıkı.","Yükü sabit tut, kısa kontrollü adımlarla yürü."],
+  getup:["Gözün ağırlıkta; dirsek, el, köprü, diz ve duruş sırasıyla kalk.","Hafif başla; ters sırayla kontrollü in."],
+  reardelt:["Öne eğil veya göğsü destekle; dirsekler hafif bükük kolları yana aç.","Üstte kürek kemiklerini sık, yavaş indir."],
+  extrot:["Dirseği gövdeye yakın ve 90° bükük sabit tut.","Hafif dirençle ön kolu kontrollü döndür."],
+  mobility:["Yavaş ve kontrollü hareket et, nefesini tutma.","Zorlamadan çalış; keskin ağrıda dur."],
+  plyo:["Kalça ve kollarla patlayıcı sıçra.","Dizler hafif bükük, sessiz ve yumuşak iniş yap."],
+  olympic:["Sırt düz, bar yakın; kalçadan patlayıcı açıl.","Hafif ağırlıkla teknik oturt, kilitte kontrollü kal."],
+  invrow:["Vücut baştan topuğa düz, karın ve kalça sıkı.","Göğsü bara çek, kürek kemiklerini sıkıp yavaş in."],
+  airbike:["Beli yere yakın tut, karşı dirseği dize çevir.","Boynu çekmeden karınla ritmik çalış."]
 };
 const EXCUE_EN={
   squat:["Feet shoulder-width apart, knees in line with your toes.","Heels on the floor, chest upright; sit your hips back and down."],
@@ -118,5 +133,20 @@ const EXCUE_EN={
   stretch:["Stretch smoothly with a neutral spine.","Feel gentle tension, never sharp pain; keep breathing."],
   raise:["With elbows slightly bent, lift with control to shoulder height.","Lower slowly without swinging your torso."],
   tricep:["Keep your upper arms fixed and move only at the elbow.","Squeeze your triceps at extension and return with control."],
-  glute:["Drive through your heels to lift and squeeze your glutes at the top.","Lower with control without over-arching your lower back."]
+  glute:["Drive through your heels to lift and squeeze your glutes at the top.","Lower with control without over-arching your lower back."],
+  sled:["Lean slightly forward, brace your core and take short steps.","Keep your back flat and breathe steadily."],
+  neckres:["Use very light weight and a slow tempo; avoid jerky motion.","Stop immediately on pain, numbness or dizziness."],
+  pullover:["Lie back, elbows slightly bent, lower behind your head.","Brace your core and pull back with chest and lats."],
+  uprightrow:["Keep weight close; lead elbows out and up.","Lower slowly without forcing shoulder height."],
+  wrist:["Keep forearms still; move only at the wrists.","Use a slow, controlled full range."],
+  pallof:["Resist twisting; brace core and press straight ahead.","Keep torso square as you return."],
+  carry:["Shoulders back and down, torso tall, core braced.","Keep the load steady with short controlled steps."],
+  getup:["Eyes on bell; rise via elbow, hand, bridge, knee and stand.","Start light and reverse under control."],
+  reardelt:["Hinge or support chest; raise arms out with soft elbows.","Squeeze shoulder blades and lower slowly."],
+  extrot:["Keep elbow tucked at 90° against your side.","Rotate forearm smoothly with light resistance."],
+  mobility:["Move slowly with control and keep breathing.","Avoid forcing range; stop on sharp pain."],
+  plyo:["Jump explosively using hips and arms.","Land softly with knees bent."],
+  olympic:["Flat back, bar close; extend explosively through hips.","Build technique light and stay controlled at lockout."],
+  invrow:["Body straight head to heels, core and glutes braced.","Pull chest to bar, squeeze and lower slowly."],
+  airbike:["Keep lower back down; bring opposite elbow to knee.","Rotate from abs without pulling neck."]
 };

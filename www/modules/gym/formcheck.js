@@ -14,33 +14,32 @@ const FormCheck=(()=>{
   const MAP={
     squat:"squat",chairstand:"squat",
     pushup:"pushup",
-    plank:"plank",climber:"plank",
-    lunge:"lunge",stepup:"lunge",
+    plank:"plank",
+    lunge:"lunge",
     curl:"curl",
     ohp:"ohp",
-    hinge:"hinge",backext:"hinge",
+    hinge:"hinge",
     latraise:"latraise",raise:"latraise",frontraise:"latraise",
-    pullup:"pullup",pulldown:"pullup",
-    row:"row",seatedrow:"row"
+    pullup:"pullup",
+    row:"row"
   };
 
   function ruleFor(ex){
     const tp=ex&&ex.tp;
     if(!tp||!MAP[tp])return null;
+    if(ex.c==="p"||ex.c==="k"||ex.c==="e")return null;
     const kind=MAP[tp];
     const en=(typeof EX_GLOBAL!=="undefined"&&EX_GLOBAL.EN&&EX_GLOBAL.EN[ex.id])||ex.en||ex.n||"";
-    const s=(en+" "+(ex.n||"")).toLowerCase();
+    const s=(en+" "+(ex.n||"")+" "+(ex.id||"")).toLowerCase();
     // Exclude exercises that cannot be accurately measured by standing/floor 2D/3D camera posture checks
-    if(/\b(lying|seated|machine|smith|wrist|finger|neck|sled|prowler|throw|slam|sprint|handstand|stretch|smr|foam|rollout|roller|cat|inchworm|ball|preacher|spider|concentration|hamstring|calf|ring|depth jump|split jerk|box jump|stairs|straight-arm|scap|pull-apart|rotator|rotation|crucifix|iron cross|car driver|windmill|stone|keg|tire|yoke|farmer|carry|rower|pullover|high cable|incline|decline|floor|tgu|turkish get|side plank)\b/.test(s)){
-      if(kind==="pushup"&&/\bfloor\b/.test(s)&&!/\b(depth jump|side plank)\b/.test(s))return kind;
-      if(kind==="plank"&&/\bplank\b/.test(s)&&!/\bside plank\b/.test(s))return kind;
-      return null;
-    }
+    if(/\b(lying|seated|machine|smith|hack|wrist|finger|neck|sled|prowler|throw|slam|sprint|handstand|stretch|smr|foam|rollout|roller|cat|inchworm|ball|preacher|spider|concentration|hamstring|calf|ring|suspended|depth jump|box jump|box squat|stairs|step[- ]?up|step mill|skating|straight-arm|scap|pull-apart|rear[- ]?delt|back fly|face pull|rotator|rotation|crucifix|iron cross|car drivers?|windmill|stone|keg|tire|yoke|farmer|carry|drag|load|rower|pullover|pull-through|pullthrough|cable|pulley|leverage|lever|band|banded|bands|chain|chains|incline|decline|kneeling|tgu|turkish|side plank|wipers?|clean|snatch|jerk|swing|push[- ]?press|rack delivery|conan|circus|rickshaw|atlas|log lift|pistol|sissy|jefferson|zercher|jump|plyo|hop|bound|skip|shuffle|leap|climber|ghr|glute[- ]?ham|revhyper|reverse hyper|superman|toetouch|toe touch|pulldown|seatedrow\d*|invrow|inverted|susprow|shotgun|renegade|muscle[- ]?up|rope climb|london|rocky|side to side|upright|halo|jammer|bent press|anti-gravity|pirate|board|ez[- ]?bar|cuban|bradford|see[- ]?saw|seesaw|low-pulley|deltoid raise|dumbbell raise|front barbell raise|power partials|side laterals to front|plate movers?|reverse plate|pin press|bench mid|mid rows?|t-bar|tbar|long bar|longrow|landmine|one[- ]?arm|one arm|one[- ]?leg|single[- ]?arm|single[- ]?leg|overhead squat|reverse band|speed box|incrow|chest-supported|skull|body tricep)\b/.test(s))return null;
+    if(kind==="pushup"&&/\b(off of a|plyo|sıçra)\b/.test(s))return null;
     if(kind==="curl"&&ex.r&&ex.r!=="Biseps")return null;
-    if(kind==="squat"&&ex.r&&ex.r!=="Ön bacak"&&ex.r!=="Kalça")return null;
+    if(kind==="squat"&&ex.tp!=="chairstand"&&ex.id!=="chairstand"&&ex.r&&ex.r!=="Ön bacak"&&ex.r!=="Kalça")return null;
     if(kind==="latraise"&&ex.r&&ex.r!=="Omuz")return null;
-    if(kind==="row"&&ex.r&&ex.r!=="Sırt")return null;
+    if(kind==="row"&&(ex.r&&ex.r!=="Sırt"||/\b(chins?|pull[- ]?ups?|pull ups?|pullups?)\b/.test(s)))return null;
     if(kind==="pullup"&&ex.r&&ex.r!=="Sırt")return null;
+    if(kind==="hinge"&&ex.r&&ex.r!=="Arka bacak"&&ex.r!=="Sırt"&&ex.r!=="Kalça"&&ex.r!=="Bel")return null;
     return kind;
   }
 

@@ -65,4 +65,5 @@ const FigTpl={
 };
 FigTpl.chairstand=FigTpl.squat;
 FigTpl.sidestep=FigTpl.legspread;
+Object.assign(FigTpl,{sled:FigTpl.walk,neckres:FigTpl.neckstretch,pullover:FigTpl.skull,uprightrow:FigTpl.shrug,wrist:FigTpl.curl,pallof:FigTpl.frontraise,carry:FigTpl.walk,getup:FigTpl.situp,reardelt:FigTpl.latraise,extrot:FigTpl.curl,mobility:FigTpl.armstretch,plyo:FigTpl.squat,olympic:FigTpl.hinge,invrow:FigTpl.row,airbike:FigTpl.legraise,stretch:FigTpl.hamstretch,raise:FigTpl.latraise,tricep:FigTpl.overheadext,glute:FigTpl.bridge});
 if(typeof module!=="undefined")module.exports=FigTpl;

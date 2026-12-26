@@ -1,0 +1,221 @@
+"use strict";
+/* Regression tests for Wave 7 gym library, cues, FormCheck, Ex3D, and EX_PHOTO_FIX updates. */
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const { ok, finish } = require("./ok");
+const { boot } = require("./html");
+
+const root = path.join(__dirname, "..");
+const read = p => fs.readFileSync(path.join(root, p), "utf8");
+
+(async () => {
+  const ctx = { console };
+  vm.createContext(ctx);
+  for (const f of [
+    "www/modules/gym/figtpl.js",
+    "www/modules/gym/excues.js",
+    "www/modules/gym/exlib.js",
+    "www/modules/gym/musclemap.js",
+    "www/modules/gym/ex-global.js",
+    "www/modules/gym/ex-real873.js",
+    "www/modules/gym/balance.js",
+    "www/modules/gym/ex3d.js",
+    "www/modules/gym/formcheck.js"
+  ]) {
+    vm.runInContext(read(f), ctx);
+  }
+  const { FigTpl, EXCUE, EXCUE_EN, EXDB, Ex3D, FormCheck } = vm.runInContext(
+    "({FigTpl, EXCUE, EXCUE_EN, EXDB, Ex3D, FormCheck})",
+    ctx
+  );
+  const byId = id => EXDB.find(e => e.id === id);
+
+  // 1. Shared 15 new tp keys + 4 missing FigTpl aliases
+  const newTps = [
+    "sled", "neckres", "pullover", "uprightrow", "wrist", "pallof", "carry",
+    "getup", "reardelt", "extrot", "mobility", "plyo", "olympic", "invrow", "airbike"
+  ];
+  const aliasTps = ["stretch", "raise", "tricep", "glute"];
+  const missingFig = [...newTps, ...aliasTps].filter(k => !FigTpl[k] || !Array.isArray(FigTpl[k].frames));
+  const missingTr = newTps.filter(k => !Array.isArray(EXCUE[k]) || EXCUE[k].length < 2);
+  const missingEn = newTps.filter(k => !Array.isArray(EXCUE_EN[k]) || EXCUE_EN[k].length < 2);
+  ok("All 15 new tp keys exist in FigTpl/EXCUE/EXCUE_EN and 4 missing EXCUE keys exist in FigTpl",
+    missingFig.length === 0 && missingTr.length === 0 && missingEn.length === 0,
+    { missingFig, missingTr, missingEn });
+
+  const neckTr = EXCUE.neckres.join(" ").toLowerCase();
+  const neckEn = EXCUE_EN.neckres.join(" ").toLowerCase();
+  ok("neckres includes light weight / slow tempo / stop-on-pain safety warning in TR and EN",
+    neckTr.includes("hafif") && neckTr.includes("yavaş") && neckTr.includes("dur") &&
+    neckEn.includes("light") && neckEn.includes("slow") && neckEn.includes("stop"),
+    { neckTr, neckEn });
+
+  ok("EXCUE, EXCUE_EN, and FigTpl have exact key parity",
+    Object.keys(EXCUE).every(k => !!FigTpl[k] && !!EXCUE_EN[k]) &&
+    Object.keys(FigTpl).every(k => !!EXCUE[k]),
+    {
+      noFig: Object.keys(EXCUE).filter(k => !FigTpl[k]),
+      noEn: Object.keys(EXCUE).filter(k => !EXCUE_EN[k]),
+      noCue: Object.keys(FigTpl).filter(k => !EXCUE[k])
+    });
+
+  // 2. EXDB integrity & exlib.js fixes
+  const names = new Map();
+  for (const e of EXDB) names.set(e.n, (names.get(e.n) || 0) + 1);
+  const dupTr = [...names.entries()].filter(([, c]) => c > 1);
+  const missingTpl = EXDB.filter(e => !FigTpl[e.tp]).map(e => `${e.id}:${e.tp}`);
+  ok("EXDB preserves 879 unique IDs, 0 duplicate TR names, and valid FigTpl[tp] for all records",
+    EXDB.length === 879 && new Set(EXDB.map(e => e.id)).size === 879 && dupTr.length === 0 && missingTpl.length === 0,
+    { len: EXDB.length, dupTr, missingTpl });
+
+  const metaChecks = [
+    ["jumpsquat", e => e.c === "p" && e.tp === "plyo"],
+    ["ghr", e => e.tp === "legcurl"],
+    ["revhyper", e => e.tp === "glute"],
+    ["trapdl", e => e.q === "Salon"],
+    ["sideleg", e => e.c === "g" && e.k === "b" && e.inc === 1],
+    ["latbound", e => e.tp === "plyo"],
+    ["plyopushup", e => e.l === "Orta" && e.tp === "plyo"],
+    ["pushup1", e => e.l === "İleri"],
+    ["dipschest", e => e.q === "Salon" && e.k === "b"],
+    ["pullover", e => e.tp === "pullover"],
+    ["chestsqueeze", e => e.c === "g" && e.tp === "mobility"],
+    ["plateraise", e => e.pr === "-"],
+    ["reardelt", e => e.tp === "reardelt"],
+    ["cablerear", e => e.tp === "reardelt"],
+    ["facepull", e => e.tp === "reardelt"],
+    ["pullapart", e => e.tp === "reardelt"],
+    ["bandupright", e => e.tp === "uprightrow"],
+    ["dbupright", e => e.tp === "uprightrow"],
+    ["dbupright1", e => e.tp === "uprightrow"],
+    ["smithupright", e => e.tp === "uprightrow"],
+    ["kbhalo", e => e.tp === "mobility" && e.im === 0],
+    ["extrot", e => e.tp === "extrot"],
+    ["pullup", e => e.inc === 1],
+    ["straightarm", e => e.tp === "pullover"],
+    ["invrow", e => e.tp === "invrow"],
+    ["susprow", e => e.tp === "invrow" && e.k === "b"],
+    ["backext", e => e.q === "Salon"],
+    ["superman", e => e.c === "g"],
+    ["lowtri", e => e.tp === "skull"],
+    ["paralleldip", e => e.q === "Salon" && e.k === "b"],
+    ["neckfb", e => e.tp === "neckres"],
+    ["neckharness", e => e.tp === "neckres" && e.q === "Salon"],
+    ["neckiso", e => e.tp === "neckres"],
+    ["wristcurl", e => e.tp === "wrist"],
+    ["wristrev", e => e.tp === "wrist"],
+    ["wristcurlbar", e => e.tp === "wrist"],
+    ["wristroller", e => e.tp === "wrist"],
+    ["farmer", e => e.tp === "carry"],
+    ["platepinch", e => e.tp === "carry"],
+    ["crunch", e => e.inc === 1],
+    ["scissor", e => e.c === "g"],
+    ["pallof", e => e.tp === "pallof"],
+    ["airbike", e => e.tp === "airbike"],
+    ["battleropes", e => e.g === "Omuz" && e.c === "k"],
+    ["getup", e => e.tp === "getup" && e.l === "İleri"],
+    ["inchworm", e => e.tp === "mobility"],
+    ["toetouch", e => e.tp === "hamstretch"],
+    ["seatedglute", e => e.l === "Başlangıç" && e.tp === "stretch"],
+    ["behindchest", e => e.l === "Başlangıç"],
+    ["overheadlat", e => e.l === "Başlangıç"],
+    ["quadstretch", e => e.l === "Başlangıç" && e.q === "Ağırlıksız"],
+    ["shouldercircles", e => e.tp === "mobility"],
+    ["dynchest", e => e.tp === "mobility"],
+    ["tristretch", e => e.tp === "armstretch"],
+    ["bistretch", e => e.tp === "armstretch"],
+    ["catstretch", e => e.tp === "mobility"],
+    ["lowerbackcurl", e => e.tp === "stretch"],
+    ["bandbackfly", e => e.tp === "reardelt"],
+    ["bbreardelt", e => e.tp === "reardelt"],
+    ["bbpullover", e => e.tp === "pullover"],
+    ["cableintrot", e => e.tp === "extrot"],
+    ["cableroperear", e => e.tp === "reardelt"],
+    ["cablewrist", e => e.tp === "wrist"],
+    ["calfdbstep", e => e.q === "Salon"],
+    ["clean", e => e.tp === "olympic" && e.l === "İleri"],
+    ["cleanpull", e => e.tp === "olympic" && e.r === "Arka bacak"],
+    ["cleanjerk", e => e.tp === "olympic" && e.r === "Tüm vücut"],
+    ["bbguillotine", e => e.l === "İleri"],
+    ["chairsquat", e => e.n.toLowerCase().includes("smith")],
+    ["floorpress", e => e.n.toLowerCase().includes("kettlebell")],
+    ["longrow1", e => e.n.toLowerCase().includes("çift")],
+    ["incdb", e => e.n.startsWith("Eğimli")],
+    ["widestiff", e => e.n.toLowerCase().includes("deadlift")],
+    ["calf1", e => e.n.toLowerCase().includes("oturarak")]
+  ];
+  const badMeta = metaChecks.filter(([id, fn]) => !fn(byId(id))).map(([id]) => id);
+  ok("All wave 7 exlib.js metadata corrections match audited reports", badMeta.length === 0, badMeta);
+
+  // 3. FormCheck.ruleFor fixes
+  ok("FormCheck enables chairstand despite r='Tüm vücut'",
+    FormCheck.ruleFor(byId("chairstand")) === "squat",
+    FormCheck.ruleFor(byId("chairstand")));
+
+  const badFcCats = EXDB.filter(e => ["p", "k", "e"].includes(e.c) && FormCheck.ruleFor(e) !== null).map(e => e.id);
+  const fcMustBeNull = [
+    "climber", "stairs", "benchjump", "toetouch", "bandbackfly", "clean", "cleanjerk",
+    "ghr", "revhyper", "kbswing", "jumpsquat", "plyopushup", "pulldown", "seatedrow1",
+    "superman", "invrow", "hacksquat", "fd_skating", "fd_step_mill", "fd_car_drivers",
+    "fd_isometric_wipers", "fd_body_tricep_press", "fd_weighted_pull_ups", "fd_shotgun_row",
+    "fd_squat_with_plate_movers", "fd_one_leg_barbell_squat", "fd_gironda_sternum_chins",
+    "fd_mixed_grip_chin", "fd_zercher_squats", "fd_reverse_plate_curls", "fd_bent_over_two_arm_long_bar_r"
+  ];
+  const badFcIds = fcMustBeNull.filter(id => FormCheck.ruleFor(byId(id)) !== null);
+  const fcMustMatch = ["squat", "bwsquat", "pushup", "plank", "dblunge", "curl", "ohp", "rdl", "deadlift", "lat", "pullup", "row"];
+  const missingFc = fcMustMatch.filter(id => FormCheck.ruleFor(byId(id)) === null);
+  ok("FormCheck excludes plyo/cardio/stretch and all audited false positives while keeping core moves",
+    badFcCats.length === 0 && badFcIds.length === 0 && missingFc.length === 0,
+    { badFcCats, badFcIds, missingFc });
+
+  // 4. Ex3D.moveKey fixes
+  const mvMustBeNull = [
+    "fd_shotgun_row", "fd_standing_rope_crunch", "fd_bodyweight_flyes", "lowtri", "calfdbstep",
+    "levchest", "butterfly", "bandbench", "presscalf", "chairsquat", "longrow1", "scappull",
+    "standcurl", "benchdips", "fd_weighted_bench_dip", "fd_bradford_rocky_presses",
+    "fd_jefferson_squats", "fd_zercher_squats", "fd_reverse_plate_curls", "fd_one_arm_chin_up",
+    "fd_rope_crunch", "fd_squat_with_plate_movers", "fd_straight_bar_bench_mid_rows",
+    "fd_one_arm_long_bar_row", "fd_one_arm_overhead_kettlebell"
+  ];
+  const badMvIds = mvMustBeNull.filter(id => Ex3D.moveKey(byId(id)) !== null);
+  const mvMustMatch = ["squat", "bench", "rdl", "deadlift", "row", "ohp", "curl", "crunch", "hamstretch", "pushup", "pullup", "dblunge", "dbfly", "calf", "plank", "shrug", "legcurl"];
+  const missingMv = mvMustMatch.filter(id => Ex3D.moveKey(byId(id)) === null);
+  ok("Ex3D.moveKey excludes remaining mismatched exercises and keeps genuine demos",
+    badMvIds.length === 0 && missingMv.length === 0,
+    { badMvIds, missingMv });
+
+  // 5. exui.js EX_PHOTO_FIX, empty catch removal, safety notes
+  const exuiSrc = read("www/modules/gym/exui.js");
+  ok("exui.js has no empty .catch(()=>{}) block",
+    !/\.catch\(\s*\(\s*\)\s*=>\s*\{\s*\}\s*\)/.test(exuiSrc));
+
+  const w = await boot();
+  const ev = s => w.eval(s);
+  const requiredFixIds = [
+    "hamcalfstretch", "seatedhamstretch", "quadstretch", "pushuptri",
+    "backextfloor", "ballwoodchop", "buttkick", "buttkick1", "widepull", "stepupknee",
+    "midback", "longjump", "plyopushup", "platepinch", "flutter", "legpullin",
+    "jumpsquat", "seatedglute", "overheadlat", "chairsquat", "cablelat", "sideleg",
+    "sidequad", "thruster", "clean", "cleanjerk", "cleanpress", "hipflexor",
+    "standhipflexor", "shoulderstretch", "tristretch", "wgstretch"
+  ];
+  const badFix = requiredFixIds.filter(id => {
+    const fix = ev(`EX_PHOTO_FIX[${JSON.stringify(id)}]`);
+    if (!fix) return true;
+    const html = ev(`exPhotoHtml(gEx(${JSON.stringify(id)}))`);
+    if (fix.mode === "fig") return !html.includes("exfig") || !html.includes("<svg");
+    if (fix.mode === "static") return !html.includes("exph-static") || html.includes('class="b"') || !html.includes(`/${fix.frame}.webp`);
+    return true;
+  });
+  ok("EX_PHOTO_FIX covers all audited critical/dup/partner/cropped photos cleanly",
+    badFix.length === 0, badFix);
+
+  const gNoteTr = ev(`EX_DUP_NOTES.bbguillotine && EX_DUP_NOTES.bbguillotine[0]`);
+  const gNoteEn = ev(`EX_DUP_NOTES.bbguillotine && EX_DUP_NOTES.bbguillotine[1]`);
+  ok("EX_DUP_NOTES provides safety note for bbguillotine in TR and EN",
+    typeof gNoteTr === "string" && gNoteTr.includes("boyun") && typeof gNoteEn === "string" && gNoteEn.includes("neck"),
+    { gNoteTr, gNoteEn });
+
+  finish();
+})();

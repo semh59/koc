@@ -96,11 +96,41 @@ const EX_PHOTO_FIX={
   hamcalfstretch:{mode:"static",frame:0},
   seatedhamstretch:{mode:"static",frame:0},
   quadstretch:{mode:"static",frame:1},
-  pushuptri:{mode:"fig"}
+  pushuptri:{mode:"fig"},
+  backextfloor:{mode:"fig"},
+  ballwoodchop:{mode:"fig"},
+  buttkick:{mode:"fig"},
+  buttkick1:{mode:"fig"},
+  widepull:{mode:"fig"},
+  stepupknee:{mode:"fig"},
+  midback:{mode:"fig"},
+  longjump:{mode:"fig"},
+  plyopushup:{mode:"fig"},
+  platepinch:{mode:"static",frame:1},
+  flutter:{mode:"fig"},
+  legpullin:{mode:"fig"},
+  jumpsquat:{mode:"fig"},
+  seatedglute:{mode:"fig"},
+  overheadlat:{mode:"fig"},
+  chairsquat:{mode:"fig"},
+  cablelat:{mode:"fig"},
+  sideleg:{mode:"fig"},
+  sidequad:{mode:"static",frame:1},
+  thruster:{mode:"fig"},
+  clean:{mode:"fig"},
+  cleanjerk:{mode:"fig"},
+  cleanpress:{mode:"fig"},
+  hipflexor:{mode:"static",frame:1},
+  standhipflexor:{mode:"static",frame:0},
+  shoulderstretch:{mode:"static",frame:1},
+  tristretch:{mode:"static",frame:1},
+  wgstretch:{mode:"static",frame:1}
 };
 const EX_DUP_NOTES={
   pushupclose:["Gösterim standart şınav hareketidir; bu varyasyonda eller omuz genişliğinden daha dar konumlandırılır.","The visual shows a standard push-up; in this variation, place your hands narrower than shoulder width."],
-  pushuptri:["Gösterim standart şınav hareketidir; bu varyasyonda eller elmas biçiminde yaklaştırılır (triseps odaklı).","The visual shows a standard push-up; in this variation, place your hands close in a diamond shape (triceps focus)."]
+  pushuptri:["Gösterim standart şınav hareketidir; bu varyasyonda eller elmas biçiminde yaklaştırılır (triseps odaklı).","The visual shows a standard push-up; in this variation, place your hands close in a diamond shape (triceps focus)."],
+  bbguillotine:["Uyarı: Giyotin bench press boyun ve omuz eklemine yüksek yük bindirir; hafif ağırlık ve güvenlik barı kullan.","Warning: Guillotine bench press stresses the neck and shoulders; use light weight with safety bars."],
+  handstand:["Güvenlik: Duvar desteği kullan, düşme alanını boş tut; boyun basıncında dur.","Safety: Use wall support, keep the landing area clear, and stop on neck pressure."]
 };
 function exPhotoHtml(e){
   if(!e)return "";
@@ -145,7 +175,7 @@ const exKindSec=(id,sec)=>gKind(id)==="c"?T`${Math.round(sec/60)} dk`:T`${sec} s
 /* ---- timed-set timer ---- */
 /* Queued so that a quick ✓ followed by Skip cannot run its cancel before the previous schedule and leave the notification armed. */
 let gLnQ=Promise.resolve();
-const gLn=f=>gLnQ=gLnQ.then(()=>{const ln=plugin("LocalNotifications");return ln&&f(ln)}).catch(()=>{});
+const gLn=f=>gLnQ=gLnQ.then(()=>{const ln=plugin("LocalNotifications");return ln&&f(ln)}).catch(e=>console.warn("nw:gym-ln",e&&e.name||"err"));
 const gNotify=(at,title,body,id=9001)=>gLn(async ln=>{await ln.cancel({notifications:[{id}]});await lnSchedule(ln,[{id,title,body,schedule:{at:new Date(at),allowWhileIdle:true},extra:{act:"open",tab:"gym"}}])});
 const gNotifyCancel=(id=9001)=>gLn(ln=>ln.cancel({notifications:[{id}]}));
 function gTimStop(){if(gTim){gTim=null;gNotifyCancel()}}
