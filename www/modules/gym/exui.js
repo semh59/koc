@@ -92,16 +92,10 @@ function exCharts(id){
    - remaining fig entries: partner/wrong-exercise/cropped/logo-heavy photos shown via FigLib SVG until replaced.
    (bike, revrow, quadstretch, hamcalfstretch, seatedhamstretch, pushuptri, sidequad, hipflexor, standhipflexor, shoulderstretch, tristretch, wgstretch, ballwoodchop, backextfloor, widepull, and ex3d/mv/* were replaced with verified matched watermark-free frames.) */
 const EX_PHOTO_FIX={
-  plyopushup:{mode:"static",frame:0},
-  flutter:{mode:"static",frame:0},
-  legpullin:{mode:"fig"},
-  jumpsquat:{mode:"fig"},
-  seatedglute:{mode:"fig"},
-  overheadlat:{mode:"fig"},
-  chairsquat:{mode:"fig"},
-  cablelat:{mode:"fig"},
+  chairsquat:{mode:"static",frame:0},
+  cablelat:{mode:"static",frame:0},
   sideleg:{mode:"fig"},
-  thruster:{mode:"fig"},
+  thruster:{mode:"static",frame:0},
   clean:{mode:"fig"},
   cleanjerk:{mode:"fig"},
   cleanpress:{mode:"fig"}
