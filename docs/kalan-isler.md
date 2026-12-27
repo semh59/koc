@@ -2,7 +2,7 @@
 
 Tek güncel liste. Eski ayrıntılar: `todo.md` (telefon test adımları), `roadmap.md` (yapılanlar), `plan-acik-isler.md` (son plan).
 
-**Güncel envanter:** **949** besin (**943/949 = %99,4** doğrulanmış USDA/CIQUAL/CoFID lif, 6 kayıtsız/proxy; **949/949 × 5** dil çevirisi), **879** egzersiz (**0** `fd_` `TR=EN`, **0** mükerrer TR ad, **0** mükerrer EN ad, **0** eksik EN ad, **0** `EX_PHOTO_FIX`), **23** hazır tarif, **19** 3D animasyonlu hareket (`www/ex3d/mv/`, 38 kare), **31** Android Java dosyası (`assets/android/*.java`), **7** dil (TR + EN/ES/DE/FR/PT/AR RTL), **126** birim test dosyası + **266** Playwright E2E testi.
+**Güncel envanter:** **949** besin (**943/949 = %99,4** doğrulanmış USDA/CIQUAL/CoFID lif, 6 kayıtsız/proxy; **949/949 × 5** dil çevirisi), **879** egzersiz (**0** `fd_` `TR=EN`, **0** mükerrer TR ad, **0** mükerrer EN ad, **0** eksik EN ad, **360/360** klasörde eşleşmiş görsel — `kbhalo` & `kboverhead` dolduruldu, Dalga 14'te `4` temiz kare-0 `static` aşamasında: `plank`, `sidebendbar`, `hamstretch`, `pallof`), **23** hazır tarif, **19** 3D animasyonlu hareket (`www/ex3d/mv/`, 38 kare), **31** Android Java dosyası (`assets/android/*.java`), **7** dil (TR + EN/ES/DE/FR/PT/AR RTL), **126** birim test dosyası + **266** Playwright E2E testi.
 
 **Dalga 1A – 7 (`fix/wave7-complete`) ile kapananlar:**
 - API 31 WebView uyumu (`netlog.js`, `06-events.js`, `app.css`), klinik/veri P0 (`lablib.js`, `ramadanlib.js`, `gym.js`, `menulib.js`).

@@ -91,9 +91,14 @@ function exCharts(id){
    - platepinch, buttkick, buttkick1, stepupknee: new watermark-free studio frame 0 ready; frame 1 awaits image quota reset -> static frame 0.
    - remaining fig entries: partner/wrong-exercise/cropped/logo-heavy photos shown via FigLib SVG until replaced.
    (bike, revrow, quadstretch, hamcalfstretch, seatedhamstretch, pushuptri, sidequad, hipflexor, standhipflexor, shoulderstretch, tristretch, wgstretch, ballwoodchop, backextfloor, widepull, and ex3d/mv/* were replaced with verified matched watermark-free frames.) */
-const EX_PHOTO_FIX={};
+const EX_PHOTO_FIX={
+  plank:{mode:"static",frame:0},
+  sidebendbar:{mode:"static",frame:0},
+  hamstretch:{mode:"static",frame:0},
+  pallof:{mode:"static",frame:0}
+};
 const EX_DUP_NOTES={
-  pushupclose:["Gösterim standart şınav hareketidir; bu varyasyonda eller omuz genişliğinden daha dar konumlandırılır.","The visual shows a standard push-up; in this variation, place your hands narrower than shoulder width."],
+  pushupclose:["İpucu: Bu varyasyonda eller omuz genişliğinden daha dar konumlandırılır; dirsekler gövdeye yakın iner.","Tip: Place your hands narrower than shoulder width and keep elbows tucked close to your torso."],
   pushuptri:["İpucu: Eller elmas biçiminde göğüs altında yaklaştırılır; dirsekler gövdeye yakın iner (triseps odaklı).","Tip: Place your hands close in a diamond shape under your chest and keep elbows tucked (triceps focus)."],
   bbguillotine:["Uyarı: Giyotin bench press boyun ve omuz eklemine yüksek yük bindirir; hafif ağırlık ve güvenlik barı kullan.","Warning: Guillotine bench press stresses the neck and shoulders; use light weight with safety bars."],
   fd_neck_press:["Uyarı: Boyna indirilen bench press boyun ve omuz eklemine yüksek yük bindirir; hafif ağırlık ve güvenlik barı kullan.","Warning: Neck press heavily stresses the neck and shoulders; use light weight with safety bars."],

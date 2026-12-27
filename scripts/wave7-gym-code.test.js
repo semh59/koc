@@ -90,7 +90,7 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
     ["dbupright", e => e.tp === "uprightrow"],
     ["dbupright1", e => e.tp === "uprightrow"],
     ["smithupright", e => e.tp === "uprightrow"],
-    ["kbhalo", e => e.tp === "mobility" && e.im === 0],
+    ["kbhalo", e => e.tp === "mobility" && e.im === 2],
     ["extrot", e => e.tp === "extrot"],
     ["pullup", e => e.inc === 1],
     ["straightarm", e => e.tp === "pullover"],
@@ -197,16 +197,20 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
   const w = await boot();
   const ev = s => w.eval(s);
   const fixKeys = ev(`Object.keys(EX_PHOTO_FIX)`);
-  const finalizedBatch6Ids = [
-    "chairsquat", "cablelat", "sideleg",
-    "thruster", "clean", "cleanjerk", "cleanpress"
-  ];
-  const badFinal = finalizedBatch6Ids.filter(id => {
+  const stagedBatch14Ids = ["plank", "sidebendbar", "hamstretch", "pallof"];
+  const badStaged = stagedBatch14Ids.filter(id => {
+    const fix = ev(`EX_PHOTO_FIX[${JSON.stringify(id)}]`);
+    const html = ev(`exPhotoHtml(gEx(${JSON.stringify(id)}))`);
+    return !fix || fix.mode !== "static" || fix.frame !== 0 || !html.includes("exph-static") || !html.includes(`/${id}/0.webp`);
+  });
+  const finalizedWave14Ids = ["kbhalo", "kboverhead", "pushupclose"];
+  const badWave14 = finalizedWave14Ids.filter(id => {
     const html = ev(`exPhotoHtml(gEx(${JSON.stringify(id)}))`);
     return !html.includes(`/${id}/0.webp`) || !html.includes(`/${id}/1.webp`) || !html.includes('class="b"');
   });
-  ok("EX_PHOTO_FIX is empty (32->0) and all final 7 pairs render matched two-frame animations",
-    fixKeys.length === 0 && badFinal.length === 0, { fixKeys, badFinal });
+  ok("EX_PHOTO_FIX holds only staged Wave 14 static frame-0s and completed pairs render 2-frame animations",
+    fixKeys.length === stagedBatch14Ids.length && badStaged.length === 0 && badWave14.length === 0,
+    { fixKeys, badStaged, badWave14 });
 
   const gNoteTr = ev(`EX_DUP_NOTES.bbguillotine && EX_DUP_NOTES.bbguillotine[0]`);
   const gNoteEn = ev(`EX_DUP_NOTES.bbguillotine && EX_DUP_NOTES.bbguillotine[1]`);

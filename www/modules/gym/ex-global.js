@@ -65,7 +65,7 @@ const EX_GLOBAL=(()=>{
     cableincpush:"Cable incline pushdown",cableinctri:"Cable incline triceps extension",cableintrot:"Cable internal rotation",
     cableiron:"Cable iron cross",cablelyetri:"Cable lying triceps extension",cablepreacher:"Cable preacher curl",
     cablerevcrunch:"Cable reverse crunch",cableroperear:"Cable rope rear-delt row",cableseatcrunch:"Cable seated crunch",
-    cablewrist:"Cable wrist curl",calfpress:"Calf press machine",calfdbstep:"Dumbbell standing calf raise",
+    cablewrist:"Cable wrist curl",calfpress:"Calf press machine",calfdbstep:"Single-leg elevated calf raise",
     clean:"Barbell clean",cleanpull:"Clean pull",cleanshrug:"Clean shrug",cleanjerk:"Clean and jerk",
     decdbtri:"Decline dumbbell triceps extension",kbwindmill:"Kettlebell windmill",bbabrollknee:"Kneeling barbell ab rollout",
     bbinccurl:"Incline lying barbell curl",bbguillotine:"Barbell guillotine bench press",
