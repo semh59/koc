@@ -85,7 +85,7 @@ function viewCycle(){
   ${p.ok&&f?cycFertile(f):""}
   ${preg?"":cycMood()}
   ${cycCal(p.ok?p:null,f,today)}
-  ${rows?`<div class="card"><div class="lbl">Geçmiş</div>${rows}</div>`:""}
+  ${rows?`<div class="card"><div class="lbl">${T("Geçmiş")}</div>${rows}</div>`:""}
   <p class="hint">${T("Veriler yalnız telefonda durur; bildirim metnine ve widget'a girmez. Silmek için Gizlilik ve veri'yi kullan.")}</p>`;
 }
 

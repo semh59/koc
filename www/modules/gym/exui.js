@@ -69,7 +69,7 @@ function exChartSvg(pts,m,sel,tx){
   const hit=pts.map((p,k)=>{const a=k?(X(pts[k-1])+X(p))/2:pl,b=k<pts.length-1?(X(p)+X(pts[k+1]))/2:W-pr;
     return `<rect x="${a.toFixed(1)}" y="0" width="${(b-a).toFixed(1)}" height="${H}" fill="transparent" data-g="chp:${k}"/>`}).join("");
   const sp=pts[sel];
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${EXMET[m][0]} grafiği, ${pts.length} seans, ${tx[0]}, ${tx[tx.length-1]}. Tüm değerler grafiğin altındaki tabloda">${grid}<path d="${line}" fill="none" stroke="var(--exercise)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T`${T(EXMET[m][0])} grafiği, ${pts.length} seans, ${tx[0]}, ${tx[tx.length-1]}. Tüm değerler grafiğin altındaki tabloda`)}">${grid}<path d="${line}" fill="none" stroke="var(--exercise)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   ${pts.length<=40?pts.map(p=>`<circle cx="${X(p).toFixed(1)}" cy="${Y(p[m]).toFixed(1)}" r="2.6" fill="var(--exercise)"/>`).join(""):""}
   <circle cx="${X(sp).toFixed(1)}" cy="${Y(sp[m]).toFixed(1)}" r="5" fill="var(--card)" stroke="var(--exercise)" stroke-width="2.6"/>
   <text x="${pl}" y="${H-6}" text-anchor="start">${fd(pts[0].d)}</text><text x="${W-pr}" y="${H-6}" text-anchor="end">${fd(pts[pts.length-1].d)}</text>${hit}</svg>`;
@@ -78,9 +78,9 @@ function exChartBody(id){
   const pts=exSeries(id);if(!pts.length)return "";
   const m=exChM,sel=exChI!=null&&exChI<pts.length?exChI:pts.length-1,p=pts[sel];
   const vt=q=>m==="t"?`${gW(q.t)||0} ${Units.wu()} × ${q.r}`:`${fint(Units.w(q[m]))} ${Units.wu()}`,val=vt(p),tx=pts.map(q=>`${fd(q.d)} · ${vt(q)}`);
-  const body=pts.length<2?`<p class="hint">Grafik için en az iki seans gerekir. Şimdilik tek seans var.</p>`:exChartSvg(pts,m,sel,tx)+ptsTable(tx);
-  return `<div class="chips my-2">${Object.keys(EXMET).map(k=>`<button class="chip" data-g="chm:${k}" aria-pressed="${k===m}">${EXMET[k][0]}</button>`).join("")}</div>
-  <div class="num" aria-live="polite"><b>${val}</b> <span class="mut sm">${fd(p.d)}, ${sel+1}/${pts.length}. seans</span></div>${body}`;
+  const body=pts.length<2?`<p class="hint">${T("Grafik için en az iki seans gerekir. Şimdilik tek seans var.")}</p>`:exChartSvg(pts,m,sel,tx)+ptsTable(tx);
+  return `<div class="chips my-2">${Object.keys(EXMET).map(k=>`<button class="chip" data-g="chm:${k}" aria-pressed="${k===m}">${T(EXMET[k][0])}</button>`).join("")}</div>
+  <div class="num" aria-live="polite"><b>${val}</b> <span class="mut sm">${fd(p.d)}, ${T`${sel+1}/${pts.length}. seans`}</span></div>${body}`;
 }
 function exCharts(id){
   if(gKind(id)!=="w"||!gHistory(id).length)return "";
@@ -231,13 +231,13 @@ function exAlternatives(w,id,max=8){
 }
 function exAltSheet(ei){
   const w=gActive(),id=w.ex[ei].id,list=exAlternatives(w,id);
-  openSheet(`<h3>${T`${esc(gEx(id).n)}: benzer egzersizler`}</h3>${list.length?`<div class="plist">${list.map(a=>`<button class="prow" data-g="exadd:${a.id}"><span class="grow"><b>${esc(a.n)}</b></span></button>`).join("")}</div>`:`<p class="mut">${T("Aynı bölge ve ekipmanda başka egzersiz bulunamadı.")}</p>`}
+  openSheet(`<h3>${T`${esc(EX_GLOBAL.name(gEx(id)))}: benzer egzersizler`}</h3>${list.length?`<div class="plist">${list.map(a=>`<button class="prow" data-g="exadd:${a.id}"><span class="grow"><b>${esc(EX_GLOBAL.name(a))}</b></span></button>`).join("")}</div>`:`<p class="mut">${T("Aynı bölge ve ekipmanda başka egzersiz bulunamadı.")}</p>`}
   <p class="hint">${T("Yalnız aynı bölgeyi çalıştıran egzersizlerin listesidir; ne olduğunu ya da ne yapman gerektiğini söylemez. Devam eden bir rahatsızlık için hekimine danış.")}</p><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button>`);
 }
 const EXRANGES=["5-8","8-12","12-15"];
 function exRangeSheet(ei){
   const id=gActive().ex[ei].id,c=Object.assign({lo:8,hi:12},S.exCfg[id]);
-  openSheet(`<h3>${esc(gEx(id).n)}</h3><div class="lbl">Tekrar aralığı</div><div class="chips">${EXRANGES.map(r=>`<button class="chip" data-g="rngset:${ei}:${r}" aria-pressed="${r===c.lo+"-"+c.hi}">${r}</button>`).join("")}</div>
+  openSheet(`<h3>${esc(EX_GLOBAL.name(gEx(id)))}</h3><div class="lbl">${T("Tekrar aralığı")}</div><div class="chips">${EXRANGES.map(r=>`<button class="chip" data-g="rngset:${ei}:${r}" aria-pressed="${r===c.lo+"-"+c.hi}">${r}</button>`).join("")}</div>
   <p class="hint">${T("Tüm setlerde üst tekrara ulaşınca öneri ağırlığı artırır.")}</p><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button>`);
 }
 function exRangeSet(ei,r){

@@ -358,5 +358,5 @@ function kcalWhy(v){
   return Algo.manualKcal({kcal:v,sex:st.sex,age:st.age,bmr:ok?Algo.bmrMifflin(p):0,tdee:ok?Algo.formulaTdee(p):0,block:risk(kg||null).block});
 }
 /* Brake explanation: a hard block only explains, a soft one offers the 30-day "Hekimime danıştım" confirmation. */
-const riskBox=(r,title)=>r.block?`<div class="banner"><b>${title}</b><p>${esc((r.hard.length?r.hard:r.soft).join(". "))}. ${r.hard.length?"Hekimine ya da diyetisyenine danış. Bilgi yanlışsa Profil > Sağlık notların'dan düzelt.":"Önce hekimine danış; konuştuysan 30 gün için devam edebilirsin."}</p>${r.hard.length?"":`<button class="btn ghost" data-act="riskok">Hekimime danıştım, devam</button>`}</div>`:"";
+const riskBox=(r,title)=>r.block?`<div class="banner"><b>${title}</b><p>${esc((r.hard.length?r.hard:r.soft).join(". "))}. ${T(r.hard.length?"Hekimine ya da diyetisyenine danış. Bilgi yanlışsa Profil > Sağlık notların'dan düzelt.":"Önce hekimine danış; konuştuysan 30 gün için devam edebilirsin.")}</p>${r.hard.length?"":`<button class="btn ghost" data-act="riskok">${T("Hekimime danıştım, devam")}</button>`}</div>`:"";
 

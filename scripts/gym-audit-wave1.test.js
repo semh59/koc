@@ -90,7 +90,8 @@ const pt = (x, y, v = 0.95) => ({ x, y, v });
 {
   const exuiSrc = read("www/modules/gym/exui.js");
   ok("P1-1: exAltSheet escapes exercise name with esc()",
-    exuiSrc.includes("<h3>${T`${esc(gEx(id).n)}: benzer egzersizler`}</h3>"));
+    exuiSrc.includes("<h3>${T`${esc(EX_GLOBAL.name(gEx(id)))}: benzer egzersizler`}</h3>") &&
+    exuiSrc.includes("<b>${esc(EX_GLOBAL.name(a))}</b>"));
 
   const evilSvg = FigLib.svg(FigTpl.squat, { anim: false, label: 'x" onload="alert(1)<tag>' });
   ok("P1-2: FigLib.svg escapes quotes and angle brackets in aria-label",

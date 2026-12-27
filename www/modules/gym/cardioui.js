@@ -4,7 +4,7 @@ let ckSel="run";
 const ckKm=km=>String(km).replace(".",",");
 const ckRow=e=>{
   const k=CardioLib.kind(e.ck),p=CardioLib.pace(e.ck,e.v,e.km),bits=[`${Math.round(e.v)} dk`,e.km?`${ckKm(e.km)} km`:"",p,e.kcal?`~${e.kcal} kcal`:""].filter(Boolean);
-  return `<div class="row"><span class="grow"><b>${k[1]}</b> <small class="mut">${fd(e.day)}${e.bt?"":" "+e.time}</small><span class="db mut sm num">${bits.join(" · ")}</span>${e.cn?`<span class="db mut sm">${esc(e.cn)}</span>`:""}</span><button class="del" data-ckd="${e.id}" aria-label="${k[1]} ${fd(e.day)} kaydını sil">✕</button></div>`;
+  return `<div class="row"><span class="grow"><b>${T(k[1])}</b> <small class="mut">${fd(e.day)}${e.bt?"":" "+e.time}</small><span class="db mut sm num">${bits.join(" · ")}</span>${e.cn?`<span class="db mut sm">${esc(e.cn)}</span>`:""}</span><button class="del" data-ckd="${e.id}" aria-label="${esc(T`${T(k[1])} ${fd(e.day)} kaydını sil`)}">✕</button></div>`;
 };
 const ckList=()=>Log.where(CardioLib.isCardio).sort((a,b)=>b.day.localeCompare(a.day)||b.time.localeCompare(a.time)||b.id-a.id);
 function cardioCard(){

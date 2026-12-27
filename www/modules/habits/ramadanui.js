@@ -73,10 +73,10 @@ const ramBtn=(a,t)=>`<button class="chip" data-ram="${a}">${t}</button>`;
 function ramadanTodo(){
   const st=S.settings;if(!st.ramOn)return [];
   const r=risk(),hard=r.hard.length,ic=Icons.svg("fast");
-  if(r.block)return [`<div class="row"><span>${ic} Ramazan modu<small class="mut sm">${esc((hard?r.hard:r.soft).join(". "))}. ${hard?"Oruç önerilmez, hekimine danış; saatler gösterilmiyor.":"Oruç öncesi hekimine danış."}</small></span>${hard?"":`<button class="chip" data-act="riskok">Hekimime danıştım</button>`}</div>`];
+  if(r.block)return [`<div class="row"><span>${ic} ${T("Ramazan modu")}<small class="mut sm">${esc((hard?r.hard:r.soft).join(". "))}. ${T(hard?"Oruç önerilmez, hekimine danış; saatler gösterilmiyor.":"Oruç öncesi hekimine danış.")}</small></span>${hard?"":`<button class="chip" data-act="riskok">${T("Hekimime danıştım")}</button>`}</div>`];
   const rows=[],today=ramToday(),src=ramSrc(),n=src&&RamadanLib.now(src.get,Date.now()),skip=ramSkipped(today);
-  if(skip)return [`<div class="row"><span>${ic} Bugün oruç tutmuyorsun<small class="mut sm">Bugün için saat kaydırma ve öneri yok. Yarın kendiliğinden geri gelir.</small></span>${ramBtn("unskip","Geri al")}</div>`];
-  if(!src)rows.push(`<div class="row"><span>${ic} Ramazan modu<small class="mut sm">Önce yerini belirle</small></span>${ramBtn("gps","Konumumu kullan")}</div>`);
+  if(skip)return [`<div class="row"><span>${ic} ${T("Bugün oruç tutmuyorsun")}<small class="mut sm">${T("Bugün için saat kaydırma ve öneri yok. Yarın kendiliğinden geri gelir.")}</small></span>${ramBtn("unskip",T("Geri al"))}</div>`];
+  if(!src)rows.push(`<div class="row"><span>${ic} ${T("Ramazan modu")}<small class="mut sm">${T("Önce yerini belirle")}</small></span>${ramBtn("gps",T("Konumumu kullan"))}</div>`);
   else if(!n)rows.push(`<div class="row"><span>${ic} Ramazan modu<small class="mut sm">Bu yer için saat hesaplanamadı</small></span>${ramBtn("place","İl seç")}</div>`);
   else{
     const left=src.end?Algo.dayNum(src.end)-Algo.dayNum(today):0,age=src.at?` · son doğrulama ${ramAge(src.at)}`:"";

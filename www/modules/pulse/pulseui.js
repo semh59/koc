@@ -23,7 +23,7 @@ function plStats(){
 }
 function plSheet(){
   plStop();plBpm=0;
-  const list=S.pulse.slice().reverse().map(x=>`<div class="row"><span>${fd(x.day)} ${x.time}</span><b class="num">${x.bpm}</b><button class="del" data-pl="del:${x.id}" aria-label="Kaydı sil">✕</button></div>`).join("");
+  const list=S.pulse.slice().reverse().map(x=>`<div class="row"><span>${fd(x.day)} ${x.time}</span><b class="num">${x.bpm}</b><button class="del" data-pl="del:${x.id}" aria-label="${T("Kaydı sil")}">✕</button></div>`).join("");
   openSheet(`<h3>${T("Nabız")}</h3>
   <p class="flush hint">${T`Parmağını arka kameranın ve flaşın üstüne hafifçe koy. Ölçüm ${PL_SEC} saniye sürer; kıpırdama.`}</p>
   ${plHave()?`<button class="btn" data-pl="start">${T("Kamerayla ölç")}</button>`:`<p class="hint">${T("Bu cihazda kamera ölçümü kullanılamıyor.")}</p>`}
