@@ -23,7 +23,7 @@ const SWAPPED = {
   dbupright: ["957d80018f2a", "f36eae632f26"],
   dbupright1: ["5fab10ce9b24", "04ccd0d5d2db"],
   paralleldip: ["925be14d3c06", "8cb5d9c7fed3"],
-  plyopushup: ["005f0769ef2a", "680b3ae1e434"],
+  plyopushup: ["6625f12b34f0", "d1f0477c62fb"], // Batch 4-5 clean studio renders (0=bottom, 1=airborne)
   pushup1: ["229470a87972", "732a9cf180f1"],
   pushupinc: ["a341425b98a3", "f79cab57548d"],
   rdl: ["71469e7169d5", "a9d6ab64f78c"],

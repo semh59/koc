@@ -196,20 +196,17 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
 
   const w = await boot();
   const ev = s => w.eval(s);
-  const requiredFixIds = [
+  const fixKeys = ev(`Object.keys(EX_PHOTO_FIX)`);
+  const finalizedBatch6Ids = [
     "chairsquat", "cablelat", "sideleg",
     "thruster", "clean", "cleanjerk", "cleanpress"
   ];
-  const badFix = requiredFixIds.filter(id => {
-    const fix = ev(`EX_PHOTO_FIX[${JSON.stringify(id)}]`);
-    if (!fix) return true;
+  const badFinal = finalizedBatch6Ids.filter(id => {
     const html = ev(`exPhotoHtml(gEx(${JSON.stringify(id)}))`);
-    if (fix.mode === "fig") return !html.includes("exfig") || !html.includes("<svg");
-    if (fix.mode === "static") return !html.includes("exph-static") || html.includes('class="b"') || !html.includes(`/${fix.frame}.webp`);
-    return true;
+    return !html.includes(`/${id}/0.webp`) || !html.includes(`/${id}/1.webp`) || !html.includes('class="b"');
   });
-  ok("EX_PHOTO_FIX covers all audited critical/dup/partner/cropped photos cleanly",
-    badFix.length === 0, badFix);
+  ok("EX_PHOTO_FIX is empty (32->0) and all final 7 pairs render matched two-frame animations",
+    fixKeys.length === 0 && badFinal.length === 0, { fixKeys, badFinal });
 
   const gNoteTr = ev(`EX_DUP_NOTES.bbguillotine && EX_DUP_NOTES.bbguillotine[0]`);
   const gNoteEn = ev(`EX_DUP_NOTES.bbguillotine && EX_DUP_NOTES.bbguillotine[1]`);
