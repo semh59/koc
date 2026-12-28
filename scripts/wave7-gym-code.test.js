@@ -197,24 +197,19 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
   const w = await boot();
   const ev = s => w.eval(s);
   const fixKeys = ev(`Object.keys(EX_PHOTO_FIX)`);
-  const stagedBatch14Ids = ["russiantwist", "splitsquat", "trapdl", "tbar"];
   const finalizedWave14Ids = [
     "kbhalo", "kboverhead", "pushupclose",
     "plank", "sidebendbar", "hamstretch", "pallof",
-    "pushupwide", "cablesidebend", "smithcalf"
+    "pushupwide", "cablesidebend", "smithcalf",
+    "russiantwist", "splitsquat", "trapdl", "tbar"
   ];
   const badWave14 = finalizedWave14Ids.filter(id => {
     const html = ev(`exPhotoHtml(gEx(${JSON.stringify(id)}))`);
     return !html.includes(`/${id}/0.webp`) || !html.includes(`/${id}/1.webp`) || !html.includes('class="b"');
   });
-  const badStaged = stagedBatch14Ids.filter(id => {
-    const fix = ev(`EX_PHOTO_FIX[${JSON.stringify(id)}]`);
-    const html = ev(`exPhotoHtml(gEx(${JSON.stringify(id)}))`);
-    return !fix || fix.mode !== "static" || fix.frame !== 0 || !html.includes("exph-static") || !html.includes(`/${id}/0.webp`);
-  });
-  ok("EX_PHOTO_FIX holds only staged Wave 14 static frame-0s and completed pairs render 2-frame animations",
-    fixKeys.length === stagedBatch14Ids.length && badStaged.length === 0 && badWave14.length === 0,
-    { fixKeys, badStaged, badWave14 });
+  ok("EX_PHOTO_FIX is empty and all 14 Wave 14 completed pairs render matched 2-frame animations",
+    fixKeys.length === 0 && badWave14.length === 0,
+    { fixKeys, badWave14 });
 
   const gNoteTr = ev(`EX_DUP_NOTES.bbguillotine && EX_DUP_NOTES.bbguillotine[0]`);
   const gNoteEn = ev(`EX_DUP_NOTES.bbguillotine && EX_DUP_NOTES.bbguillotine[1]`);

@@ -91,12 +91,7 @@ function exCharts(id){
    - platepinch, buttkick, buttkick1, stepupknee: new watermark-free studio frame 0 ready; frame 1 awaits image quota reset -> static frame 0.
    - remaining fig entries: partner/wrong-exercise/cropped/logo-heavy photos shown via FigLib SVG until replaced.
    (bike, revrow, quadstretch, hamcalfstretch, seatedhamstretch, pushuptri, sidequad, hipflexor, standhipflexor, shoulderstretch, tristretch, wgstretch, ballwoodchop, backextfloor, widepull, and ex3d/mv/* were replaced with verified matched watermark-free frames.) */
-const EX_PHOTO_FIX={
-  russiantwist:{mode:"static",frame:0},
-  splitsquat:{mode:"static",frame:0},
-  trapdl:{mode:"static",frame:0},
-  tbar:{mode:"static",frame:0}
-};
+const EX_PHOTO_FIX={};
 const EX_DUP_NOTES={
   pushupclose:["İpucu: Bu varyasyonda eller omuz genişliğinden daha dar konumlandırılır; dirsekler gövdeye yakın iner.","Tip: Place your hands narrower than shoulder width and keep elbows tucked close to your torso."],
   pushuptri:["İpucu: Eller elmas biçiminde göğüs altında yaklaştırılır; dirsekler gövdeye yakın iner (triseps odaklı).","Tip: Place your hands close in a diamond shape under your chest and keep elbows tucked (triceps focus)."],
