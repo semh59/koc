@@ -225,5 +225,17 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
     typeof gNoteTr === "string" && gNoteTr.includes("boyun") && typeof gNoteEn === "string" && gNoteEn.includes("neck") && missingRiskNotes.length === 0,
     { gNoteTr, gNoteEn, missingRiskNotes });
 
+  const excueGlBad = ev(`Object.keys(EXCUE).filter(k => {
+    const tr = EXCUE[k];
+    const g = EXCUE_GL[k];
+    if (!Array.isArray(g) || g.length !== 5) return true;
+    return ["es","de","fr","pt","ar"].some(l => {
+      const list = exCueList(k, l);
+      return list.length !== tr.length || list.some(s => !s.trim()) || list.join("||") === EXCUE_EN[k].join("||");
+    });
+  })`);
+  ok("EXCUE_GL covers all 73 EXCUE keys in ES/DE/FR/PT/AR with exact sentence-count parity",
+    excueGlBad.length === 0, excueGlBad);
+
   finish();
 })();

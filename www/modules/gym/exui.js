@@ -124,7 +124,7 @@ function exSheet(id){
   const photos=!has3dMv?exPhotoHtml(e):"";
   const lang=T.lang();
   const dupNote=EX_DUP_NOTES[e.id]?`<p class="hint">${esc(EX_DUP_NOTES[e.id][lang==="tr"?0:1])}</p>`:"";
-  const rawSteps=lang==="tr"?(EXCUE[e.tp]||[]):lang==="en"?(Array.isArray(e.st)&&e.st.length?e.st:(EXCUE_EN[e.tp]||[])):(EXCUE_EN[e.tp]||[]);
+  const rawSteps=lang==="tr"?(EXCUE[e.tp]||[]):lang==="en"?(Array.isArray(e.st)&&e.st.length?e.st:(EXCUE_EN[e.tp]||[])):exCueList(e.tp,lang);
   const cues=rawSteps.map(c=>`<li>${esc(c)}</li>`).join("");
   const canForm=typeof FormCheck!=="undefined"&&!!FormCheck.ruleFor(e);
   const w=gActive(),inW=w&&w.ex.some(x=>x.id===id);
