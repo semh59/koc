@@ -2665,7 +2665,18 @@ const L=["es","de","fr","pt","ar"],B={es:{},de:{},fr:{},pt:{},ar:{}},M={
 "Bildirimler kapalı: ilaç hatırlatması gelmez":["Notificaciones desactivadas: no llegarán recordatorios de medicamentos","Benachrichtigungen aus: Medikamenten-Erinnerungen kommen nicht","Notifications désactivées : les rappels de médicaments n'arrivent pas","Notificações desativadas: lembretes de medicamentos não chegarão","الإشعارات مغلقة: لن تصلك تذكيرات الأدوية"],
 "İzin vermezsen ilaç saatinde ne ses ne ekran gelir.":["Sin permiso, no habrá sonido ni pantalla a la hora del medicamento.","Ohne Berechtigung gibt es zur Medikamentenzeit weder Ton noch Anzeige.","Sans autorisation, aucun son ni écran n'apparaîtra à l'heure de la prise.","Sem permissão, não haverá som nem tela no horário do medicamento.","بدون الإذن لن يظهر صوت ولا شاشة في موعد الدواء."],
 "İzinler eksik":["Faltan permisos","Berechtigungen fehlen","Autorisations manquantes","Permissões ausentes","الأذونات مفقودة"],
-"{0}. Hepsini tek yerden ayarla.":["{0}. Configúralos todos en un solo lugar.","{0}. Alle an einem Ort einrichten.","{0}. Configure-les toutes au même endroit.","{0}. Configure todas em um só lugar.","{0}. اضبطها جميعًا من مكان واحد."]
+"{0}. Hepsini tek yerden ayarla.":["{0}. Configúralos todos en un solo lugar.","{0}. Alle an einem Ort einrichten.","{0}. Configure-les toutes au même endroit.","{0}. Configure todas em um só lugar.","{0}. اضبطها جميعًا من مكان واحد."],
+"▲ Raporda yazan aralığın üstünde":["▲ Por encima del rango del informe","▲ Über dem im Befund genannten Bereich","▲ Au-dessus de la plage du rapport","▲ Acima da faixa indicada no laudo","▲ أعلى من النطاق المذكور في التقرير"],
+"▼ Raporda yazan aralığın altında":["▼ Por debajo del rango del informe","▼ Unter dem im Befund genannten Bereich","▼ En dessous de la plage du rapport","▼ Abaixo da faixa indicada no laudo","▼ أقل من النطاق المذكور في التقرير"],
+"✓ Raporda yazan aralıkta":["✓ Dentro del rango del informe","✓ Im im Befund genannten Bereich","✓ Dans la plage du rapport","✓ Dentro da faixa indicada no laudo","✓ ضمن النطاق المذكور في التقرير"],
+"kayıtlı gün ort.":["prom. días registrados","Ø eingetragene Tage","moy. jours saisis","média dias registrados","متوسط الأيام المسجلة"],
+"hedef":["meta","Ziel","objectif","meta","الهدف"],
+"haftalık":["semanal","wöchentlich","hebdomadaire","semanal","أسبوعي"],
+"aylık":["mensual","monatlich","mensuel","mensal","شهري"],
+"ortalamalar":["promedios","Durchschnitte","moyennes","médias","متوسطات"],
+"{0}, son {1} gün{2}, {3}":["{0}, últimos {1} días{2}, {3}","{0}, letzte {1} Tage{2}, {3}","{0}, {1} derniers jours{2}, {3}","{0}, últimos {1} dias{2}, {3}","{0}، آخر {1} يومًا{2}، {3}"],
+"kayıtlı gün ortalaması {0} {1}. Tüm değerler grafiğin altındaki tabloda":["promedio de días registrados {0} {1}. Todos los valores están en la tabla debajo del gráfico","Durchschnitt eingetragener Tage {0} {1}. Alle Werte stehen in der Tabelle unter dem Diagramm","moyenne des jours saisis {0} {1}. Toutes les valeurs figurent dans le tableau sous le graphique","média de dias registrados {0} {1}. Todos os valores estão na tabela abaixo do gráfico","متوسط الأيام المسجلة {0} {1}. جميع القيم في الجدول أسفل المخطط"],
+"Süreli":["Cronometrado","Zeitbasiert","Chronométré","Cronometrado","بمؤقت"]
 };
 for(const [k,v] of Object.entries(M))for(let i=0;i<5;i++)if(v[i])B[L[i]][k]=v[i];
 for(const l of L)T.add(l,B[l]);

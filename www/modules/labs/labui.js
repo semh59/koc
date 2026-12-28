@@ -13,9 +13,9 @@ function labSvg(s,W,H){
 }
 /* A result value with its "<" or ">" qualifier. */
 const labV=p=>esc(p.q||"")+LabLib.fmtN(p.v);
-const labFlagTxt=f=>f==="high"?"▲ Raporda yazan aralığın üstünde":f==="low"?"▼ Raporda yazan aralığın altında":"";
+const labFlagTxt=f=>f==="high"?T("▲ Raporda yazan aralığın üstünde"):f==="low"?T("▼ Raporda yazan aralığın altında"):"";
 /* The status is always a mark plus text: colour alone carries no meaning. */
-const labStat=(p,rt)=>{const f=LabLib.flag(p);return f?`<div class="b7 sm">${labFlagTxt(f)}</div>`:rt&&p.lo!=null&&p.hi!=null?`<div class="mut sm">✓ Raporda yazan aralıkta</div>`:""};
+const labStat=(p,rt)=>{const f=LabLib.flag(p);return f?`<div class="b7 sm">${labFlagTxt(f)}</div>`:rt&&p.lo!=null&&p.hi!=null?`<div class="mut sm">${T("✓ Raporda yazan aralıkta")}</div>`:""};
 /* Range strip: the middle half is the range the report wrote, the mark is the value's position (only when both ends are known). */
 const labBar=p=>{if(p.lo==null||p.hi==null||!(p.hi>p.lo))return "";const w=p.hi-p.lo,x=Math.max(0,Math.min(100,(p.v-p.lo+w/2)/(2*w)*100));return `<span class="lbar" aria-hidden="true"><i style="left:${x.toFixed(1)}%"></i></span>`};
 /* Definition: only for dictionary tests, only what the test is; no comment. */

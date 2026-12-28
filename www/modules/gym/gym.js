@@ -448,7 +448,7 @@ function gNewRead(){const n=$("#gnn"),t=$("#gntp");if(n)gNewS.n=n.value;if(t)gNe
 function gNewHtml(){
   const ch=(f,vals,lbl)=>`<div class="chips">${vals.map(v=>`<button class="chip" data-g="nf:${f}:${v}" aria-pressed="${gNewS[f]===v}">${lbl(v)}</button>`).join("")}</div>`;
   return `<div class="mt-2 card"><input class="in" id="gnn" placeholder="${T("Egzersiz adı")}" maxlength="60" value="${esc(gNewS.n)}">
-  <div class="lbl">${T("Tür")}</div>${ch("k",Object.keys(GNEWK),v=>GNEWK[v])}<div class="lbl">${T("Bölge")}</div>${ch("r",EXREG,v=>v)}<div class="lbl">${T("Ekipman")}</div>${ch("q",GNEWQ,v=>v)}
+  <div class="lbl">${T("Tür")}</div>${ch("k",Object.keys(GNEWK),v=>T(GNEWK[v]))}<div class="lbl">${T("Bölge")}</div>${ch("r",EXREG,v=>T(v))}<div class="lbl">${T("Ekipman")}</div>${ch("q",GNEWQ,v=>T(v))}
   <div class="lbl">${T("Egzersiz şekli (figür)")}</div><select class="in" id="gntp" aria-label="${T("Egzersiz şekli")}"><option value="">${T("Figür yok")}</option>${Object.keys(GFIG).map(k=>`<option value="${k}"${k===gNewS.tp?" selected":""}>${GFIG[k]}</option>`).join("")}</select>
   <button class="btn" data-g="mkex">${T("Oluştur ve ekle")}</button></div>`;
 }
