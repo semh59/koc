@@ -396,9 +396,19 @@ button:is(.row,.prow,.rrow){width:100%}
 :root[data-comfy] nav button{font-size:min(16px,max(12px,3.8vw))}
 /* RTL layout support for Arabic and other right-to-left locales. */
 [dir="rtl"] #back .i,[dir="rtl"] .prow .arw{transform:scaleX(-1)}
-[dir="rtl"] .ring.mini,[dir="rtl"] .ring.mini .rc,[dir="rtl"] .rbtn.dline,[dir="rtl"] .hbt,[dir="rtl"] .tip,[dir="rtl"] .tl{text-align:right}
+[dir="rtl"] .ring.mini,[dir="rtl"] .ring.mini .rc,[dir="rtl"] .rbtn.dline,[dir="rtl"] .hbt,[dir="rtl"] .tip,[dir="rtl"] .tl,[dir="rtl"] .row,[dir="rtl"] .prow,[dir="rtl"] .rrow,[dir="rtl"] .lrow,[dir="rtl"] .chkrow,[dir="rtl"] .rem,[dir="rtl"] .trow,[dir="rtl"] .field,[dir="rtl"] .labo,[dir="rtl"] .prow>.pbtn,[dir="rtl"] .log button.tx,[dir="rtl"] .phg .lnk,[dir="rtl"] th:first-child,[dir="rtl"] td:first-child{text-align:right}
+[dir="rtl"] th,[dir="rtl"] td,[dir="rtl"] .ta-r{text-align:left}
 [dir="rtl"] .ring.mini .rc small{margin-left:0;margin-right:var(--sp-1)}
-[dir="rtl"] .todo .row>span+:is(.chip,button,.acts),[dir="rtl"] .log .row>.vl,[dir="rtl"] .mdose .mda{margin-left:0;margin-right:auto}
+[dir="rtl"] .todo .row>span+:is(.chip,button,.acts),[dir="rtl"] .log .row>.vl,[dir="rtl"] .mdose .mda,[dir="rtl"] .lval{margin-left:0;margin-right:auto}
+[dir="rtl"] .labh{padding-right:0;padding-left:36px}
+[dir="rtl"] .labc>.help{right:auto;left:var(--sp-1)}
+[dir="rtl"] .pl-4{padding-left:0;padding-right:var(--sp-4)}
+[dir="rtl"] .legend i,[dir="rtl"] .cyk{margin-right:0;margin-left:var(--sp-2)}
+[dir="rtl"] .legend .hgo{margin-right:0;margin-left:4px}
+[dir="rtl"] .chip.skip{margin-left:0;margin-right:var(--sp-5)}
+[dir="rtl"] .ex3d-rng{right:auto;left:8px}
+[dir="rtl"] .ex3d-tag{left:auto;right:8px}
+[dir="rtl"] .fc-hud{left:auto;right:12px}
 
 /* Interactive 3D Anatomical Muscle & Exercise Viewer (Nano Banana Studio Renders) */
 .ex3d-box{text-align:center}
