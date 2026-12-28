@@ -2088,4 +2088,5 @@ T.add("en",{
   "Raporda yazan aralık:":"Range stated on report:",
   "Tansiyon raporu":"Blood pressure report",
   "Şeker raporu":"Glucose report",
+  "Dönem":"Period",
 });

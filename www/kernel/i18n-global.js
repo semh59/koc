@@ -2697,7 +2697,8 @@ const L=["es","de","fr","pt","ar"],B={es:{},de:{},fr:{},pt:{},ar:{}},M={
 "sonuç":["resultados","Ergebnisse","résultats","resultados","نتيجة"],
 "Raporda yazan aralık:":["Rango del informe:","Bereich im Befund:","Plage du rapport :","Faixa do laudo:","النطاق في التقرير:"],
 "Tansiyon raporu":["Informe de presión arterial","Blutdruckbericht","Rapport de tension","Relatório de pressão","تقرير ضغط الدم"],
-"Şeker raporu":["Informe de glucosa","Blutzuckerbericht","Rapport de glycémie","Relatório de glicemia","تقرير سكر الدم"]
+"Şeker raporu":["Informe de glucosa","Blutzuckerbericht","Rapport de glycémie","Relatório de glicemia","تقرير سكر الدم"],
+"Dönem":["Periodo","Zeitraum","Période","Período","الفترة"]
 };
 for(const [k,v] of Object.entries(M))for(let i=0;i<5;i++)if(v[i])B[L[i]][k]=v[i];
 for(const l of L)T.add(l,B[l]);
