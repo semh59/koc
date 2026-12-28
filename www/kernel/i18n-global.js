@@ -2676,7 +2676,11 @@ const L=["es","de","fr","pt","ar"],B={es:{},de:{},fr:{},pt:{},ar:{}},M={
 "ortalamalar":["promedios","Durchschnitte","moyennes","médias","متوسطات"],
 "{0}, son {1} gün{2}, {3}":["{0}, últimos {1} días{2}, {3}","{0}, letzte {1} Tage{2}, {3}","{0}, {1} derniers jours{2}, {3}","{0}, últimos {1} dias{2}, {3}","{0}، آخر {1} يومًا{2}، {3}"],
 "kayıtlı gün ortalaması {0} {1}. Tüm değerler grafiğin altındaki tabloda":["promedio de días registrados {0} {1}. Todos los valores están en la tabla debajo del gráfico","Durchschnitt eingetragener Tage {0} {1}. Alle Werte stehen in der Tabelle unter dem Diagramm","moyenne des jours saisis {0} {1}. Toutes les valeurs figurent dans le tableau sous le graphique","média de dias registrados {0} {1}. Todos os valores estão na tabela abaixo do gráfico","متوسط الأيام المسجلة {0} {1}. جميع القيم في الجدول أسفل المخطط"],
-"Süreli":["Cronometrado","Zeitbasiert","Chronométré","Cronometrado","بمؤقت"]
+"Süreli":["Cronometrado","Zeitbasiert","Chronométré","Cronometrado","بمؤقت"],
+"Un, yumurta, süt…":["Harina, huevo, leche…","Mehl, Ei, Milch…","Farine, œuf, lait…","Farinha, ovo, leite…","دقيق، بيض، حليب…"],
+"2 su bardağı mercimek":["2 tazas de lentejas","2 Tassen Linsen","2 tasses de lentilles","2 xícaras de lentilha","2 كوب عدس"],
+"200 g soğan":["200 g de cebolla","200 g Zwiebel","200 g d'oignon","200 g de cebola","200 جم بصل"],
+"1 yemek kaşığı zeytinyağı":["1 cda de aceite de oliva","1 EL Olivenöl","1 c. à s. d'huile d'olive","1 colher de sopa de azeite","1 ملعقة كبيرة زيت زيتون"]
 };
 for(const [k,v] of Object.entries(M))for(let i=0;i<5;i++)if(v[i])B[L[i]][k]=v[i];
 for(const l of L)T.add(l,B[l]);

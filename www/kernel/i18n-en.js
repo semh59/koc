@@ -2067,4 +2067,8 @@ T.add("en",{
   "{0}, son {1} gün{2}, {3}":"{0}, last {1} days{2}, {3}",
   "kayıtlı gün ortalaması {0} {1}. Tüm değerler grafiğin altındaki tabloda":"average of logged days {0} {1}. All values are in the table below the chart",
   "Süreli":"Timed",
+  "Un, yumurta, süt…":"Flour, egg, milk…",
+  "2 su bardağı mercimek":"2 cups lentils",
+  "200 g soğan":"200 g onion",
+  "1 yemek kaşığı zeytinyağı":"1 tbsp olive oil",
 });
