@@ -2680,7 +2680,24 @@ const L=["es","de","fr","pt","ar"],B={es:{},de:{},fr:{},pt:{},ar:{}},M={
 "Un, yumurta, süt…":["Harina, huevo, leche…","Mehl, Ei, Milch…","Farine, œuf, lait…","Farinha, ovo, leite…","دقيق، بيض، حليب…"],
 "2 su bardağı mercimek":["2 tazas de lentejas","2 Tassen Linsen","2 tasses de lentilles","2 xícaras de lentilha","2 كوب عدس"],
 "200 g soğan":["200 g de cebolla","200 g Zwiebel","200 g d'oignon","200 g de cebola","200 جم بصل"],
-"1 yemek kaşığı zeytinyağı":["1 cda de aceite de oliva","1 EL Olivenöl","1 c. à s. d'huile d'olive","1 colher de sopa de azeite","1 ملعقة كبيرة زيت زيتون"]
+"1 yemek kaşığı zeytinyağı":["1 cda de aceite de oliva","1 EL Olivenöl","1 c. à s. d'huile d'olive","1 colher de sopa de azeite","1 ملعقة كبيرة زيت زيتون"],
+"NeoWell · Tansiyon raporu":["NeoWell · Informe de presión arterial","NeoWell · Blutdruckbericht","NeoWell · Rapport de tension","NeoWell · Relatório de pressão","NeoWell · تقرير ضغط الدم"],
+"NeoWell · Şeker raporu":["NeoWell · Informe de glucosa","NeoWell · Blutzuckerbericht","NeoWell · Rapport de glycémie","NeoWell · Relatório de glicemia","NeoWell · تقرير سكر الدم"],
+"NeoWell · Tahlil sonuçları":["NeoWell · Resultados de análisis","NeoWell · Laborergebnisse","NeoWell · Résultats d'analyses","NeoWell · Resultados de exames","NeoWell · نتائج التحاليل"],
+"Son {0} gün raporu":["Informe de los últimos {0} días","Bericht der letzten {0} Tage","Rapport des {0} derniers jours","Relatório dos últimos {0} dias","تقرير آخر {0} أيام"],
+"Oluşturulma:":["Generado:","Erstellt:","Généré :","Gerado:","تاريخ الإنشاء:"],
+"Kullanıcının girdiği ölçümlerdir; yorumlanmamıştır. Bu değerleri hekiminle değerlendir.":["Lecturas introducidas por el usuario; sin interpretar. Revísalas con tu médico.","Vom Nutzer eingegebene Messwerte; nicht bewertet. Besprich diese Werte mit deiner Ärztin oder deinem Arzt.","Mesures saisies par l'utilisateur ; non interprétées. Discutes-en avec ton médecin.","Leituras inseridas pelo usuário; não interpretadas. Avalie estes valores com seu médico.","قراءات أدخلها المستخدم دون تفسير. راجع هذه القيم مع طبيبك."],
+"Değerler kullanıcının girdiği ya da PDF'ten okuduğu verilerdir. Aralık, raporda yazdığı gibi alınmıştır; yorumlanmamıştır. Bu değerleri hekiminle değerlendir.":["Valores introducidos por el usuario o leídos del PDF. Los rangos se copiaron del informe sin interpretar. Revísalos con tu médico.","Werte wurden vom Nutzer eingegeben oder aus einem PDF gelesen. Bereiche sind unverändert übernommen und nicht bewertet. Mit deiner Ärztin oder deinem Arzt besprechen.","Valeurs saisies par l'utilisateur ou lues depuis un PDF. Plages reprises telles quelles, sans interprétation. À voir avec ton médecin.","Valores inseridos pelo usuário ou lidos do PDF. As faixas foram copiadas do laudo sem interpretação. Avalie com seu médico.","القيم أدخلها المستخدم أو قُرئت من PDF. النطاق منقول من التقرير دون تفسير. راجع هذه القيم مع طبيبك."],
+"Kullanıcının kendi kayıtlarından derlenmiştir. Tıbbi yorum içermez, tanı ve tedavi yerine geçmez.":["Compilado a partir de los propios registros del usuario. No contiene interpretación médica ni sustituye diagnóstico o tratamiento.","Aus den eigenen Einträgen des Nutzers zusammengestellt. Keine medizinische Bewertung, ersetzt keine Diagnose oder Behandlung.","Compilé à partir des données de l'utilisateur. Aucune interprétation médicale ; ne remplace ni diagnostic ni traitement.","Compilado dos próprios registros do usuário. Sem interpretação médica; não substitui diagnóstico ou tratamento.","مُجمّع من سجلات المستخدم الشخصية. لا يتضمن تفسيرًا طبيًا ولا يغني عن التشخيص أو العلاج."],
+"Dönem ortalaması":["Promedio del periodo","Zeitraum-Durchschnitt","Moyenne de la période","Média do período","متوسط الفترة"],
+"Seans / bağlam":["Sesión / contexto","Messzeit / Kontext","Session / contexte","Sessão / contexto","الجلسة / السياق"],
+"sayfa":["página","Seite","page","página","صفحة"],
+"Süreler uygulamaya yazılan kayıtlara göredir.":["Los horarios reflejan los registros de la app.","Zeiten entsprechen den Einträgen in der App.","Les horaires correspondent aux saisies dans l'app.","Os horários refletem os registros do app.","الأوقات تعكس السجلات المدخلة في التطبيق."],
+"test":["pruebas","Tests","tests","exames","فحص"],
+"sonuç":["resultados","Ergebnisse","résultats","resultados","نتيجة"],
+"Raporda yazan aralık:":["Rango del informe:","Bereich im Befund:","Plage du rapport :","Faixa do laudo:","النطاق في التقرير:"],
+"Tansiyon raporu":["Informe de presión arterial","Blutdruckbericht","Rapport de tension","Relatório de pressão","تقرير ضغط الدم"],
+"Şeker raporu":["Informe de glucosa","Blutzuckerbericht","Rapport de glycémie","Relatório de glicemia","تقرير سكر الدم"]
 };
 for(const [k,v] of Object.entries(M))for(let i=0;i<5;i++)if(v[i])B[L[i]][k]=v[i];
 for(const l of L)T.add(l,B[l]);

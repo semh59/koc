@@ -187,18 +187,18 @@ async function labFile(f){
 
 function labBuildReport(){
   const list=LabLib.series(S.labs),pages=LabLib.paginate(list);
-  const info={today:dayKey(),count:list.length,rows:list.reduce((a,s)=>a+s.pts.length,0),total:pages.length};
+  const info={today:dayKey(),count:list.length,rows:list.reduce((a,s)=>a+s.pts.length,0),total:pages.length,tr:s=>T(s)};
   return canvasPdf(pages.length,(ctx,i)=>LabLib.drawPage(ctx,pages[i],{...info,page:i+1}));
 }
 /* Pages of the lab report for the combined doctor report: {count, draw(ctx,n)}, or null without results. */
 function labPdfPages(){
   const list=LabLib.series(S.labs);if(!list.length)return null;
-  const pages=LabLib.paginate(list),info={today:dayKey(),count:list.length,rows:list.reduce((a,s)=>a+s.pts.length,0),total:pages.length};
+  const pages=LabLib.paginate(list),info={today:dayKey(),count:list.length,rows:list.reduce((a,s)=>a+s.pts.length,0),total:pages.length,tr:s=>T(s)};
   return {count:pages.length,draw:(ctx,i)=>LabLib.drawPage(ctx,pages[i],{...info,page:i+1})};
 }
 async function labExport(){
-  let pdf;try{pdf=labBuildReport()}catch(e){return toast("PDF hazırlanamadı")}
-  await sharePdf(pdf,`neowell-rapor-${dayKey()}.pdf`,"Tahlil sonuçları");
+  let pdf;try{pdf=labBuildReport()}catch(e){return toast(T("PDF hazırlanamadı"))}
+  await sharePdf(pdf,`neowell-rapor-${dayKey()}.pdf`,T("Tahlil sonuçları"));
 }
 
 document.addEventListener("change",ev=>{

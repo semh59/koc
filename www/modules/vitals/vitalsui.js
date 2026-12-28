@@ -293,7 +293,7 @@ function vReportInfo(kind,days){
     series=[{pts:raw.map(r=>({day:r.day,v:Units.g(r.g)})),color:Algo.PAGE.c.prim}];
   }
   const pages=VitalsLib.paginate(rows.length,summary.length);
-  return {rows,pages,info:{kind,title,period,summary,chart:series.some(s=>s.pts.length)?{series,from,to:end,dec:kind==="s"?vDec():0}:null,today:end}};
+  return {rows,pages,info:{kind,title,period,summary,chart:series.some(s=>s.pts.length)?{series,from,to:end,dec:kind==="s"?vDec():0}:null,today:end,tr:s=>T(s)}};
 }
 async function vPdf(kind,days){
   closeSheet();
@@ -304,7 +304,7 @@ async function vPdf(kind,days){
     const slices=pages.map(p=>{const s=rows.slice(i,i+p.n);i+=p.n;return s});
     pdf=canvasPdf(pages.length,(ctx,n)=>VitalsLib.drawPage(ctx,slices[n],{...info,page:n+1,total:pages.length}));
   }catch(e){return toast("PDF hazırlanamadı")}
-  await sharePdf(pdf,`neowell-rapor-${dayKey()}.pdf`,kind==="t"?"Tansiyon raporu":"Şeker raporu");
+  await sharePdf(pdf,`neowell-rapor-${dayKey()}.pdf`,T(kind==="t"?"Tansiyon raporu":"Şeker raporu"));
 }
 
 document.addEventListener("input",ev=>{if(ev.target.id==="vnot")document.getElementById("vnc").textContent=`${ev.target.value.length} / 80`});
