@@ -169,3 +169,15 @@ $("#back").addEventListener("click",goBack);
   document.addEventListener("focusin",e=>{if(e.target.matches("input,textarea,select"))setTimeout(()=>e.target.scrollIntoView({block:"center"}),250)});
 }
 addEventListener("popstate",()=>{if(cfmDone)cfmDone(false);else if($("#sheet").classList.contains("on"))closeSheet();else if(UP(tab))goBack()});
+/* Global error boundary: prevents silent freezes on unexpected runtime errors or unhandled promise rejections, throttled so a loop cannot spam toasts. */
+{let lastErrAt=0;
+  const onCrash=(kind,err)=>{
+    console.warn(kind,err&&err.message?err.message:err);
+    const now=Date.now();
+    if(now-lastErrAt<5000)return;
+    lastErrAt=now;
+    try{toast(T("Beklenmeyen bir hata oluştu. Tekrar dene."))}catch(e){console.warn("nw:toast-fail",e&&e.name||"err")}
+  };
+  addEventListener("error",ev=>onCrash("nw:error",ev.error||ev.message));
+  addEventListener("unhandledrejection",ev=>onCrash("nw:rejection",ev.reason));
+}

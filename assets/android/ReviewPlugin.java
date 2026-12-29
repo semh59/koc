@@ -20,7 +20,7 @@ public class ReviewPlugin extends Plugin {
     @PluginMethod
     public void request(PluginCall call) {
         Activity act = getActivity();
-        if (act == null) {
+        if (act == null || act.isFinishing() || act.isDestroyed()) {
             JSObject out = new JSObject();
             out.put("ok", false);
             call.resolve(out);
@@ -30,7 +30,7 @@ public class ReviewPlugin extends Plugin {
             ReviewManager mgr = ReviewManagerFactory.create(act);
             Task<ReviewInfo> req = mgr.requestReviewFlow();
             req.addOnCompleteListener(task -> {
-                if (!task.isSuccessful() || task.getResult() == null) {
+                if (!task.isSuccessful() || task.getResult() == null || act.isFinishing() || act.isDestroyed()) {
                     JSObject out = new JSObject();
                     out.put("ok", false);
                     call.resolve(out);

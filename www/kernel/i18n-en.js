@@ -2089,4 +2089,5 @@ T.add("en",{
   "Tansiyon raporu":"Blood pressure report",
   "Şeker raporu":"Glucose report",
   "Dönem":"Period",
+  "Beklenmeyen bir hata oluştu. Tekrar dene.":"An unexpected error occurred. Please try again.",
 });
