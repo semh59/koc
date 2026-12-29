@@ -697,6 +697,7 @@ function gFinishSave(w,end){
   w.t1=end||Date.now();delete w.rest;
   gLogExercise(w,"Ağırlık");
   save();gRestSet(0);render();gSheetSummary(w.id);
+  if(typeof reviewMilestone==="function")reviewMilestone();
 }
 /* Sport minutes and calorie estimate of a finished workout (finish and guided save). */
 function gLogExercise(w,kind){

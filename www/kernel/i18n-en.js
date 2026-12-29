@@ -2090,4 +2090,5 @@ T.add("en",{
   "Şeker raporu":"Glucose report",
   "Dönem":"Period",
   "Beklenmeyen bir hata oluştu. Tekrar dene.":"An unexpected error occurred. Please try again.",
+  "{0} kayıt dünkü güne taşındı":"{0} entry moved to yesterday|{0} entries moved to yesterday",
 });

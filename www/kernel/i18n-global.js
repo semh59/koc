@@ -2699,7 +2699,8 @@ const L=["es","de","fr","pt","ar"],B={es:{},de:{},fr:{},pt:{},ar:{}},M={
 "Tansiyon raporu":["Informe de presión arterial","Blutdruckbericht","Rapport de tension","Relatório de pressão","تقرير ضغط الدم"],
 "Şeker raporu":["Informe de glucosa","Blutzuckerbericht","Rapport de glycémie","Relatório de glicemia","تقرير سكر الدم"],
 "Dönem":["Periodo","Zeitraum","Période","Período","الفترة"],
-"Beklenmeyen bir hata oluştu. Tekrar dene.":["Ocurrió un error inesperado. Inténtalo de nuevo.","Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.","Une erreur inattendue est survenue. Veuillez réessayer.","Ocorreu um erro inesperado. Tente novamente.","حدث خطأ غير متوقع. يُرجى المحاولة مرة أخرى."]
+"Beklenmeyen bir hata oluştu. Tekrar dene.":["Ocurrió un error inesperado. Inténtalo de nuevo.","Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.","Une erreur inattendue est survenue. Veuillez réessayer.","Ocorreu um erro inesperado. Tente novamente.","حدث خطأ غير متوقع. يُرجى المحاولة مرة أخرى."],
+"{0} kayıt dünkü güne taşındı":["{0} registro movido a ayer|{0} registros movidos a ayer","{0} Eintrag auf gestern verschoben|{0} Einträge auf gestern verschoben","{0} entrée déplacée à hier|{0} entrées déplacées à hier","{0} registro movido para ontem|{0} registros movidos para ontem","تم نقل {0} سجل إلى الأمس|تم نقل {0} سجلات إلى الأمس"]
 };
 for(const [k,v] of Object.entries(M))for(let i=0;i<5;i++)if(v[i])B[L[i]][k]=v[i];
 for(const l of L)T.add(l,B[l]);

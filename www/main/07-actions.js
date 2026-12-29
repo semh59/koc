@@ -23,7 +23,7 @@ on("lateyest",()=>{
   if(!list.length)return;
   list.forEach(e=>{e.day=y});
   if(!commit(()=>list.forEach(e=>{e.day=t})))return;
-  render();toast(`${list.length} kayıt dünkü güne taşındı`,()=>{list.forEach(e=>{e.day=t});save();render()});
+  render();toast(T`${list.length} kayıt dünkü güne taşındı`,()=>{list.forEach(e=>{e.day=t});save();render()});
 });
 on("lateok",()=>{const was=S.settings.lateOkDay;S.settings.lateOkDay=dayKey();save();render();toast("Bugüne ait sayıldı",()=>{S.settings.lateOkDay=was;save();render()})});
 on("missmacro",()=>sheetMissing());
