@@ -16,7 +16,7 @@ document.addEventListener("click",ev=>{
   if(d.sex!==undefined){S.settings.sex=d.sex;save();render();return}
   if(d.actl!==undefined){S.settings.act=+d.actl;save();render();return}
   if(d.thm!==undefined){S.settings.theme=d.thm;save();render();return}
-  if(d.lang!==undefined){S.settings.lang=d.lang;save();T.use(d.lang);render();return}
+  if(d.lang!==undefined){S.settings.lang=d.lang;save();const lp=T.ensure&&T.ensure(d.lang);if(lp)lp.then(()=>{T.use(d.lang);render()});else{T.use(d.lang);render()}return}
   if(d.bigr!==undefined){S.settings.todayBig=d.bigr;save();render();return}
   if(d.stsrc!==undefined){S.settings.stepSource=d.stsrc;stepsRecompute();save();render();return}
   if(d.hday!==undefined){hourDay=d.hday;render();return}

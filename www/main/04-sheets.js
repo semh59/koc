@@ -465,7 +465,7 @@ async function goRestore(text=$("#bk").value,pw=$("#bkpw").value){
   if(fresh)S.settings.obDone=S.settings.noticeOk=true;
   otherBytes=lsOther();
   save(true);
-  if(typeof T!=="undefined"&&T.use)T.use(S.settings.lang);
+  if(typeof T!=="undefined"&&T.use){const lp=T.ensure&&T.ensure(S.settings.lang);if(lp)lp.then(()=>{T.use(S.settings.lang);render()});else T.use(S.settings.lang);}
   logOff=0;closeSheet();render();scheduleReminders().then(setNotif);
   const ps=prevS.settings;
   toast((drop?T`Yedek yüklendi, ${drop} geçersiz kayıt atlandı`:T("Yedek yüklendi"))+(b.lost.length?`; okunamayan alanlar varsayılana döndü (${b.lost.join(", ")})`:"")+(copy||!hasData?"":". Eski verin için güvenlik kopyası alınamadı (depolama dolu); yedek al")+(lostRecents?". Son uygulamalarda gizleme bu telefonda kapalı kaldı; Ayarlar > Veri ve yedek'ten aç":"")+(S.settings.ramOn&&S.settings.ramLat&&!ramGet()?". Ramazan vakit doğrulaması yedekte yoktur; Ramazan ayarından Doğrula'ya dokun":""));

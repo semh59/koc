@@ -55,7 +55,7 @@ if (typeof window.plugin === "undefined") {window.plugin = function(name) {retur
 <script src="kernel/common.js"></script>
 <script src="kernel/i18n.js"></script>
 <script src="kernel/i18n-en.js"></script>
-<script src="kernel/i18n-global.js"></script>
+<script type="text/x-lazy" data-lazy="global" data-src="kernel/i18n-global.js"></script>
 <script src="kernel/algo.js"></script>
 <script src="kernel/unitlib.js"></script>
 <script src="modules/nutrition/foods.js"></script>
@@ -179,7 +179,19 @@ if (typeof window.plugin === "undefined") {window.plugin = function(name) {retur
   const parts=[...document.querySelectorAll('script[type="text/x-main"]')];
   const text=e=>e.textContent||fetch(e.dataset.src).then(r=>{if(!r.ok)throw 0;return r.text()});
   const go=t=>{const s=document.createElement("script");s.textContent=t.join("");document.body.appendChild(s);document.documentElement.dataset.boot=1;document.dispatchEvent(new Event("nw:boot"))}; // nw:boot: S and render are ready; used instead of DOMContentLoaded
-  const run=()=>{const t=parts.map(text);t.some(x=>x&&x.then)?Promise.all(t).then(go):go(t)}; // parts embedded in the page (tests) run synchronously
+  const bootLang=()=>{
+    try{
+      if(Store.sharded){
+        const sh=Store.getShards();
+        for(const raw of Object.values(sh)){if(raw&&raw.includes('"lang"')){const o=JSON.parse(raw);if(o&&o.settings&&o.settings.lang)return o.settings.lang}}
+      }
+      const raw=Store.get("nw_state");
+      if(raw){const o=JSON.parse(raw);if(o&&o.settings&&o.settings.lang)return o.settings.lang}
+      else if(window.Capacitor?.isNativePlatform?.()&&typeof navigator!=="undefined")return T.detectLocale(navigator.language);
+    }catch(e){console.warn("nw:boot-lang",e&&e.name||"err")}
+    return "tr";
+  };
+  const run=()=>{const t=parts.map(text),lp=typeof T!=="undefined"&&T.ensure?T.ensure(bootLang()):null;const wait=t.some(x=>x&&x.then)||lp;wait?Promise.all([Promise.all(t),lp]).then(([a])=>go(a)):go(t)}; // parts embedded in the page (tests) run synchronously
   const p=Store.init();
   if(p&&p.then)p.then(run);else run();
 })();
