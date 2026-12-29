@@ -74,7 +74,17 @@ public class PosePlugin extends Plugin {
 
     private final ExecutorService exec = Executors.newSingleThreadExecutor();
     private volatile PoseLandmarker landmarker;
+    private volatile boolean destroyed;
     private long lastTsMs = 0L;
+    /** Maximum Base64 frame payload (~8 MB encoded -> ~6 MB image bytes) to prevent heap exhaustion on camera stream. */
+    private static final int MAX_FRAME_BASE64_CHARS = 8 * 1024 * 1024;
+    /** Maximum long side when decoding a video frame for pose landmarking. */
+    private static final int MAX_FRAME_SIDE = 1280;
+
+    @Override
+    public void load() {
+        destroyed = false;
+    }
 
     private File modelFile() {
         File dir = new File(getContext().getFilesDir(), "models");
@@ -189,7 +199,15 @@ public class PosePlugin extends Plugin {
 
     @PluginMethod
     public void ensureModel(PluginCall call) {
+        if (destroyed || exec.isShutdown()) {
+            call.reject("pose plugin destroyed");
+            return;
+        }
         exec.execute(() -> {
+            if (destroyed) {
+                call.reject("pose plugin destroyed");
+                return;
+            }
             File f = modelFile();
             File tmp = new File(f.getParentFile(), MODEL_NAME + ".part");
             try {
@@ -243,7 +261,7 @@ public class PosePlugin extends Plugin {
                         throw new IllegalStateException("model rename failed");
                     }
                 }
-                if (landmarker == null) {
+                if (landmarker == null && !destroyed) {
                     BaseOptions base = BaseOptions.builder().setModelAssetPath(f.getAbsolutePath()).build();
                     PoseLandmarker.PoseLandmarkerOptions opts = PoseLandmarker.PoseLandmarkerOptions.builder()
                         .setBaseOptions(base)
@@ -255,11 +273,16 @@ public class PosePlugin extends Plugin {
                         .build();
                     landmarker = PoseLandmarker.createFromOptions(getContext(), opts);
                     lastTsMs = 0L;
+                    if (destroyed && landmarker != null) {
+                        landmarker.close();
+                        landmarker = null;
+                    }
                 }
                 JSObject r = new JSObject();
-                r.put("ready", true);
+                r.put("ready", !destroyed && landmarker != null);
                 call.resolve(r);
             } catch (Exception e) {
+                Log.w(TAG, "pose model init failed: " + e.getClass().getSimpleName());
                 deleteQuietly(tmp);
                 call.reject("pose model init failed: " + e.getMessage());
             }
@@ -269,7 +292,7 @@ public class PosePlugin extends Plugin {
     @PluginMethod
     public void analyzeFrame(PluginCall call) {
         String b64 = call.getString("base64");
-        if (b64 == null || b64.isEmpty()) {
+        if (b64 == null || b64.isEmpty() || b64.length() > MAX_FRAME_BASE64_CHARS || destroyed || exec.isShutdown()) {
             call.resolve(new JSObject());
             return;
         }
@@ -277,12 +300,19 @@ public class PosePlugin extends Plugin {
             Bitmap bmp = null;
             try {
                 PoseLandmarker pl = landmarker;
-                if (pl == null) {
+                if (destroyed || pl == null) {
                     call.resolve(new JSObject());
                     return;
                 }
                 byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
-                bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inJustDecodeBounds = true;
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
+                int side = Math.max(opts.outWidth, opts.outHeight), sample = 1;
+                while (side / sample > MAX_FRAME_SIDE) sample *= 2;
+                opts.inJustDecodeBounds = false;
+                opts.inSampleSize = sample;
+                bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
                 if (bmp == null) {
                     call.resolve(new JSObject());
                     return;
@@ -329,7 +359,8 @@ public class PosePlugin extends Plugin {
                     out.put("worldLandmarks", wlm);
                 }
                 call.resolve(out);
-            } catch (Exception e) {
+            } catch (Exception | OutOfMemoryError e) {
+                Log.w(TAG, "pose frame analysis failed: " + e.getClass().getSimpleName());
                 call.resolve(new JSObject());
             } finally {
                 if (bmp != null && !bmp.isRecycled()) bmp.recycle();
@@ -337,8 +368,33 @@ public class PosePlugin extends Plugin {
         });
     }
 
+    private void closeLandmarker() {
+        try {
+            if (landmarker != null) {
+                landmarker.close();
+                landmarker = null;
+                lastTsMs = 0L;
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "pose landmarker release failed: " + e.getClass().getSimpleName());
+        }
+    }
+
     @PluginMethod
     public void release(PluginCall call) {
+        if (exec.isShutdown()) {
+            try {
+                if (landmarker != null) {
+                    landmarker.close();
+                    landmarker = null;
+                    lastTsMs = 0L;
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "pose landmarker release failed: " + e.getClass().getSimpleName());
+            }
+            call.resolve();
+            return;
+        }
         exec.execute(() -> {
             try {
                 if (landmarker != null) {
@@ -351,5 +407,17 @@ public class PosePlugin extends Plugin {
             }
             call.resolve();
         });
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        destroyed = true;
+        if (!exec.isShutdown()) {
+            exec.execute(this::closeLandmarker);
+            exec.shutdown();
+        } else {
+            closeLandmarker();
+        }
+        super.handleOnDestroy();
     }
 }

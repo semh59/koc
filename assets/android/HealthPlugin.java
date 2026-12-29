@@ -1,5 +1,6 @@
 package com.neowell.app;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -13,6 +14,7 @@ import android.health.connect.datatypes.SleepSessionRecord;
 import android.health.connect.datatypes.StepsRecord;
 import android.os.Build;
 import android.os.OutcomeReceiver;
+import android.util.Log;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -38,12 +40,14 @@ import org.json.JSONException;
  */
 @CapacitorPlugin(name = "Health", permissions = { @Permission(strings = { "android.permission.health.READ_STEPS", "android.permission.health.READ_SLEEP", "android.permission.health.READ_HEART_RATE" }, alias = "health") })
 public class HealthPlugin extends Plugin {
+    private static final String TAG = "NW-HEALTH";
     private static final int MAX_DAYS = 40;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
 
     @Override
     protected void handleOnDestroy() {
         io.shutdown();
+        super.handleOnDestroy();
     }
 
     private boolean available() {
@@ -88,9 +92,16 @@ public class HealthPlugin extends Plugin {
     public void manage(PluginCall call) {
         try {
             Intent i = new Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS").putExtra(Intent.EXTRA_PACKAGE_NAME, getContext().getPackageName());
-            getActivity().startActivity(i);
+            Activity a = getActivity();
+            if (a != null && !a.isFinishing() && !a.isDestroyed()) {
+                a.startActivity(i);
+            } else {
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i);
+            }
             call.resolve();
         } catch (Exception e) {
+            Log.w(TAG, "health manage open failed: " + e.getClass().getSimpleName());
             call.reject("cannot open");
         }
     }
@@ -101,8 +112,12 @@ public class HealthPlugin extends Plugin {
         if (in == null || in.length() == 0 || in.length() > MAX_DAYS) return null;
         LocalDate[] days = new LocalDate[in.length()];
         try {
-            for (int k = 0; k < days.length; k++) days[k] = LocalDate.parse(in.getString(k));
+            for (int k = 0; k < days.length; k++) {
+                if (in.isNull(k)) return null;
+                days[k] = LocalDate.parse(in.getString(k));
+            }
         } catch (JSONException | RuntimeException e) {
+            Log.w(TAG, "health days parse rejected: " + e.getClass().getSimpleName());
             return null;
         }
         return days;
@@ -187,18 +202,28 @@ public class HealthPlugin extends Plugin {
         }
 
         private static void aggregate(HealthConnectManager m, ExecutorService io, AggregateRecordsRequest<Long> req, Join j, Consumer<AggregateRecordsResponse<Long>> sink) {
-            m.aggregate(req, io, new OutcomeReceiver<AggregateRecordsResponse<Long>, HealthConnectException>() {
-                @Override
-                public void onResult(AggregateRecordsResponse<Long> res) {
-                    sink.accept(res);
-                    j.tick();
-                }
+            try {
+                m.aggregate(req, io, new OutcomeReceiver<AggregateRecordsResponse<Long>, HealthConnectException>() {
+                    @Override
+                    public void onResult(AggregateRecordsResponse<Long> res) {
+                        try {
+                            sink.accept(res);
+                            j.tick();
+                        } catch (RuntimeException e) {
+                            Log.w(TAG, "health aggregate sink failed: " + e.getClass().getSimpleName());
+                            j.fail();
+                        }
+                    }
 
-                @Override
-                public void onError(HealthConnectException e) {
-                    j.fail();
-                }
-            });
+                    @Override
+                    public void onError(HealthConnectException e) {
+                        j.fail();
+                    }
+                });
+            } catch (RuntimeException e) {
+                Log.w(TAG, "health aggregate dispatch failed: " + e.getClass().getSimpleName());
+                j.fail();
+            }
         }
 
         static void steps(Context c, ExecutorService io, final PluginCall call, final LocalDate[] days) {

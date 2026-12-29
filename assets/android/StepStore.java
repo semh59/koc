@@ -40,7 +40,7 @@ final class StepStore {
 
     static boolean available(Context c) {
         SensorManager sm = c.getSystemService(SensorManager.class);
-        return sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null;
+        return sm != null && sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null;
     }
 
     private static SensorEventListener live;
@@ -49,12 +49,13 @@ final class StepStore {
     /** Listens to the sensor continuously while the app is open. With a one-shot registration some phones delay the first event or deliver an old (batched) value, and the step count freezes while the app is open. */
     static synchronized void live(Context c, boolean on) {
         SensorManager sm = c.getApplicationContext().getSystemService(SensorManager.class);
+        if (sm == null) return;
         Sensor sensor = sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
         if (sensor == null || on == (live != null)) return;
         if (on) {
             live = new SensorEventListener() {
                 public void onSensorChanged(SensorEvent e) {
-                    liveCounter = e.values[0];
+                    if (e != null && e.values != null && e.values.length > 0) liveCounter = e.values[0];
                 }
 
                 public void onAccuracyChanged(Sensor s, int a) {}
@@ -72,7 +73,7 @@ final class StepStore {
     static void read(final Context c, final boolean closeFirst, final Callback cb) {
         final Context app = c.getApplicationContext();
         final SensorManager sm = app.getSystemService(SensorManager.class);
-        final Sensor sensor = sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
+        final Sensor sensor = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
         if (sensor == null) {
             cb.done(null, new HashMap<String, Long>(), new int[StepMath.HOURS], historyHours(app));
             return;

@@ -4,6 +4,8 @@
 -keep @com.getcapacitor.annotation.CapacitorPlugin public class * { *; }
 -keepclassmembers class * extends com.getcapacitor.Plugin {
     @com.getcapacitor.PluginMethod <methods>;
+    @com.getcapacitor.annotation.PermissionCallback <methods>;
+    @com.getcapacitor.annotation.ActivityCallback <methods>;
 }
 -keep public class com.neowell.app.MainActivity { *; }
 -keep public class com.neowell.app.AlarmActivity { *; }
@@ -14,8 +16,10 @@
 -keep public class com.neowell.app.MotionGpsService { *; }
 -keep public class com.neowell.app.StepSnapshotReceiver { *; }
 
-# Keep Capacitor bridge and annotations
+# Keep Capacitor bridge, annotations, and standard CapacitorJS / ML Kit plugin packages
 -keep class com.getcapacitor.** { *; }
+-keep class com.capacitorjs.plugins.** { *; }
+-keep class io.capawesome.capacitorjs.plugins.** { *; }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 
 # Keep BuildConfig.PLAY_LICENSE_KEY read via reflection in BillingPlugin

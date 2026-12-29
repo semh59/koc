@@ -18,8 +18,17 @@ final class WindowFlags {
             call.reject("no activity");
             return;
         }
+        if (a.isFinishing() || a.isDestroyed()) {
+            call.reject("no activity");
+            return;
+        }
         a.runOnUiThread(() -> {
-            change.accept(a.getWindow());
+            Window w = (a.isFinishing() || a.isDestroyed()) ? null : a.getWindow();
+            if (w == null) {
+                call.reject("no activity");
+                return;
+            }
+            change.accept(w);
             call.resolve();
         });
     }

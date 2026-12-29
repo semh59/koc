@@ -173,7 +173,7 @@ public class SpeechPlugin extends Plugin {
         String lang = call.getString("lang", "");
         JSObject r = new JSObject();
         boolean ok = false;
-        if (ready && text != null && !text.isEmpty()) {
+        if (ready && text != null && !text.isEmpty() && tts != null) {
             if (lang != null && !lang.isEmpty()) {
                 Locale loc = Locale.forLanguageTag(lang);
                 if (tts.isLanguageAvailable(loc) >= TextToSpeech.LANG_AVAILABLE) tts.setLanguage(loc);
@@ -191,7 +191,9 @@ public class SpeechPlugin extends Plugin {
 
     @PluginMethod
     public void stop(PluginCall call) {
-        if (ready) tts.stop();
+        if (tts != null) {
+            if (ready) tts.stop();
+        }
         abandonFocus();
         call.resolve();
     }
@@ -199,6 +201,7 @@ public class SpeechPlugin extends Plugin {
     @Override
     protected void handleOnDestroy() {
         ready = false;
+        mainHandler.removeCallbacksAndMessages(null);
         mainHandler.post(() -> {
             speechGeneration++;
             try { if (recognizer != null) recognizer.destroy(); } catch (RuntimeException e) { Log.w(TAG, "recognizer destroy failed: " + e.getClass().getSimpleName()); }
@@ -206,5 +209,6 @@ public class SpeechPlugin extends Plugin {
         });
         if (tts != null) tts.shutdown();
         abandonFocus();
+        super.handleOnDestroy();
     }
 }
