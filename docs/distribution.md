@@ -24,7 +24,7 @@ printf neowell-upload | gh secret set RELEASE_KEY_ALIAS -R semh59/koc
 ## CI (`.github/workflows/apk.yml`)
 1. `scripts/patch-android.js` build.gradle'a iki imza yapılandırması ekler: debug (bilinen anahtar) ve release (anahtar `RELEASE_KEYSTORE_FILE` ortam değişkeninden).
 2. Gizli değişken yoksa CI durur; debug imzaya düşmez. İş akışında PR tetikleyicisi yok, eksik değişken yalnız yanlış yapılandırma anlamına gelir.
-3. `assembleDebug assembleRelease bundleRelease`: release buildType (debuggable=false, R8/minify kapalı).
+3. `assembleDebug assembleRelease bundleRelease`: release buildType (`debuggable=false`, `minifyEnabled true`, `shrinkResources true`, `assets/android/proguard-rules.pro`).
 4. apksigner (APK) ve `keytool -printcert -jarfile` (AAB) parmak izi `RELEASE_SHA256`'ya eşit ve debug anahtarınınkinden farklı olmalı; manifestte `debuggable` olmamalı.
 5. Smoke (yalnız elle çalıştırmada, API 36 google_apis emülatör): `smoke.sh` debug derlemede (run-as gerekir), ardından `smoke-release.sh` release APK'yı kaldır-kur-aç, çökme, widget verisi (root ile) ve alarm sayısıyla denetler.
 6. Releases'e (`son-surum`) `neowell.apk` + `neowell.aab` yalnız `main` dalında yüklenir.
@@ -34,7 +34,7 @@ printf neowell-upload | gh secret set RELEASE_KEY_ALIAS -R semh59/koc
 ## API 36 (B10, Ekim 2026)
 - Play şartı: 31 Ağustos 2026'dan beri yeni uygulama ve güncellemeler API 36 hedeflemeli (kurulu uygulamalar için alt sınır API 35). Kaynak: developer.android.com/google/play/requirements/target-sdk.
 - Capacitor 8 şablonu compileSdk/targetSdk 36, minSdk 24 verir (`variables.gradle`, `npx cap add android`); patch-android SDK değerine dokunmaz. AGP 8.13, Gradle 8.14.3, JDK 21, Node 22 gerekir.
-- Yerel bildirim eklentisi `~8.2` sabit: 8.3 Kotlin ile yeniden yazıldı ve yeni depoya taşındı; hatırlatma alarmları uygulamanın çekirdeği olduğu için olgunlaşınca ayrı denenmeli.
+- Yerel bildirim eklentisi `~8.3.1` sabit (`package.json`): hatırlatma alarmları uygulamanın çekirdeği olduğu için sürüm yükseltmeleri ayrı denenerek yapılır.
 - Kenardan kenara (API 35+ zorunlu): içerik sistem çubuklarının altına çizilir. Capacitor SystemBars (`insetsHandling: css`) `--safe-area-inset-*` yazar, CSS `--sat`/`--sab` bunları (yoksa `env()`) kullanır. `initialViewportFitValueHint: cover` açılıştaki kaymayı önler. Durum çubuğu simge rengi uygulama temasından `SystemBars.setStyle` ile ayarlanır.
 - Geri tuşu: Android 16'da öngörülü geri varsayılan açık; App eklentisi `OnBackPressedDispatcher` kullandığı için `backButton` dinleyicisi çalışmaya devam eder. Manifestte `screenOrientation` yok (büyük ekranda yön kilidi zaten yok sayılır).
 - 16 KB sayfa: ML Kit yazı tanıma 16.0.1 ve barkod 17.3.0 16 KB destekli (Ağustos 2024 sürüm notu); CI her derlemede doğrular.
