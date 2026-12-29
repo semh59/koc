@@ -241,6 +241,12 @@ td.today,th.today{font-weight:700}
 .field label{flex:1}
 .field small{display:block;color:var(--mut);font-size:var(--fs-s)}
 .field input[type=text],.field input[type=time],.field input[type=number]{width:104px;min-height:var(--hit);text-align:right;background:var(--field);border:1px solid var(--fbd);border-radius:var(--r-s);padding:9px 12px}
+.ob3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2);margin-bottom:var(--sp-2)}
+.ob3 .field{flex-direction:column;align-items:stretch;gap:4px;border-top:0;padding:4px 0}
+.ob3 .field label{font-size:var(--fs-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob3 .field input[type=text]{width:100%;text-align:center}
+:root[data-comfy] .ob3{grid-template-columns:1fr}
+@media (max-width:340px){.ob3{grid-template-columns:1fr}}
 .rem .nm{flex:1;font-size:var(--fs-2)}
 .rem input[type=time]{min-height:var(--hit);background:var(--field);border:1px solid var(--fbd);border-radius:var(--r-s);padding:7px var(--sp-3)}
 .sw{position:relative;width:52px;height:var(--hit);flex:none}

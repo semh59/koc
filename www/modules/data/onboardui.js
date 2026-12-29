@@ -75,7 +75,7 @@ function obView(){
   const bad=k=>ob.bad===k?` aria-invalid="true" aria-describedby="oberr"`:"";
   const err=`<div class="ferr" id="oberr" role="alert">${esc(ob.err)}</div>`;
   /* The error text sits right under the faulty field, inside the card. */
-  const fld=(k,lbl,val,small,mode)=>`<div class="field"><label for="ob${k}">${lbl}${small?`<small>${small}</small>`:""}</label><input id="ob${k}" type="text" inputmode="${mode}" value="${esc(val)}" autocomplete="off"${bad(k)}></div>${ob.bad===k?err:""}`;
+  const fld=(k,lbl,val,small,mode,hint,noErr)=>`<div class="field"><label for="ob${k}">${lbl}${small?`<small>${small}</small>`:""}</label><input id="ob${k}" type="text" inputmode="${mode}"${hint?` enterkeyhint="${hint}"`:""} value="${esc(val)}" autocomplete="off"${bad(k)}></div>${!noErr&&ob.bad===k?err:""}`;
   const seg=(attr,opts,sel)=>`<div class="seg2" role="group">${opts.map(([v,l])=>`<button data-ob="${attr}:${v}" aria-pressed="${sel===v}">${T(l)}</button>`).join("")}</div>`;
   if(ob.step<0&&!ob.minor)return `<div class="about"><img src="logo.svg" alt="" width="96" height="96"><h2 class="m0">${T("NeoWell'e hoş geldin")}</h2><p class="tc mut m0">${T("Yemek, su, hareket ve sağlık ölçümlerini tek yerde tut; hedefini sana göre hesaplayalım.")}</p></div>
   <div class="chips mt-2 mb-2" role="group" aria-label="${T("Dil")}">${T.LANGS.map(([v,l])=>`<button class="chip" data-lang="${v}" aria-pressed="${S.settings.lang===v}">${l}</button>`).join("")}</div>
@@ -89,10 +89,10 @@ function obView(){
     <p class="hint">${T("Verilerin yalnızca telefonunda durur.")} ${T(MED_NOTE)} <button class="wa ib lnk" data-pv="open">${T("Gizlilik ve veri")}</button></p>
     ${pl.risk.block?riskBox(pl.risk,T("Kalori açığı önermiyorum"))+(p.goal>p.kg?"":`<p class="hint">${T("Yukarıdaki değer kilonu koruma düzeyidir.")}</p>`):`<p class="hint">${T`${rate} hesaplandı. Kayıt girdikçe gerçek verine göre güncellenir. Tahmindir, tıbbi tavsiye değildir.`}</p>`}${energyHowAcc({kg:p.kg,cm:p.cm,age:p.age,sex:ob.sex,act:obAct()})}</div>`:"";
   const body=`<h2>${T("Seni tanıyalım")}</h2><p class="m0 mb-2 hint">${T("Günlük kalori ve protein hedefini buna göre hesaplarız.")}</p><div class="card">
-    ${fld("cm",T("Boy (cm)"),ob.cm,"","numeric")}${fld("kg",T("Kilo (kg)"),ob.kg,"","decimal")}${fld("age",T("Yaş"),ob.age,"","numeric")}
+    <div class="ob3">${fld("cm",T("Boy (cm)"),ob.cm,"","numeric","next",true)}${fld("kg",T("Kilo (kg)"),ob.kg,"","decimal","next",true)}${fld("age",T("Yaş"),ob.age,"","numeric","done",true)}</div>${["cm","kg","age"].includes(ob.bad)?err:""}
     <div class="mt-3 lbl">${T("Cinsiyet (isteğe bağlı)")}</div>${seg("sex",[["m","Erkek"],["f","Kadın"],["","Belirtmem"]],ob.sex)}
     <div class="mt-3 lbl">${T("Hedefin")}</div>${seg("dir",OB_DIRS,ob.dir)}
-    ${ob.dir!=="keep"?fld("goal",T("Hedef kilo (kg)"),ob.goal,"","decimal"):""}
+    ${ob.dir!=="keep"?fld("goal",T("Hedef kilo (kg)"),ob.goal,"","decimal","done"):""}
     <div class="mt-3 lbl">${T("Gününü nasıl geçiriyorsun?")}</div>${seg("job",[["0","Oturarak"],["1","Ayakta"],["2","Fiziksel iş"]],ob.job)}
     <div class="mt-3 lbl">${T("Günlük yürüyüşün")}</div>${seg("walk",[["0","5 bin adımdan az"],["1","5-9 bin"],["2","10 bin+"]],ob.walk)}
     <p class="hint">${T("Planlı antrenmanı sayma, onu ayrıca kaydedersin. Kalori hedefin buna göre başlar; birkaç hafta kayıttan sonra gerçek harcamandan düzelir.")}</p>${ob.bad?"":err}</div>
@@ -126,7 +126,7 @@ document.addEventListener("click",ev=>{
     if(ob.redo){Object.assign(ob,obFresh());return render()}
     S.settings.obSkipped=true;obDone();scheduleReminders().then(setNotif);return;
   }
-  if(ob.step<0){ob.step=0;return render()}
+  if(ob.step<0){ob.step=0;render();const f=$("#obcm");if(f)f.focus();return}
   if(a==="sex"||a==="dir"||a==="job"||a==="walk"){ob[a]=v;ob.err=ob.bad="";return render()}
   const p=obParse();
   if(p.minor){Object.assign(ob,obFresh(),{minor:true});return render()}
@@ -149,5 +149,9 @@ document.addEventListener("click",ev=>{
 });
 Act.on("obredo",()=>{Object.assign(ob,obFresh(),{step:0,redo:true});render();window.scrollTo(0,0)});
 document.addEventListener("keydown",ev=>{
-  if(ev.key==="Enter"&&ev.target.closest("#view")&&ev.target.id.startsWith("ob")&&ev.target.tagName==="INPUT"){const b=$('[data-ob="next"]');if(b)b.click()}
+  if(ev.key==="Enter"&&ev.target.closest("#view")&&ev.target.id.startsWith("ob")&&ev.target.tagName==="INPUT"){
+    if(ev.target.id==="obcm"){const n=$("#obkg");if(n){ev.preventDefault();return n.focus()}}
+    if(ev.target.id==="obkg"){const n=$("#obage");if(n){ev.preventDefault();return n.focus()}}
+    const b=$('[data-ob="next"]');if(b)b.click();
+  }
 });
