@@ -173,24 +173,30 @@ const Ex3D=(()=>{
     return `<svg class="ex3d-svg" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><filter id="m3d-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5.5"/></filter></defs>${shapes.join("")}</svg>`;
   }
 
+  let activeStop=null;
+  const reducedMotion=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function stop(){if(activeStop){const fn=activeStop;activeStop=null;fn()}}
+
   function mount(host,ex){
     if(!host)return null;
+    stop();
     const {pri,sec}=resolveMuscles(ex);
     const mv=moveKey(ex);
     let mode=mv?"mv":"body";
     let side=defaultSide(pri);
-    let playing=true,prog=0,raf=0,t0=0;
+    let playing=!reducedMotion(),prog=0,raf=0,t0=0;
 
     host.innerHTML=`<div class="ex3d-box">
       <div class="ex3d-stage" id="ex3dstg"></div>
       <div class="chips my-2" id="ex3dctl"></div>
-      <div class="mut sm"><span class="ex3d-p">●</span> ${_t("Birincil")}: <b>${_esc(_t(pri))}</b>${sec.length?` · <span class="ex3d-s">●</span> ${_t("İkincil")}: ${sec.map(s=>_esc(_t(s))).join(", ")}`:""}</div>
+      <div class="mut sm"><span class="ex3d-p" aria-hidden="true">●</span> ${_t("Birincil")}: <b>${_esc(_t(pri))}</b>${sec.length?` · <span class="ex3d-s" aria-hidden="true">●</span> ${_t("İkincil")}: ${sec.map(s=>_esc(_t(s))).join(", ")}`:""}</div>
     </div>`;
 
     const stg=host.querySelector("#ex3dstg");
     const ctl=host.querySelector("#ex3dctl");
 
     function stopTimer(){if(raf){cancelAnimationFrame(raf);raf=0}}
+    activeStop=stopTimer;
 
     function applyProg(p){
       prog=Math.max(0,Math.min(1,p));
@@ -218,13 +224,16 @@ const Ex3D=(()=>{
 
     function render(){
       stopTimer();
+      stg.onpointermove=stg.onpointerup=stg.onpointercancel=stg.onpointerleave=null;
       if(mode==="mv"&&mv){
         const sf=Object.prototype.hasOwnProperty.call(STATIC_MV,mv)?STATIC_MV[mv]:null;
         if(sf!==null){
           stg.innerHTML=`<div class="ex3d-mv ex3d-mv-static"><img src="ex3d/mv/${mv}-${sf}.webp" alt=""></div>`;
           ctl.innerHTML=`<button type="button" class="chip" data-e3="mv" aria-pressed="true">${_t("3D Hareket")}</button><button type="button" class="chip" data-e3="body" aria-pressed="false">${_t("3D Kaslar")}</button>`;
         }else{
-          stg.innerHTML=`<div class="ex3d-mv"><img src="ex3d/mv/${mv}-0.webp" alt=""><img class="ex3d-mv-b" src="ex3d/mv/${mv}-1.webp" alt=""><span class="ex3d-tag">${_t("Başlangıç")}</span><input type="range" min="0" max="100" value="0" class="ex3d-rng" aria-label="${_t("Başlangıç")} - ${_t("Tepe")}"></div>`;
+          const initVal=Math.round(prog*100);
+          stg.innerHTML=`<div class="ex3d-mv"><img src="ex3d/mv/${mv}-0.webp" alt=""><img class="ex3d-mv-b" src="ex3d/mv/${mv}-1.webp" alt=""><span class="ex3d-tag">${prog>=0.5?_t("Tepe"):_t("Başlangıç")}</span><input type="range" min="0" max="100" value="${initVal}" class="ex3d-rng" aria-label="${_t("Başlangıç")} - ${_t("Tepe")}"></div>`;
+          applyProg(prog);
           const rng=stg.querySelector(".ex3d-rng");
           if(rng)rng.oninput=()=>{playing=false;stopTimer();applyProg(+rng.value/100);const pb=ctl.querySelector('[data-e3="play"]');if(pb){pb.textContent=_t("Oynat");pb.setAttribute("aria-pressed","false")}};
           ctl.innerHTML=`<button type="button" class="chip" data-e3="mv" aria-pressed="true">${_t("3D Hareket")}</button><button type="button" class="chip" data-e3="body" aria-pressed="false">${_t("3D Kaslar")}</button><button type="button" class="chip" data-e3="play" aria-pressed="${playing}">${playing?_t("Duraklat"):_t("Oynat")}</button>`;
@@ -234,7 +243,7 @@ const Ex3D=(()=>{
         const imgSrc=side==="b"?"ex3d/body-back.webp":"ex3d/body-front.webp";
         stg.innerHTML=`<div class="ex3d-body"><img src="${imgSrc}" alt="">${muscleSvg(pri,sec,side)}</div>`;
         const bodyEl=stg.querySelector(".ex3d-body");
-        if(bodyEl){
+        if(bodyEl&&!reducedMotion()){
           const reset=()=>{bodyEl.style.transform=""};
           stg.onpointermove=ev=>{
             if(ev.pointerType==="mouse"&&!(ev.buttons&1))return;
@@ -253,18 +262,24 @@ const Ex3D=(()=>{
 
     ctl.addEventListener("click",ev=>{
       const b=ev.target.closest("[data-e3]");if(!b)return;
-      const a=b.dataset.e3;
+      const a=b.dataset.e3,hadFocus=document.activeElement===b;
       if(a==="mv"){mode="mv";render()}
       else if(a==="body"){mode="body";render()}
       else if(a==="front"){mode="body";side="f";render()}
       else if(a==="back"){mode="body";side="b";render()}
-      else if(a==="play"){playing=!playing;b.textContent=playing?_t("Duraklat"):_t("Oynat");b.setAttribute("aria-pressed",String(playing));startTimer()}
+      else if(a==="play"){playing=!playing;b.textContent=playing?_t("Duraklat"):_t("Oynat");b.setAttribute("aria-pressed",String(playing));startTimer();return}
+      else return;
+      if(hadFocus){
+        const sel=a==="body"?`[data-e3="${side==="b"?"back":"front"}"]`:`[data-e3="${a}"]`;
+        const nxt=ctl.querySelector(sel)||ctl.querySelector("[data-e3]");
+        if(nxt)nxt.focus({preventScroll:true});
+      }
     });
 
     render();
-    return {stop:stopTimer};
+    return {stop:()=>{if(activeStop===stopTimer)activeStop=null;stopTimer()}};
   }
 
-  return {MOVES,STATIC_MV,MUSCLES,BACK_REGIONS,resolveMuscles,moveKey,defaultSide,muscleSvg,mount};
+  return {MOVES,STATIC_MV,MUSCLES,BACK_REGIONS,resolveMuscles,moveKey,defaultSide,muscleSvg,mount,stop};
 })();
 if(typeof module!=="undefined")module.exports=Ex3D;
