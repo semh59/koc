@@ -61,11 +61,13 @@ public class BackupFolderPlugin extends Plugin {
 
     @PluginMethod
     public void status(PluginCall call) {
-        Uri t = tree();
-        JSObject r = new JSObject();
-        r.put("set", t != null);
-        r.put("name", t != null ? folderName(t) : "");
-        call.resolve(r);
+        getBridge().execute(() -> {
+            Uri t = tree();
+            JSObject r = new JSObject();
+            r.put("set", t != null);
+            r.put("name", t != null ? folderName(t) : "");
+            call.resolve(r);
+        });
     }
 
     @PluginMethod
@@ -76,6 +78,10 @@ public class BackupFolderPlugin extends Plugin {
 
     @ActivityCallback
     private void picked(PluginCall call, ActivityResult res) {
+        if (res == null) {
+            call.reject("canceled");
+            return;
+        }
         Uri u = res.getData() == null ? null : res.getData().getData();
         if (res.getResultCode() != Activity.RESULT_OK || u == null) {
             call.reject("canceled");

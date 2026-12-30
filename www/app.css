@@ -78,7 +78,7 @@ main{flex:1;padding:4px 16px calc(92px + var(--nx,0px) + var(--sab))}
 .tm{flex:none;min-width:3.2em;font-weight:600}.sub{display:block;color:var(--mut);font-size:var(--fs-s);line-height:1.4}.todo .acc{border-top:1px solid var(--line)}.todo .acc>summary{min-height:48px}
 
 .card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;border:1px solid var(--card-bd);box-shadow:var(--sh-1)}
-.stepcard{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--card);border:1px solid var(--card-bd);box-shadow:var(--sh-1);border-radius:var(--r);padding:16px;margin:0 0 12px;transition:transform var(--dur) var(--ease)}.stepcard:active{transform:scale(.985)}.stepcard:focus-visible{outline:2px solid var(--prim)}.stepcard .scr{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2)}.stepcard .big{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.02em}
+.stepcard{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--card);border:1px solid var(--card-bd);box-shadow:var(--sh-1);border-radius:var(--r);padding:16px;margin:0 0 12px;transition:transform var(--dur) var(--ease)}.stepcard:active{transform:scale(.985)}.stepcard:focus-visible{outline:2px solid var(--prim);outline-offset:2px}.stepcard .scr{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2)}.stepcard .big{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.02em}
 /* SVG text is in viewBox units (340 wide): --fs-svg 14 units ≈ 12 px on a 360 px screen; with large text it stops at 16 units so axis labels do not overflow the chart. */
 .bars text,.chart text,.lsv text{font-size:min(var(--fs-svg),16px);fill:var(--mut)}
 .ring{position:relative;--rs:min(84px,22.5vw)}.ring.main{--rs:clamp(104px,31vw,132px)}.ring svg{width:var(--rs);height:var(--rs);display:block;margin:0 auto}
@@ -132,7 +132,7 @@ h2{font-size:var(--fs-h2);margin:var(--sp-5) var(--sp-1) var(--sp-3);font-weight
 .seg.tabs{display:flex;flex-wrap:wrap;width:100%;margin:var(--sp-3) 0;border-radius:var(--r)}.seg.tabs button{flex:1 1 auto;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-s)}
 .kp .stat{background:var(--soft);border-radius:var(--r-s);padding:var(--sp-2) var(--sp-3)}.kp .stat .v{font-size:var(--fs-h3)}
 .bars{touch-action:pan-y}.bars .tip text{fill:var(--ink)}.bgl{list-style:none;margin:0;padding:0}
-.seg button[aria-selected="true"],.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--sh-1);outline:1px solid var(--card-bd)}
+.seg button[aria-selected="true"],.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--sh-1),inset 0 0 0 1px var(--card-bd)}
 .chart{width:100%;height:auto;display:block}
 .srch{display:flex;gap:8px;align-items:center;margin-bottom:8px}.srch .in{flex:1;min-width:0;margin:0}.srch .btn{width:auto;min-height:48px;padding:0 16px}.badge{display:inline-block;min-width:20px;padding:0 var(--sp-2);border-radius:var(--r-pill);background:var(--prim);color:var(--prim-ink);font-size:var(--fs-cap);line-height:20px}.chart{touch-action:pan-y}.chart .tip text{fill:var(--ink)}
 .legend{display:flex;gap:var(--sp-1) var(--sp-4);font-size:var(--fs-s);color:var(--mut);margin-top:var(--sp-2);flex-wrap:wrap}
@@ -212,7 +212,7 @@ td.today,th.today{font-weight:700}
 /* Column headings must fit the narrow columns: with large text they stop at ≈3.3vw. */
 .shead{font-size:min(var(--fs-cap),max(12px,3.3vw));color:var(--mut);padding:0 4px 4px;text-align:center}.shead span:nth-child(2){text-align:left}
 .srow{padding:3px 4px;border-radius:var(--r-s);margin-bottom:var(--sp-2)}.shead.r,.srow.r{grid-template-columns:var(--hit) repeat(3,minmax(48px,1fr)) var(--hit)}.shead.r span:nth-child(2){display:none}.srow.r .sp{grid-column:1/-1;grid-row:2;font-size:var(--fs-cap);text-align:left;padding-left:var(--sp-1)}
-.srow.nx{outline:2px solid var(--prim);outline-color:color-mix(in srgb,var(--prim) 60%,var(--line));outline-offset:-1px}
+.srow.nx{box-shadow:inset 0 0 0 2px var(--prim);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--prim) 60%,var(--line))}
 .sx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 4px 8px}.stp{flex:1 1 130px;display:flex;align-items:center;background:var(--soft);border-radius:var(--r-s)}.stp span{flex:1;text-align:center;font-weight:700;font-size:var(--fs-h3)}.stp button{width:var(--hit);min-height:var(--hit);font-size:var(--fs-h1);font-weight:700;border-radius:var(--r-s)}.sxs{flex:1 0 100%;margin:0}
 .srow.dn{background:var(--soft);background:color-mix(in srgb,var(--exercise) 12%,var(--card))}
 .sn{text-align:center;font-weight:700;color:var(--mut)}.sn.tb{width:var(--hit);min-height:var(--hit);justify-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-size:inherit;position:relative;z-index:1;background:none}.mmwrap svg{display:block;width:100%;height:auto;max-width:340px;margin:0 auto}.mmb{fill:var(--soft);stroke:var(--mut);stroke-width:.8}.mmr{fill:var(--soft);stroke:var(--mut);stroke-width:.8;cursor:pointer}.mmr.on{stroke:var(--ink);stroke-width:2}.mmr:focus-visible{outline:none;stroke:var(--ink);stroke-width:2}
@@ -241,6 +241,12 @@ td.today,th.today{font-weight:700}
 .field label{flex:1}
 .field small{display:block;color:var(--mut);font-size:var(--fs-s)}
 .field input[type=text],.field input[type=time],.field input[type=number]{width:104px;min-height:var(--hit);text-align:right;background:var(--field);border:1px solid var(--fbd);border-radius:var(--r-s);padding:9px 12px}
+.ob3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2);margin-bottom:var(--sp-2)}
+.ob3 .field{flex-direction:column;align-items:stretch;gap:4px;border-top:0;padding:4px 0}
+.ob3 .field label{font-size:var(--fs-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob3 .field input[type=text]{width:100%;text-align:center}
+:root[data-comfy] .ob3{grid-template-columns:1fr}
+@media (max-width:340px){.ob3{grid-template-columns:1fr}}
 .rem .nm{flex:1;font-size:var(--fs-2)}
 .rem input[type=time]{min-height:var(--hit);background:var(--field);border:1px solid var(--fbd);border-radius:var(--r-s);padding:7px var(--sp-3)}
 .sw{position:relative;width:52px;height:var(--hit);flex:none}
@@ -281,7 +287,7 @@ nav button[aria-current="page"]{color:var(--prim)}nav button[aria-current="page"
 /* One input style (search boxes included). The .in inside nav is a container, hence form elements only. */
 input.in,select.in,textarea.in{width:100%;background:var(--field);border:1px solid var(--fbd);border-radius:var(--r-s);padding:12px var(--sp-4);font-size:var(--fs-1);margin-bottom:var(--sp-3);transition:border-color var(--dur),box-shadow var(--dur)}
 #sheet input.in,#sheet select.in{font-size:var(--fs-h3)}
-input.in:focus,select.in:focus,textarea.in:focus,.field input:focus,.rem input:focus,.sin:focus,.kin:focus{outline:none;border-color:var(--prim);box-shadow:0 0 0 3px var(--prim-soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--prim) 22%,transparent)}
+input.in:focus-visible,select.in:focus-visible,textarea.in:focus-visible,input.in:focus,select.in:focus,textarea.in:focus,.field input:focus-visible,.rem input:focus-visible,.sin:focus-visible,.kin:focus-visible,.field input:focus,.rem input:focus,.sin:focus,.kin:focus{outline:2px solid var(--prim);outline-offset:0;border-color:var(--prim);box-shadow:0 0 0 3px var(--prim-soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--prim) 22%,transparent)}
 input.in::placeholder,textarea.in::placeholder{color:var(--mut);opacity:1}
 input.in[type=search]{padding-left:42px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b8a90' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 14px 50%/20px}
 input.in[type=search]::-webkit-search-decoration{display:none}
@@ -384,7 +390,7 @@ button:is(.row,.prow,.rrow){width:100%}
 
 /* Comfortable mode (Settings > Appearance): larger text and 52 px touch targets. The workout set grid, calendar cells, charts and the bottom menu keep their size so they still fit a 320 px screen. */
 :root[data-comfy]{--fs-cap:16px;--fs-s:16px;--fs-2:17px;--fs-1:18px;--fs-h3:20px;--fs-h2:22px;--fs-h1:26px;--fs-svg:16px}
-:root[data-comfy] :is(.btn,.chip,.seg button,.seg2 button,.lnk,.rbtn,.tip,.plus,.help,.cin,input.in,select.in,.chip>button,.rem input[type=time],.hgsel .in,.log button.tx,.qrow .btn,.chiprow .chip,.tmain,.exn,.gdtop,.hbt,.stepcard,.acc>summary,.log .gh .lnk){min-height:52px}
+:root[data-comfy] :is(.btn,.chip,.seg button,.seg2 button,.lnk,.rbtn,.tip,.plus,.help,.cin,input.in,select.in,.chip>button,.rem input[type=time],.hgsel .in,.log button.tx,.qrow .btn,.chiprow .chip,.tmain,.exn,.gdtop,.hbt,.stepcard,.acc>summary,.log .gh .lnk,.ex3d-rng){min-height:52px}
 :root[data-comfy] :is(.del,.dnav button,.shx,#back,.gdx){width:52px;height:52px}
 /* Short screens: the sticky top bar and the fixed rest timer shrink (one tight row each), so the two layers leave room for the sets. */
 @media (max-height:640px){.livetop{padding-top:0}.livetop .livebar{gap:var(--sp-1) var(--sp-2);margin-bottom:var(--sp-1)}.livebar b{font-size:var(--fs-1)}.livetop .rest{margin-bottom:var(--sp-1)}#grest{padding:var(--sp-1) var(--sp-2);bottom:calc(var(--nav-h) + var(--nx,0px) + var(--sab))}.rest b{font-size:var(--fs-h2)}body.rest-on{--toast-b:calc(var(--nav-h) + 64px + var(--nx,0px) + var(--sab))}body.rest-on main{padding-bottom:calc(120px + var(--nx,0px) + var(--sab))}body:has(#grest:not([hidden])){--toast-b:calc(var(--nav-h) + 64px + var(--nx,0px) + var(--sab))}body:has(#grest:not([hidden])) main{padding-bottom:calc(120px + var(--nx,0px) + var(--sab))}}
@@ -395,15 +401,45 @@ button:is(.row,.prow,.rrow){width:100%}
 :root[data-comfy][data-theme="dark"]{--mut:#b4c2c7}
 :root[data-comfy] nav button{font-size:min(16px,max(12px,3.8vw))}
 /* RTL layout support for Arabic and other right-to-left locales. */
-[dir="rtl"] #back .i,[dir="rtl"] .prow .arw{transform:scaleX(-1)}
-[dir="rtl"] .ring.mini,[dir="rtl"] .ring.mini .rc,[dir="rtl"] .rbtn.dline,[dir="rtl"] .hbt,[dir="rtl"] .tip,[dir="rtl"] .tl{text-align:right}
+/* SVG arrows are flipped; text chevrons (‹ ›) are Bidi_Mirrored and the browser already mirrors them, so they are not flipped again. */
+[dir="rtl"] #back .i,[dir="rtl"] .prow .arw,[dir="rtl"] .dnav button .i,[dir="rtl"] .log .vl .i,[dir="rtl"] .row>.i:last-child{transform:scaleX(-1)}
+[dir="rtl"] #back{margin:-12px -16px -12px -10px}
+[dir="rtl"] header .streak{padding:var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3)}
+[dir="rtl"] .ring.mini,[dir="rtl"] .ring.mini .rc,[dir="rtl"] .rbtn.dline,[dir="rtl"] .hbt,[dir="rtl"] .tip,[dir="rtl"] .tl,[dir="rtl"] .row,[dir="rtl"] .prow,[dir="rtl"] .rrow,[dir="rtl"] .lrow,[dir="rtl"] .chkrow,[dir="rtl"] .rem,[dir="rtl"] .trow,[dir="rtl"] .field,[dir="rtl"] .labo,[dir="rtl"] .prow>.pbtn,[dir="rtl"] .log button.tx,[dir="rtl"] .phg .lnk,[dir="rtl"] .tmain,[dir="rtl"] .exn,[dir="rtl"] .shead span:nth-child(2),[dir="rtl"] .srow.r .sp,[dir="rtl"] th:first-child,[dir="rtl"] td:first-child{text-align:right}
+[dir="rtl"] th,[dir="rtl"] td,[dir="rtl"] .ta-r,[dir="rtl"] .field input[type=text],[dir="rtl"] .field input[type=time],[dir="rtl"] .field input[type=number],[dir="rtl"] .kin{text-align:left}
 [dir="rtl"] .ring.mini .rc small{margin-left:0;margin-right:var(--sp-1)}
-[dir="rtl"] .todo .row>span+:is(.chip,button,.acts),[dir="rtl"] .log .row>.vl,[dir="rtl"] .mdose .mda{margin-left:0;margin-right:auto}
+[dir="rtl"] .todo .row>span+:is(.chip,button,.acts),[dir="rtl"] .log .row>.vl,[dir="rtl"] .mdose .mda,[dir="rtl"] .lval{margin-left:0;margin-right:auto}
+[dir="rtl"] .del{margin:-8px var(--sp-3) -8px 0}
+[dir="rtl"] .log .del{margin:-6px var(--sp-3) -6px -6px}
+[dir="rtl"] .lval .del{margin:-8px 0 -8px -8px}
+[dir="rtl"] .tchip{padding:0 var(--sp-4) 0 2px}
+[dir="rtl"] .trow{padding:var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-2)}
+[dir="rtl"] .hscroll>.trow{padding:var(--sp-2) var(--sp-4) var(--sp-1) var(--sp-2)}
+[dir="rtl"] .card.ssg{border-left:0;border-right:4px solid var(--exercise)}
+[dir="rtl"] .srow.r .sp{padding-left:0;padding-right:var(--sp-1)}
+[dir="rtl"] .cul{padding-left:0;padding-right:var(--sp-5)}
+[dir="rtl"] .cues{padding-left:0;padding-right:20px}
+[dir="rtl"] #sheet h3{padding-right:0;padding-left:var(--hit)}
+[dir="rtl"] .shx{right:auto;left:var(--sp-2)}
+[dir="rtl"] input.in[type=search]{padding-left:var(--sp-4);padding-right:42px;background-position:right 14px center}
+[dir="rtl"] select.in{padding-right:var(--sp-4);padding-left:40px;background-position:14px center}
+[dir="rtl"] #toast button{margin:-12px 0 -12px -6px}
+[dir="rtl"] .labh{padding-right:0;padding-left:36px}
+[dir="rtl"] .labc>.help{right:auto;left:var(--sp-1)}
+[dir="rtl"] .pl-4{padding-left:0;padding-right:var(--sp-4)}
+[dir="rtl"] .legend i,[dir="rtl"] .cyk{margin-right:0;margin-left:var(--sp-2)}
+[dir="rtl"] .legend .hgo,[dir="rtl"] .mmleg i{margin-right:0;margin-left:4px}
+[dir="rtl"] .chip.skip{margin-left:0;margin-right:var(--sp-5)}
+[dir="rtl"] .sw span::after{left:auto;right:3px}
+[dir="rtl"] .sw input:checked+span::after{transform:translateX(-20px)}
+[dir="rtl"] .ex3d-rng{right:auto;left:8px}
+[dir="rtl"] .ex3d-tag{left:auto;right:8px}
+[dir="rtl"] .fc-hud{left:auto;right:12px}
 
 /* Interactive 3D Anatomical Muscle & Exercise Viewer (Nano Banana Studio Renders) */
 .ex3d-box{text-align:center}
 .ex3d-stage{position:relative;width:100%;max-width:340px;margin:0 auto;border-radius:var(--r);overflow:hidden;background:#0f172a;border:1px solid var(--line);perspective:800px;touch-action:pan-y}
-.ex3d-body{position:relative;aspect-ratio:3/4;width:100%;max-height:360px;margin:0 auto;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;transition:transform 200ms ease}
+.ex3d-body{position:relative;aspect-ratio:3/4;width:100%;max-height:360px;margin:0 auto;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;transition:transform var(--dur) var(--ease)}
 .ex3d-body img{height:100%;width:auto;max-width:100%;display:block;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .ex3d-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
 .m3d-pri{fill:#ef4444;fill-opacity:.78;filter:url(#m3d-glow)}
@@ -411,8 +447,9 @@ button:is(.row,.prow,.rrow){width:100%}
 .ex3d-mv{position:relative;aspect-ratio:8/9;width:100%;max-height:360px;margin:0 auto;overflow:hidden;background:#0f172a}
 .ex3d-mv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;user-select:none}
 .ex3d-mv img.ex3d-mv-b{opacity:0}
-.ex3d-rng{position:absolute;bottom:8px;right:8px;width:44%;accent-color:var(--prim)}
-.ex3d-tag{position:absolute;bottom:8px;left:8px;padding:4px 8px;border-radius:var(--r-s);background:rgba(15,23,42,.82);color:#e2e8f0;font-size:var(--fs-cap);font-weight:600;border:1px solid rgba(148,163,184,.25)}
+.ex3d-rng{position:absolute;bottom:8px;right:8px;width:48%;min-width:var(--hit);min-height:var(--hit);margin:0;cursor:pointer;accent-color:#4fc2a8}
+.ex3d-rng:focus-visible{outline:2px solid #e2e8f0;outline-offset:2px}
+.ex3d-tag{position:absolute;top:8px;left:8px;max-width:calc(100% - 16px);padding:4px 8px;border-radius:var(--r-s);background:rgba(15,23,42,.82);color:#e2e8f0;font-size:var(--fs-cap);font-weight:600;border:1px solid rgba(148,163,184,.25)}
 .ex3d-p{color:var(--ex3d-p)}
 .ex3d-s{color:var(--ex3d-s)}
 /* Optional On-Device Camera Form Checker */
@@ -425,3 +462,4 @@ button:is(.row,.prow,.rrow){width:100%}
 /* Smart Nutrition Intelligence Hub */
 .ni-card{padding:12px;margin:8px 0}
 .ni-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+@media (orientation:landscape) and (max-height:500px){.ex3d-body,.ex3d-mv,.fc-stage{max-height:min(180px,46vh)}}

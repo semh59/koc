@@ -43,6 +43,7 @@ public class MedWakeReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context c, Intent i) {
+        if (i == null) return;
         String a = i.getAction();
         if (WAKE.equals(a)) {
             long sn = snooze(c);

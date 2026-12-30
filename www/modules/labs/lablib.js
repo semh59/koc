@@ -340,14 +340,15 @@ const LabLib=(()=>{
     return {pts:pts.map(p=>({x:X(p.day),y:Y(p.v),out:flag(p)!==null,p})),band:(last.lo!=null||last.hi!=null)?{y1:Y(last.hi!=null?last.hi:hi),y2:Y(last.lo!=null?last.lo:lo)}:null};
   }
   function drawPage(ctx,items,info){
+    const tr=info.tr||(s=>s);
     ctx.fillStyle=C.bg;ctx.fillRect(0,0,RW,RH);
     ctx.fillStyle=C.ink;ctx.textBaseline="alphabetic";
     let y=RM;
     if(info.page===1){
-      ctx.font="bold 46px sans-serif";ctx.fillText("NeoWell · Tahlil sonuçları",RM,y+46);
+      ctx.font="bold 46px sans-serif";ctx.fillText(tr("NeoWell · Tahlil sonuçları"),RM,y+46);
       ctx.font="24px sans-serif";ctx.fillStyle=C.mut;
-      ctx.fillText(`Oluşturulma: ${fmtD(info.today)}   ·   ${info.count} test, ${info.rows} sonuç`,RM,y+90);
-      ctx.fillText("Değerler kullanıcının girdiği ya da PDF'ten okuduğu verilerdir. Aralık, raporda yazdığı gibi alınmıştır; yorumlanmamıştır. Bu değerleri hekiminle değerlendir.",RM,y+124);
+      ctx.fillText(`${tr("Oluşturulma:")} ${fmtD(info.today)}   ·   ${info.count} ${tr("test")}, ${info.rows} ${tr("sonuç")}`,RM,y+90);
+      ctx.fillText(tr("Değerler kullanıcının girdiği ya da PDF'ten okuduğu verilerdir. Aralık, raporda yazdığı gibi alınmıştır; yorumlanmamıştır. Bu değerleri hekiminle değerlendir."),RM,y+124);
       y+=HEAD-RM;
     }
     for(const s of items){
@@ -360,8 +361,8 @@ const LabLib=(()=>{
       ctx.font="26px sans-serif";ctx.fillStyle=C.mut;ctx.fillText(s.u||"",RM+vw+12,y+120);
       ctx.fillText(fmtD(last.day),RM,y+158);
       const rt=rangeText(last);
-      if(rt)ctx.fillText(`Raporda yazan aralık: ${rt} ${s.u||""}`,RM,y+192);
-      if(f){ctx.fillStyle=C.ink;ctx.font="bold 24px sans-serif";ctx.fillText(f==="high"?"▲ Raporda yazan aralığın üstünde":"▼ Raporda yazan aralığın altında",RM,y+224)}
+      if(rt)ctx.fillText(`${tr("Raporda yazan aralık:")} ${rt} ${s.u||""}`,RM,y+192);
+      if(f){ctx.fillStyle=C.ink;ctx.font="bold 24px sans-serif";ctx.fillText(tr(f==="high"?"▲ Raporda yazan aralığın üstünde":"▼ Raporda yazan aralığın altında"),RM,y+224)}
       const cx=520,cy=y+30,cw=RW-RM-cx-10,ch=150,g=geom(s,cx,cy,cw,ch);
       if(g.band){ctx.fillStyle=C.band;ctx.fillRect(cx,Math.min(g.band.y1,g.band.y2),cw,Math.abs(g.band.y2-g.band.y1))}
       ctx.strokeStyle=C.frame;ctx.lineWidth=1.5;ctx.strokeRect(cx,cy,cw,ch);
@@ -373,7 +374,7 @@ const LabLib=(()=>{
       y+=BLOCK;
     }
     ctx.fillStyle=C.mut;ctx.font="22px sans-serif";
-    ctx.fillText(`NeoWell · sayfa ${info.page}/${info.total}`,RM,RH-45);
+    ctx.fillText(`NeoWell · ${tr("sayfa")} ${info.page}/${info.total}`,RM,RH-45);
   }
 
 

@@ -3,7 +3,7 @@
 const EX_GLOBAL=(()=>{
   const EN={
     fullsquat:"Deep barbell squat",frontsquat:"Front squat",bwsquat:"Bodyweight squat",widesquat:"Wide-stance squat",narrowsquat:"Narrow-stance squat",
-    boxsquat:"Box squat",ohsquat:"Overhead squat",chairsquat:"Chair squat",jumpsquat:"Jump squat",
+    boxsquat:"Box squat",ohsquat:"Overhead squat",chairsquat:"Smith machine chair squat",jumpsquat:"Jump squat",
     bblunge:"Barbell lunge",dblunge:"Dumbbell lunge",walklunge:"Walking lunge",rearlunge:"Reverse lunge",splitsquat:"Split squat",
     dbstepup:"Dumbbell step-up",bbstepup:"Barbell step-up",narrowpress:"Narrow-stance leg press",legext1:"Single-leg extension",
     stiffdl:"Stiff-leg deadlift",dbstiffdl:"Dumbbell stiff-leg deadlift",seatedcurl:"Seated leg curl",standcurl:"Standing leg curl",
@@ -20,7 +20,7 @@ const EX_GLOBAL=(()=>{
     incfly:"Incline dumbbell fly",decfly:"Decline dumbbell fly",crossover:"Cable crossover",lowcross:"Low cable crossover",butterfly:"Pec deck fly",cablefly:"Cable fly",
     pushup:"Push-up",pushupwide:"Wide push-up",pushupclose:"Close-grip push-up",pushupinc:"Incline push-up",pushupfeet:"Decline push-up (feet elevated)",
     pushupdec:"Decline push-up",pushup1:"One-arm push-up",plyopushup:"Plyometric push-up",dipschest:"Chest dips",bandbench:"Banded bench press",
-    floorpress:"Dumbbell floor press",chestsqueeze:"Isometric chest squeeze",
+    floorpress:"Kettlebell floor press",chestsqueeze:"Isometric chest squeeze",
     ohp:"Dumbbell shoulder press",bbohp:"Barbell overhead press",dbohp1:"Single-arm shoulder press",cableohp:"Cable shoulder press",levohp:"Machine shoulder press",
     bandlat:"Band lateral raise",cablelat:"Cable lateral raise",altraise:"Alternating front raise",frontraise:"Front raise",frontraise2:"Two-arm front raise",
     cablefront:"Cable front raise",plateraise:"Plate front raise",reardelt:"Rear delt fly",cablerear:"Cable rear delt fly",pullapart:"Band pull-apart",
@@ -65,7 +65,7 @@ const EX_GLOBAL=(()=>{
     cableincpush:"Cable incline pushdown",cableinctri:"Cable incline triceps extension",cableintrot:"Cable internal rotation",
     cableiron:"Cable iron cross",cablelyetri:"Cable lying triceps extension",cablepreacher:"Cable preacher curl",
     cablerevcrunch:"Cable reverse crunch",cableroperear:"Cable rope rear-delt row",cableseatcrunch:"Cable seated crunch",
-    cablewrist:"Cable wrist curl",calfpress:"Calf press machine",calfdbstep:"Dumbbell standing calf raise",
+    cablewrist:"Cable wrist curl",calfpress:"Calf press machine",calfdbstep:"Single-leg elevated calf raise",
     clean:"Barbell clean",cleanpull:"Clean pull",cleanshrug:"Clean shrug",cleanjerk:"Clean and jerk",
     decdbtri:"Decline dumbbell triceps extension",kbwindmill:"Kettlebell windmill",bbabrollknee:"Kneeling barbell ab rollout",
     bbinccurl:"Incline lying barbell curl",bbguillotine:"Barbell guillotine bench press",

@@ -70,9 +70,9 @@ function motionCard(){
   const sum=l=>{const x=MotionLib.totals(l);return `${x.min} dk, ${fmt(x.km,1)} km${x.kcalN?`, ${x.kcal} kcal`:""}`};
   /* The day total is visible, single movements open on tap. */
   const grp=(name,l)=>`<details class="acc"><summary><b class="grow">${name}</b><span class="num mut">${sum(l)}</span></summary>${l.slice().reverse().map(row).join("")}</details>`;
-  const body=tl.length||yl.length?`${tl.length?grp("Bugün",tl):`<p class="mut sm m0 mb-2">Bugün henüz algılanan yürüyüş ya da koşu yok.</p>`}${yl.length?grp("Dün",yl):""}`
-    :`<p class="m0 mut sm">Henüz algılanan yürüyüş ya da koşu yok. En az 3 dakikalık, kesintisiz yürüyüşler listelenir.</p>`;
-  return `<div class="card"><div class="lbl">Hareketler</div>${body}<p class="pt-2 hint">Algılama 1-2 dakika gecikebilir, süre ve mesafe yaklaşıktır.${S.settings.heightCm>0?"":" Mesafe için Ayarlar'dan boyunu gir."}</p></div>`;
+  const body=tl.length||yl.length?`${tl.length?grp(T("Bugün"),tl):`<p class="mut sm m0 mb-2">${T("Bugün henüz algılanan yürüyüş ya da koşu yok.")}</p>`}${yl.length?grp(T("Dün"),yl):""}`
+    :`<p class="m0 mut sm">${T("Henüz algılanan yürüyüş ya da koşu yok. En az 3 dakikalık, kesintisiz yürüyüşler listelenir.")}</p>`;
+  return `<div class="card"><div class="lbl">${T("Hareketler")}</div>${body}<p class="pt-2 hint">${T("Algılama 1-2 dakika gecikebilir, süre ve mesafe yaklaşıktır.")}${S.settings.heightCm>0?"":` ${T("Mesafe için Ayarlar'dan boyunu gir.")}`}</p></div>`;
 }
 
 /* GPS during a manual walk is the only way to learn the step length. The cadence comes from the step counter and the learned scale is used for automatic intervals and

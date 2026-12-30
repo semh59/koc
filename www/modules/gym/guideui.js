@@ -88,7 +88,7 @@ function gdRender(){
   if(gd.fin)return void(el.innerHTML=gdSumHtml());
   const st=gd.st,p=st.ph[st.i],ws=[];
   for(let i=st.i;i<st.ph.length&&ws.length<2;i++)if(st.ph[i].k==="w")ws.push(i);
-  const cur=st.ph[ws[0]],nx=st.ph[ws[1]],e=cur&&gEx(cur.ex),fig=e&&e.tp?exFig(e,true):"",cue=e&&((T.lang()!=="tr"?EXCUE_EN:EXCUE)[e.tp]||[])[0];
+  const cur=st.ph[ws[0]],nx=st.ph[ws[1]],e=cur&&gEx(cur.ex),fig=e&&e.tp?exFig(e,true):"",cue=e&&exCueList(e.tp,T.lang())[0];
   const lbl=p.k==="w"?(p.n>1?T`Set ${p.r}/${p.n}`:T("Çalış")):st.i?T("Dinlen, sıradaki"):T("Hazırlan, ilk egzersiz");
   const k=st.ph.slice(0,ws[0]+1).filter(x=>x.k==="w").length,paused=st.pause!=null,rest=p.k==="r";
   const ring=`<div class="gdring${rest?" gdrs":""}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pg" id="gdpg" cx="60" cy="60" r="52" stroke-dasharray="${GD_C.toFixed(1)}" stroke-dashoffset="0"/></svg>
@@ -111,11 +111,11 @@ function gdFinish(natural){
 }
 function gdSumHtml(){
   const r=GuideLib.result(gd.st),n=r.reduce((s,x)=>s+x.sets.length,0);
-  const rows=r.map(x=>`<div class="prow"><span class="grow"><b>${esc(gdName(x.ex))}</b><span class="mut sm num">${x.sets.map(s=>s.reps?s.reps+" tekrar":s.sec+" sn").join(" · ")}</span></span>${gKind(x.ex)==="w"&&!gd.meta.warm?`<input class="in num w-kg" inputmode="decimal" data-gdkg="${x.ex}" value="${fkg(gdLastKg(x.ex))}" placeholder="kg" aria-label="${esc(gdName(x.ex))} ağırlık (kg)">`:""}</div>`).join("");
+  const rows=r.map(x=>`<div class="prow"><span class="grow"><b>${esc(gdName(x.ex))}</b><span class="mut sm num">${x.sets.map(s=>s.reps?T`${s.reps} tekrar`:T`${s.sec} sn`).join(" · ")}</span></span>${gKind(x.ex)==="w"&&!gd.meta.warm?`<input class="in num w-kg" inputmode="decimal" data-gdkg="${x.ex}" value="${fkg(gdLastKg(x.ex))}" placeholder="kg" aria-label="${esc(T`${gdName(x.ex)} ağırlık (kg)`)}">`:""}</div>`).join("");
   return `<div class="gdtop"><b>${esc(gd.meta.n)}</b></div>
-  <h2 class="gdn tl my-2">${GuideLib.over(gd.st)?"Akış bitti":"Akış durduruldu"}</h2>
-  <div class="two"><div class="stat"><div class="k">Süre</div><div class="v num">${gClock(gd.t1-gd.st.t0)}</div></div><div class="stat"><div class="k">Tamamlanan</div><div class="v num">${n}/${GuideLib.works(gd.st)}</div></div></div>
-  ${gd.cad==null?"":`<p class="hint">Son hızlı faz: ~${gd.cad} adım/dk (tahmini; iyi/kötü değerlendirmesi değil).</p>`}
+  <h2 class="gdn tl my-2">${T(GuideLib.over(gd.st)?"Akış bitti":"Akış durduruldu")}</h2>
+  <div class="two"><div class="stat"><div class="k">${T("Süre")}</div><div class="v num">${gClock(gd.t1-gd.st.t0)}</div></div><div class="stat"><div class="k">${T("Tamamlanan")}</div><div class="v num">${n}/${GuideLib.works(gd.st)}</div></div></div>
+  ${gd.cad==null?"":`<p class="hint">${T`Son hızlı faz: ~${gd.cad} adım/dk (tahmini; iyi/kötü değerlendirmesi değil).`}</p>`}
   <div class="plist">${rows||`<p class="hint">Tamamlanan egzersiz yok.</p>`}</div>
   ${n?`<p class="hint">${gd.meta.warm?"Isınma seti olarak kaydedilir: hacme, haftalık set sayısına ve spor dakikasına girmez.":"Salon geçmişine süresiyle ve spor dakikasına eklenir. Ağırlıklı egzersizde kullandığın ağırlığı yaz (önceki seanstaki dolu gelir)."}</p>`:""}
   <div class="gdfoot">${n?`<button class="btn" data-gd="save">Antrenman olarak kaydet</button>`:""}<button class="btn ghost" data-gd="close">${n?"Kaydetmeden kapat":"Kapat"}</button></div>`;

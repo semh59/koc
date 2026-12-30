@@ -4,7 +4,7 @@ async function weeklyPdf(){
   const today=dayKey(),data=WeeklyLib.build({settings:S.settings,entries:Log.all(),vitals:Vitals.all(),meds:Meds.meds(),medLog:Meds.log()},today,7,medNowHM());
   if(!data.rows.some(r=>r.weight!=null||r.water||r.kcal||r.exercise||r.steps))return toast(T("Bu hafta rapor için kayıt yok"));
   let pdf;
-  try{pdf=canvasPdf(1,ctx=>WeeklyLib.drawPage(ctx,data,{today}))}catch(e){return toast(T("PDF hazırlanamadı"))}
+  try{pdf=canvasPdf(1,ctx=>WeeklyLib.drawPage(ctx,data,{today,title:`NeoWell · ${T`Son ${data.rows.length} gün raporu`}`,tr:s=>T(s),loc:T.locale()}))}catch(e){return toast(T("PDF hazırlanamadı"))}
   await sharePdf(pdf,`neowell-rapor-${today}.pdf`,T("Son 7 gün raporu"));
 }
 document.addEventListener("click",ev=>{if(ev.target.closest('[data-wk="pdf"]'))weeklyPdf()});

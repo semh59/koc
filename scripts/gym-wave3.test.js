@@ -67,9 +67,9 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
       EX_GLOBAL.matches({ id: "tri", n: "Triceps pushdown", r: "Triseps", g: "İtiş" }, "tricep") &&
       EX_GLOBAL.matches({ id: "tri", n: "Triceps pushdown", r: "Triseps", g: "İtiş" }, "triseps"));
 
-    // kbhalo & kboverhead zero broken refs
-    ok("kbhalo and kboverhead keep im=0 and do not match a broken photo or moveKey",
-      byId("kbhalo").im === 0 && byId("kboverhead").im === 0 &&
+    // kbhalo & kboverhead now have clean studio 2-frame animations (Wave 14)
+    ok("kbhalo and kboverhead have im=2 and do not match a broken moveKey",
+      byId("kbhalo").im === 2 && byId("kboverhead").im === 2 &&
       Ex3D.moveKey(byId("kbhalo")) === null && Ex3D.moveKey(byId("kboverhead")) === null);
 
     // pushupclose & pushuptri preserved
@@ -110,15 +110,15 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
       !hcHtml.includes("exph-static") && hcHtml.includes("ex/hamcalfstretch/0.webp") && hcHtml.includes("ex/hamcalfstretch/1.webp") && hcHtml.includes('class="b"'),
       hcHtml);
 
-    // remaining frozen animation (seatedhamstretch): static single frame 0, no .b flip
+    // seatedhamstretch: verified matched 0.webp (start) and 1.webp (deeper forward hinge)
     const shPhoto = ev(`exPhotoHtml(gEx('seatedhamstretch'))`);
-    ok("seatedhamstretch: exPhotoHtml uses single static 0.webp frame (no flip animation)",
-      shPhoto.includes("exph-static") && shPhoto.includes("ex/seatedhamstretch/0.webp") && !shPhoto.includes("ex/seatedhamstretch/1.webp") && !shPhoto.includes('class="b"'),
+    ok("seatedhamstretch: exPhotoHtml renders matched two-frame animation (0.webp + 1.webp)",
+      !shPhoto.includes("exph-static") && shPhoto.includes("ex/seatedhamstretch/0.webp") && shPhoto.includes("ex/seatedhamstretch/1.webp") && shPhoto.includes('class="b"'),
       shPhoto);
     ev(`T.use('tr'); exSheet('seatedhamstretch')`);
     const shHtml = q("#sheet").innerHTML;
-    ok("seatedhamstretch detail sheet renders static single frame without .b animation",
-      shHtml.includes("exph-static") && shHtml.includes("ex/seatedhamstretch/0.webp") && !shHtml.includes("ex/seatedhamstretch/1.webp"));
+    ok("seatedhamstretch detail sheet renders matched two-frame animation with .b frame",
+      !shHtml.includes("exph-static") && shHtml.includes("ex/seatedhamstretch/0.webp") && shHtml.includes("ex/seatedhamstretch/1.webp"));
 
     // quadstretch: verified matched 0.webp (neutral side-lying start) and 1.webp (pulled stretch)
     ev(`T.use('tr'); exSheet('quadstretch')`);
@@ -126,10 +126,10 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
     ok("quadstretch detail sheet renders matched two-frame animation (0.webp + 1.webp)",
       !qsHtml.includes("exph-static") && qsHtml.includes("ex/quadstretch/0.webp") && qsHtml.includes("ex/quadstretch/1.webp") && qsHtml.includes('class="b"'));
 
-    // pushupclose & pushuptri: clean fallback on duplicate photo + shared-pose note
+    // pushuptri: verified matched watermark-free diamond push-up pair (0.webp + 1.webp)
     const ptPhoto = ev(`exPhotoHtml(gEx('pushuptri'))`);
-    ok("pushuptri exPhotoHtml falls back to FigLib SVG instead of duplicate pushupclose photos",
-      !ptPhoto.includes("ex/pushuptri/") && ptPhoto.includes("exfig") && ptPhoto.includes("<svg"));
+    ok("pushuptri exPhotoHtml renders matched watermark-free two-frame diamond push-up animation",
+      !ptPhoto.includes("exph-static") && ptPhoto.includes("ex/pushuptri/0.webp") && ptPhoto.includes("ex/pushuptri/1.webp") && ptPhoto.includes('class="b"'));
 
     ev(`T.use('tr'); exSheet('pushupclose')`);
     const pcNoteTr = q("#sheet").textContent;
@@ -156,10 +156,11 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
       plHtml.includes("ex3d/mv/plank-1.webp"),
       plHtml.slice(0, 320));
 
-    // kbhalo & kboverhead: no broken <img> tags
+    // kbhalo & kboverhead: matched 2-frame studio animations (Wave 14)
     for (const id of ["kbhalo", "kboverhead"]) {
       const html = ev(`exPhotoHtml(gEx(${JSON.stringify(id)}))`);
-      ok(`${id}: exPhotoHtml returns empty string (no broken image path)`, html === "", html);
+      ok(`${id}: exPhotoHtml renders matched two-frame animation (0.webp + 1.webp)`,
+        html.includes(`/${id}/0.webp`) && html.includes(`/${id}/1.webp`) && html.includes('class="b"'), html);
     }
   }
 

@@ -31,6 +31,7 @@ public class StepSnapshotReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(final Context c, Intent i) {
+        if (i == null) return;
         schedule(c);
         // The alarm's own intent has no action. On other actions (update, clock or date change) the day is not closed; only the widget is refreshed.
         String a = i.getAction();

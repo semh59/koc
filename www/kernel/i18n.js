@@ -41,6 +41,25 @@ const T=(()=>{
       t.apply();
     }
   };
+  const lazyLoading={};
+  const loadLazy=key=>{
+    if(lazyLoading[key])return lazyLoading[key];
+    if(typeof document==="undefined")return Promise.resolve();
+    const el=document.querySelector(`script[type="text/x-lazy"][data-lazy="${key}"]`);
+    const src=el&&el.dataset&&el.dataset.src;
+    if(!src)return Promise.resolve();
+    return (lazyLoading[key]=new Promise(res=>{
+      const s=document.createElement("script");s.src=src;
+      s.onload=()=>res();
+      s.onerror=()=>{delete lazyLoading[key];console.warn("nw:i18n-lazy",key);res()};
+      document.head.appendChild(s);
+    }));
+  };
+  /* Returns null synchronously when the catalog for `l` is already in memory (zero delay for TR/EN or preloaded tests), or a Promise while lazy-loading. */
+  t.ensure=l=>{
+    if(!l||l==="tr"||l==="en"||!CODES.has(l))return null;
+    return !Object.keys(cat[l]||{}).length?loadLazy("global"):null;
+  };
   t.add=(l,d)=>Object.assign(cat[l]??={},Object.fromEntries(Object.entries(d).map(([k,v])=>[norm(k),v])));
   t.missing=()=>[...missing];
   t.catalog=l=>cat[l]||{};

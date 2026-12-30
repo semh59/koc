@@ -29,28 +29,32 @@ const MuscleMap=(()=>{
   const REGIONS=[...new Set(R.map(r=>r[0]))];
   /* Buttons by region group; regions missing from the diagram (Tüm vücut, unknown) go under "Diğer". */
   const GROUPS=[["Üst gövde",["Göğüs","Sırt","Omuz","Trapez","Boyun"]],["Kollar",["Biseps","Triseps","Ön kol"]],["Gövde",["Karın","Bel"]],["Bacaklar",["Ön bacak","Arka bacak","İç-dış bacak","Kalça","Baldır"]],["Diğer",[]]];
+  const _esc=s=>typeof esc==="function"?esc(s):String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const NAMED=new Set(R.map(r=>r[0]));
+  const dispName=k=>NAMED.has(k)||k==="Tüm vücut"?T(k):T`Bölgesiz (${k})`;
   const lvl=n=>n<=0?0:n<5?1:n<LO?2:n<=HI?3:4;
   const LEG=["Set yok","1-4 set","5-9 set","10-20 set (kılavuz aralığı)","21 ve üstü"];
   const band=n=>n<LO?T`haftalık ${LO}-${HI} kılavuz aralığının altında`:n>HI?T`haftalık ${LO}-${HI} kılavuz aralığının üstünde`:T`haftalık ${LO}-${HI} kılavuz aralığının içinde`;
-  const tx=(name,n)=>n>0?T`${name}: ${n} set, ${band(n)}`:T`${name}: bu hafta set yok`;
+  const tx=(name,n)=>{const dn=dispName(name);return n>0?T`${dn}: ${n} set, ${band(n)}`:T`${dn}: bu hafta set yok`};
   // The visible button text ("Göğüs 12") starts the accessible name.
   const lab=(name,n)=>n>0?T`${name} ${n} set, ${band(n)}`:T`${name}, bu hafta set yok`;
   const mir=s=>`<g transform="translate(100 0) scale(-1 1)">${s}</g>`;
   function fig(v,regs,x){
     const parts=R.filter(r=>r[1]===v).map(([name,,s,m])=>{
       const n=regs[name]||0;
-      return `<g class="mmr l${lvl(n)}" data-g="mm:${name}">${s}${m?mir(s):""}</g>`;
+      return `<g class="mmr l${lvl(n)}" data-g="mm:${_esc(name)}">${s}${m?mir(s):""}</g>`;
     }).join("");
     const nums=R.filter(r=>r[1]===v&&regs[r[0]]>0).map(([name,,,,p])=>`<text class="mmt" x="${p[0]}" y="${p[1]+2.5}">${regs[name]}</text>`).join("");
     return `<g transform="translate(${x} 0)"><g class="mmb">${BODY}${mir(BODY_MIR)}${v==="b"?'<path d="M44 24h12l2 8H42z"/>':""}</g>${parts}${nums}<text class="mmf" x="50" y="207">${v==="f"?T("Ön"):T("Arka")}</text></g>`;
   }
-  /* The diagram is visual only (aria-hidden, not focusable): regions are small for a finger, the real control is the row of 44 px buttons. regs: gWeekRegions output. A region missing from the diagram ("Tüm vücut", an exercise without a region) is listed as a button only. */
+  /* The diagram is visual only (aria-hidden, not focusable): regions are small for a finger, the real control is the row of 48 px buttons. regs: gWeekRegions output. A region missing from the diagram ("Tüm vücut", an exercise without a region) is listed as a button only. */
   function html(regs){
-    const named=new Set(R.map(r=>r[0])),btnName=k=>named.has(k)||k==="Tüm vücut"?T(k):T`Bölgesiz (${k})`,total=Object.values(regs).reduce((a,b)=>a+b,0),extra=Object.keys(regs).filter(k=>!named.has(k)&&regs[k]>0);
+    regs=regs||{};
+    const total=Object.values(regs).reduce((a,b)=>a+b,0),extra=Object.keys(regs).filter(k=>!NAMED.has(k)&&regs[k]>0);
     const svg=`<svg viewBox="0 0 220 212" aria-hidden="true">${fig("f",regs,0)}${fig("b",regs,120)}</svg>`;
     return `<div class="mmwrap">${svg}<p class="mmi" id="mminfo" aria-live="polite">${total>0?T("Bir bölgeye dokunarak set sayısını gör."):T("Bu hafta set yok.")}</p>
-    <div class="mmp">${GROUPS.map(([g,L])=>[g,g==="Diğer"?extra:L]).filter(([,L])=>L.length).map(([g,L])=>`<div class="mmg" role="group" aria-label="${T(g)}"><div class="lbl">${T(g)}</div><div class="chips">${L.map(k=>`<button class="chip" data-g="mm:${k}" aria-pressed="false" aria-label="${lab(btnName(k),regs[k]||0)}">${btnName(k)}${regs[k]>0?" "+regs[k]:""}</button>`).join("")}</div></div>`).join("")}</div>
-    <div class="mmleg" aria-label="${T("Renk açıklaması")}">${LEG.map((t,i)=>`<span><i class="l${i}"></i>${T(t)}</span>`).join("")}</div></div>`;
+    <div class="mmp">${GROUPS.map(([g,L])=>[g,g==="Diğer"?extra:L]).filter(([,L])=>L.length).map(([g,L])=>`<div class="mmg" role="group" aria-label="${_esc(T(g))}"><div class="lbl">${_esc(T(g))}</div><div class="chips">${L.map(k=>{const bn=dispName(k);return `<button type="button" class="chip" data-g="mm:${_esc(k)}" aria-pressed="false" aria-label="${_esc(lab(bn,regs[k]||0))}">${_esc(bn)}${regs[k]>0?" "+regs[k]:""}</button>`}).join("")}</div></div>`).join("")}</div>
+    <div class="mmleg" role="group" aria-label="${_esc(T("Renk açıklaması"))}">${LEG.map((t,i)=>`<span><i class="l${i}" aria-hidden="true"></i>${_esc(T(t))}</span>`).join("")}</div></div>`;
   }
   /* Synergist (secondary) muscles receive 0.5x set credit; 72-hour linear recovery model estimates readiness % per muscle region. */
   const SYNERGISTS={

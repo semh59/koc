@@ -6,4 +6,4 @@ Data.csv.push(["hareket","Algılanan yürüyüş ve koşu",()=>["tarih","başlan
 Data.histSearch.push((S,{n,norm,out})=>{
   for(const m of S.moves){const t=m.k==="r"?"Koşu":"Yürüyüş";if(norm(t).includes(n))out.push({day:m.day,time:m.t0,type:"move",kind:"Hareket",text:t,sub:`${m.min} dk`})}
 });
-Data.dayRows.push([0.5,k=>S.moves.filter(m=>m.day===k).map(m=>`<div class="row"><span class="grow">${Icons.svg("exercise")} ${m.t0} ${m.k==="r"?"Koşu":"Yürüyüş"} <small class="mut">${m.min} dk</small></span><b class="num">${fmt(m.km,1)} km${m.kcal!=null?` · ${m.kcal} kcal`:""}</b><button class="del" data-mo="del:${m.day}|${m.t0}|${m.k}" aria-label="Kaydı sil">✕</button></div>`).join("")]);
+Data.dayRows.push([0.5,k=>S.moves.filter(m=>m.day===k).map(m=>`<div class="row"><span class="grow">${Icons.svg("exercise")} ${m.t0} ${T(m.k==="r"?"Koşu":"Yürüyüş")} <small class="mut">${T`${m.min} dk`}</small></span><b class="num">${fmt(m.km,1)} km${m.kcal!=null?` · ${m.kcal} kcal`:""}</b><button class="del" data-mo="del:${m.day}|${m.t0}|${m.k}" aria-label="${T("Kaydı sil")}">✕</button></div>`).join("")]);

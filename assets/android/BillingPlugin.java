@@ -422,7 +422,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             return;
         }
         Activity act = getActivity();
-        if (act == null) {
+        if (act == null || act.isFinishing() || act.isDestroyed()) {
             JSObject out = new JSObject();
             out.put("ok", false);
             out.put("reason", "unavailable");
@@ -485,7 +485,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
         BillingFlowParams flow = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(Arrays.asList(pb.build())).build();
         act.runOnUiThread(() -> {
-            if (destroyed || client == null || !client.isReady()) {
+            if (destroyed || act.isFinishing() || act.isDestroyed() || client == null || !client.isReady()) {
                 JSObject out = new JSObject();
                 out.put("ok", false);
                 out.put("reason", "unavailable");
@@ -501,6 +501,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     finishPending(call, out);
                 }
             } catch (RuntimeException e) {
+                Log.w(TAG, "billing launch failed: " + e.getClass().getSimpleName());
                 JSObject out = new JSObject();
                 out.put("ok", false);
                 out.put("reason", "unavailable");

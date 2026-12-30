@@ -318,11 +318,11 @@ function gQuickHtml(){
 function gTodayCard(){
   const a=gActive(),d=S.workouts.filter(w=>gDone(w)&&w.day===dayKey()).sort((x,y)=>y.t0-x.t0);
   if(!a&&!d.length)return "";
-  const row=(w,k,l)=>`<button class="rrow" data-g="${k}"><span class="grow tx"><b>${esc(w.name)}</b><span class="mut sm">${esc(gNames(w,4))||"Egzersiz yok"}</span><span class="mut sm num">${l}</span></span>${k==="start:"?`<span class="tag">Devam et</span>`:""}</button>`;
+  const row=(w,k,l)=>`<button class="rrow" data-g="${k}"><span class="grow tx"><b>${esc(w.name)}</b><span class="mut sm">${esc(gNames(w,4))||T("Egzersiz yok")}</span><span class="mut sm num">${l}</span></span>${k==="start:"?`<span class="tag">${T("Devam et")}</span>`:""}</button>`;
   const ws=a?a.ex.reduce((s,x)=>s+x.sets.filter(t=>!t.w).length,0):0;
   const old=a&&a.day!==dayKey(); // left over from an earlier day: never finished, duration unknown
-  const stale=old?`<div class="btns"><button class="btn ghost" data-g="stalefin">Bitir ve kaydet</button><button class="btn ghost" data-g="cancel">Antrenmanı sil</button></div>`:"";
-  return `<div class="card">${a?row(a,"start:",old?`${fd(a.day)} başladı, bitirilmedi, ${a.ex.length} egzersiz`:`Devam ediyor, ${a.ex.length} egzersiz, ${gWorkSets(a)}/${ws} set işaretli`)+stale:""}${d.map(w=>row(w,"sum:"+w.id,gStats(w))).join("")}</div>`;
+  const stale=old?`<div class="btns"><button class="btn ghost" data-g="stalefin">${T("Bitir ve kaydet")}</button><button class="btn ghost" data-g="cancel">${T("Antrenmanı sil")}</button></div>`:"";
+  return `<div class="card">${a?row(a,"start:",old?T`${fd(a.day)} başladı, bitirilmedi, ${a.ex.length} egzersiz`:T`Devam ediyor, ${a.ex.length} egzersiz, ${gWorkSets(a)}/${ws} set işaretli`)+stale:""}${d.map(w=>row(w,"sum:"+w.id,gStats(w))).join("")}</div>`;
 }
 function gHistHtml(done){
   const rows=done.slice(0,gHistMax);let ym="";
@@ -447,10 +447,10 @@ function gSheetPick(te,we){
 function gNewRead(){const n=$("#gnn"),t=$("#gntp");if(n)gNewS.n=n.value;if(t)gNewS.tp=t.value}
 function gNewHtml(){
   const ch=(f,vals,lbl)=>`<div class="chips">${vals.map(v=>`<button class="chip" data-g="nf:${f}:${v}" aria-pressed="${gNewS[f]===v}">${lbl(v)}</button>`).join("")}</div>`;
-  return `<div class="mt-2 card"><input class="in" id="gnn" placeholder="Egzersiz adı" maxlength="60" value="${esc(gNewS.n)}">
-  <div class="lbl">Tür</div>${ch("k",Object.keys(GNEWK),v=>GNEWK[v])}<div class="lbl">Bölge</div>${ch("r",EXREG,v=>v)}<div class="lbl">Ekipman</div>${ch("q",GNEWQ,v=>v)}
-  <div class="lbl">Egzersiz şekli (figür)</div><select class="in" id="gntp" aria-label="Egzersiz şekli"><option value="">Figür yok</option>${Object.keys(GFIG).map(k=>`<option value="${k}"${k===gNewS.tp?" selected":""}>${GFIG[k]}</option>`).join("")}</select>
-  <button class="btn" data-g="mkex">Oluştur ve ekle</button></div>`;
+  return `<div class="mt-2 card"><input class="in" id="gnn" placeholder="${T("Egzersiz adı")}" maxlength="60" value="${esc(gNewS.n)}">
+  <div class="lbl">${T("Tür")}</div>${ch("k",Object.keys(GNEWK),v=>T(GNEWK[v]))}<div class="lbl">${T("Bölge")}</div>${ch("r",EXREG,v=>T(v))}<div class="lbl">${T("Ekipman")}</div>${ch("q",GNEWQ,v=>T(v))}
+  <div class="lbl">${T("Egzersiz şekli (figür)")}</div><select class="in" id="gntp" aria-label="${T("Egzersiz şekli")}"><option value="">${T("Figür yok")}</option>${Object.keys(GFIG).map(k=>`<option value="${k}"${k===gNewS.tp?" selected":""}>${GFIG[k]}</option>`).join("")}</select>
+  <button class="btn" data-g="mkex">${T("Oluştur ve ekle")}</button></div>`;
 }
 function gMenu(ei){
   const w=gActive(),x=w.ex[ei];
@@ -697,6 +697,7 @@ function gFinishSave(w,end){
   w.t1=end||Date.now();delete w.rest;
   gLogExercise(w,"Ağırlık");
   save();gRestSet(0);render();gSheetSummary(w.id);
+  if(typeof reviewMilestone==="function")reviewMilestone();
 }
 /* Sport minutes and calorie estimate of a finished workout (finish and guided save). */
 function gLogExercise(w,kind){

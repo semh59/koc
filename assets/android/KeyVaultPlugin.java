@@ -70,7 +70,8 @@ public class KeyVaultPlugin extends Plugin {
             reset();
             call.resolve();
         } catch (Exception e) {
-            call.reject("resetKey: " + e.getMessage());
+            Log.w(TAG, "keystore reset failed: " + e.getClass().getSimpleName());
+            call.reject("resetKey: " + e.getClass().getSimpleName());
         }
     }
 
@@ -91,7 +92,8 @@ public class KeyVaultPlugin extends Plugin {
         } catch (InvalidKeyException e) {
             call.reject("encrypt: " + INVALIDATED, INVALIDATED);
         } catch (Exception e) {
-            call.reject("encrypt: " + e.getMessage());
+            Log.w(TAG, "keystore encrypt failed: " + e.getClass().getSimpleName());
+            call.reject("encrypt: " + e.getClass().getSimpleName());
         }
     }
 
@@ -99,6 +101,10 @@ public class KeyVaultPlugin extends Plugin {
     public void decrypt(PluginCall call) {
         try {
             byte[] in = Base64.decode(call.getString("data", ""), Base64.NO_WRAP);
+            if (in.length <= IV_BYTES) {
+                call.reject("decrypt: invalid payload");
+                return;
+            }
             Cipher c = Cipher.getInstance(TRANSFORM);
             c.init(Cipher.DECRYPT_MODE, key(false), new GCMParameterSpec(TAG_BITS, in, 0, IV_BYTES));
             JSObject r = new JSObject();
@@ -107,7 +113,8 @@ public class KeyVaultPlugin extends Plugin {
         } catch (InvalidKeyException e) {
             call.reject("decrypt: " + INVALIDATED, INVALIDATED);
         } catch (Exception e) {
-            call.reject("decrypt: " + e.getMessage());
+            Log.w(TAG, "keystore decrypt failed: " + e.getClass().getSimpleName());
+            call.reject("decrypt: " + e.getClass().getSimpleName());
         }
     }
 }

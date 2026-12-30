@@ -112,6 +112,7 @@ public class MotionReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(final Context c, Intent in) {
+        if (in == null) return;
         String a = in.getAction();
         if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) {
             // The step counter resets at boot and an update deletes the alarms: an open interval is not trustworthy and is dropped.

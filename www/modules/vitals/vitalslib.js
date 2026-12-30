@@ -177,33 +177,34 @@ const VitalsLib=(()=>{
     ctx.fillStyle=C.mut;ctx.font="22px sans-serif";ctx.fillText(fmtD(from),x,y+h+30);const e=fmtD(to);ctx.fillText(e,x+w-ctx.measureText(e).width,y+h+30);
     const ax=v=>dec?v.toFixed(dec).replace(".",","):Math.round(v);ctx.fillText(`${ax(lo)} – ${ax(hi)}`,x+w+12,y+h);
   }
-  /* info: {kind,title,period,summary:[[label,value]],chart:{series,from,to,dec},page,total,today} */
+  /* info: {kind,title,period,summary:[[label,value]],chart:{series,from,to,dec},page,total,today,tr?} */
   function drawPage(ctx,items,info){
+    const tr=info.tr||(s=>s);
     ctx.fillStyle=C.bg;ctx.fillRect(0,0,RW,RH);ctx.textBaseline="alphabetic";
     let y=RM;
     if(info.page===1){
-      ctx.fillStyle=C.ink;ctx.font="bold 46px sans-serif";ctx.fillText(info.title,RM,y+46);
+      ctx.fillStyle=C.ink;ctx.font="bold 46px sans-serif";ctx.fillText(tr(info.title),RM,y+46);
       ctx.fillStyle=C.mut;ctx.font="24px sans-serif";
-      ctx.fillText(`${info.period}   ·   Oluşturulma: ${fmtD(info.today)}`,RM,y+90);
-      ctx.fillText("Kullanıcının girdiği ölçümlerdir; yorumlanmamıştır. Bu değerleri hekiminle değerlendir.",RM,y+124);
+      ctx.fillText(`${info.period}   ·   ${tr("Oluşturulma:")} ${fmtD(info.today)}`,RM,y+90);
+      ctx.fillText(tr("Kullanıcının girdiği ölçümlerdir; yorumlanmamıştır. Bu değerleri hekiminle değerlendir."),RM,y+124);
       y+=HEAD1-RM-110;
       ctx.fillStyle=C.ink;ctx.font="28px sans-serif";
-      for(const [k,v] of info.summary){ctx.fillStyle=C.mut;ctx.fillText(k,RM,y+30);ctx.fillStyle=C.ink;ctx.font="bold 28px sans-serif";ctx.fillText(v,RM+420,y+30);ctx.font="28px sans-serif";y+=38}
+      for(const [k,v] of info.summary){ctx.fillStyle=C.mut;ctx.fillText(tr(k),RM,y+30);ctx.fillStyle=C.ink;ctx.font="bold 28px sans-serif";ctx.fillText(v,RM+420,y+30);ctx.font="28px sans-serif";y+=38}
       y+=20;
       if(info.chart)drawChart(ctx,RM,y,RW-2*RM-110,CHART-80,info.chart.series,info.chart.from,info.chart.to,info.chart.dec);
       y+=CHART;
     }
     ctx.font="bold 24px sans-serif";ctx.fillStyle=C.mut;
-    [["Tarih",RM],["Saat",RM+190],["Seans / bağlam",RM+300],["Değer",RM+700]].forEach(([t,x])=>ctx.fillText(t,x,y+30));
+    [[tr("Tarih"),RM],[tr("Saat"),RM+190],[tr("Seans / bağlam"),RM+300],[tr("Değer"),RM+700]].forEach(([t,x])=>ctx.fillText(t,x,y+30));
     ctx.strokeStyle=C.frame;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(RM,y+40);ctx.lineTo(RW-RM,y+40);ctx.stroke();
     y+=ROW;
     ctx.font="26px sans-serif";
     for(const r of items){
-      ctx.fillStyle=C.ink;ctx.fillText(r.d,RM,y+30);ctx.fillText(r.t,RM+190,y+30);ctx.fillText(r.c,RM+300,r.dose?y+24:y+30);ctx.fillText(r.v,RM+700,y+30);
+      ctx.fillStyle=C.ink;ctx.fillText(r.d,RM,y+30);ctx.fillText(r.t,RM+190,y+30);ctx.fillText(tr(r.c),RM+300,r.dose?y+24:y+30);ctx.fillText(r.v,RM+700,y+30);
       if(r.dose){ctx.font="18px sans-serif";ctx.fillStyle=C.mut;ctx.fillText(r.dose,RM+300,y+41);ctx.font="26px sans-serif"}
       y+=ROW;
     }
-    ctx.fillStyle=C.mut;ctx.font="22px sans-serif";ctx.fillText(`NeoWell · sayfa ${info.page}/${info.total}`+(items.some(r=>r.dose)?" · Süreler uygulamaya yazılan kayıtlara göredir.":""),RM,RH-45);
+    ctx.fillStyle=C.mut;ctx.font="22px sans-serif";ctx.fillText(`NeoWell · ${tr("sayfa")} ${info.page}/${info.total}`+(items.some(r=>r.dose)?` · ${tr("Süreler uygulamaya yazılan kayıtlara göredir.")}`:""),RM,RH-45);
   }
   return {MAX_ROWS,newSid,CTX,SESSIONS,ctxName,sessionName,LIM,check,clean,sessions,homeAvg,before,gStats,timeInRange,crisis,level,needsConfirm,latest,cmpAt,reportRows,paginate,drawPage,drawChart,RW,RH};
 })();

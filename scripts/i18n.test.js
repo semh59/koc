@@ -157,7 +157,7 @@ const {boot,listJs,read,flush}=require("./html");
   ok("the manual step entry saves with an English success toast",ev(`document.querySelector("#tmsg").textContent`)==="500 steps added",ev(`document.querySelector("#tmsg").textContent`));
   ev(`S.entries=globalThis.__stEnt;S.nextId=globalThis.__stNid;S.settings.obDone=globalThis.__stOb;closeSheet();save();delete globalThis.__stEnt;delete globalThis.__stNid;delete globalThis.__stOb;T.use('en')`);
   /* Manual walk: set a stopped outing, open the record sheet through its real button, check the chips and validation. */
-  ev(`globalThis.__walk=S.walk;globalThis.__walkKind=wKind;S.walk={t0:Date.now()-15*60000,t1:Date.now()-5*60000,s0:1000,s1:1300};wKind='w';T.use('en');tab='steps';render()`);
+  ev(`globalThis.__walk=S.walk;globalThis.__walkKind=wKind;const __wb=new Date();__wb.setHours(12,0,0,0);S.walk={t0:+__wb-15*60000,t1:+__wb-5*60000,s0:1000,s1:1300};wKind='w';T.use('en');tab='steps';render()`);
   if(!ev(`!!document.querySelector('[data-w="sheet"]')`))throw new Error("the stopped walk card did not render");
   ok("the stopped walk card shows no untranslated text in English",ev("T.missing()").length===0,ev("T.missing()"));
   ev(`document.querySelector('[data-w="sheet"]').click()`);

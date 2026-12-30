@@ -72,6 +72,13 @@ public class StepCounterPlugin extends Plugin {
         StepStore.live(getContext(), false);
     }
 
+    @Override
+    protected void handleOnDestroy() {
+        started = false;
+        StepStore.live(getContext(), false);
+        super.handleOnDestroy();
+    }
+
     @PluginMethod
     public void read(final PluginCall call) {
         if (!granted()) {

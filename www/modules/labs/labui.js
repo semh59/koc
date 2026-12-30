@@ -9,13 +9,13 @@ function labSvg(s,W,H){
   const line=g.pts.length>1?`<polyline points="${g.pts.map(q=>q.x.toFixed(1)+","+q.y.toFixed(1)).join(" ")}" fill="none" stroke="var(--prim)" stroke-width="2.2" stroke-linejoin="round"/>`:"";
   const dots=g.pts.map(q=>`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4.2" fill="var(--prim)"/>`).join("");
   const first=s.pts[0].day,last=s.pts[s.pts.length-1].day;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.n)} grafiği" class="lsv">${bd}<rect x="8" y="8" width="${W-16}" height="${H-28}" fill="none" stroke="var(--line)"/>${line}${dots}<text x="8" y="${H-6}">${fd(first)}</text>${s.pts.length>1?`<text x="${W-8}" y="${H-6}" text-anchor="end">${fd(last)}</text>`:""}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T`${s.n} grafiği`)}" class="lsv">${bd}<rect x="8" y="8" width="${W-16}" height="${H-28}" fill="none" stroke="var(--line)"/>${line}${dots}<text x="8" y="${H-6}">${fd(first)}</text>${s.pts.length>1?`<text x="${W-8}" y="${H-6}" text-anchor="end">${fd(last)}</text>`:""}</svg>`;
 }
 /* A result value with its "<" or ">" qualifier. */
 const labV=p=>esc(p.q||"")+LabLib.fmtN(p.v);
-const labFlagTxt=f=>f==="high"?"▲ Raporda yazan aralığın üstünde":f==="low"?"▼ Raporda yazan aralığın altında":"";
+const labFlagTxt=f=>f==="high"?T("▲ Raporda yazan aralığın üstünde"):f==="low"?T("▼ Raporda yazan aralığın altında"):"";
 /* The status is always a mark plus text: colour alone carries no meaning. */
-const labStat=(p,rt)=>{const f=LabLib.flag(p);return f?`<div class="b7 sm">${labFlagTxt(f)}</div>`:rt&&p.lo!=null&&p.hi!=null?`<div class="mut sm">✓ Raporda yazan aralıkta</div>`:""};
+const labStat=(p,rt)=>{const f=LabLib.flag(p);return f?`<div class="b7 sm">${labFlagTxt(f)}</div>`:rt&&p.lo!=null&&p.hi!=null?`<div class="mut sm">${T("✓ Raporda yazan aralıkta")}</div>`:""};
 /* Range strip: the middle half is the range the report wrote, the mark is the value's position (only when both ends are known). */
 const labBar=p=>{if(p.lo==null||p.hi==null||!(p.hi>p.lo))return "";const w=p.hi-p.lo,x=Math.max(0,Math.min(100,(p.v-p.lo+w/2)/(2*w)*100));return `<span class="lbar" aria-hidden="true"><i style="left:${x.toFixed(1)}%"></i></span>`};
 /* Definition: only for dictionary tests, only what the test is; no comment. */
@@ -187,18 +187,18 @@ async function labFile(f){
 
 function labBuildReport(){
   const list=LabLib.series(S.labs),pages=LabLib.paginate(list);
-  const info={today:dayKey(),count:list.length,rows:list.reduce((a,s)=>a+s.pts.length,0),total:pages.length};
+  const info={today:dayKey(),count:list.length,rows:list.reduce((a,s)=>a+s.pts.length,0),total:pages.length,tr:s=>T(s)};
   return canvasPdf(pages.length,(ctx,i)=>LabLib.drawPage(ctx,pages[i],{...info,page:i+1}));
 }
 /* Pages of the lab report for the combined doctor report: {count, draw(ctx,n)}, or null without results. */
 function labPdfPages(){
   const list=LabLib.series(S.labs);if(!list.length)return null;
-  const pages=LabLib.paginate(list),info={today:dayKey(),count:list.length,rows:list.reduce((a,s)=>a+s.pts.length,0),total:pages.length};
+  const pages=LabLib.paginate(list),info={today:dayKey(),count:list.length,rows:list.reduce((a,s)=>a+s.pts.length,0),total:pages.length,tr:s=>T(s)};
   return {count:pages.length,draw:(ctx,i)=>LabLib.drawPage(ctx,pages[i],{...info,page:i+1})};
 }
 async function labExport(){
-  let pdf;try{pdf=labBuildReport()}catch(e){return toast("PDF hazırlanamadı")}
-  await sharePdf(pdf,`neowell-rapor-${dayKey()}.pdf`,"Tahlil sonuçları");
+  let pdf;try{pdf=labBuildReport()}catch(e){return toast(T("PDF hazırlanamadı"))}
+  await sharePdf(pdf,`neowell-rapor-${dayKey()}.pdf`,T("Tahlil sonuçları"));
 }
 
 document.addEventListener("change",ev=>{

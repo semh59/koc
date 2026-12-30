@@ -1,4 +1,5 @@
 "use strict";
+const fs = require("fs"), path = require("path");
 const { ok, finish } = require("./ok");
 const ReviewLib = require("../www/modules/insights/reviewlib.js");
 
@@ -10,4 +11,6 @@ ok("prompts after 7 active days with 3+ workouts", ReviewLib.shouldPrompt({ acti
 ok("blocks prompt after a vitals crisis", !ReviewLib.shouldPrompt({ activeDays: 15, streak: 15, workouts: 8, hadCrisis: true }, NOW));
 ok("respects 90-day cooldown", !ReviewLib.shouldPrompt({ activeDays: 20, streak: 10, workouts: 10, lastPromptMs: NOW - 89 * 864e5 }, NOW) &&
   ReviewLib.shouldPrompt({ activeDays: 120, streak: 10, workouts: 10, lastPromptMs: NOW - 91 * 864e5 }, NOW));
+const gymSrc = fs.readFileSync(path.join(__dirname, "..", "www", "modules", "gym", "gym.js"), "utf8");
+ok("gym workout completion invokes reviewMilestone()", /gSheetSummary\(w\.id\);[\s\S]{0,80}reviewMilestone\(\)/.test(gymSrc));
 finish();

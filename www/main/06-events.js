@@ -16,7 +16,7 @@ document.addEventListener("click",ev=>{
   if(d.sex!==undefined){S.settings.sex=d.sex;save();render();return}
   if(d.actl!==undefined){S.settings.act=+d.actl;save();render();return}
   if(d.thm!==undefined){S.settings.theme=d.thm;save();render();return}
-  if(d.lang!==undefined){S.settings.lang=d.lang;save();T.use(d.lang);render();return}
+  if(d.lang!==undefined){S.settings.lang=d.lang;save();const lp=T.ensure&&T.ensure(d.lang);if(lp)lp.then(()=>{T.use(d.lang);render()});else{T.use(d.lang);render()}return}
   if(d.bigr!==undefined){S.settings.todayBig=d.bigr;save();render();return}
   if(d.stsrc!==undefined){S.settings.stepSource=d.stsrc;stepsRecompute();save();render();return}
   if(d.hday!==undefined){hourDay=d.hday;render();return}
@@ -169,3 +169,15 @@ $("#back").addEventListener("click",goBack);
   document.addEventListener("focusin",e=>{if(e.target.matches("input,textarea,select"))setTimeout(()=>e.target.scrollIntoView({block:"center"}),250)});
 }
 addEventListener("popstate",()=>{if(cfmDone)cfmDone(false);else if($("#sheet").classList.contains("on"))closeSheet();else if(UP(tab))goBack()});
+/* Global error boundary: prevents silent freezes on unexpected runtime errors or unhandled promise rejections, throttled so a loop cannot spam toasts. */
+{let lastErrAt=0;
+  const onCrash=(kind,err)=>{
+    console.warn(kind,err&&err.message?err.message:err);
+    const now=Date.now();
+    if(now-lastErrAt<5000)return;
+    lastErrAt=now;
+    try{toast(T("Beklenmeyen bir hata oluştu. Tekrar dene."))}catch(e){console.warn("nw:toast-fail",e&&e.name||"err")}
+  };
+  addEventListener("error",ev=>onCrash("nw:error",ev.error||ev.message));
+  addEventListener("unhandledrejection",ev=>onCrash("nw:rejection",ev.reason));
+}

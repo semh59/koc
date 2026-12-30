@@ -74,25 +74,26 @@ const WeeklyLib=(()=>{
   }
 
   function drawPage(ctx,data,info){
+    const tr=info.tr||(s=>s),loc=info.loc||"tr-TR";
     ctx.fillStyle=C.bg;ctx.fillRect(0,0,RW,RH);ctx.textBaseline="alphabetic";
     let y=RM;
-    ctx.fillStyle=C.ink;ctx.font="bold 50px sans-serif";ctx.fillText(`NeoWell · Son ${data.rows.length} gün raporu`,RM,y+50);
+    ctx.fillStyle=C.ink;ctx.font="bold 50px sans-serif";ctx.fillText(info.title||`NeoWell · Son ${data.rows.length} gün raporu`,RM,y+50);
     ctx.fillStyle=C.mut;ctx.font="24px sans-serif";
-    ctx.fillText(`Oluşturulma: ${dmy(info.today)}`,RM,y+92);
-    ctx.fillText("Kullanıcının kendi kayıtlarından derlenmiştir. Tıbbi yorum içermez, tanı ve tedavi yerine geçmez.",RM,y+126);
+    ctx.fillText(`${tr("Oluşturulma:")} ${dmy(info.today)}`,RM,y+92);
+    ctx.fillText(tr("Kullanıcının kendi kayıtlarından derlenmiştir. Tıbbi yorum içermez, tanı ve tedavi yerine geçmez."),RM,y+126);
     y+=190;
     for(const [k,v] of data.summary){
-      ctx.fillStyle=C.mut;ctx.font="28px sans-serif";ctx.fillText(k,RM,y+30);
+      ctx.fillStyle=C.mut;ctx.font="28px sans-serif";ctx.fillText(tr(k),RM,y+30);
       ctx.fillStyle=C.ink;ctx.font="bold 28px sans-serif";ctx.fillText(v,RM+230,y+30);y+=44;
     }
     y+=30;
-    const cols=[["Gün",RM],[`Kilo (${data.wu||"kg"})`,RM+210],["Su (L)",RM+420],["Kalori",RM+620],["Spor (dk)",RM+820],["Adım",RM+1020]];
+    const cols=[[tr("Gün"),RM],[`${tr("Kilo")} (${data.wu||"kg"})`,RM+210],[tr("Su (L)"),RM+420],[tr("Kalori"),RM+620],[tr("Spor (dk)"),RM+820],[tr("Adım"),RM+1020]];
     ctx.fillStyle=C.mut;ctx.font="bold 26px sans-serif";cols.forEach(([t,x])=>ctx.fillText(t,x,y+30));
     ctx.strokeStyle=C.frame;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(RM,y+44);ctx.lineTo(RW-RM,y+44);ctx.stroke();
     y+=ROW;
     ctx.font="28px sans-serif";
     for(const r of data.rows){
-      const c=[r.label,r.weight!=null?fmt(UN.w(r.weight,data.wu)):"–",r.water?fmt(r.water/1000):"–",r.kcal?String(Math.round(r.kcal)):"–",r.exercise?String(Math.round(r.exercise)):"–",r.steps?Math.round(r.steps).toLocaleString("tr-TR"):"–"];
+      const c=[r.label,r.weight!=null?fmt(UN.w(r.weight,data.wu)):"–",r.water?fmt(r.water/1000):"–",r.kcal?String(Math.round(r.kcal)):"–",r.exercise?String(Math.round(r.exercise)):"–",r.steps?Math.round(r.steps).toLocaleString(loc):"–"];
       ctx.fillStyle=C.ink;c.forEach((t,i)=>ctx.fillText(t,cols[i][1],y+32));
       ctx.strokeStyle=C.rule;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(RM,y+ROW-4);ctx.lineTo(RW-RM,y+ROW-4);ctx.stroke();
       y+=ROW;

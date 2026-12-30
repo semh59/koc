@@ -90,7 +90,7 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
     ["dbupright", e => e.tp === "uprightrow"],
     ["dbupright1", e => e.tp === "uprightrow"],
     ["smithupright", e => e.tp === "uprightrow"],
-    ["kbhalo", e => e.tp === "mobility" && e.im === 0],
+    ["kbhalo", e => e.tp === "mobility" && e.im === 2],
     ["extrot", e => e.tp === "extrot"],
     ["pullup", e => e.inc === 1],
     ["straightarm", e => e.tp === "pullover"],
@@ -176,7 +176,11 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
     "standcurl", "benchdips", "fd_weighted_bench_dip", "fd_bradford_rocky_presses",
     "fd_jefferson_squats", "fd_zercher_squats", "fd_reverse_plate_curls", "fd_one_arm_chin_up",
     "fd_rope_crunch", "fd_squat_with_plate_movers", "fd_straight_bar_bench_mid_rows",
-    "fd_one_arm_long_bar_row", "fd_one_arm_overhead_kettlebell"
+    "fd_one_arm_long_bar_row", "fd_one_arm_overhead_kettlebell",
+    "kbdl1", "pushup1", "dbohp1", "cabletri1", "bbshrugback",
+    "fd_leg_up_hamstring_stretch", "fd_one_arm_kettlebell_military",
+    "fd_one_arm_kettlebell_para_pres", "fd_one_arm_side_laterals",
+    "fd_prone_manual_hamstring", "fd_standing_palm_in_one_arm_dum"
   ];
   const badMvIds = mvMustBeNull.filter(id => Ex3D.moveKey(byId(id)) !== null);
   const mvMustMatch = ["squat", "bench", "rdl", "deadlift", "row", "ohp", "curl", "crunch", "hamstretch", "pushup", "pullup", "dblunge", "dbfly", "calf", "plank", "shrug", "legcurl"];
@@ -192,30 +196,46 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
 
   const w = await boot();
   const ev = s => w.eval(s);
-  const requiredFixIds = [
-    "seatedhamstretch", "pushuptri",
-    "backextfloor", "ballwoodchop", "buttkick", "buttkick1", "widepull", "stepupknee",
-    "midback", "longjump", "plyopushup", "platepinch", "flutter", "legpullin",
-    "jumpsquat", "seatedglute", "overheadlat", "chairsquat", "cablelat", "sideleg",
-    "sidequad", "thruster", "clean", "cleanjerk", "cleanpress", "hipflexor",
-    "standhipflexor", "shoulderstretch", "tristretch", "wgstretch"
+  const fixKeys = ev(`Object.keys(EX_PHOTO_FIX)`);
+  const stagedBatch14bIds = ["levshrug", "smithpress", "bandpullup"];
+  const finalizedWave14Ids = [
+    "kbhalo", "kboverhead", "pushupclose",
+    "plank", "sidebendbar", "hamstretch", "pallof",
+    "pushupwide", "cablesidebend", "smithcalf",
+    "russiantwist", "splitsquat", "trapdl", "tbar"
   ];
-  const badFix = requiredFixIds.filter(id => {
-    const fix = ev(`EX_PHOTO_FIX[${JSON.stringify(id)}]`);
-    if (!fix) return true;
+  const badWave14 = finalizedWave14Ids.filter(id => {
     const html = ev(`exPhotoHtml(gEx(${JSON.stringify(id)}))`);
-    if (fix.mode === "fig") return !html.includes("exfig") || !html.includes("<svg");
-    if (fix.mode === "static") return !html.includes("exph-static") || html.includes('class="b"') || !html.includes(`/${fix.frame}.webp`);
-    return true;
+    return !html.includes(`/${id}/0.webp`) || !html.includes(`/${id}/1.webp`) || !html.includes('class="b"');
   });
-  ok("EX_PHOTO_FIX covers all audited critical/dup/partner/cropped photos cleanly",
-    badFix.length === 0, badFix);
+  const badStaged = stagedBatch14bIds.filter(id => {
+    const fix = ev(`EX_PHOTO_FIX[${JSON.stringify(id)}]`);
+    const html = ev(`exPhotoHtml(gEx(${JSON.stringify(id)}))`);
+    return !fix || fix.mode !== "static" || fix.frame !== 0 || !html.includes("exph-static") || !html.includes(`/${id}/0.webp`);
+  });
+  ok("EX_PHOTO_FIX holds only staged Wave 14 static frame-0s and 14 completed pairs render 2-frame animations",
+    fixKeys.length === stagedBatch14bIds.length && badStaged.length === 0 && badWave14.length === 0,
+    { fixKeys, badStaged, badWave14 });
 
   const gNoteTr = ev(`EX_DUP_NOTES.bbguillotine && EX_DUP_NOTES.bbguillotine[0]`);
   const gNoteEn = ev(`EX_DUP_NOTES.bbguillotine && EX_DUP_NOTES.bbguillotine[1]`);
-  ok("EX_DUP_NOTES provides safety note for bbguillotine in TR and EN",
-    typeof gNoteTr === "string" && gNoteTr.includes("boyun") && typeof gNoteEn === "string" && gNoteEn.includes("neck"),
-    { gNoteTr, gNoteEn });
+  const riskNotes = ["bbguillotine", "fd_neck_press", "fd_push_press_behind_the_neck", "fd_standing_barbell_press_behin", "fd_wide_grip_pulldown_behind_th"];
+  const missingRiskNotes = riskNotes.filter(id => !ev(`EX_DUP_NOTES[${JSON.stringify(id)}] && EX_DUP_NOTES[${JSON.stringify(id)}].length===2`));
+  ok("EX_DUP_NOTES provides safety notes for bbguillotine and all 4 neck/behind-neck risks in TR and EN",
+    typeof gNoteTr === "string" && gNoteTr.includes("boyun") && typeof gNoteEn === "string" && gNoteEn.includes("neck") && missingRiskNotes.length === 0,
+    { gNoteTr, gNoteEn, missingRiskNotes });
+
+  const excueGlBad = ev(`Object.keys(EXCUE).filter(k => {
+    const tr = EXCUE[k];
+    const g = EXCUE_GL[k];
+    if (!Array.isArray(g) || g.length !== 5) return true;
+    return ["es","de","fr","pt","ar"].some(l => {
+      const list = exCueList(k, l);
+      return list.length !== tr.length || list.some(s => !s.trim()) || list.join("||") === EXCUE_EN[k].join("||");
+    });
+  })`);
+  ok("EXCUE_GL covers all 73 EXCUE keys in ES/DE/FR/PT/AR with exact sentence-count parity",
+    excueGlBad.length === 0, excueGlBad);
 
   finish();
 })();

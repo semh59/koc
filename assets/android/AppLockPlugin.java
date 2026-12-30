@@ -8,6 +8,7 @@ import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
 import android.os.Build;
 import android.os.CancellationSignal;
+import android.util.Log;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -22,9 +23,19 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  */
 @CapacitorPlugin(name = "AppLock")
 public class AppLockPlugin extends Plugin {
+    private static final String TAG = "NW-APPLOCK";
     /** BiometricPrompt error codes (the framework constants are hidden). */
     private static final int ERR_CANCELED = 5, ERR_USER_CANCELED = 10, ERR_NO_DEVICE_CREDENTIAL = 14;
     private CancellationSignal pending;
+
+    @Override
+    protected void handleOnDestroy() {
+        if (pending != null) {
+            pending.cancel();
+            pending = null;
+        }
+        super.handleOnDestroy();
+    }
 
     private boolean secure() {
         return getContext().getSystemService(KeyguardManager.class).isDeviceSecure();
@@ -50,7 +61,7 @@ public class AppLockPlugin extends Plugin {
     public void authenticate(final PluginCall call) {
         final Activity a = getActivity();
         final String title = call.getString("title", "NeoWell");
-        if (a == null) {
+        if (a == null || a.isFinishing() || a.isDestroyed()) {
             call.reject("no activity");
             return;
         }
@@ -81,6 +92,10 @@ public class AppLockPlugin extends Plugin {
 
     @TargetApi(30)
     private void prompt(Activity a, final PluginCall call, String title) {
+        if (a.isFinishing() || a.isDestroyed()) {
+            call.reject("no activity");
+            return;
+        }
         if (pending != null) pending.cancel();
         pending = new CancellationSignal();
         try {
@@ -107,6 +122,7 @@ public class AppLockPlugin extends Plugin {
             });
         } catch (RuntimeException e) {
             // Permission or system failure (e.g. SecurityException): do not crash, count the verification as failed.
+            Log.w(TAG, "biometric prompt failed: " + e.getClass().getSimpleName());
             JSObject r = new JSObject();
             r.put("ok", false);
             r.put("code", -1);

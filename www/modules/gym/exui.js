@@ -69,7 +69,7 @@ function exChartSvg(pts,m,sel,tx){
   const hit=pts.map((p,k)=>{const a=k?(X(pts[k-1])+X(p))/2:pl,b=k<pts.length-1?(X(p)+X(pts[k+1]))/2:W-pr;
     return `<rect x="${a.toFixed(1)}" y="0" width="${(b-a).toFixed(1)}" height="${H}" fill="transparent" data-g="chp:${k}"/>`}).join("");
   const sp=pts[sel];
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${EXMET[m][0]} grafiği, ${pts.length} seans, ${tx[0]}, ${tx[tx.length-1]}. Tüm değerler grafiğin altındaki tabloda">${grid}<path d="${line}" fill="none" stroke="var(--exercise)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T`${T(EXMET[m][0])} grafiği, ${pts.length} seans, ${tx[0]}, ${tx[tx.length-1]}. Tüm değerler grafiğin altındaki tabloda`)}">${grid}<path d="${line}" fill="none" stroke="var(--exercise)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   ${pts.length<=40?pts.map(p=>`<circle cx="${X(p).toFixed(1)}" cy="${Y(p[m]).toFixed(1)}" r="2.6" fill="var(--exercise)"/>`).join(""):""}
   <circle cx="${X(sp).toFixed(1)}" cy="${Y(sp[m]).toFixed(1)}" r="5" fill="var(--card)" stroke="var(--exercise)" stroke-width="2.6"/>
   <text x="${pl}" y="${H-6}" text-anchor="start">${fd(pts[0].d)}</text><text x="${W-pr}" y="${H-6}" text-anchor="end">${fd(pts[pts.length-1].d)}</text>${hit}</svg>`;
@@ -78,9 +78,9 @@ function exChartBody(id){
   const pts=exSeries(id);if(!pts.length)return "";
   const m=exChM,sel=exChI!=null&&exChI<pts.length?exChI:pts.length-1,p=pts[sel];
   const vt=q=>m==="t"?`${gW(q.t)||0} ${Units.wu()} × ${q.r}`:`${fint(Units.w(q[m]))} ${Units.wu()}`,val=vt(p),tx=pts.map(q=>`${fd(q.d)} · ${vt(q)}`);
-  const body=pts.length<2?`<p class="hint">Grafik için en az iki seans gerekir. Şimdilik tek seans var.</p>`:exChartSvg(pts,m,sel,tx)+ptsTable(tx);
-  return `<div class="chips my-2">${Object.keys(EXMET).map(k=>`<button class="chip" data-g="chm:${k}" aria-pressed="${k===m}">${EXMET[k][0]}</button>`).join("")}</div>
-  <div class="num" aria-live="polite"><b>${val}</b> <span class="mut sm">${fd(p.d)}, ${sel+1}/${pts.length}. seans</span></div>${body}`;
+  const body=pts.length<2?`<p class="hint">${T("Grafik için en az iki seans gerekir. Şimdilik tek seans var.")}</p>`:exChartSvg(pts,m,sel,tx)+ptsTable(tx);
+  return `<div class="chips my-2">${Object.keys(EXMET).map(k=>`<button class="chip" data-g="chm:${k}" aria-pressed="${k===m}">${T(EXMET[k][0])}</button>`).join("")}</div>
+  <div class="num" aria-live="polite"><b>${val}</b> <span class="mut sm">${fd(p.d)}, ${T`${sel+1}/${pts.length}. seans`}</span></div>${body}`;
 }
 function exCharts(id){
   if(gKind(id)!=="w"||!gHistory(id).length)return "";
@@ -88,45 +88,22 @@ function exCharts(id){
   return `<div id="xch">${exChartBody(id)}</div><p class="hint">${T("Tüm geçmiş. 1TM setten hesaplanan bir tahmindir (Epley). Grafiğe dokununca o seansın değeri görünür.")}</p>`;
 }
 /* Safe visual overrides for audited exercise photos without deleting binary assets or IDs:
-   - seatedhamstretch: frame 0 === frame 1 -> single static frame (no fake flip animation).
-   - pushuptri: identical duplicate of pushupclose -> clean FigLib fallback + shared-pose note.
-   (bike, revrow, quadstretch, hamcalfstretch, and ex3d/mv/plank-0 were replaced with verified matched watermark-free pairs.) */
+   - platepinch, buttkick, buttkick1, stepupknee: new watermark-free studio frame 0 ready; frame 1 awaits image quota reset -> static frame 0.
+   - remaining fig entries: partner/wrong-exercise/cropped/logo-heavy photos shown via FigLib SVG until replaced.
+   (bike, revrow, quadstretch, hamcalfstretch, seatedhamstretch, pushuptri, sidequad, hipflexor, standhipflexor, shoulderstretch, tristretch, wgstretch, ballwoodchop, backextfloor, widepull, and ex3d/mv/* were replaced with verified matched watermark-free frames.) */
 const EX_PHOTO_FIX={
-  seatedhamstretch:{mode:"static",frame:0},
-  pushuptri:{mode:"fig"},
-  backextfloor:{mode:"fig"},
-  ballwoodchop:{mode:"fig"},
-  buttkick:{mode:"fig"},
-  buttkick1:{mode:"fig"},
-  widepull:{mode:"fig"},
-  stepupknee:{mode:"fig"},
-  midback:{mode:"fig"},
-  longjump:{mode:"fig"},
-  plyopushup:{mode:"fig"},
-  platepinch:{mode:"static",frame:1},
-  flutter:{mode:"fig"},
-  legpullin:{mode:"fig"},
-  jumpsquat:{mode:"fig"},
-  seatedglute:{mode:"fig"},
-  overheadlat:{mode:"fig"},
-  chairsquat:{mode:"fig"},
-  cablelat:{mode:"fig"},
-  sideleg:{mode:"fig"},
-  sidequad:{mode:"static",frame:1},
-  thruster:{mode:"fig"},
-  clean:{mode:"fig"},
-  cleanjerk:{mode:"fig"},
-  cleanpress:{mode:"fig"},
-  hipflexor:{mode:"static",frame:1},
-  standhipflexor:{mode:"static",frame:0},
-  shoulderstretch:{mode:"static",frame:1},
-  tristretch:{mode:"static",frame:1},
-  wgstretch:{mode:"static",frame:1}
+  levshrug:{mode:"static",frame:0},
+  smithpress:{mode:"static",frame:0},
+  bandpullup:{mode:"static",frame:0}
 };
 const EX_DUP_NOTES={
-  pushupclose:["Gösterim standart şınav hareketidir; bu varyasyonda eller omuz genişliğinden daha dar konumlandırılır.","The visual shows a standard push-up; in this variation, place your hands narrower than shoulder width."],
-  pushuptri:["Gösterim standart şınav hareketidir; bu varyasyonda eller elmas biçiminde yaklaştırılır (triseps odaklı).","The visual shows a standard push-up; in this variation, place your hands close in a diamond shape (triceps focus)."],
+  pushupclose:["İpucu: Bu varyasyonda eller omuz genişliğinden daha dar konumlandırılır; dirsekler gövdeye yakın iner.","Tip: Place your hands narrower than shoulder width and keep elbows tucked close to your torso."],
+  pushuptri:["İpucu: Eller elmas biçiminde göğüs altında yaklaştırılır; dirsekler gövdeye yakın iner (triseps odaklı).","Tip: Place your hands close in a diamond shape under your chest and keep elbows tucked (triceps focus)."],
   bbguillotine:["Uyarı: Giyotin bench press boyun ve omuz eklemine yüksek yük bindirir; hafif ağırlık ve güvenlik barı kullan.","Warning: Guillotine bench press stresses the neck and shoulders; use light weight with safety bars."],
+  fd_neck_press:["Uyarı: Boyna indirilen bench press boyun ve omuz eklemine yüksek yük bindirir; hafif ağırlık ve güvenlik barı kullan.","Warning: Neck press heavily stresses the neck and shoulders; use light weight with safety bars."],
+  fd_push_press_behind_the_neck:["Uyarı: Ense arkası itiş omuz eklemini ve boynu zorlar; hareket açıklığın kısıtlıysa önden press tercih et.","Warning: Behind-the-neck pressing strains shoulders and neck; use front pressing if mobility is limited."],
+  fd_standing_barbell_press_behin:["Uyarı: Ense arkası itiş omuz eklemini ve boynu zorlar; hareket açıklığın kısıtlıysa önden press tercih et.","Warning: Behind-the-neck pressing strains shoulders and neck; use front pressing if mobility is limited."],
+  fd_wide_grip_pulldown_behind_th:["Uyarı: Ense arkası çekiş omuz ve boyun eklemini zorlar; başı öne eğmeden kontrollü yap veya önden çek.","Warning: Behind-the-neck pulldown strains shoulders and neck; avoid jutting your head forward or pull to the front."],
   handstand:["Güvenlik: Duvar desteği kullan, düşme alanını boş tut; boyun basıncında dur.","Safety: Use wall support, keep the landing area clear, and stop on neck pressure."]
 };
 function exPhotoHtml(e){
@@ -147,7 +124,7 @@ function exSheet(id){
   const photos=!has3dMv?exPhotoHtml(e):"";
   const lang=T.lang();
   const dupNote=EX_DUP_NOTES[e.id]?`<p class="hint">${esc(EX_DUP_NOTES[e.id][lang==="tr"?0:1])}</p>`:"";
-  const rawSteps=lang==="tr"?(EXCUE[e.tp]||[]):lang==="en"?(Array.isArray(e.st)&&e.st.length?e.st:(EXCUE_EN[e.tp]||[])):(EXCUE_EN[e.tp]||[]);
+  const rawSteps=lang==="tr"?(EXCUE[e.tp]||[]):lang==="en"?(Array.isArray(e.st)&&e.st.length?e.st:(EXCUE_EN[e.tp]||[])):exCueList(e.tp,lang);
   const cues=rawSteps.map(c=>`<li>${esc(c)}</li>`).join("");
   const canForm=typeof FormCheck!=="undefined"&&!!FormCheck.ruleFor(e);
   const w=gActive(),inW=w&&w.ex.some(x=>x.id===id);
@@ -258,13 +235,13 @@ function exAlternatives(w,id,max=8){
 }
 function exAltSheet(ei){
   const w=gActive(),id=w.ex[ei].id,list=exAlternatives(w,id);
-  openSheet(`<h3>${T`${esc(gEx(id).n)}: benzer egzersizler`}</h3>${list.length?`<div class="plist">${list.map(a=>`<button class="prow" data-g="exadd:${a.id}"><span class="grow"><b>${esc(a.n)}</b></span></button>`).join("")}</div>`:`<p class="mut">${T("Aynı bölge ve ekipmanda başka egzersiz bulunamadı.")}</p>`}
+  openSheet(`<h3>${T`${esc(EX_GLOBAL.name(gEx(id)))}: benzer egzersizler`}</h3>${list.length?`<div class="plist">${list.map(a=>`<button class="prow" data-g="exadd:${a.id}"><span class="grow"><b>${esc(EX_GLOBAL.name(a))}</b></span></button>`).join("")}</div>`:`<p class="mut">${T("Aynı bölge ve ekipmanda başka egzersiz bulunamadı.")}</p>`}
   <p class="hint">${T("Yalnız aynı bölgeyi çalıştıran egzersizlerin listesidir; ne olduğunu ya da ne yapman gerektiğini söylemez. Devam eden bir rahatsızlık için hekimine danış.")}</p><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button>`);
 }
 const EXRANGES=["5-8","8-12","12-15"];
 function exRangeSheet(ei){
   const id=gActive().ex[ei].id,c=Object.assign({lo:8,hi:12},S.exCfg[id]);
-  openSheet(`<h3>${esc(gEx(id).n)}</h3><div class="lbl">Tekrar aralığı</div><div class="chips">${EXRANGES.map(r=>`<button class="chip" data-g="rngset:${ei}:${r}" aria-pressed="${r===c.lo+"-"+c.hi}">${r}</button>`).join("")}</div>
+  openSheet(`<h3>${esc(EX_GLOBAL.name(gEx(id)))}</h3><div class="lbl">${T("Tekrar aralığı")}</div><div class="chips">${EXRANGES.map(r=>`<button class="chip" data-g="rngset:${ei}:${r}" aria-pressed="${r===c.lo+"-"+c.hi}">${r}</button>`).join("")}</div>
   <p class="hint">${T("Tüm setlerde üst tekrara ulaşınca öneri ağırlığı artırır.")}</p><button class="btn ghost" data-g="closesheet">${T("Kapat")}</button>`);
 }
 function exRangeSet(ei,r){

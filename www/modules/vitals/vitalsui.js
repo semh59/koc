@@ -40,7 +40,7 @@ function vTodo(){
     /* Home blood pressure is a morning and an evening habit: once the evening reminder time has passed with no evening session, the row returns although the morning one is done. */
     const eveDue=k==="t"&&r&&r.day===t&&(st.reminders.find(x=>x.id===VT_REMINDERS.bp[1])||{t:"99"}).t<=hm&&!VitalsLib.sessions(S.vitals).some(x=>x.day===t&&x.session==="evening");
     if(!on||(r&&r.day===t&&!eveDue)||(!eveDue&&!due(ids)))continue;
-    out.push(`<div class="row"><span>${Icons.svg(ic)} ${label} ölç<small class="mut sm num">${r?`son: ${st.hideNums?"•••":txt(r)}, ${vWhen(r)}`:"henüz ölçüm yok"}</small></span><button class="chip" data-vt="${act}" aria-label="${label} ölçümü ekle">Ekle</button></div>`);
+    out.push(`<div class="row"><span>${Icons.svg(ic)} ${T`${label} ölç`}<small class="mut sm num">${r?`${T("son:")} ${st.hideNums?"•••":txt(r)}, ${vWhen(r)}`:T("henüz ölçüm yok")}</small></span><button class="chip" data-vt="${act}" aria-label="${esc(T`${label} ölçümü ekle`)}">${T("Ekle")}</button></div>`);
   }
   return out;
 }
@@ -210,7 +210,7 @@ function vSaveBs(){
 const vMark=(sh,x,y,r,fill)=>sh==="s"?`<rect x="${(x-r).toFixed(1)}" y="${(y-r).toFixed(1)}" width="${2*r}" height="${2*r}" fill="${fill}"/>`:sh==="t"?`<polygon points="${x.toFixed(1)},${(y-r*1.25).toFixed(1)} ${(x+r*1.15).toFixed(1)},${(y+r*.9).toFixed(1)} ${(x-r*1.15).toFixed(1)},${(y+r*.9).toFixed(1)}" fill="${fill}"/>`:sh==="d"?`<polygon points="${x.toFixed(1)},${(y-r*1.3).toFixed(1)} ${(x+r*1.3).toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${(y+r*1.3).toFixed(1)} ${(x-r*1.3).toFixed(1)},${y.toFixed(1)}" fill="${fill}"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}"/>`;
 const vLegend=series=>`<div class="legend">${series.map(s=>`<span><svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true">${s.line===false?"":`<line x1="0" x2="26" y1="6" y2="6" stroke="${s.color}" stroke-width="2"${s.dash?' stroke-dasharray="4 3"':""}/>`}${vMark(s.shape,13,6,4,s.color)}</svg>${s.label}</span>`).join("")}</div>`;
 function vSvg(series,from,to,W,H,dec){
-  if(!series.some(s=>s.pts.length))return `<p class="hint">Bu dönemde ölçüm yok.</p>`;
+  if(!series.some(s=>s.pts.length))return `<p class="hint">${T("Bu dönemde ölçüm yok.")}</p>`;
   const f=Algo.dayNum(from),t=Algo.dayNum(to)+1,span=Math.max(1,t-f),vs=series.flatMap(s=>s.pts.map(p=>p.v));
   let lo=Math.min(...vs),hi=Math.max(...vs);if(hi===lo){hi+=1;lo-=1}const pad=(hi-lo)*.12;lo-=pad;hi+=pad;
   const L=40,X=p=>L+(W-L-8)*(Algo.dayNum(p.day)+vToMin(p.time)/1440-f)/span,Y=v=>8+(H-30)*(1-(v-lo)/(hi-lo)),nf=v=>dec?v.toFixed(dec).replace(".",","):Math.round(v);
@@ -218,7 +218,7 @@ function vSvg(series,from,to,W,H,dec){
   /* Axis numbers sit in a separate column on the left and the series name only in the legend: nothing collides with the line or is clipped at the edge. */
   let grid="";for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3,y=Y(v);grid+=`<line x1="${L}" x2="${W-8}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/><text x="${L-6}" y="${(y+4).toFixed(1)}" text-anchor="end">${nf(v)}</text>`}
   const rows=series.flatMap(s=>s.pts.map(p=>[+X(p).toFixed(1),+Y(p.v).toFixed(1),`${fd(p.day)} ${p.time} · ${s.short||s.label||""} ${nf(p.v)}`.trim()])),tip=esc(JSON.stringify(rows));
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ölçüm grafiği, ${rows.length} ölçüm, ${fd(from)} ile ${fd(to)} arası. Tüm değerler grafiğin altındaki tabloda" data-tip="${tip}">${grid}${body}<text x="${L}" y="${H-6}">${fd(from)}</text><text x="${W-8}" y="${H-6}" text-anchor="end">${fd(to)}</text></svg>${ptsTable(rows.map(r=>r[2]))}`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T`Ölçüm grafiği, ${rows.length} ölçüm, ${fd(from)} ile ${fd(to)} arası. Tüm değerler grafiğin altındaki tabloda`)}" data-tip="${tip}">${grid}${body}<text x="${L}" y="${H-6}">${fd(from)}</text><text x="${W-8}" y="${H-6}" text-anchor="end">${fd(to)}</text></svg>${ptsTable(rows.map(r=>r[2]))}`;
 }
 const vSeg=()=>`<div class="seg" role="group" aria-label="${T("Aralık")}">${[7,14,30].map(n=>`<button data-vt="range:${n}" aria-pressed="${vRange===n}">${T`${n} gün`}</button>`).join("")}</div>`;
 const vBtns=add=>`<div class="btns mb-3"><button class="btn" data-vt="${add}">${Icons.svg("plus")} ${T("Ölçüm ekle")}</button><button class="btn ghost" data-doc="open">${Icons.svg("share")} ${T("Doktora PDF")}</button></div>`;
@@ -293,7 +293,7 @@ function vReportInfo(kind,days){
     series=[{pts:raw.map(r=>({day:r.day,v:Units.g(r.g)})),color:Algo.PAGE.c.prim}];
   }
   const pages=VitalsLib.paginate(rows.length,summary.length);
-  return {rows,pages,info:{kind,title,period,summary,chart:series.some(s=>s.pts.length)?{series,from,to:end,dec:kind==="s"?vDec():0}:null,today:end}};
+  return {rows,pages,info:{kind,title,period,summary,chart:series.some(s=>s.pts.length)?{series,from,to:end,dec:kind==="s"?vDec():0}:null,today:end,tr:s=>T(s)}};
 }
 async function vPdf(kind,days){
   closeSheet();
@@ -304,7 +304,7 @@ async function vPdf(kind,days){
     const slices=pages.map(p=>{const s=rows.slice(i,i+p.n);i+=p.n;return s});
     pdf=canvasPdf(pages.length,(ctx,n)=>VitalsLib.drawPage(ctx,slices[n],{...info,page:n+1,total:pages.length}));
   }catch(e){return toast("PDF hazırlanamadı")}
-  await sharePdf(pdf,`neowell-rapor-${dayKey()}.pdf`,kind==="t"?"Tansiyon raporu":"Şeker raporu");
+  await sharePdf(pdf,`neowell-rapor-${dayKey()}.pdf`,T(kind==="t"?"Tansiyon raporu":"Şeker raporu"));
 }
 
 document.addEventListener("input",ev=>{if(ev.target.id==="vnot")document.getElementById("vnc").textContent=`${ev.target.value.length} / 80`});

@@ -43,44 +43,51 @@ const ShareCard=(()=>{
   function renderCanvas(stats,labels,format="square"){
     const c=document.createElement("canvas");
     const isStory=format==="story",isWorkout=format==="workout";
+    const rtl=!!(labels&&labels.rtl)||(typeof document!=="undefined"&&document.documentElement&&document.documentElement.dir==="rtl")||(typeof T!=="undefined"&&typeof T.isRtl==="function"&&T.isRtl());
     c.width=1080;c.height=isStory?1920:1080;
     const g=c.getContext("2d"),P=Algo.PAGE.c;
     if(!g)return c;
+    const st=stats||{},lb=labels||{};
+    g.direction=rtl?"rtl":"ltr";
+    g.textAlign=rtl?"right":"left";
     if(isWorkout){
-      // Transparent background for Instagram/TikTok photo overlay (Hevy/Strava style)
+      // Transparent background for Instagram/TikTok photo overlay (Hevy/Strava style), using Algo.PAGE.c tokens only
+      const x1=rtl?976:104,x2=rtl?560:520;
       g.clearRect(0,0,1080,1080);
-      g.fillStyle="rgba(16,24,20,0.72)";g.fillRect(60,640,960,360);
-      g.fillStyle="#ffffff";
-      g.font="700 48px system-ui,sans-serif";g.fillText(stats.name||"NeoWell",104,720);
+      g.save();g.globalAlpha=0.78;g.fillStyle=P.ink;g.fillRect(60,640,960,360);g.restore();
+      g.fillStyle=P.bg;
+      g.font="700 48px system-ui,sans-serif";g.fillText(st.name||"NeoWell",x1,720,872);
       g.font="700 68px system-ui,sans-serif";
-      g.fillText(`${stats.volumeKg||0} kg`,104,824);
-      g.fillText(`${stats.sets||0} ${labels.sets||"set"}`,520,824);
-      g.font="500 32px system-ui,sans-serif";g.fillStyle="rgba(255,255,255,0.85)";
-      g.fillText(`${stats.exercises||0} ${labels.exercises||"ex"} · ${stats.min||0} min · NeoWell`,104,918);
+      g.fillText(`${st.volumeKg||0} kg`,x1,824,400);
+      g.fillText(`${st.sets||0} ${lb.sets||"set"}`,x2,824,400);
+      g.save();g.globalAlpha=0.88;g.font="500 32px system-ui,sans-serif";g.fillStyle=P.bg;
+      g.fillText(`${st.exercises||0} ${lb.exercises||"ex"} · ${st.min||0} min · NeoWell`,x1,918,872);
+      g.restore();
       return c;
     }
+    const hx=rtl?1008:72;
     g.fillStyle=P.bg;g.fillRect(0,0,c.width,c.height);
     g.fillStyle=P.prim;g.fillRect(0,0,1080,isStory?340:220);
     g.fillStyle=P.bg;
-    g.font="700 64px system-ui,sans-serif";g.fillText("NeoWell",72,isStory?168:118);
-    g.font="500 34px system-ui,sans-serif";g.fillText(labels.title,72,isStory?236:174);
+    g.font="700 64px system-ui,sans-serif";g.fillText("NeoWell",hx,isStory?168:118,936);
+    g.font="500 34px system-ui,sans-serif";g.fillText(lb.title||"",hx,isStory?236:174,936);
     const cards=[
-      [labels.streak,String(stats.streak),labels.days],
-      [labels.workouts,String(stats.workouts),labels.thisWeek],
-      [labels.water,`${stats.waterDays}/7`,labels.goalDays],
-      [labels.active,`${stats.activeDays}/7`,labels.loggedDays]
+      [lb.streak||"",String(st.streak??0),lb.days||""],
+      [lb.workouts||"",String(st.workouts??0),lb.thisWeek||""],
+      [lb.water||"",`${st.waterDays??0}/7`,lb.goalDays||""],
+      [lb.active||"",`${st.activeDays??0}/7`,lb.loggedDays||""]
     ];
     const topY=isStory?440:280,rowH=isStory?380:300,cardH=isStory?330:260;
     cards.forEach(([lbl,val,sub],i)=>{
-      const col=i%2,row=Math.floor(i/2),x=72+col*484,y=topY+row*rowH,w=452,h=cardH;
+      const col=rtl?1-(i%2):i%2,row=Math.floor(i/2),x=72+col*484,y=topY+row*rowH,w=452,h=cardH,tx=rtl?x+w-36:x+36;
       g.fillStyle=P.band||P.bg;g.fillRect(x,y,w,h);
       g.strokeStyle=P.frame||P.rule||P.mut;g.lineWidth=3;g.strokeRect(x,y,w,h);
-      g.fillStyle=P.mut;g.font="600 28px system-ui,sans-serif";g.fillText(lbl,x+36,y+64);
-      g.fillStyle=P.ink;g.font="700 88px system-ui,sans-serif";g.fillText(val,x+36,y+(isStory?194:164));
-      g.fillStyle=P.mut;g.font="500 26px system-ui,sans-serif";g.fillText(sub,x+36,y+(isStory?264:218));
+      g.fillStyle=P.mut;g.font="600 28px system-ui,sans-serif";g.fillText(lbl,tx,y+64,380);
+      g.fillStyle=P.ink;g.font="700 88px system-ui,sans-serif";g.fillText(val,tx,y+(isStory?194:164),380);
+      g.fillStyle=P.mut;g.font="500 26px system-ui,sans-serif";g.fillText(sub,tx,y+(isStory?264:218),380);
     });
     g.fillStyle=P.mut;g.font="500 28px system-ui,sans-serif";
-    g.fillText(labels.footer,72,isStory?1780:990);
+    g.fillText(lb.footer||"",hx,isStory?1780:990,936);
     return c;
   }
 
