@@ -105,7 +105,7 @@ Play Console (*App content → Foreground service permissions*, yardım kodu `13
   1. Temiz kurulumda NeoWell'i aç, **Adım sayar** ve **Hareket algılama** açıkken **Adım raporu** ekranına gir.
   2. **Yürüyüş başlat** düğmesine dokun → uygulama içi **"Yürüyüşte konum"** açık rıza sayfasının (`motionDisclose`: *İzin ver* / *Konumsuz devam*) göründüğünü kayda al.
   3. **İzin ver**'e dokun → Android sistem izin penceresinde **"Uygulamayı kullanırken"** (*While using the app*) seçeneğini onayla ("Her zaman" seçeneğinin olmadığını göster).
-  4. Bildirim çekmecesini aşağı çek → **"Yürüyüşte adım uzunluğu ölçülüyor"** kalıcı ön plan bildirimini net biçimde göster.
+  4. Bildirim çekmecesini aşağı çek → **"Yürüyüşte adım uzunluğu ölçülüyor (kısa süreli)"** kalıcı ön plan bildirimini net biçimde göster.
   5. Uygulamaya dönüp yürüyüşte **Bitir** düğmesine dokun → bildirim çekmecesini tekrar indirip kalıcı bildirimin anında kapandığını göster.
 - [ ] **Ret durumunda B planı:** Google incelemesi beslenme/fitness günlüğünde `FOREGROUND_SERVICE_LOCATION` kullanımını reddederse GPS kalibrasyon penceresi kaldırılır (`patch-android.js` içinden konum izinleri ve `MotionGpsService` çıkarılır; mesafe boy + adım ritmi ve 20 adımlı manuel kalibrasyonla hesaplanmaya devam eder).
 
