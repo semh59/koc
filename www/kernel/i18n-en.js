@@ -267,7 +267,6 @@ T.add("en",{
   " Paketin arkasındaki besin tablosunu \"Etiket oku\" ile fotoğraflarsan ürünü kaydederim; sonraki okutmada kendiliğinden gelir.":" If you photograph the nutrition table on the back with \"Read label\", I save the product; it appears by itself on the next scan.",
   " Ürünün adını ve kalorisini elle yazabilirsin.":" You can type the product name and calories by hand.",
   "{0}. Etiketteki değerleri elle yaz.":"{0}. Type the values from the label by hand.",
-  "Besin listen dolu (en çok 200) olduğu için listene kaydedilmedi.":"It was not saved to your list because it is full (at most 200).",
   "Bazı besin değerleri eksik olduğu için listene kaydedilmedi.":"It was not saved to your list because some nutrition values are missing.",
   "Kaynak: Open Food Facts.":"Source: Open Food Facts.",
   "Geri alındı. Bir önceki: {0}":"Undone. Previous: {0}","Panoya kopyalandı":"Copied to the clipboard","Metni seçtim, kopyala":"I selected the text, copy it",
@@ -707,7 +706,7 @@ T.add("en",{
   "Egzersiz: {0} kütüphanede eşleşti, {1} yeni (kendi egzersizin olarak eklenir).":"Exercises: {0} matched in the library, {1} new (added as your own exercises).",
   "{0} antrenman zaten kayıtlı, atlanır.":"{0} workouts are already recorded and will be skipped.",
   "{0} set ve {1} satır okunamadı ya da sınır dışı, atlanır.":"{0} sets and {1} rows could not be read or were out of range and will be skipped.",
-  "Yeni egzersiz sınırı ({0}) aşıldı; şu egzersizlerin setleri alınmaz: {1}.":"The new-exercise limit ({0}) was exceeded; sets for these exercises are not imported: {1}.",
+  "Yeni egzersiz sınırı ({0}) aşıldı; şu egzersizlerin setleri alınmaz: {1}{2}.":"The new-exercise limit ({0}) was exceeded; sets for these exercises are not imported: {1}{2}.",
   "Depolama uyarısı: {0} antrenman bu telefondaki boş yere sığmaz{1}. Önce yedek al ya da eski kayıtları sil.":"Storage warning: {0} workouts do not fit in the free space on this phone{1}. Back up first or delete old records.",
   "; en yeni {0} antrenman sığar":"; the newest {0} workouts fit",
   "{0} dosyası":"{0} file",
@@ -807,7 +806,6 @@ T.add("en",{
   "En az bir yemek seç":"Select at least one meal",
   "Bir şablonda en fazla 15 yemek olur":"A template can hold at most 15 meals",
   "En fazla 20 şablon":"At most 20 templates",
-  "{0} şablonu kaydedildi":"Template \"{0}\" saved",
 
   /* Copy meals to another day */
   "Kopyalanacak yemek yok":"No meals to copy",
@@ -878,7 +876,7 @@ T.add("en",{
   "Bu dosyadaki ölçümleri telefondaki kayıtlarına ekler; aynı güne ait kendi kilon varsa dosyadakini atlar. Eklenenler hekim raporunda görünür. Dosya hiçbir yere gönderilmez. Emin olmak için önce yedek al.":"The readings in this file are added to your records on the phone; if you already weighed yourself that day, the file's value is skipped. Added readings appear in the doctor report. The file is not sent anywhere. Make a backup first to be sure.",
   "Onayla ve ekle":"Confirm and add",
   "Ölçüm listesi dolu, eklenemedi":"The reading list is full, nothing was added",
-  "{0} kayıt eklendi":"{0} records added|{0} record added",
+  "{0} kayıt eklendi":"{0} record added|{0} records added",
   "Dosya çok büyük (8 MB üstü)":"The file is too large (over 8 MB)",
 
   /* Encrypted shared-file sheet */
@@ -1316,7 +1314,7 @@ T.add("en",{
 
   /* Blood pressure screen */
   "Sistolik (büyük)":"Systolic (upper)","Diyastolik (küçük)":"Diastolic (lower)","Sistolik":"Systolic","Diyastolik":"Diastolic",
-  "nabız {0}":"pulse {0}","{0} ölçüm":"{0} reading|{0} readings","Ev ortalaması (son 7 gün)":"Home average (last 7 days)",
+  "nabız {0}":"pulse {0}",", {0} ölçüm":", {0} reading|, {0} readings","Ev ortalaması (son 7 gün)":"Home average (last 7 days)",
   "{0} ölçüm, {1} gün":"{0} readings, {1} days",
   "Ortalama için en az 3 gün, tercihen 7 gün sabah ve akşam ölçüm gerekir.":"For an average, measure on at least 3 days, ideally 7, morning and evening.",
   "Sabah ortalaması":"Morning average","Akşam ortalaması":"Evening average",
@@ -2091,4 +2089,22 @@ T.add("en",{
   "Dönem":"Period",
   "Beklenmeyen bir hata oluştu. Tekrar dene.":"An unexpected error occurred. Please try again.",
   "{0} kayıt dünkü güne taşındı":"{0} entry moved to yesterday|{0} entries moved to yesterday",
+  "Parolayı unut":"Forget password",
+  "Parolayı bu telefonda sakla (Keystore ile şifreli)":"Save password on this phone (encrypted with Keystore)",
+  "Porsiyon gramajı okunamadı — 100 g değerlerini elle kontrol et.":"Serving weight could not be read — check the 100 g values by hand.",
+  "Hazır tarif":"Ready recipe",
+  "Kendini kötü hissediyorsan, başın dönüyorsa ya da bayılıyorsan":"If you feel unwell, dizzy or faint",
+  "Dosya":"File",
+  "Dosya metin değil":"The file is not plain text",
+  "Dosya çok büyük":"The file is too large",
+  "Tırnak kapanmıyor, dosya bozuk":"Unclosed quote; the file is corrupt",
+  "Dosyada başlık ve veri satırı yok":"The file has no header and data row",
+  "Biçim tanınmadı: tekrar ve süre sütunu yok":"Unrecognized format: no reps or duration column",
+  "Tarih sütunu okunamadı (beklenen: 2024-03-15 18:30 ya da 15 Mar 2024, 18:30)":"Date column could not be read (expected: 2024-03-15 18:30 or 15 Mar 2024, 18:30)",
+  "Dosyada okunabilir antrenman yok":"No readable workouts in the file",
+  "Önerilen öğün":"Suggested meal",
+  "Kalori göstergesi kapalıyken haftalık enerji tahmini gizlenir.":"Weekly energy estimate is hidden while calorie numbers are off.",
+  "Zamanı gelen dozlar:":"Doses due now:",
+  "İlaç saatin geldi.":"It is time for your medication.",
+  "{0} doz":"{0} dose|{0} doses",
 });
